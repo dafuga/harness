@@ -18,6 +18,7 @@ export interface LinkedHomeSession {
 
 /** Whose Home is read, and where each answer goes. */
 export interface HubHomeReadOptions {
+	page?: string;
 	api: BrowserApi;
 	actor: () => string | undefined;
 	refresh: () => void;

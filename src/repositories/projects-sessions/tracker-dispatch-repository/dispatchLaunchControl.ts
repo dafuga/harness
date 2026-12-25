@@ -31,6 +31,16 @@ export function trackerDispatchControl(
 				return { result: true };
 			});
 		},
+		releaseAutomaticSlot(at: number) {
+			return store.commitLocal(() => {
+				const history = JSON.parse(store.getMeta(automaticStartsKey) ?? '[]') as number[];
+				const index = history.lastIndexOf(at);
+				if (index < 0) return { result: false };
+				history.splice(index, 1);
+				store.writeMeta({ [automaticStartsKey]: JSON.stringify(history) });
+				return { result: true };
+			});
+		},
 		moveUnclaimedLaunch(id: string, token: string, target: string, reason: string) {
 			return store.commitLocal(() => {
 				if (!canMoveUnclaimedLaunch(snapshot(id), node, token, now())) return { result: false };

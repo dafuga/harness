@@ -6,6 +6,7 @@ export type HubPageId =
 	| 'projects'
 	| 'agents'
 	| 'computers'
+	| 'browsers'
 	| 'reminders'
 	| 'scheduled'
 	| 'plans'

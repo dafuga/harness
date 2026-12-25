@@ -111,42 +111,45 @@ test(
 			vi.stubEnv('HOME', root);
 			vi.stubEnv('META_API_KEY', 'synthetic-blocked-api-key');
 			try {
-				const launch = trackerManagedHostLauncher(paths.config, { client, platform: 'darwin' });
-				const input = {
-					...launchInput(root, 1, 'abc123def4'),
-					selection: { provider: 'muse', model: 'muse-ember-1.1', intelligence: 'max' } as const
-				};
-				const signal = new AbortController().signal;
-				expect(await launch.start(input, signal)).toEqual({
-					status: 'rejected',
-					detail: 'Muse budget reading is unavailable or stale on this host'
-				});
-				writeMockBudget(root, 0);
-				expect(await launch.start(input, signal)).toEqual({
-					status: 'rejected',
-					detail: 'Muse monthly budget exhausted'
-				});
-				writeMockBudget(root, 1);
-				expect(await launch.start(input, signal)).toMatchObject({
-					status: 'started',
-					session: { state: 'exited', exitCode: 0 }
-				});
-				expectMockMuseProof(root);
-				writeFileSync(join(root, 'muse-billing'), '');
-				const billing = { ...launchInput(root, 2, 'def123abc4'), selection: input.selection };
-				expect(await launch.start(billing, signal)).toMatchObject({
-					status: 'started',
-					session: {
-						state: 'exited',
-						exitCode: 1,
-						diagnostic: 'Error: Muse HTTP 402 billing_error'
-					}
-				});
+				await verifyMuseBudgetAndBilling(root, paths);
 			} finally {
 				vi.unstubAllEnvs();
 			}
 		})
 );
+
+async function verifyMuseBudgetAndBilling(
+	root: string,
+	paths: ReturnType<typeof managedFixtureBindings>
+) {
+	const launch = trackerManagedHostLauncher(paths.config, { client, platform: 'darwin' });
+	const selection = { provider: 'muse', model: 'muse-ember-1.1', intelligence: 'max' } as const;
+	const input = { ...launchInput(root, 1, 'abc123def4'), selection };
+	const signal = new AbortController().signal;
+	const ok = { status: 'started', session: { state: 'exited', exitCode: 0 } };
+	// Missing or stale budget reading is treated as unknown and does not block Ember.
+	expect(
+		await launch.start({ ...launchInput(root, 10, 'stale10001'), selection }, signal)
+	).toMatchObject(ok);
+	writeMockBudget(root, 0, Date.now() - 20 * 60_000);
+	expect(
+		await launch.start({ ...launchInput(root, 11, 'stale10002'), selection }, signal)
+	).toMatchObject(ok);
+	writeMockBudget(root, 0);
+	expect(await launch.start(input, signal)).toEqual({
+		status: 'rejected',
+		detail: 'Muse monthly budget exhausted'
+	});
+	writeMockBudget(root, 1);
+	expect(await launch.start(input, signal)).toMatchObject(ok);
+	expectMockMuseProof(root);
+	writeFileSync(join(root, 'muse-billing'), '');
+	const billing = { ...launchInput(root, 2, 'def123abc4'), selection };
+	expect(await launch.start(billing, signal)).toMatchObject({
+		status: 'started',
+		session: { state: 'exited', exitCode: 1, diagnostic: 'Error: Muse HTTP 402 billing_error' }
+	});
+}
 
 function setupMockMuse(root: string) {
 	for (const dir of ['.local/bin', '.config/muse', 'chief-of-staff/state']) {
@@ -181,18 +184,16 @@ function setupMockMuse(root: string) {
 	writeFileSync(join(root, '.local/bin/muse'), `#!${process.execPath}\n${script}`, { mode: 0o700 });
 }
 
-function writeMockBudget(root: string, remainingUsd: number) {
-	const sampled = new Date().toISOString();
-	writeFileSync(
-		join(root, 'chief-of-staff/state/muse-usage-cache.json'),
-		JSON.stringify({
-			fetchedAt: sampled,
-			asOf: sampled,
-			capUsd: 10,
-			spentMonthUsd: 10 - remainingUsd,
-			remainingUsd
-		})
-	);
+function writeMockBudget(root: string, remainingUsd: number, sampledAt = Date.now()) {
+	const at = new Date(sampledAt).toISOString();
+	const body = {
+		fetchedAt: at,
+		asOf: at,
+		capUsd: 10,
+		spentMonthUsd: 10 - remainingUsd,
+		remainingUsd
+	};
+	writeFileSync(join(root, 'chief-of-staff/state/muse-usage-cache.json'), JSON.stringify(body));
 }
 
 function expectMockMuseProof(root: string) {

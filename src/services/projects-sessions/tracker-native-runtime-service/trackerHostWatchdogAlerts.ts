@@ -10,11 +10,26 @@ import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 import { trackerContextLimits } from './trackerHandoffTarget';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
-import { clearStartupAlert, recordWatchdogAlert } from './trackerWatchdogAlertWrite';
-
-export { recordWatchdogAlert, retainLaunchAlerts } from './trackerWatchdogAlertWrite';
+import { readCachedWatchdogAlert, writeWatchdogAlerts } from './watchdogAlertsCache';
+import { watchdogAlertJournalFields } from './trackerStallEvents';
 
 export const urgentQueueAlertKind = 'urgent-launch-queue-stuck';
+
+/** Drop alerts of one kind that are no longer active; returns the alerts as they were. */
+export function retainLaunchAlerts(
+	store: TrackerPersistenceService,
+	kind: string,
+	active: Set<string>
+) {
+	const previous = readWatchdogAlerts(store);
+	const retained = Object.entries(previous).filter(
+		([key, alert]) => alert.kind !== kind || active.has(key)
+	);
+	if (retained.length !== Object.keys(previous).length)
+		writeWatchdogAlerts(store, Object.fromEntries(retained));
+	return previous;
+}
+
 export function recordStartupAlerts(
 	store: TrackerPersistenceService,
 	snapshot: WatchdogScan,
@@ -26,19 +41,73 @@ export function recordStartupAlerts(
 	const plan = startup.plan({ ...snapshot, previousAlerts });
 	for (const action of plan.actions) {
 		if (action.action !== 'alert' || !action.writeAlert) continue;
+		const { id: itemId, reason, pane: session, identity } = action;
 		recordWatchdogAlert(
 			store,
-			{
-				itemId: action.id,
-				kind: 'startup',
-				reason: action.reason,
-				session: action.pane,
-				identity: action.identity
-			},
+			{ itemId, kind: 'startup', reason, session, identity },
 			snapshot.now
 		);
 	}
 	for (const cleared of plan.clearAlerts) clearStartupAlert(store, cleared);
+}
+
+function clearStartupAlert(
+	store: TrackerPersistenceService,
+	{ id, clearQuestion }: { id: string; clearQuestion: boolean }
+): void {
+	const alerts = readWatchdogAlerts(store);
+	delete alerts[`${id}:startup`];
+	const persist = () => writeWatchdogAlerts(store, alerts);
+	if (clearQuestion)
+		store.appendLocal({ itemId: id, fields: { needs_daniel: 0, question: null } }, persist);
+	else persist();
+}
+
+/**
+ * Record one alert on the Chief of Staff channel (`needs-attention` and the CoS tick), with a note
+ * on the item. It never asks Daniel. An alert that must stop relaunches blocks the item instead.
+ */
+export function recordWatchdogAlert(
+	store: TrackerPersistenceService,
+	input: {
+		itemId: string;
+		kind: string;
+		reason: string;
+		identity: string;
+		session?: string | null;
+		key?: string;
+		host?: string;
+		localOnly?: boolean;
+		persist?: () => void;
+	},
+	at: number,
+	hold?: string
+): void {
+	const { itemId, kind, reason, identity, session, localOnly } = input;
+	const key = input.key ?? `${itemId}:${kind}`;
+	const current = readCachedWatchdogAlert(store, key);
+	if (current?.identity === identity && current?.reason === reason) return;
+	const alert = {
+		id: `${store.node}:${key}:${at}`,
+		item_id: itemId,
+		kind,
+		host: input.host ?? store.node,
+		session,
+		reason,
+		identity,
+		at
+	};
+	const fields = {
+		'note+': `watchdog ${kind}: ${reason}`,
+		...watchdogAlertJournalFields(kind, reason, identity, session),
+		...(hold && { status: 'blocked', blocked_reason: hold })
+	};
+	const persist = () => {
+		writeWatchdogAlerts(store, { ...readWatchdogAlerts(store), [key]: alert });
+		input.persist?.();
+	};
+	if (localOnly) persist();
+	else store.appendLocal({ itemId, fields }, persist);
 }
 
 export function contextAlert(
@@ -66,17 +135,16 @@ export function recordOverdueAlert(
 	{ reason, at }: { reason: string; at: number }
 ) {
 	const stop = `tracker stop ${run.item_id.slice(0, 6)}`;
-	recordWatchdogAlert(
-		store,
-		{
-			itemId: run.item_id,
-			kind: 'overdue',
-			reason: `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${new Date(at + overdueRecheckMs).toISOString()}. No retry is queued. Check the session, or end it with \`${stop}\`.`,
-			identity: attemptKey(run),
-			session: run.tmux
-		},
-		at
-	);
+	const deadline = new Date(at + overdueRecheckMs).toISOString();
+	const message = `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${deadline}. No retry is queued. Check the session, or end it with \`${stop}\`.`;
+	const alert = {
+		itemId: run.item_id,
+		kind: 'overdue',
+		reason: message,
+		identity: attemptKey(run),
+		session: run.tmux
+	};
+	recordWatchdogAlert(store, alert, at);
 }
 
 export function blockMissingItem(
@@ -86,16 +154,15 @@ export function blockMissingItem(
 	if (candidate?.auto !== item.auto || candidate?.updated_at !== item.updated_at) return;
 	const pause = item.schedule_hold;
 	const scheduledHold = Boolean(pause && reason === describeTrackerScheduleHold(pause));
+	const clearedLaunch = { auto: null, launch_target: null, launch_source: null, launch_pick: null };
 	store.commitLocal(() => {
-		if (
-			item.status !== 'in_progress' &&
-			!(item.status === 'open' && item.launch_source === 'recovery')
-		)
+		const recoverable =
+			item.status === 'in_progress' ||
+			(item.status === 'open' && item.launch_source === 'recovery');
+		if (!recoverable) return { result: false };
+		const runs = new TrackerRunReadRepository(store.database, store.node);
+		if (runs.list({ itemId: item.id }).some(({ state }) => state !== 'finished'))
 			return { result: false };
-		const history = new TrackerRunReadRepository(store.database, store.node).list({
-			itemId: item.id
-		});
-		if (history.some(({ state }) => state !== 'finished')) return { result: false };
 		return {
 			result: true,
 			operation: {
@@ -103,12 +170,7 @@ export function blockMissingItem(
 				fields: {
 					status: scheduledHold ? 'open' : 'blocked',
 					blocked_reason: scheduledHold ? null : reason,
-					...(scheduledHold && {
-						auto: null,
-						launch_target: null,
-						launch_source: null,
-						launch_pick: null
-					}),
+					...(scheduledHold && clearedLaunch),
 					'note+': `Tracker recovery held: ${reason}`
 				}
 			}
@@ -142,15 +204,18 @@ export function observeTrackerWait(
 			: { identity, reason, since: now };
 	current.last = now;
 	if (!current.sent && now - current.since > 600000) {
+		const alertReason = `${id} ${stage} wait over 10 minutes: ${reason}`;
+		const alertIdentity = `${identity}:${current.since}`;
 		for (const itemId of new Set([id, ...holders])) {
+			const keyForItem = `${itemId}:wait:${id}:${stage}`;
 			recordWatchdogAlert(
 				store,
 				{
 					itemId,
 					kind: 'cos-message',
-					key: itemId + ':wait:' + id + ':' + stage,
-					identity: identity + ':' + current.since,
-					reason: `${id} ${stage} wait over 10 minutes: ${reason}`
+					key: keyForItem,
+					identity: alertIdentity,
+					reason: alertReason
 				},
 				now
 			);

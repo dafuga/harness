@@ -1,0 +1,120 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "ef20d17a051c1310179107c1493c8c41e918242e4100d03b19507c2bc617a177",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-ProjectsPage-default-desktop.png",
+      "sha256": "2408e0d976c77dd1fbbe4b9d58d1fafeba48b610815cb5c1e06a742576b87f3f"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-ProjectsPage-default-phone.png",
+      "sha256": "b626b86c0cd5858458ed8e9d99ff3e81cdee83595d71aa0eb4138e94dbf776b4"
+    }
+  ],
+  "modelMs": 11820,
+  "design": {
+    "title": "Projects",
+    "summary": "Harness: 13 pages, 61 components, 56 factories",
+    "tabs": [
+      "Harness",
+      "BuildFlexity",
+      "Harbor",
+      "Nudge",
+      "RNG",
+      "Boating",
+      "Email Router",
+      "Pages",
+      "Components",
+      "Factories",
+      "Platforms",
+      "Overview",
+      "Has work: 6"
+    ],
+    "sections": [
+      {
+        "heading": "Harness Hub: 46% built",
+        "component": "Meter",
+        "items": [
+          {
+            "title": "Harness Hub: 46% built",
+            "detail": "58 of 126 pages, components and factories are built and connected in the real app.",
+            "meta": "Looks 76% like the prototype",
+            "status": "",
+            "value": "46%",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Open branches",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "hub/parts-history",
+            "detail": "9 parts changed · last tested 6ed8e66",
+            "meta": "18 open · 12 with parts not tested on the head",
+            "status": "Testing now",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "hub/prototype-page",
+            "detail": "1 part changed · last tested b4846b2",
+            "meta": "1 not tested on the head, 1 commit behind",
+            "status": "",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "hub/task-card-computer",
+            "detail": "1 part changed · last tested fcdcd bc",
+            "meta": "1 not tested on the head, 2 commits behind",
+            "status": "",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "hub/prototype-canvas",
+            "detail": "1 part changed · last tested 540c73c",
+            "meta": "1 not tested on the head, 2 commits behind",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Show all 18"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "",
+        "component": "PartCard",
+        "items": [
+          {
+            "title": "Tasks",
+            "detail": "",
+            "meta": "",
+            "status": "",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Projects",
+            "detail": "",
+            "meta": "",
+            "status": "",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Schedules",
+            "detail": "",
+            "meta": "",
+            "status": "",
+            "value": "",
+            "actions": []
+          }
+        ]
+      }
+    ]
+  }
+}

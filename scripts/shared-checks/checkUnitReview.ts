@@ -53,3 +53,26 @@ export function reviewDifference(
 	const dir = join(homedir(), '.local/state/harness/test-units/reviews');
 	return submitReview(body, dir);
 }
+
+export function initialReference(body: string, dir: string, first: boolean) {
+	const key = digest(body);
+	submitReview(body, dir);
+	if (!first) return;
+	if (existsSync(join(dir, key + '.receipt')))
+		throw Error('Initial reference already decided. Check Compare before retrying.');
+	return key;
+}
+
+export function captureError(
+	{
+		designRequired,
+		designPassed,
+		needsBuild
+	}: { designRequired: boolean; designPassed: boolean; needsBuild: boolean },
+	hasPrior: boolean
+) {
+	if (!hasPrior) return designPassed ? undefined : 'Prototype target not reached';
+	if (designRequired && !designPassed) return 'Prototype target not reached';
+	if (!needsBuild) return undefined;
+	return 'Build reference requires approval';
+}

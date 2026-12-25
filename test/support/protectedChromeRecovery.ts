@@ -120,7 +120,16 @@ export async function waitForChrome(
 		if (version) return version;
 		await new Promise((done) => setTimeout(done, 500));
 	}
-	throw new Error('Stock Chrome did not start on the virtual display.');
+	// Tells a container that ended from a window that is missing. Names of programs only, no addresses.
+	const look =
+		'echo "open: $(cat /tmp/protected/open 2>&1)"; readlink /tmp/protected/home/google-chrome/SingletonLock; ' +
+		'timeout 2 xprop -root _NET_CLIENT_LIST _NET_SUPPORTING_WM_CHECK 2>&1; ' +
+		// Every window the display itself knows, without its title: a window can exist and not be listed.
+		'for id in $(timeout 2 xwininfo -root -children | grep -oE "^ +0x[0-9a-f]+"); do echo "$id" ' +
+		'$(timeout 2 xwininfo -id "$id" | grep -E "Width|Height|Map State|Override") ' +
+		'$(timeout 2 xprop -id "$id" WM_CLASS WM_STATE | tr "\\n" " "); done; ps -eo pid,ppid,stat,etimes,comm';
+	const state = await inside('bash', '-c', look).catch(String);
+	throw new Error(`Stock Chrome did not start on the virtual display.\n${state}`);
 }
 
 export async function requireEmptyEngine(

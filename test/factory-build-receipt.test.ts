@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 import { readBuildReceipt } from '../src/commands/development-tooling/factory-command/factoryRunEffects';
@@ -9,6 +9,9 @@ import {
 	readBuildReceiptAtTip as read,
 	writeBuildReceipt as write
 } from '../src/commands/development-tooling/factory-command/factoryBuildReceipt';
+
+// Each case runs many real Git calls: over 5 s on a busy computer.
+vi.setConfig({ testTimeout: 30_000 });
 
 const item = 'r202';
 const branch = 'build/' + item;
@@ -150,7 +153,9 @@ test('rejects missing or inconsistent command evidence, branch injection and fab
 				{ mock: true },
 				{ status: 'running' },
 				{ name: 'Other' },
-				{ parts: ['footer'] },
+				{ parts: ['sidebar'] },
+				{ parts: ['footer', 'header'] },
+				{ parts: ['header', 'header'] },
 				{ pushed: true }
 			].map((fields) => ({ receipt: { ...req.receipt, ...fields } }))
 		])
@@ -209,4 +214,13 @@ test('refuses to finish while another checkout has the build branch or a newer t
 		git('update-ref', 'refs/heads/' + branch, next, wave);
 		await expect(write(root, finish)).rejects.toThrow();
 		expect(git('rev-parse', branch)).toBe(next);
+	}));
+
+test('records a build of some approved parts in plan order', () =>
+	withTempRepo(async (repo) => {
+		const req = prepare(repo);
+		const subset = { ...req, receipt: { ...req.receipt, parts: ['footer'] } };
+		const result = await write(repo.root, subset);
+		expect(result.receipt.parts).toEqual(['footer']);
+		expect(readBuildReceipt(repo.root, subset).receipt).toEqual(result.receipt);
 	}));

@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
 import { pageParts, publishedGroups } from '../../src/lib/projects-sessions/hub-home/pageContracts';
 
-test('every named contract resolves once on its page, with no invented Home server', () => {
+test('every named contract resolves once on its page, including the Home server', () => {
 	const ids = new Set<string>();
 	for (const route of [
 		'home',
@@ -31,7 +31,7 @@ test('every named contract resolves once on its page, with no invented Home serv
 			ids.add(part.id);
 		}
 	}
-	expect(ids.has('HomeServerFactory')).toBe(false);
+	expect(ids.has('HomeServerFactory')).toBe(true);
 	expect(ids.has('GatewayServerFactory')).toBe(true);
 	expect(ids.has('TaskCard')).toBe(true);
 	expect(pageParts('unknown')).toEqual([]);
@@ -86,21 +86,23 @@ test('published page links separate app, server and component groups without gue
 
 // Version 1797787060-1198 plus Daniel’s static ImageCard substitution and removal of FeedbackButton.
 // SchedulesCalendar and SchedulesJobs (wtdfy2) join the reminders components.
+// 2dc1pv: HomeServerFactory (#2977) joins Home's server parts; PrototypesFactory (#2972) joins Projects.
+// 610yrm: app factories a page does not import moved to shared views or were dropped.
 // Pin section boundaries, order and identity. Counts alone miss one-for-one swaps.
 test('approved page panels resolve every part in the right section and order', () => {
 	const expected = {
-		home: '3eb8680a5cb080f4c7e9d63beaaf110abc65ab786d4d3d1350600ed3dce5d2b2',
-		tasks: '81f31983b7b8b84bdeb75915fb34e91c8c74df40eaedb9b9b2e7078eca09bb5d',
-		reminders: '6f5aa0269093092634d6e064280a2aeb433bb2c14b69d576d68156dff6fea395',
-		agents: '098cd4cc542cdcd0809430681bf3fc11d5c4919bf5a21ab8b8c78235de706c27',
-		computers: '88269d031fdb96bdd7f52c08c4c884e81c24f13c676c4592865a4c14c0e83617',
-		projects: 'd9cf5ad90ef42001e03a2ff9c2dd69c199dedbaaf41813f5ed2f81211d35d2eb',
-		platforms: '5d37e2ea8cbad2f896183cfeaccd6171dc80783d7c2d4dbf6447d667e3c2695b',
-		plans: 'fb544ac794754d628fa11233709f85f3b340a7f552c93bbf210a9476632dfb3d',
-		prototype: '85e97e0627548bbc79a660e6a58ddc81ceb867568a4ccfe95732b30301dcc578',
-		app: '124d53568b628a647067b72d8b3b850df6dea3644ab5ac19206ba088fc337513',
+		home: '6b01103b863850d245e6470876ea91b7b0a055ba4c1a78da58aa5773f8041fab',
+		tasks: '7c7814928c7a6b0c4859617597e9b9feac2faa7295729101e11db3c0f73deafd',
+		reminders: 'd49e0e23b899dd5d1b38399fe528f58c2b99dbc3a72a807ca927f5d5550392ad',
+		agents: '43afc7cc9503b75e61cceaf2b112548d158568aa69eeac8e144f1094d8441065',
+		computers: '7b8c2bb6660d8649494a41c6a338873f0a8be43b04916b2fa5770cad3da512ac',
+		projects: '9190afac6983ace28136d88286598b26389e21f50fdd578819b7808198d5ea90',
+		platforms: '84df8401b79e310d08a5760654b768cae01bfe8468e57af4b37d33dbe9238223',
+		plans: '509b695e05128f1ca369d2ea30cdd75acdfa9111cbb523ac58ed9fe5a3939d70',
+		prototype: 'a2f0cc65e604f073db1df6739b6ce8802bdf007d8391b88016ae0ee70a3d01c6',
+		app: '491a2893689c7e15e19ff19e13ded309517722acc4698afdb838362d6d3854ea',
 		vault: '7b9edc1f55dbdeb2b8f1ebef09a379edebb5f59653f4e32bbcd86ae99d9ec330',
-		settings: '37c966c077c6c4dfd36b8bf8fb0d3e353674e90d48cad3ea7c5abe925706a711',
+		settings: 'd236efbaa99aced699a507492e58eea2c648ae228417c196a78eefd77e82e63d',
 		signin: '6cc95e461818badfdb98374ff67da69bd6a4eb05b5f80152de9495229fbab8a9'
 	};
 	for (const [route, expectedHash] of Object.entries(expected)) {
@@ -112,7 +114,7 @@ test('approved page panels resolve every part in the right section and order', (
 		);
 	}
 	const home = pageParts('home');
-	expect(home.map((group) => group.count)).toEqual([11, 18, 28]);
+	expect(home.map((group) => group.count)).toEqual([7, 19, 28]);
 	const parts = home.flatMap((g) => g.sections.flatMap((s) => s.parts.map((p) => p.id)));
 	expect(parts).toContain('ImageCard');
 	expect(parts).not.toContain('ChessBoard');

@@ -118,7 +118,12 @@ test('nothing is announced to a host that is not connected, and nothing is kept 
 	await phone.closed;
 	const back = await RelaySocket.open(connectUrl(relay, host.hostId), hostHeaders(host));
 	expect(await back.drain()).toEqual([
-		{ type: 'ready', hostId: host.hostId, devices: [{ deviceId: device.deviceId, online: false }] }
+		{
+			type: 'ready',
+			hostId: host.hostId,
+			devices: [{ deviceId: device.deviceId, online: false }],
+			facts: true
+		}
 	]);
 	back.close();
 });

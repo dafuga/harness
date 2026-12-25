@@ -26,10 +26,11 @@ export function declaredCapabilities(
 		for (const raw of match[1].split(',')) {
 			const id = raw.trim().toLowerCase();
 			if (!id) continue;
+			const matched = match[0].trim();
 			items.push(
 				id === dockerDaemonCapability
-					? { id, label: dockerDaemonCapabilityLabel, kind: 'host' }
-					: { id, label: id, kind: 'readonly-input' }
+					? { id, label: dockerDaemonCapabilityLabel, kind: 'host', matched }
+					: { id, label: id, kind: 'readonly-input', matched }
 			);
 		}
 	}
@@ -39,7 +40,8 @@ export function declaredCapabilities(
 			id: `host:${requiredHost}`,
 			label: `host ${requiredHost}`,
 			kind: 'host',
-			requiredHost
+			requiredHost,
+			matched: match[0].trim()
 		});
 	}
 	return items;

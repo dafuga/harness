@@ -14,7 +14,8 @@ import type {
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { compileStepCode } from './factoryBuildCode';
-import { buildFactoryTaskPrompt, sortFactoryBuildFailure } from './factoryBuildJudge';
+import { sortFactoryBuildFailure } from './factoryBuildJudge';
+import { shownPrompt } from './FactoryBuildFactory.values';
 import { judgeFactoryStep } from './factoryBuildRows';
 import { rowSamples, tryReusePassedStep, writeStepFiles } from './factoryBuildStatus';
 import { buildSchemaRetryPrompt, isRetryableSchemaError } from './factoryPlanNormalize';
@@ -85,7 +86,7 @@ function promptOptions(ctx: FactoryStepBuildContext) {
 
 function retryPrompt(ctx: FactoryStepBuildContext, code: string, failed: FactoryJudgeRowVerdict[]) {
 	return [
-		buildFactoryTaskPrompt(ctx.part, promptOptions(ctx)),
+		shownPrompt(ctx, promptOptions(ctx)),
 		`Your previous code failed these rows:\n${failed.map((v) => `- ${v.rowId}: ${v.reason}`).join('\n')}`,
 		`Previous code:\n${code}`
 	].join('\n');
@@ -100,7 +101,7 @@ async function produceStepCode(
 	const role = attempt === 1 ? ('code' as const) : ('retry' as const);
 	const prompt = previous
 		? retryPrompt(ctx, previous.code, previous.failed)
-		: buildFactoryTaskPrompt(ctx.part, promptOptions(ctx));
+		: shownPrompt(ctx, promptOptions(ctx));
 	const { res, call } = await callBuildLadder(ctx, role, prompt);
 	const parsed = codeSchema.safeParse(res.data);
 	const code = parsed.success ? parsed.data.code : '';
@@ -138,11 +139,7 @@ async function runStepAttempts(ctx: FactoryStepBuildContext) {
 		samples = produced.samples;
 		judged = produced.problem
 			? failAll(ctx.part, produced.problem)
-			: await judgeFactoryStep(ctx.part, code, {
-					samples,
-					upstreamOutputs: ctx.upstreamOutputs,
-					outsideActions: ctx.outsideActions
-				});
+			: await judgeFactoryStep(ctx.part, code, { ...ctx, samples });
 		const failed = judged.verdicts.filter((v) => !v.passed);
 		if (failed.length === 0) break;
 		previous = { code, failed };

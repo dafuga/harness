@@ -1,9 +1,11 @@
+import type { PrototypeGap } from './TestFactory/prototypeStates.types';
+
 export interface Shot {
 	id: string;
 	part: string;
 	kind: 'page' | 'component';
 	route: string;
-	viewport: 'phone' | 'desktop';
+	viewport: 'phone' | 'tablet' | 'desktop';
 	state: string;
 }
 export interface UnitJob {
@@ -25,12 +27,16 @@ export interface Receipt {
 	offsetY?: number;
 	buildMatch?: number;
 	buildPassed?: boolean;
+	proposalKey?: string;
+	buildProposed?: boolean;
 	designPassed?: boolean;
 	designRequired?: boolean;
 	designError?: string;
 	id: string;
 	elapsedMs: number;
 	error?: string;
+	/** The state is not in the prototype: no score, not passed and not blocking. */
+	gap?: PrototypeGap;
 }
 export interface Manifest {
 	schemaVersion: number;
@@ -57,11 +63,17 @@ export interface UnitRunOptions {
 	base?: string;
 	full?: boolean;
 	share?: string;
+	/** Compare failures with this commit and block only what the change made worse. */
+	against?: string;
+	/** Parts that must reach their design target, whatever they score on the base. */
+	target?: string[];
 }
 export interface UnitSelection extends UnitRunOptions {
 	pages?: string[];
-	pageSlots?: number;
+	/** Exactly these units, chosen by the caller. */
+	units?: string[];
 	design?: boolean;
+	dev?: boolean;
 	changed?: string[];
 	only?: string;
 	trial?: boolean;

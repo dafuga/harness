@@ -1,0 +1,49 @@
+{
+	"name": "json-pages-7ged5a",
+	"goal": "A JSON page can reuse components, load authorized data on the server and bind client or database changes without new route handlers.",
+	"createdAt": "2026-12-24T09:00:44.487Z",
+	"updatedAt": "2026-12-24T09:21:25.496Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-24T09:01:04.135Z",
+			"evidence": "Plan must name components and operations. The same JSON must drive SSR and hydration, reuse the existing Settings write and deny ungranted access."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-24T09:07:46.443Z",
+			"evidence": "The shared engine projects fields, validates grants, executes actions and supplies the same generated Svelte components to server and client."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-24T09:17:16.639Z",
+			"evidence": "The engine now checks server HTML and anonymous denials, exact browser requests, state after reload, record scope, revision conflicts, trigger effects and one picture for each viewport."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-24T09:21:25.496Z",
+			"evidence": "40cf03e8081 passed HubPages plan, build, harness test and root typecheck. 42 pictures, 14 pages, 50 rendered states, 1020 permission cases, 60 SSR checks, 13 modules, 48 page factories uncached, SQLite and D1. Hub and API type checks passed on matching sources. Engine-only test scope. The architecture audit reports 12 shared engine logic paths, including pageActions and pageViews."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -34,7 +34,8 @@ function collectUnavailable(values: {
 	return out;
 }
 
-function buildPageTiles(params: {
+/** @pure The four Home number tiles from already-counted slices. */
+export function homePageTiles(params: {
 	scope: HomeAggregateSources['scope'];
 	taskCount: number | null;
 	reminderCount: number | null;
@@ -172,7 +173,7 @@ export function aggregateHomeOverview(sources: HomeAggregateSources): HomeAggreg
 		(agentSlice.agentCount ?? 0) +
 		(vaultPending ?? 0);
 	const state = resolveAggregateState(sources.connection, unavailableSources.length, totalItems);
-	const tiles = buildPageTiles({
+	const tiles = homePageTiles({
 		scope: sources.scope,
 		taskCount: sources.taskCount,
 		reminderCount,

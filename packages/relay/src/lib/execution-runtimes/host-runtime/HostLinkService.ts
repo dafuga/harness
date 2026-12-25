@@ -49,7 +49,7 @@ export class HostLinkService {
 			deviceId,
 			online: this.sockets.device(deviceId).length > 0
 		}));
-		this.sockets.send(socket, { type: 'ready', hostId: host.hostId, devices });
+		this.sockets.send(socket, { type: 'ready', hostId: host.hostId, devices, facts: true });
 		for (const frame of [...this.connections(), ...this.requests()])
 			this.sockets.send(socket, frame);
 		this.notify('host-online');

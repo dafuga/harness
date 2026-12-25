@@ -1,5 +1,6 @@
 // @harness-uid u_2gqbg52t3o
 import type { Socket } from 'node:net';
+import type { BrowserTask } from '../../../packages/remote/src/models/networking-security/RemoteBrowser.types';
 import type { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
 import type { PrivateBrowserFieldScope } from '../../services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
@@ -26,6 +27,16 @@ export interface PrivateBrowserAgentAdapterConfig {
 	};
 	/** Present when the browser's profile is encrypted. Nothing is read while it is locked. */
 	profile?: Pick<PrivateBrowserUnlockService, 'open' | 'close' | 'status' | 'unlocked'>;
+	/** Present when approved devices can watch through the relay. */
+	viewers?: {
+		/** What the next session is for. Ignored while one is open or being asked for. */
+		begin(task: BrowserTask): void;
+		/** Shows them that a person is needed. False while the agent is not at work. */
+		ask(): boolean;
+		/** Runs after every reviewed read. */
+		afterRead(): void;
+		state(): 'online' | 'offline' | 'unregistered';
+	};
 	/** One reviewed operation returning only approved output. It must drain its browser work. */
 	reviewedRead(signal: AbortSignal): Promise<unknown>;
 }

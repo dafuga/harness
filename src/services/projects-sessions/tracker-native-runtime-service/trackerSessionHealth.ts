@@ -10,13 +10,16 @@ import type {
 	TrackerSessionHealthSnapshot
 } from './trackerSessionHealth.types';
 
-import { handLaunchNode } from './trackerHandLaunchSelection';
-import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
-import { missingIssue } from './trackerMissingSession';
-
-export const sessionHealthInterval = recoveryGrace;
+import { handSessionNode } from './trackerHandLaunchSelection';
+import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
 import { handOwnedItems, paneItems, unownedPane } from './trackerSessionHealthPanes';
-export const recoveryPollInterval = 60_000;
+import {
+	missingIssue,
+	recoveryPollInterval,
+	sessionHealthInterval
+} from './trackerSessionHealthMissing';
+
+export { recoveryPollInterval, sessionHealthInterval };
 
 export function trackerSessionHealth(snapshot: TrackerSessionHealthSnapshot) {
 	const { host, items, panes } = snapshot;
@@ -32,8 +35,8 @@ export function trackerSessionHealth(snapshot: TrackerSessionHealthSnapshot) {
 		if (issue && !(issue.kind === 'finished' && snapshot.judgedByRun?.has(pane.key)))
 			issues.push(issue);
 	}
-	for (const item of items.filter(healthItem)) {
-		const issue = itemHealth(snapshot, item, liveItems.has(item.id));
+	for (const item of items.filter((item) => healthItem(item) && !liveItems.has(item.id))) {
+		const issue = itemHealth(snapshot, item);
 		if (issue) issues.push(issue);
 	}
 	return issues;
@@ -49,22 +52,36 @@ function healthItem(item: TrackerItem): boolean {
 
 function itemHealth(
 	snapshot: TrackerSessionHealthSnapshot,
-	item: TrackerItem,
-	live: boolean
+	item: TrackerItem
 ): TrackerSessionHealthIssue | undefined {
 	const history = snapshot.runs(item.id);
 	const pending = pendingLaunch(snapshot, item, history);
 	const target = owner(item, history, Boolean(pending));
-	if (!canInspectItem(snapshot, target, history) || live) return undefined;
+	if (!canInspectItem(snapshot, target, history)) return undefined;
+	const liveness = handLiveness(snapshot, { item, history, pending: Boolean(pending) });
+	if (liveness.state === 'live') return undefined;
 	if (pending?.run || ordinaryOpenItem(item))
 		return pending && overdueLaunch(snapshot, item, pending);
 	if (pending && waitingForPriorRequest(item, snapshot.now - pending.at)) return undefined;
-	const issue = missingIssue(snapshot, item, history);
+	const issue = missingIssue(snapshot, item, { history, liveness, computer: target });
 	return issue && assignTarget(issue, target, snapshot.host);
 }
 
+/** A requested or unsettled managed run is judged by the run rules, not as a hand session. */
+function handLiveness(
+	{ now }: TrackerSessionHealthSnapshot,
+	{
+		item,
+		history,
+		pending
+	}: { item: TrackerItem; history: readonly TrackerListedRun[]; pending: boolean }
+): ManualLiveness {
+	const managed = pending || history.some(({ state }) => state !== 'finished');
+	return managed ? { state: 'none' } : manualSessionLiveness(item, history, now);
+}
+
 function assignTarget(issue: TrackerSessionHealthIssue, target: string, host: string) {
-	return target === host
+	return target === host || issue.kind === 'manual-liveness-unknown'
 		? issue
 		: {
 				...issue,
@@ -132,7 +149,7 @@ function owner(item: TrackerItem, history: readonly TrackerListedRun[], pending:
 	const choices = pending
 		? [item.launch_target, item.computer, latest?.node, item.created_by]
 		: [
-				handLaunchNode(item, latest?.started_at ?? 0),
+				handSessionNode(item, latest?.started_at ?? 0),
 				latest?.node,
 				item.launch_target,
 				item.computer,

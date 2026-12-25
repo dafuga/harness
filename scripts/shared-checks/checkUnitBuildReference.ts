@@ -7,10 +7,10 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { comparePixels } from './checkUnitPixels';
 import { digest, readReference } from './checkUnitReferences';
-import { partKey, reviewBody, submitReview } from './checkUnitReview';
+import * as reviews from './checkUnitReview';
 import type { Shot } from './checkUnitProtocol.types';
 
-const directory = join(homedir(), '.local/state/harness/test-units/reviews');
+export const directory = join(homedir(), '.local/state/harness/test-units/reviews');
 
 export function approvedBuild(id: string, dir = directory) {
 	const pointer = join(dir, digest(id) + '.build');
@@ -88,19 +88,6 @@ function designIdentity(root: string, shot: Shot, reference: ReturnType<typeof r
 	);
 }
 
-function captureError(
-	designRequired: boolean,
-	designPassed: boolean,
-	needsBuild: boolean,
-	hasPrior: boolean
-) {
-	// No approved build reference: the prototype is the target; a pass proposes one for review.
-	if (!hasPrior) return designPassed ? undefined : 'Prototype target not reached';
-	if (designRequired && !designPassed) return 'Prototype target not reached';
-	if (!needsBuild) return undefined;
-	return hasPrior ? 'Build reference requires approval' : 'Missing approved build reference';
-}
-
 function submitCaptureReviews(ctx: {
 	reference: ReturnType<typeof readReference>;
 	image: Buffer;
@@ -114,22 +101,32 @@ function submitCaptureReviews(ctx: {
 }) {
 	const { reference, image, path, dir, prior, design, minimum, result, body } = ctx;
 	const toleranceApplied =
-		!!result.designDiff && submitReview(body([reference.image, image, result.designDiff]), dir);
+		!!result.designDiff &&
+		reviews.submitReview(body([reference.image, image, result.designDiff]), dir);
 	const match = toleranceApplied ? 100 : result.perceptualMatch;
 	const designPassed = match >= minimum;
 	if (result.designDiff) writeFileSync(path + '.diff.png', result.designDiff);
 	if (result.buildDiff) writeFileSync(path + '.build-diff.png', result.buildDiff);
 	const designRequired = !!prior && prior.design !== design;
 	const needsBuild = !result.buildPassed || designRequired;
+	let proposalKey: string | undefined;
 	const buildProposed = needsBuild && (prior ? !designRequired || designPassed : designPassed);
 	if (buildProposed) {
 		const baseline = prior?.image ?? reference.image;
 		const diff = result.buildDiff ?? (prior ? image : (result.designDiff ?? image));
 		const request = JSON.parse(body([baseline, image, diff]));
 		request.build = { previous: prior?.key ?? null, design, match };
-		submitReview(JSON.stringify(request), dir);
+		proposalKey = reviews.initialReference(JSON.stringify(request), dir, !prior);
 	}
-	return { toleranceApplied, match, designPassed, designRequired, needsBuild, buildProposed };
+	return {
+		proposalKey,
+		toleranceApplied,
+		match,
+		designPassed,
+		designRequired,
+		needsBuild,
+		buildProposed
+	};
 }
 
 function buildCaptureEvidence(
@@ -152,7 +149,8 @@ function buildCaptureEvidence(
 		designPassed: review.designPassed,
 		buildPassed: result.buildPassed,
 		buildProposed: review.buildProposed,
-		error: captureError(review.designRequired, review.designPassed, review.needsBuild, hasPrior)
+		proposalKey: review.proposalKey,
+		error: reviews.captureError(review, hasPrior)
 	};
 }
 
@@ -188,10 +186,10 @@ export function compareCapture(
 		shot.part === 'AppShell'
 	);
 	const body = (images: Buffer[]) =>
-		reviewBody(
+		reviews.reviewBody(
 			shot.id,
 			reference.prototype.version,
-			digest(partKey(root, shot.id) + design),
+			digest(reviews.partKey(root, shot.id) + design),
 			reference.prototype.sha256,
 			images
 		);

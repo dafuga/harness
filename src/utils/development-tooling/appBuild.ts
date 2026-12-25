@@ -1,17 +1,24 @@
 // @harness-uid u_g3e6irgwh7
 import type { Command } from 'commander';
-import { appSlots, pageJobs } from './appBuildWorker';
+import {
+	appSlots,
+	pageJobs,
+	appReview,
+	collectProposal,
+	exportProposals,
+	activeAppReview
+} from './appBuildWorker';
 import { buildTiming, phase, syncPhase, timingDirectory } from './buildTiming';
 import { approvedBuild } from '../../../scripts/shared-checks/checkUnitBuildReference';
+import { drawnJobs } from '../../../scripts/shared-checks/TestFactory/prototypeStates';
 import { readReference } from '../../../scripts/shared-checks/checkUnitReferences';
 import { runSelection } from '../../../scripts/shared-checks/checkUnitRun';
 import { checkGit } from '../../../scripts/shared-checks/checkGit';
 import { runUiCommand } from '../../commands/development-tooling/factory-command/uiCommandFactory';
 
 /**
- * Missing prototype crops block a build. A job with no approved build reference is not a blocker:
- * it builds against its prototype crop, and its first capture at or above the design target
- * proposes the build reference for the batch review in Hub Compare.
+ * A missing prototype crop blocks a build unless the approved plan names that state. A job without
+ * an approved build reference builds against its crop; its first good capture proposes one.
  */
 export function appGate(
 	root: string,
@@ -21,7 +28,8 @@ export function appGate(
 ) {
 	const blockers: string[] = [];
 	const pendingReferences: string[] = [];
-	for (const job of pageJobs(root, pages)) {
+	const { drawn, ...undrawn } = drawnJobs(root, pageJobs(root, pages));
+	for (const job of drawn) {
 		try {
 			reference(root, job.shot!);
 			if (!build(job.id)) pendingReferences.push(job.id);
@@ -29,7 +37,7 @@ export function appGate(
 			blockers.push(job.id + ' ' + String(error));
 		}
 	}
-	return { blockers, pendingReferences };
+	return { blockers, pendingReferences, ...undrawn };
 }
 
 interface Options {
@@ -42,42 +50,82 @@ interface Options {
 	out?: string;
 	publish?: boolean;
 }
-async function dispatch(name: string, options: Options) {
+type MemoryProbe = () => Promise<{
+	memoryPressure: string;
+	memoryAvailableBytes: number;
+	memoryTotalBytes: number;
+}>;
+async function availableSlots(hostMemory: MemoryProbe, count: number) {
+	const memory = await phase('memory', () => hostMemory());
+	return memory.memoryPressure === 'normal'
+		? Math.min(
+				appSlots(
+					process.platform,
+					memory.memoryAvailableBytes / 2 ** 30,
+					memory.memoryTotalBytes / 2 ** 30
+				),
+				count
+			)
+		: 0;
+}
+async function verifyPages(review: ReturnType<typeof appReview>, commit: string, options: Options) {
+	const root = review.root,
+		pages = options.pages;
+	const result = await phase('units', () =>
+		runSelection(root, {
+			commit,
+			pages,
+			share: options.share,
+			design: true,
+			dev: !!options.verifyOnly
+		})
+	);
+	for (const row of result.rows) collectProposal(review, row);
+	return {
+		status: result.passed ? 'verified' : 'blocked',
+		proposals: syncPhase('report', () => exportProposals(review)),
+		result
+	};
+}
+async function dispatch(name: string, options: Options, out: string, hostMemory: MemoryProbe) {
 	const root = process.cwd(),
 		pages = options.pages;
 	const commit = checkGit(root, ['rev-parse', 'HEAD']);
-	const slots = Math.min(appSlots(), pages.length);
-	const { blockers, pendingReferences } = syncPhase('prototype', () => appGate(root, pages));
-	const info = { commit, pages, slots, blockers, pendingReferences };
+	const slots = await availableSlots(hostMemory, pages.length);
+	const gate = syncPhase('prototype', () => appGate(root, pages));
+	const info = { commit, pages, slots, ...gate };
 	if (options.dryRun) return { ...info, status: 'preview' };
 	if (!slots) return { ...info, status: 'blocked', reason: 'Insufficient free RAM' };
-	if (options.verifyOnly) {
-		const result = await phase('capture', () =>
-			runSelection(root, { commit, pages, share: options.share, design: true, pageSlots: slots })
-		);
-		return { ...info, status: result.passed ? 'verified' : 'blocked', result };
-	}
-	if (blockers.length)
+	const review = appReview(root, pages, out);
+	if (options.verifyOnly)
+		return {
+			...info,
+			...(await activeAppReview.run(review, () => verifyPages(review, commit, options)))
+		};
+	if (gate.blockers.length)
 		return { ...info, status: 'blocked', reason: 'Missing prototype references' };
 	if (!options.item || !options.inputs) throw Error('Build requires --item and --inputs');
-	const receipt = await runUiCommand('page', name, {
-		item: options.item,
-		inputs: options.inputs,
-		parts: pages,
-		concurrency: slots,
-		model: 'muse-ember-1.1',
-		maxModel: 'muse-ember-1.1',
-		publish: options.publish,
-		out: options.out
-	});
+	const receipt = await activeAppReview.run(review, () =>
+		runUiCommand('page', name, {
+			item: options.item,
+			inputs: options.inputs,
+			parts: pages,
+			concurrency: slots,
+			model: 'muse-ember-1.1',
+			maxModel: 'muse-ember-1.1',
+			publish: options.publish,
+			out: options.out
+		})
+	);
 	return {
 		...info,
+		proposals: syncPhase('report', () => exportProposals(review)),
 		receipt,
 		status: 'landing' in receipt && receipt.landing?.status === 'landed' ? 'landed' : 'blocked'
 	};
 }
 
-export function registerAppBuild(build: Command) {
+export function registerAppBuild(build: Command, hostMemory: MemoryProbe) {
 	build
 		.command('app <name>')
 		.description('Build approved pages in dependency waves and land one batch.')
@@ -91,11 +139,8 @@ export function registerAppBuild(build: Command) {
 		.option('--json')
 		.option('--share <mode>', 'Use all to distribute verification across the configured pools')
 		.action(async (name: string, options: Options) => {
-			const result = await buildTiming(
-				name,
-				() => dispatch(name, options),
-				timingDirectory(options.out)
-			);
+			const out = timingDirectory(options.out);
+			const result = await buildTiming(name, () => dispatch(name, options, out, hostMemory), out);
 			console.log(JSON.stringify(result, null, 2));
 			if (result.status === 'blocked') process.exitCode = 1;
 		});

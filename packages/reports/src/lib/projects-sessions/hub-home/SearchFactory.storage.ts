@@ -1,3 +1,4 @@
+import { rememberOnDevice } from '@dafuga01/factory-runtime/modules/rememberOnDevice';
 import type { SearchOpenedItem, SearchResultItem, SearchStorage } from './SearchFactory.types';
 import { isSearchKind, openedLastStorageKey } from './SearchFactory';
 
@@ -27,22 +28,20 @@ function normalizeOpenedItem(raw: unknown): SearchOpenedItem | null {
 	return { id, kind: v.kind, title, openedAt: optString(v.openedAt) ?? '', ...optMeta(v) };
 }
 
+const device = rememberOnDevice({ format: 'json' });
+
 export function loadOpenedLast(
 	storage?: SearchStorage | null,
 	accountId?: string | null
 ): SearchOpenedItem[] {
 	const key = openedLastStorageKey(accountId);
 	if (!key) return [];
-	try {
-		const raw = JSON.parse(storage?.getItem(key) ?? 'null');
-		if (!Array.isArray(raw)) return [];
-		return raw
-			.map(normalizeOpenedItem)
-			.filter((e): e is SearchOpenedItem => e !== null)
-			.slice(0, 5);
-	} catch {
-		return [];
-	}
+	const raw = device.read(() => storage, key);
+	if (!Array.isArray(raw)) return [];
+	return raw
+		.map(normalizeOpenedItem)
+		.filter((e): e is SearchOpenedItem => e !== null)
+		.slice(0, 5);
 }
 
 export function recordOpenedItem(
@@ -58,10 +57,6 @@ export function recordOpenedItem(
 		...current.filter((e) => `${e.kind}:${e.id}` !== `${safe.kind}:${safe.id}`)
 	].slice(0, 5);
 	const key = openedLastStorageKey(opts.accountId);
-	try {
-		if (key) storage?.setItem(key, JSON.stringify(next));
-	} catch {
-		/* ignore */
-	}
+	device.write(() => storage, key, next);
 	return next;
 }

@@ -23,7 +23,8 @@
 		onRetry,
 		onRunTests,
 		onOpenRuns,
-		onSeeChanges
+		onSeeChanges,
+		onOpenBreakdown
 	}: TestStatusBadgeProps = $props();
 
 	const statusInfo = $derived(data ? formatTestStatus(data.status) : null);
@@ -49,7 +50,16 @@
 </script>
 
 {#if variant === 'card'}
-	<TestStatusCard {data} {loading} {error} {onRetry} {onRunTests} {onOpenRuns} {onSeeChanges} />
+	<TestStatusCard
+		{data}
+		{loading}
+		{error}
+		{onRetry}
+		{onRunTests}
+		{onOpenRuns}
+		{onSeeChanges}
+		{onOpenBreakdown}
+	/>
 {:else if variant === 'pill'}
 	{#if data && statusInfo}
 		<hx-span

@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../../../test/support/browserTest';
+import { pinnedDeps } from './support/pinnedDeps';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { createServer, type Plugin, type ViteDevServer } from 'vite';
 import { atomicComponents } from '../../../../src/templates/development-tooling/atomicPreprocess.js';
@@ -75,7 +77,11 @@ test.beforeAll(async () => {
 				'$app/environment': resolve('tests/e2e/support/shell/hubEnvironment.ts')
 			}
 		},
-		plugins: [previewPlugin(), svelte({ preprocess: [atomicComponents(), vitePreprocess()] })],
+		plugins: [
+			pinnedDeps(),
+			previewPlugin(),
+			svelte({ preprocess: [atomicComponents(), vitePreprocess()] })
+		],
 		server: { host: '127.0.0.1', port: 0, strictPort: false },
 		appType: 'custom'
 	});
@@ -125,17 +131,24 @@ for (const viewport of VIEWPORTS) {
 		await expect(page.locator('[data-part="PlanCard"]').first()).toContainText('4 of 9 tickets');
 		const ov = await overflow(page);
 		expect(ov.diff, `overflow at ${viewport.id}`).toBeLessThanOrEqual(1);
-		const pageShot = await page.screenshot({ path: join(ARTIFACT_DIR, `PlansPage-${viewport.id}.png`) });
-		compareCrop(`page-PlansPage-default-${viewport.id}`, pageShot);
-		const cardShot = await page.locator('[data-part="PlanCard"]').first().screenshot({
-			path: join(ARTIFACT_DIR, `PlanCard-${viewport.id}.png`)
+		const pageShot = await page.screenshot({
+			path: join(ARTIFACT_DIR, `PlansPage-${viewport.id}.png`)
 		});
+		compareCrop(`page-PlansPage-default-${viewport.id}`, pageShot);
+		const cardShot = await page
+			.locator('[data-part="PlanCard"]')
+			.first()
+			.screenshot({
+				path: join(ARTIFACT_DIR, `PlanCard-${viewport.id}.png`)
+			});
 		compareCrop(`component-PlanCard-default-${viewport.id}`, cardShot);
 		expect(errors).toEqual([]);
 	});
 }
 
-test('plans empty, loading and error states render distinctly and compare to crops', async ({ page }) => {
+test('plans empty, loading and error states render distinctly and compare to crops', async ({
+	page
+}) => {
 	await stubRoutes(page);
 	for (const viewport of VIEWPORTS) {
 		await page.setViewportSize({ width: viewport.width, height: viewport.height });

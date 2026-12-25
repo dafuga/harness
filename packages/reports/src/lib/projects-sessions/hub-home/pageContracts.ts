@@ -10,7 +10,7 @@ const kinds = [
 const sections = [
 	{ id: 'own', title: '' },
 	{ id: 'all', title: 'On every page' },
-	{ id: 'via', title: 'Opened from chat or notifications' }
+	{ id: 'via', title: 'Through shared views' }
 ] as const;
 
 export type PagePart = (typeof design.contracts)[keyof typeof design.contracts];

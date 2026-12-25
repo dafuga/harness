@@ -1,6 +1,9 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
+	import { page } from '$app/state';
+	import HubGeneratedView from './HubGeneratedView.svelte';
+	import { views } from './HubRootPage.views';
 	import AppShell from '$reports/components/projects-sessions/hub-home/AppShell.svelte';
 	import LoginPanel from '../accounts-access/login-panel/LoginPanel.svelte';
 	import SignInPage from '../accounts-access/SignInPage.svelte';
@@ -19,14 +22,19 @@
 	import * as computers from '../../lib/factories/ComputersFactory';
 	import * as settings from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import { explorerParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import { readProjectParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.read';
 	import type { HubHomeServices } from './hubHomeSource.types';
 	import HubHome from './HubHome.svelte';
 
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { api, session } = browserContext();
+	const key = $derived(page.url.searchParams.get('page') ?? '');
 	const services: HubHomeServices = {
 		computers,
-		readExplorer: async () => explorerParts(await api.get('/api/explore')),
+		readExplorer: async (send) =>
+			api.transport
+				? readProjectParts(send ?? api.transport)
+				: explorerParts(await api.get('/api/explore')),
 		settingsStorage: settings,
 		taskPreferences: { read: settings.readTaskPreferences, save: settings.saveTaskPreferences },
 		openPersonalTasks: personalTaskSession
@@ -57,7 +65,11 @@
 
 <svelte:head><title>{session.actor ? 'Harness · Home' : 'Harness · Sign in'}</title></svelte:head>
 {#if session.actor}
-	{#key session.actor.id}<HubHome {defaultPage} {...services} />{/key}
+	{#if Object.hasOwn(views.pages, key) && !views.pages[key]?.shell}
+		{#key [key, session.actor.id].join(':')}<HubGeneratedView id={key} />{/key}
+	{:else}
+		{#key session.actor.id}<HubHome {defaultPage} {...services} />{/key}
+	{/if}
 {:else if session.status || session.error}
 	<AppShell
 		publicOnly

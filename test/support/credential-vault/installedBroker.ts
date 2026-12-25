@@ -15,7 +15,8 @@ export function installedBroker(directory: string, deviceId: string) {
 	const journal = join(root, 'journal');
 	mkdirSync(agentDir, { mode: 0o700 });
 	execFileSync('bash', ['deploy/vault/build-peer.sh', peerBinary]);
-	execFileSync('bun', ['build', 'src/cli/index.ts', '--target=node', `--outfile=${cli}`]);
+	const options = ['--target=node', '--external=playwright-core', `--outfile=${cli}`];
+	execFileSync('bun', ['build', 'src/cli/index.ts', ...options]);
 	writeFileSync(
 		driver,
 		`

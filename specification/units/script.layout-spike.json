@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "script.layout-spike",
+	"uid": "u_rcowxaxlbc",
+	"kind": "script",
+	"title": "layoutSpike",
+	"responsibility": "Resolves the output workspace and chooses or prepares a layout from existing page references.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/DesignFactory.layout.ts", "scripts/DesignFactory.layout.types.ts"],
+		"symbols": ["outputFor", "prepareLayout", "layoutEntry", "DesignOptions"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "outputFor.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "prepareLayout.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "prepareLayout.options",
+				"type": "DesignOptions",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "outputFor",
+				"type": "unknown"
+			},
+			{
+				"name": "prepareLayout",
+				"type": "unknown"
+			},
+			{
+				"name": "layoutEntry",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "outputFor",
+				"inputs": [
+					{
+						"name": "outputFor.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "outputFor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "prepareLayout",
+				"inputs": [
+					{
+						"name": "prepareLayout.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "prepareLayout.options",
+						"type": "DesignOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "prepareLayout",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/DesignFactory.layout.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/DesignFactory.layout.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

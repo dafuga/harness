@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { replayJudgeBuiltFactory } from './factoryBuildReplayJudge';
+import { printReplay } from './FactoryBuildFactory.print';
 import { factoryCommandModel } from './registerFactoryRun';
 import { registerFactoryReferenceCheck } from './factoryReferenceCli';
 import type { Command } from 'commander';
@@ -82,9 +83,7 @@ function registerReplay(build: Command) {
 				});
 				if (!result.passed) process.exitCode = 1;
 				if (options.json) console.log(JSON.stringify(result, null, 2));
-				else
-					for (const step of result.parts)
-						console.log(step.stepId + ' ' + (step.passed ? 'passed' : 'failed'));
+				else printReplay(result);
 			}
 		);
 }

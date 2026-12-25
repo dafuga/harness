@@ -135,7 +135,7 @@ function registerReferenceCropsCommand(plan: Command) {
 	plan
 		.command('reference-crops <source>')
 		.description(
-			'Render an approved prototype headless (phone + desktop) and crop every page and component into the plan.'
+			'Render an approved prototype headless (phone, tablet, desktop) and crop every page and component into the plan.'
 		)
 		.requiredOption('--out <dir>', 'Plan output directory for plan.json and reference-crops/.')
 		.option(

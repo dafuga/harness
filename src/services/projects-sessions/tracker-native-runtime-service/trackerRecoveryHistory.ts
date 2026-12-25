@@ -9,6 +9,7 @@ import { handLaunchNode, handLaunchSelection } from './trackerHandLaunchSelectio
 import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
 import {
 	finalReportHold,
+	trackerEligibilityAt,
 	trackerFlagBlocksRecovery
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
@@ -35,13 +36,61 @@ export function recoveryBudget(
 		return emptyRecoveryState;
 	return {
 		...stored,
-		failures: stored.failures.filter((reason) => !hostWait(reason))
+		failures: stored.failures.filter((reason) => !hostWait(reason) && !dueWait(reason))
 	};
 }
 
 /** A busy or short computer delays recovery without spending a relaunch attempt. */
 export function hostWait(reason: string) {
 	return reason === trackerHostCapacityHold || reason.startsWith(trackerResourceHoldPrefix);
+}
+
+/** Dispatcher rejections that only mean the item's eligibility time has not arrived yet. */
+export function dueWait(reason: string) {
+	return (
+		reason === 'item is not due' ||
+		reason === 'item start date is in the future' ||
+		reason === 'item is parked'
+	);
+}
+
+/** Next instant automatic recovery may submit, or null when the item is already eligible. */
+export function recoveryEligibleAt(
+	item: TrackerItem,
+	now: number,
+	continuing = false
+): number | null {
+	return trackerEligibilityAt(
+		{
+			due: continuing ? null : item.due,
+			start: item.start,
+			parkedUntil: Date.parse(item.parked_until ?? '') || null
+		},
+		now
+	);
+}
+
+/** A started run on this computer may continue before its due time, as the dispatcher allows. */
+export function continuesStartedWork(history: readonly TrackerListedRun[], node: string) {
+	return history.some((run) => run.node === node && run.started_at != null);
+}
+
+/** A stored date the dispatcher can never reach, so waiting for it would never end. */
+export function unreadableDate(item: TrackerItem, continuing: boolean): string | null {
+	const dates = [
+		['start', item.start],
+		['parked until', item.parked_until],
+		['due', continuing ? null : item.due]
+	] as const;
+	const bad = dates.find(([, value]) => value && !readableDate(value));
+	return bad ? `The ${bad[0]} date "${bad[1]}" cannot be read. Set a valid date.` : null;
+}
+
+/** Date.parse rolls a day such as 30 February into the next month, so compare the day back. */
+function readableDate(value: string): boolean {
+	if (!Number.isFinite(Date.parse(value))) return false;
+	const day = /^\s*(\d{4}-\d{2}-\d{2})/.exec(value)?.[1];
+	return !day || new Date(Date.parse(day) || 0).toISOString().startsWith(day);
 }
 
 function resetBudget(

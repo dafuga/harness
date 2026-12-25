@@ -1,15 +1,22 @@
 import type { UnitJob, Receipt } from './checkUnitProtocol.types';
 import { freemem, totalmem, availableParallelism } from 'node:os';
 const MiB = 1024 * 1024;
-export function contextLimit(free = freemem(), total = totalmem(), cpu = availableParallelism()) {
+export function contextLimit(
+	free = freemem(),
+	total = totalmem(),
+	cpu = availableParallelism(),
+	dedicated = false
+) {
 	if (![free, total, cpu].every((n) => Number.isFinite(n) && n > 0) || free > total) return 1;
-	// Keep the same 8 GiB floor as the host's unit workers, even on smaller laptops.
-	const reserve = Math.max(8192 * MiB, total * 0.15);
+	// Keep the 8 GiB desktop floor on interactive hosts; dedicated CI runners only need OS headroom.
+	const reserve = dedicated
+		? Math.max(1024 * MiB, total * 0.1)
+		: Math.max(8192 * MiB, total * 0.15);
 	return Math.max(1, Math.min(cpu, Math.floor((free - reserve) / (320 * MiB))));
 }
 
 export function poolSlots(
-	request?: string,
+	request = process.env.HARNESS_UNIT_POOL_CONTEXTS,
 	platform = process.platform,
 	cores = availableParallelism()
 ) {

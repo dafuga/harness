@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import {
 	comparisonCss,
 	pageFrames,
@@ -8,6 +9,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, type Browser } from '../../../../test/support/browserTest';
 import { hubUnits } from '../../../../scripts/shared-checks/checkHubUnits';
+import { screenSizes, withTablet } from '../../../../scripts/shared-checks/TestFactory/pictureSets';
 import { screenshots } from '../../../../scripts/shared-checks/checkUnitJobs';
 import type { Shot, Receipt } from '../../../../scripts/shared-checks/checkUnitProtocol.types';
 import type {
@@ -17,8 +19,7 @@ import type {
 import { renderCandidateOnBrowser } from './renderCandidate';
 import { showState, isolated } from './render';
 const root = resolve(import.meta.dirname, '../../../..');
-const shots = hubUnits(root, []).flatMap(screenshots);
-const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
+const shots = withTablet(root, hubUnits(root, []).flatMap(screenshots));
 const broker = process.env.HUB_UNIT_BROKER;
 const candidates = resolve(import.meta.dirname, '../../.cache/unit-candidates');
 
@@ -28,7 +29,7 @@ const frameFor = pageFrames();
 async function capture(browser: Browser, baseURL: string, shot: Shot) {
 	const page = await browser.newPage({
 		baseURL,
-		viewport: sizes[shot.viewport],
+		viewport: screenSizes[shot.viewport],
 		timezoneId: 'UTC',
 		locale: 'en-US',
 		deviceScaleFactor: 1,
@@ -76,6 +77,10 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 				: await page.screenshot(options);
 		if (errors.length) throw Error('Browser error: ' + errors[0]?.slice(0, 120));
 		return { image, frame: layout?.frame };
+	} catch (e) {
+		// A page that broke usually explains why the wait after it timed out, so it goes first.
+		if (!errors.length || String(e).includes('Browser error: ')) throw e;
+		throw Error('Browser error: ' + errors[0]?.slice(0, 120) + '\n' + String(e));
 	} finally {
 		await page.close();
 	}
@@ -91,6 +96,12 @@ function compare(shot: Shot, image: Buffer) {
 	rmSync(path + '.build-diff.png', { force: true });
 	return compareCapture(root, shot, image, path);
 }
+/** The first lines of a failure, which name the locator and what was received, without colours. */
+function failureReason(error: unknown): string {
+	const plain = stripVTControlCharacters(String(error));
+	const lines = plain.split('\n').map((line) => line.trim());
+	return lines.filter(Boolean).slice(0, 6).join(' | ').slice(0, 400) || 'Failed';
+}
 async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Receipt> {
 	const start = performance.now();
 	const elapsed = () => Math.round(performance.now() - start);
@@ -102,8 +113,43 @@ async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Re
 		return {
 			id: shot.id,
 			elapsedMs: elapsed(),
-			error: String(e).split('\n')[0]?.slice(0, 180) || 'Failed'
+			error: failureReason(e)
 		};
+	}
+}
+
+const poolRounds = 5000;
+const capturesPerRound = 64;
+type LaneResult = { receipt?: Receipt; candidateResult?: CandidateRenderResult };
+
+async function captureWork(browser: Browser, baseURL: string, work: string): Promise<LaneResult> {
+	if (work.startsWith('{')) {
+		const job = JSON.parse(work) as CandidateRenderJob;
+		return { candidateResult: await renderCandidateOnBrowser(browser, job) };
+	}
+	const shot = shots.find((s) => s.id === work);
+	if (!shot) throw Error('Unknown screenshot ' + work);
+	return { receipt: await verify(browser, baseURL, shot) };
+}
+
+async function poolLane(
+	browser: Browser,
+	baseURL: string,
+	index: number,
+	progress: { captures: number }
+) {
+	let result: LaneResult = {};
+	while (true) {
+		const last = progress.captures >= capturesPerRound;
+		const body = JSON.stringify({ index, last, ...result });
+		const response = await fetch(broker!, { method: 'POST', body });
+		if (!response.ok) throw Error('Queue unavailable');
+		if (last) return;
+		result = {};
+		const work = await response.text();
+		if (!work) continue;
+		result = await captureWork(browser, baseURL, work);
+		progress.captures++;
 	}
 }
 
@@ -114,35 +160,16 @@ if (!broker) {
 			expect((await verify(browser, baseURL!, shot)).error).toBeUndefined();
 		});
 } else {
-	test('shared screenshot pool', async ({ browser, baseURL }) => {
-		test.setTimeout(0);
-		await Promise.all(
-			Array.from({ length: Number(process.env.HUB_SLOTS) }, async (_, index) => {
-				let receipt: Receipt | undefined;
-				let candidateResult: CandidateRenderResult | undefined;
-				while (true) {
-					const response = await fetch(broker, {
-						method: 'POST',
-						body: JSON.stringify({ index, receipt, candidateResult })
-					});
-					receipt = undefined;
-					candidateResult = undefined;
-					if (!response.ok) throw Error('Queue unavailable');
-					const payload = await response.text();
-					if (payload === 'stop') return;
-					if (!payload) continue;
-					if (payload.startsWith('{')) {
-						candidateResult = await renderCandidateOnBrowser(
-							browser,
-							JSON.parse(payload) as CandidateRenderJob
-						);
-						continue;
-					}
-					const shot = shots.find((s) => s.id === payload);
-					if (!shot) throw Error('Unknown screenshot ' + payload);
-					receipt = await verify(browser, baseURL!, shot);
-				}
-			})
-		);
-	});
+	// Playwright keeps every browser call of a test and rescans the list on each new one.
+	// End the test after a bounded number of captures so a warm pool never slows down.
+	for (let round = 0; round < poolRounds; round++)
+		test('shared screenshot pool ' + round, async ({ browser, baseURL }) => {
+			test.setTimeout(0);
+			const progress = { captures: 0 };
+			await Promise.all(
+				Array.from({ length: Number(process.env.HUB_SLOTS) }, (_, index) =>
+					poolLane(browser, baseURL!, index, progress)
+				)
+			);
+		});
 }

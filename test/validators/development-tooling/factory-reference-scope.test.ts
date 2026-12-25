@@ -1,3 +1,7 @@
+import {
+	refCheckFailure,
+	uiPageCheckErrors
+} from '../../../src/commands/development-tooling/factory-command/factoryReferencePages';
 import { expect, test } from 'vitest';
 import type {
 	FactoryRefFinding,
@@ -57,4 +61,52 @@ test('findings about this factory still stop the run', () => {
 	expect(scoped.errors.map((f) => f.code)).toEqual(['wrong-side-placement']);
 	expect(scoped.summary).toContain('NewFactory wrong-side-placement');
 	expect(scoped.summary).not.toContain('TasksFactory');
+});
+
+test('a UI page build is gated only by findings on the pages it builds', () => {
+	const finding = (code: string, page?: string) => ({
+		code,
+		severity: 'error' as const,
+		page,
+		message: `${code} on ${page ?? 'repo'}`
+	});
+	const errors = [
+		finding('design-lists-unused-factory', 'home'),
+		finding('page-uses-unlisted-factory', 'signin'),
+		finding('design-lists-unused-factory', 'plans'),
+		finding('missing-built-factory')
+	];
+	const pages = ['HomePage', 'SignInPage'];
+	expect(uiPageCheckErrors(errors, pages, 'build-start').map((f) => f.message)).toEqual([
+		'page-uses-unlisted-factory on signin'
+	]);
+	expect(uiPageCheckErrors(errors, pages, 'build-end').map((f) => f.message)).toEqual([
+		'design-lists-unused-factory on home',
+		'page-uses-unlisted-factory on signin'
+	]);
+});
+
+test('only UI page builds narrow a failed reference check', () => {
+	const bag = {
+		valid: false,
+		summary: 'repo-wide',
+		errors: [
+			{ code: 'design-lists-unused-factory', severity: 'error', page: 'plans', message: 'x' }
+		]
+	};
+	const parts = ['HomePage'];
+	expect(refCheckFailure(bag, { name: 'UIBuildFactory', bag: { parts } })).toBeUndefined();
+	expect(refCheckFailure(bag, { name: 'FactoryBuildFactory', bag: { parts } })).toBe('repo-wide');
+	expect(
+		refCheckFailure({ valid: true }, { name: 'FactoryBuildFactory', bag: {} })
+	).toBeUndefined();
+});
+
+test('only an explicit valid verdict passes', () => {
+	const parts = ['HomePage'];
+	for (const bag of [{}, { valid: 'true' }, { errors: [] }])
+		for (const name of ['UIBuildFactory', 'FactoryBuildFactory'])
+			expect(refCheckFailure(bag, { name, bag: { parts } })).toBe(
+				'Factory reference check failed.'
+			);
 });

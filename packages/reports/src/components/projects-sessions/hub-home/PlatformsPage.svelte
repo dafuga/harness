@@ -13,7 +13,7 @@
 		readProjectAppComments
 	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
 	import {
-		usePreview,
+		usePreview, pageFetch,
 		previewFetcher
 	} from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import type { ProjectCommitBuildContext } from './partCommitBuild.types';
@@ -43,11 +43,12 @@
 		onOpen: (part: ProjectPart, origin: HTMLElement, comment?: boolean) => void;
 	} = $props();
 	const native = usePreview();
+ const browserRead=pageFetch('platforms');
 	let loaded = $state.raw<ReadonlyMap<string, number>>();
 	$effect(() => {
 		loaded = undefined;
 		if (!projectId || selected || counts) return;
-		const req = { projectId, allowedHosts, fetcher: previewFetcher(native(), projectId) };
+		const req = { projectId, allowedHosts, fetcher: previewFetcher(native(), projectId) ?? browserRead };
 		let active = true;
 		readProjectApps(req)
 			.then(async (apps) => {

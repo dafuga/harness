@@ -17,7 +17,8 @@
 		onRetry,
 		onRunTests,
 		onOpenRuns,
-		onSeeChanges
+		onSeeChanges,
+		onOpenBreakdown
 	}: TestStatusBadgeProps = $props();
 
 	const statusInfo = $derived(data ? formatTestStatus(data.status) : null);
@@ -39,6 +40,7 @@
 			if (data.designMatchLabel) rows.push({ key: 'designmatch', label: 'Design match' });
 		}
 		rows.push({ key: 'tests', label: data?.visual ? 'Other tests' : 'Unit tests' });
+		if (onOpenBreakdown) rows.unshift({ key: 'every', label: 'Every test' });
 		return rows;
 	});
 </script>
@@ -72,7 +74,15 @@
 		<DetailList rows={detailRows} rowKey={(row) => row.key} className="tst-details">
 			{#snippet label(row)}<hx-span class="tst-dt">{row.label}</hx-span>{/snippet}
 			{#snippet children(row)}
-				{#if row.key === 'version'}
+				{#if row.key === 'every'}
+					<hx-span class="tst-dd"
+						><hx-button type="button" class="tst-link-btn" onclick={() => onOpenBreakdown?.()}
+							>{data.visual
+								? 'Screenshot cases and checks'
+								: 'Each unit test, with what it checks'}</hx-button
+						></hx-span
+					>
+				{:else if row.key === 'version'}
 					<hx-span class="tst-dd"
 						><hx-code class="tst-sha">{shortSha(data.currentSha)}</hx-code
 						>{#if data.currentMessage}{' '}<hx-span class="tst-muted"

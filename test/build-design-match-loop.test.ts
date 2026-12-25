@@ -144,7 +144,7 @@ test('iterates with the same model until target % is reached and records tracker
 	});
 });
 
-test('stops at maxRounds (default 5) and honors configurable per-part targets', async () => {
+test('stops at maxRounds (default 5) when rounds keep improving and honors per-part targets', async () => {
 	await withTempRepo(async (repo) => {
 		const fx = loadPlansDefaultCrops();
 		const bag = plansBag([fx.phone], { designMatchTargets: { PlansPage: 99 } });
@@ -155,7 +155,7 @@ test('stops at maxRounds (default 5) and honors configurable per-part targets', 
 			bag,
 			initialReceipt: fakeReceipt('claude-opus-5-5', 'medium'),
 			defaultModel: 'claude-opus-5-5',
-			renderer: makeRenderer(fx, [0.2]),
+			renderer: makeRenderer(fx, [0.5, 0.4, 0.3, 0.2, 0.15]),
 			rerunCodePart: async (rung) => ({
 				receipt: fakeReceipt(rung?.model ?? '', rung?.effort ?? ''),
 				outputs: { 'ui-part-code': bag['ui-part-code'] }

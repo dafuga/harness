@@ -5,14 +5,16 @@ import type { FactoryStepImplementation } from '../../../../packages/factory-run
 import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryBuildOptions, FactoryBuildReceipt } from './factoryBuild.types';
-import { computeDependencyWaves, computeJudgeHash } from './factoryBuildJudge';
+import { computeJudgeHash } from './factoryBuildJudge';
+import { buildWaves } from './FactoryBuildFactory.values';
 import {
 	readBuiltFactoriesCount,
 	recordBuiltFactory,
 	summarizeBuildRun,
 	writeBuildReceipt
 } from './factoryBuildStatus';
-import { limitWaves, runWaves, openBuildPr } from './factoryBuildWaves';
+import { buildStepWaves } from './FactoryBuildFactory.waves';
+import { limitWaves, openBuildPr } from './factoryBuildWaves';
 import { runCommandLine } from './commandFactoryLine';
 import type { Design, FactoryPlanReceipt } from './factoryPlan.types';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
@@ -32,7 +34,6 @@ export const FACTORY_BUILD_MODEL = factoryAiModelLadder[0].model;
 export const FACTORY_BUILD_EFFORT = factoryAiModelLadder[0].effort;
 
 export { createBuildLiveCaller };
-
 export { compileStepCode, createMockBuildCaller, mockStepCode } from './factoryBuildCode';
 export { createFakeIssueOpener } from './factoryBuildIssue';
 export { buildFactoryTaskPrompt, judgeAiStepReplay } from './factoryBuildJudge';
@@ -62,8 +63,7 @@ export async function runFactoryBuild(
 				}
 			}),
 			'prepare-waves': ({ inputs }) => {
-				const plan = inputs.plan as FactoryPlanReceipt;
-				const design = inputs.design as Design;
+				const { plan, design } = inputs as { plan: FactoryPlanReceipt; design: Design };
 				const gap = findMissingAdapters(
 					design.context.app,
 					new Map(design.steps.map((s) => [s.id, s.outsideActions]))
@@ -72,7 +72,8 @@ export async function runFactoryBuild(
 					throw new ExpectedCliError(
 						'missing adapter ' + gap.missing.join(', ') + ' on step "' + gap.stepId + '"'
 					);
-				return { output: { waves: computeDependencyWaves(plan.parts) } };
+				const live = !config.mock && !options.modelCaller;
+				return { output: { waves: buildWaves(plan.parts, outDir, live) } };
 			},
 			'build-and-judge': buildStep(name, outDir, config, options),
 			'check-factory-references-before-land': async () => {
@@ -101,7 +102,7 @@ function buildStep(
 	return async ({ inputs }) => {
 		const plan = inputs.plan as FactoryPlanReceipt;
 		const design = inputs.design as Design;
-		const waves = inputs.waves as ReturnType<typeof computeDependencyWaves>;
+		const waves = inputs.waves as ReturnType<typeof buildWaves>;
 		mkdirSync(outDir, { recursive: true });
 		const base = {
 			root,
@@ -113,7 +114,7 @@ function buildStep(
 			modelLadder,
 			...buildDeps(plan, { root, mock }, options)
 		};
-		const built = await runWaves(
+		const built = await buildStepWaves(
 			limitWaves(waves, parts),
 			base,
 			new Map(design.steps.map((s) => [s.id, s.outsideActions]))
@@ -135,7 +136,7 @@ function reviewStep(
 	return async ({ inputs }) => {
 		const plan = inputs.plan as FactoryPlanReceipt;
 		const spec = inputs.design as Design;
-		const { steps, modelCalls } = inputs.built as Awaited<ReturnType<typeof runWaves>>;
+		const { steps, modelCalls } = inputs.built as Awaited<ReturnType<typeof buildStepWaves>>;
 		const status = buildStatus(steps, plan.parts.length, parts);
 		const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
 		const pr =
@@ -153,7 +154,6 @@ function reviewStep(
 		});
 		const factoriesBuilt =
 			status === 'complete' ? recordBuiltFactory(root, name) : readBuiltFactoriesCount(root);
-		const waves = inputs.waves as ReturnType<typeof computeDependencyWaves>;
 		const receipt = writeBuildReceipt(outDir, {
 			...sheetRun,
 			factory: 'FactoryBuildFactory',
@@ -162,7 +162,7 @@ function reviewStep(
 			effort: modelLadder[0].effort,
 			modelCalls,
 			judgeHash: computeJudgeHash(plan.parts),
-			waves: waves.map((w) => w.map((p) => p.stepId)),
+			waves: (inputs.waves as ReturnType<typeof buildWaves>).map((w) => w.map((p) => p.stepId)),
 			sheet,
 			factoriesBuilt,
 			run,

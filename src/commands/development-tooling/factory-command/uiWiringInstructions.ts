@@ -42,19 +42,30 @@ export function feedbackDiffImages(facts: Record<string, unknown>): string[] | u
 	return imgs.length ? imgs : undefined;
 }
 
-export function designMatchFeedbackPrompt(feedback: unknown): string {
-	if (!feedback || typeof feedback !== 'object') return '';
-	const fb = feedback as Partial<DesignMatchFeedback>;
-	if (typeof fb.part !== 'string' || typeof fb.nextRound !== 'number') return '';
+function formatPartFeedback(fb: Partial<DesignMatchFeedback>): string[] {
 	const cropLines = (fb.crops ?? []).map((c) => {
 		const diffRef = c.diffPngPath ? ` [diff: ${c.diffPngPath}]` : '';
 		return `- ${c.cropId} (${c.state}/${c.viewport}): ${c.matchPercent.toFixed(1)}% vs target ${c.targetPercent}%${diffRef} — ${c.summary}`;
 	});
 	return [
-		`Design-match iteration round ${fb.nextRound} of ${fb.maxRounds ?? 5} for ${fb.part}:`,
-		`Previous round matched ${Number(fb.currentMatchPercent ?? 0).toFixed(1)}% (target ${fb.targetPercent ?? 90}%).`,
-		'Fix the biggest visual differences listed below (sizes, spacing, missing/extra elements, text) so the rendered part matches its approved prototype crop (do not add design-only banners like "How this page is made" or prototype toolbars):',
-		...cropLines,
+		`Part ${fb.part}: matched ${Number(fb.currentMatchPercent ?? 0).toFixed(1)}% (target ${fb.targetPercent ?? 90}%).`,
+		...cropLines
+	];
+}
+
+export function designMatchFeedbackPrompt(feedback: unknown): string {
+	if (!feedback || typeof feedback !== 'object') return '';
+	const fb = feedback as Partial<DesignMatchFeedback>;
+	if (typeof fb.part !== 'string' || typeof fb.nextRound !== 'number') return '';
+	const parts = Array.isArray(fb.parts) && fb.parts.length > 1 ? fb.parts : [fb];
+	const header =
+		parts.length > 1
+			? `Design-match iteration round ${fb.nextRound} of ${fb.maxRounds ?? 5} for ${parts.map((p) => p.part).join(', ')}:`
+			: `Design-match iteration round ${fb.nextRound} of ${fb.maxRounds ?? 5} for ${fb.part}:`;
+	return [
+		header,
+		'Fix the biggest visual differences listed below (sizes, spacing, missing/extra elements, text) so every listed part matches its approved prototype crop (do not add design-only banners like "How this page is made" or prototype toolbars):',
+		...parts.flatMap(formatPartFeedback),
 		'Refine the previous Svelte code in facts.designMatchFeedback.previousCode rather than discarding working structure.'
 	].join('\n');
 }

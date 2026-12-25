@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import { guardTrackerStartAction, handStartFields } from './trackerItemStart';
 import { cancelQueuedDispatchRuns } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
@@ -14,11 +15,7 @@ import {
 	recordTrackerSessionItem,
 	trackerMutationBody
 } from './trackerLocalItemMutation';
-import {
-	guardTrackerStartAction,
-	itemWriteResponse,
-	recordBlockFollowUp
-} from './trackerItemWriteHelpers';
+import { itemWriteResponse, recordBlockFollowUp } from './trackerItemWriteHelpers';
 import { trackerResponse } from './trackerLocalResponse';
 import {
 	actionableSchedule,
@@ -82,7 +79,7 @@ function applyItemWrite(
 	const plan = action
 		? planTrackerItemMutation(itemMutation(action, id, body, items), context)
 		: manualPlan(ports, route, body, context);
-	guardTrackerStartAction(ports, action, plan.itemId, body);
+	guardTrackerStartAction(ports, action, { itemId: plan.itemId, body });
 	const persist = () => {
 		if (action === 'start') recordTrackerSessionItem(store.database, plan.itemId, body.session_run);
 		if (route.manual && isTrackerLaunchCancellation(verb))
@@ -95,7 +92,17 @@ function applyItemWrite(
 		typeof body.question === 'string' &&
 		!plan.fields?.needs_daniel;
 	if (!cosOnly && plan.fields)
-		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
+		store.appendLocal(
+			{
+				itemId: plan.itemId,
+				fields: {
+					...plan.fields,
+					...handStartFields(store, action, { itemId: plan.itemId, body })
+				},
+				actor
+			},
+			persist
+		);
 	const dependencyWarning = recordBlockFollowUp(store, { action, plan, body, actor });
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
 	if (action === 'done') {

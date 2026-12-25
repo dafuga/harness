@@ -51,6 +51,13 @@ function readFileAt(root: string, commit: string, path: string) {
 	return git(root, ['cat-file', 'blob', blob]);
 }
 
+/** @pure A build may cover some of the approved parts (e.g. `build app --pages`), in plan order. */
+function inPlanOrder(approved: unknown, parts: unknown[]) {
+	if (!Array.isArray(approved)) return false;
+	const at = parts.map((p) => approved.indexOf(p));
+	return at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1]));
+}
+
 // The command supplies this context after release. A plan by itself grants no approval.
 function pinnedPlan(root: string, request: Row, receipt: Row) {
 	const { planCommit, planPath, planSha256, approvedPlan, buildName } = request;
@@ -79,8 +86,7 @@ function pinnedPlan(root: string, request: Row, receipt: Row) {
 			receipt.parts.length &&
 			receipt.parts.every((p) => typeof p === 'string' && p.trim())
 	);
-	requireMatch(equal(approvedPlan.parts, receipt.parts));
-	requireMatch(new Set(receipt.parts).size === receipt.parts.length);
+	requireMatch(inPlanOrder(approvedPlan.parts, receipt.parts));
 	return { planPath, planCommit, planSha256 };
 }
 
@@ -203,7 +209,7 @@ export async function writeBuildReceipt(root: string, request: Row) {
 	const receipt: Row = { ...input, ...pin };
 	const parent = parentOf(root, request, receipt, pin.planCommit);
 	const ref = 'refs/heads/' + branch;
-	const checkedOut = git(root, ['worktree', 'list', '--porcelain', '-z']).toString().split('\0');
+	const checkedOut = git(root, ['worktree', 'list', '--porcelain']).toString().split('\n');
 	requireMatch(!checkedOut.includes('branch ' + ref));
 	const previous = receipt.status === 'initial' ? '0'.repeat(parent.length) : parent;
 	const commit = commitReceipt(root, parent, receipt);

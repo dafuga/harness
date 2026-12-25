@@ -1,7 +1,7 @@
+import { readHub } from '@dafuga01/factory-runtime/modules/readHub';
 import {
 	projectBuiltResponseSchema,
 	type BuildBadgeData,
-	type BuildLocation,
 	type BuildMissingPart,
 	type BuildProgressData,
 	type BuildStatusInputPart,
@@ -10,11 +10,15 @@ import {
 	type ProjectBuiltWireResponse,
 	type ProjectBuildView
 } from './BuildStatusFactory.types';
+import { toPartTests } from './TestFactory.breakdown';
+import { toDesignMatchData } from './UIBuildFactory.designMatch';
+import { mapLocation, mapMissingParts } from './UIBuildFactory.location';
 
 export type * from './BuildStatusFactory.types';
 
 const SAFE_PROJECT_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/;
 const MATCH_THRESHOLD = 90;
+const read = readHub({ cache: 'default' });
 
 const isBuiltKind = (status: BuildStatusKind) =>
 	status === 'built-match' || status === 'built-differs' || status === 'not-compared';
@@ -26,30 +30,13 @@ function mapStatusKind(entry: PartBuiltWireEntry): BuildStatusKind {
 	return entry.status === 'built-differs' ? 'built-differs' : 'built-match';
 }
 
-function mapLocation(entry: PartBuiltWireEntry): BuildLocation {
-	if (entry.status === 'not-built') return { kind: 'none' };
-	const b = entry.build;
-	if (!b) return { kind: 'unrecorded' };
-	if (b.branch && (entry.status === 'building' || !b.version)) {
-		return { kind: 'branch', branch: b.branch, prNumber: b.pr, sha: b.commit };
-	}
-	return b.version
-		? { kind: 'build', version: b.version, sha: b.commit, builtAt: b.recordedAt }
-		: { kind: 'unrecorded' };
-}
-
-function mapMissingParts(entry: PartBuiltWireEntry): BuildMissingPart[] {
-	return entry.stillToBuild.map((child) => ({
-		id: child.id,
-		label: child.id,
-		kindLabel: child.kind,
-		status: child.status === 'building' ? 'building' : 'not-built'
-	}));
-}
-
 /** @pure Map server built-status entry directly into BuildBadgeData for BuildBadge. */
-export function toBuildBadgeData(entry: PartBuiltWireEntry): BuildBadgeData {
+export function toBuildBadgeData(
+	entry: PartBuiltWireEntry,
+	entries: readonly PartBuiltWireEntry[] = [entry]
+): BuildBadgeData {
 	const status = mapStatusKind(entry);
+	const designMatch = toDesignMatchData(entry, entries);
 	const compared = entry.comparisonStatus === 'compared' && entry.matchPercent !== null;
 	return {
 		partId: entry.id,
@@ -60,7 +47,7 @@ export function toBuildBadgeData(entry: PartBuiltWireEntry): BuildBadgeData {
 		visual: entry.kind !== 'factory',
 		matchPercent: entry.matchPercent,
 		comparedLabel: compared ? null : 'Not compared',
-		...(entry.designMatch ? { designMatch: entry.designMatch } : {}),
+		...(designMatch ? { designMatch } : {}),
 		builtPercent: entry.percentBuilt,
 		builtCount: entry.builtParts,
 		totalCount: entry.totalParts,
@@ -91,7 +78,14 @@ export function toProjectBuildView(raw: ProjectBuiltWireResponse): ProjectBuildV
 		commit: raw.commit,
 		branch: raw.branch,
 		progress: toBuildProgressData(raw),
-		parts: raw.parts.map(toBuildBadgeData),
+		parts: raw.parts.map((entry) => toBuildBadgeData(entry, raw.parts)),
+		partTests: Object.fromEntries(
+			raw.parts.flatMap((entry) => {
+				const visual = entry.kind !== 'factory';
+				const tests = toPartTests(entry.id, entry.testRun, raw.commit, visual);
+				return tests ? [[entry.id, tests]] : [];
+			})
+		),
 		connectedParts: raw.connectedParts,
 		notConnectedParts: raw.notConnectedParts
 	};
@@ -103,13 +97,9 @@ export async function fetchProjectBuiltStatus(
 	send: typeof fetch = fetch
 ): Promise<ProjectBuildView> {
 	if (!SAFE_PROJECT_RE.test(project)) throw new Error('Invalid project identifier');
-	const res = await send(`/api/explore/built/${encodeURIComponent(project)}`, {
-		method: 'GET',
-		credentials: 'same-origin',
-		redirect: 'error'
-	});
+	const res = await read(`/api/explore/built/${encodeURIComponent(project)}`, { send });
 	if (!res.ok) throw new Error(`Built status unavailable (${res.status})`);
-	return toProjectBuildView(projectBuiltResponseSchema.parse(await res.json()));
+	return toProjectBuildView(projectBuiltResponseSchema.parse(res.data));
 }
 
 function resolveInputStatus(

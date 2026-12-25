@@ -11,14 +11,13 @@
 		canShowTaskDone,
 		type DuetTaskItem
 	} from '$hub/built/components/tasks-duet/duetTasks.types';
-	import HubTasksDuetPage from '$hub/built/pages/HubTasksDuetPage.svelte';
 	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
+	import TasksPage from '$hub/components/projects-sessions/TasksPage.svelte';
 	import { personalTaskSession } from '$hub/lib/factories/TasksFactory';
 	import { sharedNativeHome } from '../../lib/stores/projects-sessions/nativeHome.svelte';
 
 	const source = sharedNativeHome();
 	const demoMode = $derived(page.url.searchParams.get('demo') === '1');
-	let desktopSplit = $state(true);
 	let doneIds = $state<string[]>([]);
 	let undoBanner = $state<{ taskId: string; title: string } | null>(null);
 	let demoTasks = $derived(duetTasksExample.filter((item) => !doneIds.includes(item.id)));
@@ -53,15 +52,6 @@
 		};
 	});
 
-	$effect(() => {
-		if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-		const mq = window.matchMedia('(min-width: 900px)');
-		const update = () => (desktopSplit = mq.matches);
-		update();
-		mq.addEventListener('change', update);
-		return () => mq.removeEventListener('change', update);
-	});
-
 	function handleDemoDone(task: DuetTaskItem) {
 		if (!canShowTaskDone(task)) return;
 		doneIds = [...doneIds, task.id];
@@ -76,13 +66,7 @@
 
 <svelte:head><title>Tasks · Harness</title></svelte:head>
 {#if demoMode}
-	<HubTasksDuetPage
-		tasks={demoTasks}
-		{desktopSplit}
-		{undoBanner}
-		onDone={handleDemoDone}
-		onUndoDone={handleDemoUndo}
-	/>
+	<TasksPage tasks={demoTasks} {undoBanner} onDone={handleDemoDone} onUndoDone={handleDemoUndo} />
 {:else if !source?.home}
 	<hx-main class="tasks-source">
 		<EmptyMessage role="status" className="tasks-message" component="EmptyMessage">

@@ -1,12 +1,17 @@
+import { createHash } from 'node:crypto';
+import { expect } from '../../../../test/support/browserTest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { hubHomeFixture } from './hub-home-fixture';
 import { homeClock } from './hub-home-fixture-data';
-import { ada, atlas } from './hosted-fixture';
+import { ada } from './hosted-fixture';
 import contracts from '../../../reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
 import type { Page } from '@playwright/test';
 import type { Capture } from './hub-catalog-fixture.types';
+export const componentNames = Object.keys(contracts.contracts).filter(
+	(name) => !name.endsWith('Factory')
+);
 export const account = {
 	currentDeviceId: 'Phone',
 	devices: ['Phone', 'Laptop'].map((name) => ({
@@ -30,62 +35,42 @@ export async function fixture(
 	baseURL: string,
 	mode: Parameters<typeof hubHomeFixture>[1] = 'default'
 ) {
-	await page.route('**/*', (route) =>
-		new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort()
-	);
+	// The browser server matches a pattern itself. A callback would send every Hub request
+	// through the test, and each one is recorded as a test step.
+	const hub = new URL(baseURL).origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	await page.route(new RegExp('^(?!' + hub + '/)'), (route) => route.abort());
 	await page.routeWebSocket(/.*/, (socket) => {
 		if (new URL(socket.url()).host === new URL(baseURL).host) socket.connectToServer();
 		else return socket.close();
 	});
 	await chooseTheme(page, 'dark');
 	const { state, snapshot } = await hubHomeFixture(page, mode);
-	await page.route('**/api/account/devices', (route) => route.fulfill({ json: account }));
-	await page.route('**/api/computers', (route) =>
-		route.fulfill({
-			json: {
-				ok: true,
-				computers: [
-					{
-						id: 'work-mac',
-						project: 'harness',
-						status: 'online',
-						mode: 'active',
-						revision: 1,
-						online: true,
-						lastSeenAt: homeClock,
-						load: { cpu: 34, memory: 49, disk: 51 },
-						activeAgents: 1,
-						activeTests: 0,
-						testSlots: { used: 0, limit: 2 },
-						testParts: [],
-						timersOwned: []
-					}
-				]
-			}
-		})
+	await deviceFixtures(page);
+	await page.route(
+		/\/api\/hub-home\?page=(?:app|platforms|projects)&operation=apps&arg\.project=[\w-]+$/,
+		(route) =>
+			route.fulfill({
+				json: {
+					projectId: new URL(route.request().url()).searchParams.get('arg.project'),
+					revision: 'sample',
+					environmentsInOrder: [
+						{
+							order: 0,
+							environment: 'staging',
+							address: 'https://staging.example.test/',
+							version: 'v1.0',
+							health: 'asleep',
+							live: false,
+							asleep: true,
+							secureBrowser: true
+						}
+					]
+				}
+			})
 	);
-	await page.route('**/api/projects/*/apps', (route) =>
-		route.fulfill({
-			json: {
-				projectId: atlas,
-				revision: 'sample',
-				environmentsInOrder: [
-					{
-						order: 0,
-						environment: 'staging',
-						address: 'https://staging.example.test/',
-						version: 'v1.0',
-						health: 'asleep',
-						live: false,
-						asleep: true,
-						secureBrowser: true
-					}
-				]
-			}
-		})
-	);
-	await page.route('**/api/projects/' + atlas + '/comments?*', (route) =>
-		route.fulfill({ json: { comments: [], replies: [] } })
+	await page.route(
+		/\/api\/hub-home\?page=(?:app|platforms|projects)&operation=comments&arg\.project=[\w-]+&/,
+		(route) => route.fulfill({ json: { comments: [], replies: [] } })
 	);
 	state.actor = ada;
 	if (mode === 'default') snapshot.reminders = [reminder];
@@ -138,13 +123,84 @@ export async function publishHome(
 		name === 'Home' ? row : source(name.replace('Sign-in', 'SignIn') + 'Page', 'page')
 	);
 	const names = Object.keys(contracts.contracts);
-	const components = names
-		.filter((name) => !name.endsWith('Factory'))
-		.map((name) => source(name, 'component'));
+	const components = componentNames.map((name) => source(name, 'component'));
 	const factories = names
 		.filter((name) => name.endsWith('Factory'))
 		.map((name) => source(name, 'factory'));
-	await page.route('**/api/explore', (route) =>
+	await page.route(/\/api\/hub-home\?page=projects&operation=explore$/, (route) =>
 		route.fulfill({ json: { pages, components, factories } })
 	);
+}
+
+async function deviceFixtures(page: Page) {
+	await page.route(/\/api\/hub-home\?page=settings&operation=devices$/, (route) =>
+		route.fulfill({ json: account })
+	);
+	await page.route(/\/api\/hub-home\?page=computers&operation=computers$/, (route) =>
+		route.fulfill({
+			json: {
+				ok: true,
+				computers: [
+					{
+						id: 'work-mac',
+						project: 'harness',
+						status: 'online',
+						mode: 'active',
+						revision: 1,
+						online: true,
+						lastSeenAt: homeClock,
+						load: { cpu: 34, memory: 49, disk: 51 },
+						activeAgents: 1,
+						activeTests: 0,
+						testSlots: { used: 0, limit: 2 },
+						testParts: [],
+						timersOwned: []
+					}
+				]
+			}
+		})
+	);
+}
+
+const html = '<!doctype html><button onclick="this.textContent=\'Playing\'">Play</button>';
+const revision = createHash('sha256').update(html).digest('hex');
+const project = { project: 'elan', name: 'Élan', revision };
+export async function importedProject(page: Page, comment: string) {
+	await hubHomeFixture(page, 'default');
+	const messages: {
+		id: string;
+		threadId: string;
+		revision: string;
+		text: string;
+		at: string;
+	}[] = [];
+	await page.route(
+		/\/api\/hub-home\?page=prototype&operation=(?:imports|importComment)(?:&|$)/,
+		async (route) => {
+			const req = route.request();
+			if (req.method() === 'POST') {
+				const body = req.postDataJSON();
+				expect(body).toMatchObject({
+					action: 'comment',
+					project: 'elan',
+					revision,
+					text: comment
+				});
+				messages.push({
+					id: body.requestId,
+					threadId: body.requestId,
+					revision,
+					text: body.text,
+					at: new Date().toISOString()
+				});
+				return route.fulfill({ json: { ok: true } });
+			}
+			return route.fulfill({
+				json: new URL(req.url()).searchParams.has('q.project')
+					? { ...project, html, messages }
+					: { projects: [project] }
+			});
+		}
+	);
+	return messages;
 }

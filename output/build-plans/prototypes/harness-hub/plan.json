@@ -568,7 +568,8 @@
           }
         }
       ],
-      "layout": "AppShell"
+      "layout": "AppShell",
+      "path": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte"
     },
     {
       "id": "HubComputersPage",
@@ -6666,5 +6667,328 @@
         }
       ]
     }
-  ]
+  ],
+  "states": {
+    "notInPrototype": {
+      "AgentCard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "AppWindow": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "BrowserBar": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "BuildBadge": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "BuildProgress": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "ChatWindow": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "ChoiceList": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "CommentBadge": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "CommentList": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "CommitBadge": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "CommitDiffView": [
+        "empty",
+        "loading",
+        "unavailable",
+        "compare-open"
+      ],
+      "CompareView": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "DetailPanel": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "DraftCard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "EmptyMessage": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "HistoryList": [
+        "empty",
+        "loading",
+        "unavailable",
+        "compare-open"
+      ],
+      "ImageCard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "ListGroup": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "ListRow": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "LoadMeter": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "MessageBox": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "MessageBubble": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "NotificationList": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "NumberTile": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PageHeader": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PageSpeed": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PartCard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PartContract": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PartDetailSheet": [
+        "empty",
+        "loading",
+        "unavailable",
+        "module-detail"
+      ],
+      "PartInspectorSheet": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PlanCard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PlatformBadges": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PlatformCard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PlatformMatrix": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "PlatformPicker": [
+        "empty",
+        "loading",
+        "unavailable",
+        "sheet-open"
+      ],
+      "PrototypeCanvas": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "QuotaMeter": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "ScheduleCalendar": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "SchedulesCalendar": [
+        "default",
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "SchedulesJobs": [
+        "default",
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "ScopeSwitch": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "ScreenGallery": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "SearchWindow": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "SecretForm": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "SecureBrowser": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "SettingRow": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "SpeakButton": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "SpotPicker": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "StatusLabel": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "StepList": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "TaskBoard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "TaskCard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "TimelineCard": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "TimelinePlayer": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "UndoMessage": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "VaultRequest": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "VersionPicker": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "WayfinderMap": [
+        "empty",
+        "loading",
+        "unavailable"
+      ]
+    },
+    "notApplicable": {
+      "AppShell": {
+        "agents-unavailable": "The frame around the page does not change in this state",
+        "app-empty": "The frame around the page does not change in this state",
+        "app-loading": "The frame around the page does not change in this state",
+        "app-unavailable": "The frame around the page does not change in this state",
+        "computers-pool-status": "The frame around the page does not change in this state",
+        "home-busy": "The frame around the page does not change in this state",
+        "home-unavailable": "The frame around the page does not change in this state",
+        "plans-unavailable": "The frame around the page does not change in this state",
+        "platforms-unavailable": "The frame around the page does not change in this state",
+        "projects-unavailable": "The frame around the page does not change in this state",
+        "prototype-empty": "The frame around the page does not change in this state",
+        "prototype-loading": "The frame around the page does not change in this state",
+        "prototype-unavailable": "The frame around the page does not change in this state",
+        "reminders-unavailable": "The frame around the page does not change in this state",
+        "settings-unavailable": "The frame around the page does not change in this state",
+        "signin-empty": "The frame around the page does not change in this state",
+        "signin-loading": "The frame around the page does not change in this state",
+        "signin-unavailable": "The frame around the page does not change in this state",
+        "vault-unavailable": "The frame around the page does not change in this state"
+      }
+    }
+  }
 }

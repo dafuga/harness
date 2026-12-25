@@ -80,6 +80,9 @@ export interface DesignMatchPartReport {
 	recordedAt: string;
 	trackerItem?: string;
 	trackerNotesRecorded?: number;
+	/** Shared by the parts of one build. */
+	buildId?: string;
+	planTitle?: string;
 	rounds: DesignMatchRoundRecord[];
 }
 
@@ -104,6 +107,7 @@ export interface DesignMatchFeedback {
 		differences: DesignMatchDifferenceItem[];
 	}>;
 	diffImagesBase64: string[];
+	parts?: DesignMatchFeedback[];
 }
 
 export interface DesignMatchCapturedShot {

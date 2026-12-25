@@ -1,4 +1,4 @@
-import { referencePath } from './checkUnitReferences';
+import { pictureFiles, readPictureSets, type PictureSets } from './TestFactory/pictureSets';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
@@ -60,13 +60,14 @@ export function resultKeys(root: string, jobs: UnitJob[]) {
 	}
 	const paths = [...hashes.keys()];
 	const imports = graph(root, paths);
-	return cacheKeys(imports, hashes, jobs);
+	return cacheKeys(imports, hashes, jobs, readPictureSets(root));
 }
 
 export function cacheKeys(
 	imports: Map<string, string[]>,
 	hashes: Map<string, string>,
-	jobs: UnitJob[]
+	jobs: UnitJob[],
+	sets: PictureSets = {}
 ) {
 	const shared = [...hashes.keys()].filter((p) =>
 		/^(bun.lock|package.json|scripts\/shared-checks\/checkUnit|packages\/hub\/(playwright|tests\/(units\/[^/]+\.|e2e\/hub-(home|catalog))))/.test(
@@ -87,12 +88,7 @@ export function cacheKeys(
 			seed + process.platform + '-' + process.arch + '-' + job.id
 		);
 		const files = dependencies(local, job.files).filter((file) => !common.has(file));
-		if (job.shot)
-			files.push(
-				referencePath + '/plan.json',
-				referencePath + '/reference-crops.json',
-				referencePath + '/reference-crops/' + job.id + '.png'
-			);
+		files.push(...pictureFiles(sets, job));
 		for (const file of files) hash.update(file + '\0' + (hashes.get(file) ?? 'absent') + '\0');
 		return hash.digest('hex');
 	});

@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_z444qarygv -->
 <script lang="ts">
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	let { state, status, label }: { state?: string; status?: string; label?: string } = $props();
@@ -39,6 +40,9 @@
 >
 
 <style>
+	.status-label {
+		display: inline-flex;
+	}
 	.status-label :global(.pill) {
 		display: inline-flex;
 		align-items: center;

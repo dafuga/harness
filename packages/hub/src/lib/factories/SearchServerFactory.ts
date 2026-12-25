@@ -1,3 +1,5 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import {
 	groupAndRankResults,
 	isSearchKind,
@@ -22,13 +24,18 @@ export const SEARCH_MAX_QUERY_LENGTH = 200;
 export const SEARCH_DEFAULT_LIMIT_PER_KIND = 20;
 export const SEARCH_MAX_LIMIT_PER_KIND = 50;
 
-const RESPONSE_HEADERS = {
-	'Cache-Control': 'private, no-store',
-	'X-Content-Type-Options': 'nosniff'
-};
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
+const { json, refuse } = respond({
+	refusals: {
+		denied: [404, 'not-found'],
+		invalidKind: [400, 'invalid-kind'],
+		unavailable: [503, 'unavailable']
+	}
+});
 
-const denied = () =>
-	Response.json({ error: 'not-found' }, { status: 404, headers: RESPONSE_HEADERS });
 const entryKey = (kind: string, id: string): string => `${kind}:${id}`;
 const strField = (raw: Record<string, unknown>, key: string): string | undefined =>
 	typeof raw[key] === 'string' && raw[key] ? (raw[key] as string) : undefined;
@@ -122,10 +129,7 @@ export async function isSearchOwner(
 ): Promise<SearchCallerSession | null> {
 	if (!deps.ownerId || !deps.sessions) return null;
 	const session = await deps.sessions.resolve(request);
-	if (!session || session.actor.id !== deps.ownerId) return null;
-	const allowed =
-		session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
-	return allowed ? session : null;
+	return session && access(session, deps.ownerId).allowed ? session : null;
 }
 
 function clampLimit(raw?: number): number {
@@ -179,18 +183,19 @@ function parseQueryParams(
 /** Handles GET /api/search with owner-only auth checked before reading the index. */
 export async function serveSearch(request: Request, deps: SearchServerDeps): Promise<Response> {
 	const url = new URL(request.url);
-	if (request.method !== 'GET' || url.pathname !== '/api/search' || !deps.ownerId) return denied();
+	if (request.method !== 'GET' || url.pathname !== '/api/search' || !deps.ownerId)
+		return refuse('denied');
 	try {
 		const caller = await isSearchOwner(request, deps);
-		if (!caller) return denied();
+		if (!caller) return refuse('denied');
 		const params = parseQueryParams(url);
 		if (!params) {
-			return Response.json({ error: 'invalid-kind' }, { status: 400, headers: RESPONSE_HEADERS });
+			return refuse('invalidKind');
 		}
 		const result = await querySearchIndex({ ...params, caller }, deps);
-		return Response.json(result, { headers: RESPONSE_HEADERS });
+		return json(result);
 	} catch {
-		return Response.json({ error: 'unavailable' }, { status: 503, headers: RESPONSE_HEADERS });
+		return refuse('unavailable');
 	}
 }
 

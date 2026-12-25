@@ -1,11 +1,7 @@
 // @harness-uid u_g7kdpz7bel
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
-import type {
-	TrackerItemFields,
-	TrackerItemInput
-} from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
+import type { TrackerItemFields } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import { trackerBlockDependencyWarning } from './trackerBlockDependency';
-import { guardTrackerItemStart } from './trackerLocalItemMutation';
 import { trackerResponse } from './trackerLocalResponse';
 import type { TrackerItemRoute } from './writeTrackerItem.types';
 
@@ -50,15 +46,4 @@ export function itemWriteResponse(
 			notices.dependencyWarning.replace(/[\r\n]+/g, ' ')
 		);
 	return response;
-}
-
-export function guardTrackerStartAction(
-	ports: TrackerLocalApiDependencies,
-	action: TrackerItemRoute['action'],
-	itemId: string,
-	body: TrackerItemInput
-) {
-	if (action !== 'start') return;
-	const item = ports.items.getStored(itemId);
-	guardTrackerItemStart({ database: ports.store.database, item, sessionRun: body.session_run });
 }
