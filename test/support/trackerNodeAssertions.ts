@@ -76,7 +76,7 @@ async function verifyNotificationsWithTimeout(
 ) {
 	// Overlap after verifyDefaultPickup so digest.queued still sees only its single fixture item.
 	await withLaunchCliTimeout(hub, spoke, async () => {
-		const reverse = await fixtureTrackerJson(spoke, ['add', 'Reverse fixture item']);
+		const reverse = await fixtureTrackerJson(hub, ['add', 'Reverse fixture item']);
 		await verifyIgnoreExpiry(spoke, reverse.id);
 		await verifyTrackerNotificationFlow(hub, spoke, id, receipts);
 		await verifyProjectFollowUp(hub, spoke);
