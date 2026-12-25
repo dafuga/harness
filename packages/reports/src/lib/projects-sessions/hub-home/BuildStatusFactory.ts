@@ -66,6 +66,7 @@ export function toBuildProgressData(raw: ProjectBuiltWireResponse): BuildProgres
 		percent: raw.percentBuilt,
 		builtCount: raw.builtParts,
 		totalCount: raw.totalParts,
+		usedCount: raw.connectedParts,
 		matchPercent: raw.matchPercent,
 		summary
 	};
