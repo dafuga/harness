@@ -45,6 +45,15 @@ class Archive(unittest.TestCase):
         chrome = home / 'google-chrome'
         return {str(p.relative_to(chrome)): p.read_text() for p in chrome.rglob('*') if p.is_file()}
 
+    def next_record(self):
+        """Opens the saved copy as a new session does and returns its record."""
+        self.opened += 1
+        home = self.base / str(self.opened)
+        keeper['restore'](self.archive, home, self.key, AAD)
+        record = json.loads((home / 'last-browser.json').read_text())
+        keeper['session'].__globals__['hand_over_page'](home)
+        return record
+
     def content(self, *names):
         return {name: 'MOCK ' + name for name in names}
 
@@ -96,6 +105,48 @@ class Archive(unittest.TestCase):
         keeper['restore'](self.archive, home, self.key, AAD)
         record = json.loads((home / 'last-browser.json').read_text())
         self.assertEqual(record, dict(browser='full', version='158.0.8127.88'))
+
+    def test_the_last_page_is_saved_encrypted_and_replaced_every_time(self):
+        left = self.base / 'last-page'
+        left.write_text('https://shop.example/orders/7?card=synthetic#part')
+        saved = self.save('light')
+        self.assertNotIn(b'shop.example', saved)
+        left.unlink()
+        self.assertEqual(self.next_record()['page'], 'https://shop.example/orders/7')
+        self.assertEqual(left.read_text(), 'https://shop.example/orders/7')
+        left.write_text('https://other.example/')
+        self.save('full')
+        self.assertEqual(self.next_record()['page'], 'https://other.example/')
+        # A page that may not be saved removes the one from before.
+        for url in ('http://shop.example/orders', None):
+            left.unlink(missing_ok=True)
+            if url:
+                left.write_text(url)
+            self.save('light')
+            left.unlink(missing_ok=True)
+            self.assertNotIn('page', self.next_record())
+            self.assertFalse(left.exists())
+
+    def test_what_may_be_saved_of_an_address(self):
+        kept = keeper['save'].__globals__['kept_page']
+        site = 'https://shop.example'
+        same = ('/', '/orders/7', '/authors/ann', '/client/T01/C02', '/blog/design', '/u/0/', '/sessions-of-music')
+        for path in same:
+            for end in ('', '?a=synthetic', '#synthetic', '?a=1#b?c', ';jsessionid=synthetic', ';jsessionid=x?a=1'):
+                self.assertEqual(kept(site + path + end), site + path, path + end)
+        for path in ('/login', '/users/sign_in', '/Sign-In/x', '/%6Cogin', '/oauth2/authorize', '/auth/callback',
+                     '/reset-password/synthetic', '/verify/synthetic', '/invite/synthetic', '/magic/synthetic', '/sso/x',
+                     '/session/new', '/saml2', '/confirm-email/x', '/logout'):
+            self.assertEqual(kept(f'{site}{path}?code=synthetic#token=synthetic'), site + '/', path)
+        for host in ('accounts.google.com', 'login.shop.example', 'auth.shop.example', 'shop.example:8443'):
+            self.assertEqual(kept(f'https://{host}/v3/x?continue=synthetic'),
+                             f'https://{host}/' + ('v3/x' if '8443' in host else ''))
+        self.assertEqual(kept('https://name:synthetic@shop.example/a'), site + '/a')
+        self.assertEqual(kept('https://shop.example'), site + '/')
+        for url in ('http://shop.example/', 'about:blank', 'file:///etc/passwd', 'chrome-error://chromewebdata/', 'https://',
+                    'https:///x', 'https://a b/', 'https://shop.example/\n--flag', 'https://shop.example:x/', '', None, 7,
+                    'https://shop.example/' + 'a' * 9000):
+            self.assertIsNone(kept(url), url)
 
 
 if __name__ == '__main__':

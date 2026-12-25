@@ -263,14 +263,20 @@ names the first one: `light` (the default) or `full`. The reviewed sign-in check
 gives the same three answers. The installed Linux driver asks for `full`, because its viewer shows a
 display and the light browser has none. Remove that line together with the old viewer.
 
-On `USR1` the container closes the open browser, saves, and opens the other one. From light to full
-the same page opens again. **From full to light an empty page opens**, because nothing may ask full
-Chrome for its page: the person or the agent has to go there again. The sign-in is kept both ways.
+On `USR1` the container closes the open browser, saves, and opens the same page in the other one. The
+sign-in is kept both ways. Full Chrome itself is never asked for its page: the program that shows it
+reads the address through accessibility, as it does while showing it. When it cannot, an empty page opens.
 Only the executor sends it, and one approval covers it once. A second one ends the container, and
 the save made before the first switch stands.
 
 Neither browser is changed in what it tells a site. Full Chrome runs with no control channel at all,
 because one would tell every site that it is automated.
+
+**The last page.** The next approved opening starts at the page that was open when the browser closed. Its
+address is saved only inside the encrypted profile, and every save replaces or removes it. Saved are only
+`https` addresses, always without the query, the fragment and any name before the host. When the address
+looks like a sign-in or a one-time link, only the site's start page is saved. It is never logged. Inside
+the container the address is on the browser's command line, which only the executor can read.
 
 **How full Chrome is shown.** `full-browser-view.py` answers the same private socket as the light
 browser's driver. It reads the picture from the virtual display and sends keys and taps there. It asks
@@ -295,8 +301,10 @@ Off unless the driver sets `viewerRelay` (`{ origin, name }`). It needs `protect
 1. Once, as the executor: `harness credential viewer-key --state <dir>`. It writes the identity to
    `viewer-relay.json` in the state folder and prints the public half only: `hostId`, `hostKey` and
    `credentialHash`. Never copy the file itself.
-2. Save what it printed in a file on the owner's Mac and run the installed app's own program once with
-   `--harness-register-browser=<file>`. No window opens and the running app is not touched. It uses
+2. Save what it printed in a file on the owner's Mac and run the installed app's own program once:
+   `/Applications/Harness.app/Contents/MacOS/Harness --harness-register-browser=<file>`. Start it
+   directly and not with `open`, which hands over no arguments when the app already runs. The packaged
+   app has the Hub's address built in; a development build takes it from `HARNESS_HUB_ORIGIN`. No window opens and the running app is not touched. It uses
    the app's Hub sign-in, sends only those three values and prints the relay's `origin` for
    `viewerRelay`. It needs a Hub and a Mac app that know this step; an older Hub answers "not found"
    and changes nothing.

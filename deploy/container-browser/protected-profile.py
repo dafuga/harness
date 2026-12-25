@@ -22,7 +22,8 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
-from protected_profile_archive import LIMIT, Refused, admit, other_browser, require, require_closed, save  # noqa: E402
+from protected_profile_archive import (  # noqa: E402
+    LIMIT, Refused, admit, hand_over_page, other_browser, require, require_closed, save)
 
 BASE = '/v1/private-browser/'
 # The phone shows other words for v2: Harness may reopen the page once more during this session.
@@ -182,6 +183,7 @@ def session(store, work, name):
         def load(key):
             restore(archive, home, key, aad)
             admit(home)
+            hand_over_page(home)
             server.key = key
         server.restore = load
         # The executor treats phone.sock as readiness. Publish only after listen, without replacing a peer.
