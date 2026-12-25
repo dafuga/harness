@@ -8,6 +8,8 @@ PORT = 18766
 FORM = '''<!doctype html><title>MOCK shop</title><body style="margin:0;background:#dfe9f2">
 <form method=post action=/enter><input type=password name=p style="width:100vw;height:40vh;font-size:40px"></form>'''
 HOME = '''<!doctype html><title>MOCK shop</title><body style="margin:0;background:#dff2e3"><h1>Signed in</h1><p id=n></p>
+<form method=post action=/enter style="position:fixed;top:50vh;margin:0">
+<input name=note style="width:100vw;height:40vh;font-size:40px"></form>
 <script>let i = 0; setInterval(() => n.textContent = 'Update ' + i++, 50)</script>'''
 
 

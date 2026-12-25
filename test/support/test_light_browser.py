@@ -97,6 +97,8 @@ class Handler(BaseHTTPRequestHandler):
 
 @unittest.skipUnless(BROWSER, 'LIGHT_BROWSER is not set')
 class Driver(unittest.TestCase):
+    SCROLLED = 300
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -167,7 +169,7 @@ class Driver(unittest.TestCase):
         self.send(dict(type='key', key='Enter'))
         self.until(lambda: '/enter' in self.site.seen)
         self.send(dict(type='scroll', x=0.5, y=0.5, dx=0, dy=300))
-        self.until(lambda: self.site.state.get('y') == 300)
+        self.until(lambda: self.site.state.get('y') == self.SCROLLED)
         self.open('/form')
         self.send(dict(type='tap', x=0.1, y=0.55))
         self.until(lambda: self.ask('status')['address'].endswith('/next'))
