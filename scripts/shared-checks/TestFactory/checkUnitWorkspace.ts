@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { closeCheckScratch, openCheckScratch } from '../checkScratchEnv';
+import { closeCheckScratch, openCheckScratch } from './checkScratchEnv';
 import { nativeVitestArgs, runNativeBatch } from '../checkUnitThread';
 import type { Receipt, UnitJob } from '../checkUnitProtocol.types';
 import type { Suite } from './checkUnitWorkspace.types';

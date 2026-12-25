@@ -3,7 +3,7 @@ import {
 	signalProcesses
 } from '../../src/utils/development-tooling/processDescendants';
 import { signalGroup } from '../../src/utils/reports-media/groupTeardown';
-import { ensureDiskTmpEnvironment } from './checkScratchEnv';
+import { ensureDiskTmpEnvironment } from './TestFactory/checkScratchEnv';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import type { Receipt } from './checkUnitProtocol.types';
