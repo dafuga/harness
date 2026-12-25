@@ -200,6 +200,8 @@ export interface BuildProgressData {
 	readonly percent: number;
 	readonly builtCount: number;
 	readonly totalCount: number;
+	/** Parts the running app uses, when the source tells them apart from parts that only exist. */
+	readonly usedCount?: number | null;
 	readonly matchPercent?: number | null;
 	readonly summary?: string | null;
 	readonly label?: string | null;

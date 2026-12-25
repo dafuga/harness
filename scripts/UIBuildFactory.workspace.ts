@@ -346,8 +346,15 @@ export async function testPage(
 		await workspacePage('test', page ?? 'HubPages');
 		return;
 	}
+	if (page && !isKnownBuiltPage(page)) throw new ExpectedCliError(`unknown command '${page}'`);
 	const { testBuiltPages } = await import('./UIBuildFactory.workflow');
 	await testBuiltPages(page, options.database);
+}
+
+function isKnownBuiltPage(page: string): boolean {
+	if (page === 'Plans' || existsSync(join('designs/pages', `${page}.json`))) return true;
+	if (Object.values(registry.pages).some((p) => p.name === page)) return true;
+	return generateViews(process.cwd()).some((row) => row.plan.name === page);
 }
 
 export async function workspacePage(stage: 'plan' | 'build' | 'test', name: string) {
