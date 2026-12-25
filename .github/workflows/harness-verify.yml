@@ -191,7 +191,13 @@ jobs:
           args=(--units-file "$RUNNER_TEMP/plan/$GITHUB_JOB.json")
           if [[ -n "$AGAINST" ]]; then args+=(--against "$AGAINST"); fi
           mkdir "$RUNNER_TEMP/result"
-          bun src/cli/index.ts test units --commit "$COMMIT" --json --workers 4 "${args[@]}" > "$RUNNER_TEMP/result/units.json"
+          # CLI fixtures and subprocess tests also compete with the base build and comparison.
+          # Keep one CLI group active at a time and reserve room for the comparison worker.
+          workers=4
+          case "$GITHUB_JOB" in
+            cli_*|tests_*) workers=2; export HARNESS_RESOURCE_UNIT_WORKERS=1 ;;
+          esac
+          bun src/cli/index.ts test units --commit "$COMMIT" --json --workers "$workers" "${args[@]}" > "$RUNNER_TEMP/result/units.json"
           cp -R .git/harness-unit-results/tree-scores "$RUNNER_TEMP/result/"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() }}
