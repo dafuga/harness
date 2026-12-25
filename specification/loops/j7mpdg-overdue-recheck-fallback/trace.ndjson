@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-25T19:36:32.298Z","name":"j7mpdg-overdue-recheck-fallback","goal":"Missed overdue rechecks escalate once, retain case, show checkpoint and liveness","template":"bug-fix","templateLineage":["bug-fix"]}
