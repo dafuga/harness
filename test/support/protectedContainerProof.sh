@@ -29,7 +29,8 @@ echo "BUILT $(git rev-parse --short HEAD) $(engine image inspect --format '{{.Id
 
 SECONDS=0
 status=0
-HARNESS_TEST_PROTECTED_CHROME_SOCKET=$socket node_modules/.bin/vitest run \
+# One container at a time: each may use most of the engine's memory.
+HARNESS_TEST_PROTECTED_CHROME_SOCKET=$socket node_modules/.bin/vitest run --no-file-parallelism \
   test/protected-light.e2e.test.ts test/container-browser.e2e.test.ts || status=$?
 echo "TESTED in ${SECONDS}s, exit $status"
 # Every test removes its own container and volume. Anything listed here was left behind.
