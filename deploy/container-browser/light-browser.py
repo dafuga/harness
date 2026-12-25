@@ -18,8 +18,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from browser_view_server import PICTURE_LIMIT, QUALITIES, WATCH_SECONDS, PageChanged, Request, Server, require  # noqa: E402
 from light_browser_input import FIELD, KEYS, key_events, safe_field, tap_events  # noqa: E402
+from protected_sign_in import GOOGLE_ACCOUNT_PAGE, classify_google  # noqa: E402
 
 PAGE = (1280, 800)
+SIGN_IN_SECONDS = 12
 
 
 class Pipe:
@@ -77,6 +79,8 @@ class Browser:
         self.changed = threading.Condition()
         self.typing = threading.Lock()
         self.pages, self.address, self.failed = {}, {}, set()
+        # The sign-in check's own page. It is never shown and takes no input. `unsorted` waits to learn which one it is.
+        self.aside, self.unsorted = None, None
         # Numbers go on from the clock, so a viewer's last number stays valid when the browser is opened again.
         self.sequence, self.picture, self.quality = int(time.time() * 1000), None, 0
         self.size, self.watched, self.casting = PAGE, 0, None
@@ -108,6 +112,12 @@ class Browser:
         target, session = params['targetInfo'], params['sessionId']
         # A page made ready in advance has a subtype. Nobody has opened it yet.
         if target['type'] != 'page' or target.get('subtype'):
+            return
+        if self.unsorted is not None and not target.get('openerId'):
+            self.unsorted.append(params)
+            return
+        if self.aside and target.get('openerId') == self.aside['target']:
+            self.pipe.post('Target.closeTarget', dict(targetId=target['targetId']))
             return
         self.pages[target['targetId']] = session
         self.address[target['targetId']] = target['url']
@@ -144,7 +154,11 @@ class Browser:
             self.ready[session] = min(self.ready[session], time.time() + wait)
 
     def on_Page_frameNavigated(self, params, session):
-        if 'parentId' not in params['frame']:
+        if self.aside and session == self.aside['session']:
+            # Only an address that really loaded. A failed page would still name the one it was asked for.
+            if 'parentId' not in params['frame']:
+                self.aside['url'] = '' if params['frame'].get('unreachableUrl') else params['frame']['url']
+        elif 'parentId' not in params['frame']:
             (self.failed.add if params['frame'].get('unreachableUrl') else self.failed.discard)(session)
             self.quality = 0
             self.leaving.discard(session)
@@ -229,6 +243,39 @@ class Browser:
             return safe_field(self.pipe.call('Runtime.evaluate', asked, session, 2))
         except ValueError:
             return safe_field(None)
+
+    def ask_sign_in(self):
+        """Whether the saved sign-in still works, seen in a page of its own. The caller cannot choose the page."""
+        with self.typing:
+            target = self.open_aside()
+            try:
+                session, deadline = self.aside['session'], time.monotonic() + SIGN_IN_SECONDS
+                self.pipe.call('Page.enable', session=session)
+                self.pipe.post('Page.navigate', dict(url=GOOGLE_ACCOUNT_PAGE), session)
+                with self.changed:
+                    self.changed.wait_for(lambda: classify_google(self.aside['url']) != 'unknown', deadline - time.monotonic())
+                    return classify_google(self.aside['url'])
+            finally:
+                self.aside = None
+                self.pipe.call('Target.closeTarget', dict(targetId=target))
+
+    def open_aside(self):
+        with self.changed:
+            self.unsorted = []
+        target = None
+        try:
+            target = self.pipe.call('Target.createTarget', dict(url='about:blank', background=True))['targetId']
+            with self.changed:
+                mine = lambda: [p for p in self.unsorted if p['targetInfo']['targetId'] == target]  # noqa: E731
+                require(self.changed.wait_for(mine, 5))
+                self.aside = dict(target=target, session=mine()[0]['sessionId'], url='')
+            return target
+        finally:
+            with self.changed:
+                others, self.unsorted = [p for p in self.unsorted if p['targetInfo']['targetId'] != target], None
+                # A page the site itself opened in that moment is an ordinary one.
+                for params in others:
+                    self.on_Target_attachedToTarget(params, None)
 
     def ask_open(self, url):
         require(urlsplit(url).scheme in ('https', 'http') and urlsplit(url).hostname)

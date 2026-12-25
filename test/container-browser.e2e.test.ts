@@ -8,18 +8,18 @@ import {
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { connect } from 'node:net';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { expect, test } from 'vitest';
-import { ProtectedBrowserAdapter } from '../src/adapters/execution-runtimes/ProtectedBrowserAdapter';
 import { containerBrowserName } from '../src/adapters/execution-runtimes/container-browser-adapter/containerBrowserArgs';
 import { dockerHost } from '../src/adapters/execution-runtimes/container-browser-adapter/dockerHost';
-import { privateBrowserExecutorFixture } from './support/credential-vault/broker';
+import { protectedContainer } from './support/protectedContainer';
 import { syntheticPhone } from './support/protectedChromeUnlock';
 import { withTempDir } from './support/temporary';
 
 const exec = promisify(execFile);
+const fullContainer = (socket: string, config: string) =>
+	protectedContainer(socket, config, { browser: 'full' });
 const live = process.env.HARNESS_TEST_CONTAINER_BROWSER === '1';
 
 /**
@@ -64,7 +64,7 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 		]);
 		await withTempDir('protected-chrome-', async (config) => {
 			const socket = process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET!;
-			const { docker, inside, open, lock, name, broker } = await protectedContainer(socket, config);
+			const { docker, inside, open, lock, name, broker } = await fullContainer(socket, config);
 			try {
 				expect(await open()).toEqual({ status: 'completed' });
 				expect(await docker(['port', name])).toBe('');
@@ -113,42 +113,6 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 	}
 );
 
-async function protectedContainer(
-	socket: string,
-	config: string,
-	phone = syntheticPhone(),
-	profile = 'chrome-test-' + randomBytes(6).toString('hex')
-) {
-	const host = dockerHost({ socket, config });
-	const { docker } = host;
-
-	const name = containerBrowserName(profile);
-	const container = new ProtectedBrowserAdapter({
-		profile,
-		image: 'harness-protected-chrome:test',
-		socket,
-		dockerConfig: config,
-		seccomp: resolve(import.meta.dirname, '../deploy/vault/seccomp.json'),
-		broker: phone.origin,
-		network: 'none'
-	});
-	const broker = await privateBrowserExecutorFixture(config, phone.device, undefined, {
-		origin: phone.origin,
-		phonePort: 0,
-		reviewedRead: () => chromeSessionFixture(docker, name, 'read'),
-		container
-	});
-	const inside = (...command: string[]) => docker(['exec', name, ...command], 5000);
-	const open = async (mode = 'approve') => {
-		expect((await broker.agent('/open'))[0]).toBe(202);
-		await inside('test', '!', '-e', '/tmp/protected/home');
-		const answer = await phone.decision(() => connect(broker.phonePort!, '127.0.0.1'), mode);
-		return answer();
-	};
-	const lock = async () => (await broker.agent('/close'))[1];
-	return { host, docker, inside, open, lock, name, broker };
-}
-
 const recoverySocket = process.env.HARNESS_TEST_RECOVERY_SOCKET;
 test.skipIf(!recoverySocket)(
 	'MOCK isolated Chrome restore on a fresh Linux VM',
@@ -170,9 +134,9 @@ async function roundTrip(socket: string, a: string, second: string, b: string) {
 		dockerHost({ socket: second, config: b }),
 		containerBrowserName(profile)
 	);
-	const source = await protectedContainer(socket, a, phone, profile);
+	const source = await protectedContainer(socket, a, { browser: 'full', phone, profile });
 	try {
-		const target = await protectedContainer(second, b, phone, profile);
+		const target = await protectedContainer(second, b, { browser: 'full', phone, profile });
 		try {
 			const volume = source.name + '-profile';
 			expect(await source.open()).toEqual({ status: 'completed' });
