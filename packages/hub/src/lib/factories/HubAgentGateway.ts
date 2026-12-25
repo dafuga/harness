@@ -91,16 +91,7 @@ export function hubAgentGateway(
 			const current = await readState(post, target);
 			if (current instanceof Response) return current;
 			if (input.method === 'runStatus') return report(current, runId);
-			const action = actions.get(input.method);
-			if (!action) return denied();
-			const at = expected ?? current.position;
-			if (!canReserve(current, at, action)) return stale();
-			await input.authorize();
-			const command = { ...target, action, position: at, requestId };
-			const reply = await send(async () => bounded(await post('reserve', command)));
-			if (reply.kind === 'rejected') return reply.status === 409 ? stale() : denied();
-			if (reply.kind === 'lost') return unavailable();
-			return receipt(reply, { ...command, actor: owner }, runId);
+			return reserveControl({ post, target, current, input, expected, requestId, owner, runId });
 		}
 	};
 }
@@ -115,6 +106,28 @@ const actions = new Map([
 	['pauseRun', 'pause'],
 	['resumeRun', 'resume']
 ]);
+
+async function reserveControl(args: {
+	post: NonNullable<ReturnType<typeof transport>>;
+	target: { project: string; host: string; run: number };
+	current: z.infer<typeof state>;
+	input: Parameters<HubAgentPort['execute']>[0];
+	expected?: number;
+	requestId: string;
+	owner: string;
+	runId: string;
+}) {
+	const action = actions.get(args.input.method);
+	if (!action) return denied();
+	const at = args.expected ?? args.current.position;
+	if (!canReserve(args.current, at, action)) return stale();
+	await args.input.authorize();
+	const command = { ...args.target, action, position: at, requestId: args.requestId };
+	const reply = await send(async () => bounded(await args.post('reserve', command)));
+	if (reply.kind === 'rejected') return reply.status === 409 ? stale() : denied();
+	if (reply.kind === 'lost') return unavailable();
+	return receipt(reply, { ...command, actor: args.owner }, args.runId);
+}
 
 // The Worker replays an identical durable receipt before checking the new position.
 // Never report an older command after another terminal command has superseded it.
