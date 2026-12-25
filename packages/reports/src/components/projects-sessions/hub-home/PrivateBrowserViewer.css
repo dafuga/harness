@@ -42,7 +42,7 @@
 	opacity: var(--hx-opacity-dim);
 	cursor: default;
 }
-.pb :is(button, input, .pb-picture):focus-visible {
+.pb :is(button, input):focus-visible {
 	outline: var(--hx-border-thick) solid var(--hx-color-primary);
 	outline-offset: var(--hx-space-2);
 }
@@ -186,6 +186,7 @@
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
 	gap: var(--hx-space-8) var(--hx-space-12);
+	align-items: baseline;
 	font-size: var(--hx-type-size-sm);
 }
 .pb-ask {
