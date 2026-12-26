@@ -13,7 +13,7 @@ import { handStartNote, launchNote } from './trackerManualLiveness';
 
 const launchMention = /\b(?:hand|manually)[ -]launched\b/i;
 const explicitModel =
-	/\b((?:gpt|claude)-[a-z0-9][a-z0-9._-]{0,72})(?:[: ](low|medium|high|xhigh|max|ultra))?\b/i;
+	/\b((?:gpt|claude|gemini|antigravity-claude|muse)-[a-z0-9][a-z0-9._-]{0,72})(?:[: ](low|medium|high|xhigh|max|ultra))?\b/i;
 
 export function handLaunchSelection(item: TrackerItem, node: string, pane?: WatchdogPane) {
 	const spec = pane?.model ? modelSpec(pane.model, pane.effort) : handLaunchSpec(item, node, pane);
