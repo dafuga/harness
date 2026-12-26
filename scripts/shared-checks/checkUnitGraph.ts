@@ -26,7 +26,10 @@ function references(path: string, source: string) {
 
 	// Source assertions can read a page without importing it. Resolve literal paths
 	// from the containing file, workspace cwd, and repository root.
-	if (/readFile|readText|Bun\.file|new URL|\b(?:join|resolve)\s*\(/.test(source)) {
+	if (
+		/(^|\/)(?:test|tests)\//.test(path) &&
+		/readFile|readText|Bun\.file|new URL|\b(?:join|resolve)\s*\(/.test(source)
+	) {
 		const workspace = path.match(/^packages\/[^/]+/)?.[0] ?? '';
 		const literals = source.replace(/['"]\s*,\s*['"](?=[\w.-]+(?:\/|['"]))/g, '/');
 		for (const match of (source + '\n' + literals).matchAll(
