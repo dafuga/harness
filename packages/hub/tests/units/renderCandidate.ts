@@ -66,7 +66,8 @@ async function captureCandidateCrop(
 			waitUntil: 'load',
 			timeout: 10000
 		});
-		await page.addStyleTag({ content: comparisonCss });
+		if (crop.kind !== 'component' || crop.part !== 'LabelOverlayToggle')
+			await page.addStyleTag({ content: comparisonCss });
 		await page.evaluate(async () => {
 			await document.fonts.ready;
 			await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
