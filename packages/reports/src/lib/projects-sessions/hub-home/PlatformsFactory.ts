@@ -55,10 +55,10 @@ export function readLastPlatform(project: string, store?: HubScopeStore): string
 
 export function saveLastPlatform(
 	project: string,
-	platform: string,
+	platform: string | undefined,
 	store?: HubScopeStore
 ): boolean {
-	return device.write(() => store ?? localStorage, lastKey(project), platform);
+	return device.write(() => store ?? localStorage, lastKey(project), platform ?? '');
 }
 
 export async function readPlatforms(project: string, send: AppViewerFetcher = fetch) {

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { saveLastPlatform } from '../../../src/lib/projects-sessions/hub-home/PlatformsFactory';
+import { readLastPlatform, saveLastPlatform } from '../../../src/lib/projects-sessions/hub-home/PlatformsFactory';
 import {
 	hubScopeStorageKey,
 	writeStoredScope
@@ -15,7 +15,14 @@ import {
 // a key or a session.
 it('the app factories keep only these keys on the device', () => {
 	const keys: string[] = [];
-	const store = { getItem: () => null, setItem: (key: string) => void keys.push(key) };
+	const values = new Map<string, string>();
+	const store = {
+		getItem: (key: string) => values.get(key) ?? null,
+		setItem(key: string, value: string) {
+			keys.push(key);
+			values.set(key, value);
+		}
+	};
 	saveTaskPreferences('u', { split: true, layout: 'board' }, store);
 	saveNotificationPreferences(
 		'u',
@@ -34,4 +41,8 @@ it('the app factories keep only these keys on the device', () => {
 		'harness.hub.searchOpenedLast.u',
 		'harness.hub.lastPlatform.p'
 	]);
+	expect(readLastPlatform('p', store)).toBe('ios');
+	expect(readLastPlatform('other', store)).toBeNull();
+	saveLastPlatform('p', undefined, store);
+	expect(readLastPlatform('p', store)).toBeNull();
 });
