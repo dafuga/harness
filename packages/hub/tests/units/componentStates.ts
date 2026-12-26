@@ -77,6 +77,7 @@ export function withState(name: string, props: object, state: string) {
 			part: { id: 'demo', title: 'Tasks', category: 'Pages', status: text, summary: text }
 		},
 		SettingRow: { value: text },
+		PageSpeed: { measurements: undefined },
 		PartContract: {
 			contract: { inputs: [], outputs: [], states: [], errors: error ? [error] : [] }
 		},

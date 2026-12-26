@@ -53,7 +53,8 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 			);
 		else if (shot.kind === 'component') await isolated(page, shot.part, shot.state);
 		else await showState(page, shot.route, shot.state, baseURL, shot.viewport);
-		await page.addStyleTag({ content: comparisonCss });
+		if (shot.kind !== 'component' || shot.part !== 'LabelOverlayToggle')
+			await page.addStyleTag({ content: comparisonCss });
 		await page.evaluate(async () => {
 			await document.fonts.ready;
 			await Promise.all(
