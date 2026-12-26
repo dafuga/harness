@@ -97,7 +97,7 @@ test('Tasks shows the model waiting for an answer on the matching card', async (
 	question.row.model = 'gpt-6.3-astra';
 	Object.assign(snapshot, { liveOverview, openAsks });
 	await page.goto('/?page=tasks');
-	const card = page.locator('[data-part="TasksPage"] [data-task-id="catalogue"]');
+	const card = page.locator('[data-part="TaskCard"][data-task-id="catalogue"]');
 	for (const width of [390, 834, 1440]) {
 		await page.setViewportSize({ width, height: 900 });
 		await expect(card).toContainText('Astra · needs you');
