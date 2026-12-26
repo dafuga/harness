@@ -114,6 +114,32 @@ test('a blocked PR batch without per-dependency owner and recheck alerts its own
 	expect(alerts[0].reason).toContain('one cleared dependency releases its work');
 });
 
+test('a blocked PR batch with a resolved stale upstream does not ping-pong duplicate ops across sweeps', () => {
+	const store = blockedStore();
+	store.appendLocal({
+		itemId: 'upstrm9999',
+		fields: { title: 'Upstream task', kind: 'task', status: 'blocked', computer: host }
+	});
+	store.appendLocal({
+		itemId: 'batch00001',
+		fields: {
+			title: 'Blocked batch with resolved upstream',
+			kind: 'task',
+			status: 'blocked',
+			blocked_recheck_at: new Date(baseTime - minute).toISOString(),
+			blocked_reason: 'waiting on upstrm9999, #3093/#3068, and other12345',
+			owner: 'Chief of Staff',
+			computer: host
+		}
+	});
+	const afterGrace = baseTime + day;
+	sweepDependencyWaits(store, afterGrace);
+	const seqAfterFirstSweep = store.maxSeq();
+	sweepDependencyWaits(store, afterGrace + 5_000);
+	sweepDependencyWaits(store, afterGrace + 10_000);
+	expect(store.maxSeq()).toBe(seqAfterFirstSweep);
+});
+
 test('one cleared structured dependency releases only its own item while the other stays blocked', () => {
 	const store = blockedStore();
 	const seed = (id: string, fields: Record<string, unknown>) =>
