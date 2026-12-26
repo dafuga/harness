@@ -1,3 +1,4 @@
+import { reserveChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import { webPushContract } from '../../../../../../src/utils/projects-sessions/webPushContract';
 import type {
 	PushQuietHours,
@@ -79,11 +80,25 @@ export async function saveQuiet({ db, actor }: PushOwner, { enabled, start, end 
 		.run();
 }
 
+const reserveDelivery = reserveChangeOnce({ journalPrefix: '' });
+
 export async function recordDelivery(owner: PushOwner, report: PushSenderReport, now: number) {
-	for (const endpoint of report.delivered)
-		await owner.db
-			.prepare('UPDATE web_push_subscriptions SET delivered_at = ? WHERE actor_id = ? AND id = ?')
-			.bind(now, owner.actor, await subscriptionId(endpoint))
-			.run();
-	for (const endpoint of report.gone) await removeSubscription(owner, endpoint);
+	const gone = new Set(report.gone);
+	let recorded = 0;
+	for (const endpoint of new Set(report.delivered)) {
+		if (gone.has(endpoint)) continue;
+		const outcome = await reserveDelivery(await subscriptionId(endpoint), async (id) => {
+			const result = await owner.db
+				.prepare(
+					`UPDATE web_push_subscriptions SET delivered_at = ?1
+					 WHERE actor_id = ?2 AND id = ?3 AND (delivered_at IS NULL OR delivered_at < ?1)`
+				)
+				.bind(now, owner.actor, id)
+				.run();
+			return result.meta.changes === 1 ? 'new' : 'already there';
+		});
+		if (outcome === 'new') recorded++;
+	}
+	for (const endpoint of gone) await removeSubscription(owner, endpoint);
+	return recorded;
 }
