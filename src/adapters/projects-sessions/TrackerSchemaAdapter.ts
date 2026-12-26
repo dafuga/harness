@@ -69,6 +69,7 @@ export const trackerItemFields = [
 	'launch_target',
 	'launch_source',
 	'launch_pick',
+	'manual_presence',
 	'schedule_off',
 	'schedule_never',
 	'schedule_hold_reason',

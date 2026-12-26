@@ -12,6 +12,7 @@ export const trackerItemApiFields = [
 	'parent',
 	'workstream',
 	'workstream_evidence',
+	'manual_presence',
 	'question',
 	'options',
 	'confirm',

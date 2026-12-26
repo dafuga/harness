@@ -4,7 +4,8 @@ import type { TrackerListedRun } from '../../../repositories/projects-sessions/T
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
 import { dueWait, hasRecoveryBrief, recoveryHold } from './trackerRecoveryHistory';
-import { manualLivenessMs, type ManualLiveness } from './trackerManualLiveness';
+import { manualLivenessMs } from './trackerManualLiveness';
+import type { ResolvedManualLiveness } from './trackerManualPresenceState.types';
 import type {
 	TrackerSessionHealthIssue,
 	TrackerSessionHealthSnapshot
@@ -20,7 +21,7 @@ export function missingIssue(
 		history,
 		liveness,
 		computer
-	}: { history: readonly TrackerListedRun[]; liveness: ManualLiveness; computer: string }
+	}: { history: readonly TrackerListedRun[]; liveness: ResolvedManualLiveness; computer: string }
 ): TrackerSessionHealthIssue | undefined {
 	const activeRun = localActiveRun(history, host);
 	if (withinStartGrace(activeRun, now)) return undefined;
@@ -32,7 +33,7 @@ export function missingIssue(
 	if (liveness.state === 'unknown')
 		return isTrackerAwaitingAnswer(item) || now - changedAt < sessionHealthInterval
 			? undefined
-			: unknownIssue(item, liveness.signalAt, { host, computer, now });
+			: unknownIssue(item, liveness, { host, computer, now });
 	const hasBrief = hasRecoveryBrief(item, latest);
 	const hold = recoveryHold(item, latest, { changedAt, now });
 	const aged = eligibleRecoveryAge(item, latest, now - changedAt);
@@ -49,7 +50,7 @@ export function missingIssue(
 
 function missingChangedAt(
 	activeRun: TrackerListedRun | undefined,
-	liveness: ManualLiveness,
+	liveness: ResolvedManualLiveness,
 	{ now, scheduledAt }: { now: number; scheduledAt: number }
 ): number {
 	if (liveness.state === 'stopped') return Math.max(liveness.stoppedAt, scheduledAt);
@@ -89,23 +90,21 @@ function missingDisposition({
 
 function unknownIssue(
 	item: TrackerItem,
-	signalAt: number,
+	liveness: Extract<ResolvedManualLiveness, { state: 'unknown' }>,
 	{ host, computer, now }: { host: string; computer: string; now: number }
 ): TrackerSessionHealthIssue {
-	const age =
-		signalAt > now
-			? "dated ahead of this computer's clock"
-			: `expired after ${manualLivenessMs / 60_000} minutes`;
-	const evidence = `last start or heartbeat ${new Date(signalAt).toISOString()}, ${age}`;
+	const { signalAt } = liveness;
+	const targetHost = liveness.host ?? computer;
+	const evidence = `last start or heartbeat ${new Date(signalAt).toISOString()}, ${unknownAgeText(liveness, now)}`;
 	const note = `tracker note ${item.id}`;
-	const check = computer
-		? `check the session on ${computer}`
+	const check = targetHost
+		? `check the session on ${targetHost}`
 		: 'its computer is not recorded, so find where the session runs and check it';
 	return {
 		item_id: item.id,
 		host,
 		kind: 'manual-liveness-unknown',
-		session: null,
+		session: liveness.session ?? null,
 		recover: false,
 		identity: `manual:${signalAt}`,
 		reason:
@@ -113,6 +112,15 @@ function unknownIssue(
 			`Chief of Staff: ${check}. If it is working, record \`${note} "session heartbeat: <doing>"\`; ` +
 			`if it ended, record \`${note} "stopped: <resume brief>"\` to allow recovery.`
 	};
+}
+
+function unknownAgeText(
+	{ signalAt, expiresAt, skewed }: Extract<ResolvedManualLiveness, { state: 'unknown' }>,
+	now: number
+): string {
+	if (skewed || signalAt > now) return "dated ahead of this computer's clock";
+	if (expiresAt) return `expired at ${new Date(expiresAt).toISOString()}`;
+	return `expired after ${manualLivenessMs / 60_000} minutes`;
 }
 
 function eligibleRecoveryAge(item: TrackerItem, latest: TrackerListedRun | undefined, age: number) {

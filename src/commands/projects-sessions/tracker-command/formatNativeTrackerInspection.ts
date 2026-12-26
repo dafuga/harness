@@ -129,9 +129,19 @@ function launchDetails(item: NativeTrackerItemDetail): string[] {
 	const lines: string[] = [];
 	if (mode !== 'off' || fields.length) lines.push('  auto-launch: ' + [mode, ...fields].join('; '));
 	if (schedule) lines.push(`  due scheduler: ${schedule}`);
+	const manual = manualSessionLine(item);
+	if (manual) lines.push(manual);
 	if (item.launch_status?.computer)
 		lines.push(`  launch on ${item.launch_status.computer}: ${item.launch_status.reason}`);
 	return lines;
+}
+
+function manualSessionLine(item: NativeTrackerItemDetail): string | undefined {
+	if (!item.manual_presence) return undefined;
+	const { host, updated_at, expires_at, session, summary } = item.manual_presence;
+	const state = Date.parse(expires_at) > Date.now() ? 'fresh' : 'expired';
+	const extra = [session && `session ${session}`, summary].filter(Boolean).join('; ');
+	return `  manual session: ${state} on ${host} (updated ${updated_at}, expires ${expires_at}${extra ? `; ${extra}` : ''})`;
 }
 
 function launchSettings(item: NativeTrackerItemDetail): string[] {

@@ -138,6 +138,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerManualLiveness.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerManualPresenceState.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerManualPresenceState.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerPaneDeliveryAttempt.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerPaneDeliveryAttempt.types.ts",

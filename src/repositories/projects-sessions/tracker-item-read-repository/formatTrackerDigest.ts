@@ -27,6 +27,7 @@ export function formatTrackerDigest(digest: TrackerDigest): string {
 					)
 				]
 			: []),
+		...manualSessionSection(digest),
 		...section('BLOCKED', digest.blocked, blockedDetail),
 		...section(
 			'NEEDS OPTIONS',
@@ -61,6 +62,16 @@ export function formatTrackerDigest(digest: TrackerDigest): string {
 	].join('\n');
 }
 
+function manualSessionSection(digest: TrackerDigest): string[] {
+	if (!digest.manual_sessions?.length) return [];
+	return section(
+		'MANUAL SESSIONS',
+		digest.manual_sessions,
+		({ manual_presence: p }) =>
+			`${p.state} on ${p.host} (expires ${p.expires_at}${p.summary ? `; ${p.summary}` : ''})`,
+		'for Chief of Staff'
+	);
+}
 function section<T extends TrackerDigestItem>(
 	title: string,
 	items: T[],
@@ -75,14 +86,6 @@ function section<T extends TrackerDigestItem>(
 		...(workers.length ? [workerLine(workers)] : []),
 		...(items.length ? [] : ['  (none)'])
 	];
-}
-
-function isWorker(item: TrackerDigestItem): boolean {
-	return isTrackerPhase4Worker(item.title, item.owner);
-}
-
-function workerLine(workers: TrackerDigestItem[]): string {
-	return `  - Harness Phase 4 workers (${workers.length}): ${workers.map(({ id }) => id.slice(0, 6)).join(', ')}`;
 }
 
 const TITLE_LENGTH = 90;
@@ -141,6 +144,12 @@ function ageText(item: TrackerDigestItem): string {
 
 function shortAge(hours: number, minutes: number): string {
 	return hours ? `${hours}h` : `${minutes}m`;
+}
+function isWorker(item: TrackerDigestItem): boolean {
+	return isTrackerPhase4Worker(item.title, item.owner);
+}
+function workerLine(workers: TrackerDigestItem[]): string {
+	return `  - Harness Phase 4 workers (${workers.length}): ${workers.map(({ id }) => id.slice(0, 6)).join(', ')}`;
 }
 
 function line(item: TrackerDigestItem, detail: string): string {

@@ -3,6 +3,7 @@ import type {
 	TrackerUrgentWorkstream,
 	TrackerWorkstream
 } from '../../utils/projects-sessions/trackerWorkstream.types';
+import type { TrackerManualPresence } from '../../utils/projects-sessions/trackerManualPresence.types';
 import type { TrackerTaskType } from '../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerAttachment } from '../../utils/projects-sessions/trackerAttachment.types';
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
@@ -76,6 +77,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		adapter_instructions?: string;
 		area_claim?: string;
 		workstream?: TrackerWorkstream;
+		manual_presence?: TrackerManualPresence;
 		notes_log: TrackerItemNote[];
 		/** When the open ask with choices was raised. */
 		asked_at?: string;
@@ -154,9 +156,15 @@ export type TrackerProjectStatus = TrackerStatusCounts & {
 	latest_note?: { id: string; at: string; text: string };
 };
 
+export type TrackerDigestManualSession = TrackerDigestItem & {
+	manual_presence: TrackerManualPresence & { state: 'fresh' | 'expired' };
+};
+
 export type TrackerDigest = TrackerDigestGroups & {
 	/** Operational review for Chief of Staff, independent of Daniel decisions. */
 	urgent_workstreams?: TrackerUrgentWorkstream[];
+	/** Active in-progress items with structured manual-session presence for Chief of Staff. */
+	manual_sessions?: TrackerDigestManualSession[];
 	projects: TrackerProjectStatus[];
 	/** Every action only Daniel can take: open decisions, then unflagged blockers waiting on Daniel. */
 	to_unblock: TrackerDigestItem[];

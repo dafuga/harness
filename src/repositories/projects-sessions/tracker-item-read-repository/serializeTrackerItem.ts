@@ -1,5 +1,6 @@
 // @harness-uid u_xba7ieg4je
 import { readTrackerCheckout } from '../../../utils/projects-sessions/trackerCheckout';
+import { readTrackerManualPresence } from '../../../utils/projects-sessions/trackerManualPresence';
 import { readTrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream';
 import { trackerAnswerFields } from './trackerAnswerFields';
 import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
@@ -64,6 +65,7 @@ export function serializeTrackerItem(
 		...(row.adapter_instructions ? { adapter_instructions: row.adapter_instructions } : {}),
 		...(row.area_claim && { area_claim: row.area_claim }),
 		...(workstream && { workstream }),
+		...manualPresenceField(row),
 		notes_log: log,
 		needs_daniel: Boolean(row.needs_daniel),
 		question: row.question,
@@ -75,6 +77,11 @@ export function serializeTrackerItem(
 		updated_at: row.updated_at,
 		deleted: Boolean(row.deleted)
 	};
+}
+
+function manualPresenceField(row: TrackerItemRow) {
+	const manual_presence = readTrackerManualPresence(row.manual_presence ?? null);
+	return manual_presence ? { manual_presence } : {};
 }
 
 function recurrenceFields(row: TrackerItemRow) {

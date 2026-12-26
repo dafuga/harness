@@ -8,6 +8,7 @@ import {
 } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { heldBlockReason } from '../../agents-providers/tracker-dispatcher-service/runBlocked';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { dueWait } from './trackerRecoveryHistory';
 import { isPlannedTrackerEnd } from './trackerStallEvents';
 import type { TrackerStallEvent } from './trackerStallRetros.types';
 
@@ -85,6 +86,7 @@ export function expectedWait(item: TrackerItem, event: TrackerStallEvent): boole
 function isSuppressedWait(item: TrackerItem, reason: string): boolean {
 	return (
 		reason === heldBlockReason ||
+		dueWait(reason.trim()) ||
 		isPlannedTrackerEnd(reason) ||
 		isScheduleHoldReason(item, reason) ||
 		hasActiveLiveTmuxOwner(item, reason)

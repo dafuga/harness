@@ -9,7 +9,7 @@ import { watchdogManualPrefix } from '../WatchdogPaneService';
 import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
-import { manualSessionLiveness } from './trackerManualLiveness';
+import { resolveManualLiveness } from './trackerManualPresenceState';
 import { recordWatchdogAlert, retainLaunchAlerts } from './trackerHostWatchdogAlerts';
 
 export const requestGrace = 60_000;
@@ -75,10 +75,10 @@ function existingWork(item: TrackerItem, runs: TrackerRunReadRepository, now: nu
 /** A quiet hand-started session is not an ended one. */
 function openHandSession(
 	item: TrackerItem,
-	history: Parameters<typeof manualSessionLiveness>[1],
+	history: Parameters<typeof resolveManualLiveness>[1],
 	now: number
 ) {
-	const { state } = manualSessionLiveness(item, history, now);
+	const { state } = resolveManualLiveness(item, history, now);
 	return item.status === 'in_progress' && (state === 'live' || state === 'unknown');
 }
 

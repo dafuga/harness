@@ -2,7 +2,12 @@
 import type { trackerItemFields } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
 import type { TrackerMapProgressRow } from './TrackerMapProgressRepository.types';
 
-type OptionalFields = 'schedule_hold_reason' | 'schedule_never' | 'context_limit' | 'checkout';
+type OptionalFields =
+	| 'schedule_hold_reason'
+	| 'schedule_never'
+	| 'context_limit'
+	| 'checkout'
+	| 'manual_presence';
 
 type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
 

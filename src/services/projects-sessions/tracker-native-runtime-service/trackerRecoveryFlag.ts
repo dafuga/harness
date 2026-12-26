@@ -7,7 +7,8 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import { trackerFlagBlocksRecovery } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
-import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
+import { resolveManualLiveness } from './trackerManualPresenceState';
+import type { ResolvedManualLiveness } from './trackerManualPresenceState.types';
 import {
 	continuesStartedWork,
 	maxRecoveryAttempts,
@@ -48,7 +49,7 @@ export function flagRecovery(
 		itemId: item.id
 	});
 	const observed = observedRecoveryOutcome(store, item.id);
-	const liveness = manualSessionLiveness(current, history, now);
+	const liveness = resolveManualLiveness(current, history, now);
 	const mode = launchModeText(store, current, liveness);
 	const continuing = continuesStartedWork(history, store.node);
 	const next = nextCheckText(current, { state, continuing }, now);
@@ -71,7 +72,7 @@ export function flagRecovery(
 function launchModeText(
 	store: TrackerPersistenceService,
 	current: TrackerItem,
-	liveness: ManualLiveness
+	liveness: ResolvedManualLiveness
 ): string {
 	if (liveness.state !== 'none') return 'manual desktop';
 	const latest = new TrackerRunReadRepository(store.database, store.node)
@@ -94,12 +95,13 @@ function nextCheckText(
 	return 'on the next watchdog pass';
 }
 
-function livenessText(liveness: ManualLiveness): string {
+function livenessText(liveness: ResolvedManualLiveness): string {
 	if (liveness.state === 'live')
-		return `live (last signal ${new Date(liveness.signalAt).toISOString()})`;
+		return `live (last signal ${new Date(liveness.signalAt).toISOString()}${liveness.host ? ` on ${liveness.host}` : ''})`;
 	if (liveness.state === 'stopped')
 		return `stopped (at ${new Date(liveness.stoppedAt).toISOString()})`;
-	if (liveness.state === 'unknown') return 'unknown (no current start or heartbeat)';
+	if (liveness.state === 'unknown')
+		return `unknown (${liveness.expiresAt ? `expired ${new Date(liveness.expiresAt).toISOString()}` : 'no current start or heartbeat'}${liveness.host ? ` on ${liveness.host}` : ''})`;
 	return 'not recorded';
 }
 

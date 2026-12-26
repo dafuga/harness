@@ -6,6 +6,7 @@ import type {
 	TrackerLaunchSource,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
+import { hasFreshTrackerManualPresence } from '../../../utils/projects-sessions/trackerManualPresence';
 import { canonicalNode, ownsLaunch, minute } from './launchEligibility';
 
 /** Recovery can continue before a deadline when this host has an observed start for the item. */
@@ -36,6 +37,7 @@ export function hasOpenSession(
 ) {
 	return (
 		snapshot.openSession === true ||
+		hasFreshTrackerManualPresence(snapshot.item?.manualPresence, snapshot.item?.id, now) ||
 		snapshot.activeSessionKeys?.some((key) => !except || key !== attemptKey(except)) === true ||
 		snapshot.runs.some((run) => run !== except && activeRun(run, policy, now))
 	);

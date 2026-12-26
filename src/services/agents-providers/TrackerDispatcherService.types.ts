@@ -4,6 +4,7 @@ import type {
 	TrackerProviderSelection
 } from '../../utils/agents-providers/parseTrackerModelSpec.types';
 import type { TrackerCheckoutSpec } from '../../utils/projects-sessions/trackerCheckout.types';
+import type { TrackerManualPresence } from '../../utils/projects-sessions/trackerManualPresence.types';
 
 import type { TrackerRunReceipt } from './tracker-dispatcher-service/runReceipt.types';
 import type {
@@ -82,6 +83,7 @@ export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispat
 	/** Journal clock identifying the current completion while the item is done. */
 	completionVersion?: string;
 	updatedAt?: number;
+	manualPresence?: TrackerManualPresence;
 	launch?: TrackerLaunchIntent | null;
 }
 
