@@ -36,7 +36,9 @@
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import PrototypeHistory from './PrototypeHistory.svelte';
 	import { platformEffectiveScreenSize } from './previewPlatform';
-	import type { PreviewHeaderProps } from './previewHeader.types';
+	import { loadPreviewBuilt, type PreviewBuiltSummary } from './previewBuiltRead';
+	import { loadPreviewPlatforms } from './previewPageReads';
+	import type { PreviewHeaderProps, PreviewPlatformOption } from './previewHeader.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import './PrototypePage.css';
 
@@ -52,7 +54,7 @@
 
 	let {
 		selection, read, close, prototypeSlug, nativeRequest, allowedHosts,
-		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress,
+		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress, test,
 		pageName, pageFactory, urlHost, endpoints, commitLine, buildLine,
 		onPlatformChange, onPartTap, onCloseInspector, onOpenPartHistory, onGoToPartPage, onComparePage,
 		livePages
@@ -64,8 +66,23 @@
 
 	const bridges = usePreview();
 	/** Revision history for an imported prototype; PrototypeHistory takes the reader as a prop. */
-	const browserRead=pageFetch('prototype');
- const prototypes = new PrototypesFactory(browserRead);
+	const browserRead = pageFetch('prototype');
+	const prototypes = new PrototypesFactory(browserRead);
+	let loadedBuilt = $state<PreviewBuiltSummary | null>(null);
+	let loadedPlatforms = $state<readonly PreviewPlatformOption[]>([]);
+	const resolvedPlatforms = $derived(platforms?.length ? platforms : loadedPlatforms);
+	$effect(() => {
+		const slug = prototypeSlug ?? selection.projectId.toLowerCase();
+		const access = bridges() ? comparisonAccess(bridges(), slug, slug, nativeRequest) : { fetcher: browserRead };
+		let active = true;
+		if (!platforms?.length && access.fetcher) {
+			void loadPreviewPlatforms(slug, access.fetcher).then((items) => { if (active) loadedPlatforms = items; });
+		}
+		if ((!commit || !buildProgress || !test) && browserRead) {
+			void loadPreviewBuilt(slug, pageName || selection.part, browserRead).then((summary) => { if (active) loadedBuilt = summary; });
+		}
+		return () => { active = false; };
+	});
 	const viewer = new PrototypePageReview(async () =>
 		attachImportSessionSender(await read(selection), {
 			slug: prototypeSlug,
@@ -74,7 +91,7 @@
 		})
 	);
 	const activePlatformId = $derived(selectedPlatformId !== undefined ? selectedPlatformId : localPlatformId);
-	const activePlatform = $derived(platforms?.find((item) => item.id === activePlatformId && !item.disabled) ?? null);
+	const activePlatform = $derived(resolvedPlatforms.find((item) => item.id === activePlatformId && !item.disabled) ?? null);
 	const effectiveSize = $derived<'desktop' | 'tablet' | 'phone'>(platformEffectiveScreenSize(size, activePlatform?.id) as 'desktop' | 'tablet' | 'phone');
 	const initialPageId = untrack(() => hubPageIdFor(pageName || selection.part));
 	let currentPageId = $state<string | undefined>(initialPageId);
@@ -140,7 +157,7 @@
 				</Select>
 			{/if}
 			{#if viewer.review}
-				<PreviewHeaderControls projectName={selection.part} {platforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={effectiveSize} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; onPlatformChange?.(next); }} onSelectScreenSize={(next) => { if (next !== 'auto') size = next; }} onToggleLabels={(next) => (labelsOn = next)} />
+				<PreviewHeaderControls projectName={selection.part} platforms={resolvedPlatforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={effectiveSize} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; onPlatformChange?.(next); }} onSelectScreenSize={(next) => { if (next !== 'auto') size = next; }} onToggleLabels={(next) => (labelsOn = next)} />
 				<hx-button class="toggle" type="button" aria-label="Compare two versions" aria-pressed={comparing} onclick={() => { comparing = !comparing; viewer.clearComparison(); }}>Compare</hx-button>
 				{#if comparing && viewer.review.html}
 					<Select label="Screen size" bind:value={size}><hx-option value="desktop">Desktop</hx-option><hx-option value="tablet">Tablet</hx-option><hx-option value="phone">Phone</hx-option></Select>
@@ -160,7 +177,7 @@
 		{/snippet}
 		<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
 			{#if viewer.review}
-				<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} {commit} {commitState} {build} {buildProgress} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />
+				<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} commit={commit ?? loadedBuilt?.commit} commitState={commitState ?? loadedBuilt?.commitState} build={build ?? loadedBuilt?.build} buildProgress={buildProgress ?? loadedBuilt?.buildProgress} test={test ?? loadedBuilt?.test} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />
 			{/if}
 			{#if viewer.notice}<hx-p role="status">{viewer.notice}</hx-p>{/if}
 			{#if viewer.error}
