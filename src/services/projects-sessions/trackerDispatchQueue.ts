@@ -30,7 +30,8 @@ export class TrackerDispatchQueue {
 		private readonly repository: TrackerDispatchRepository,
 		private readonly dispatcher: TrackerDispatcherService,
 		private readonly options: TrackerDispatchSchedulerOptions,
-		private readonly waits: Map<string, { token: string; reason: string }>
+		private readonly waits: Map<string, { token: string; reason: string }>,
+		private readonly priorWaits: Map<string, { token: string; reason: string }>
 	) {}
 
 	async retry(run: TrackerRunReceipt, signal: AbortSignal) {
@@ -134,6 +135,7 @@ export class TrackerDispatchQueue {
 		if (result.status === 'held' && !this.waits.has(id))
 			this.waits.set(id, { token, reason: result.reason });
 		if (result.status !== 'start') return false;
+		this.priorWaits.delete(id);
 		const { repository, options, waits, dispatcher } = this;
 		return startFromRelease({ repository, options, waits, dispatcher, result, signal });
 	}

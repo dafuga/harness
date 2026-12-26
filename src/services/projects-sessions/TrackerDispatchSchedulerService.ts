@@ -123,7 +123,7 @@ export class TrackerDispatchSchedulerService {
 		);
 		await creditHumanRedos(repository, dispatcher, signal);
 		signal.throwIfAborted();
-		const queue = new TrackerDispatchQueue(repository, dispatcher, options, nextWaits);
+		const queue = new TrackerDispatchQueue(repository, dispatcher, options, nextWaits, waits);
 		const candidates = repository.candidates();
 		try {
 			await serveQueue(queue, { candidates, queued }, { failures, waits: nextWaits, signal });
