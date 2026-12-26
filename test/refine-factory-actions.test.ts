@@ -16,6 +16,8 @@ const tokenFile = 'packages/reports/src/lib/styles/app-tokens.css';
 const css = folder + 'demo.css';
 const source = `<script lang="ts">
 	import './demo.css';
+	import { state } from './DemoCard.state.svelte';
+	import Child from './Child.svelte';
 	const label = '<b class="x">A</b>';
 </script>
 <b class="x">A</b>
@@ -38,6 +40,8 @@ beforeEach(() => {
 	root = realpathSync(mkdtempSync(join(tmpdir(), 'refine-files-')));
 	write(contract, JSON.stringify({ pages: {}, contracts: { a: { id: 'DemoCard' } } }));
 	write(card, source);
+	write(folder + 'Child.svelte', '<style>.child { gap: 6px; }</style>');
+	write(folder + 'DemoCard.state.svelte.ts', 'export const state = $state({});\n');
 	write(tokenFile, ':root { --hx-space-8: 8px; --hx-gold: red; }\n');
 	write(css, '.y { padding: 8px; }\n');
 	git('init', '-q');
@@ -68,6 +72,7 @@ test('reading lists rules of the part and its stylesheet, and markup without cod
 		{ file: card, condition: '', selector: '.x' },
 		{ file: css, condition: '', selector: '.y' }
 	]);
+	expect(parts[0].declarations.map((rule) => rule.file)).not.toContain(folder + 'Child.svelte');
 	expect(parts[0].declarations).toContainEqual({
 		file: css,
 		condition: '',
