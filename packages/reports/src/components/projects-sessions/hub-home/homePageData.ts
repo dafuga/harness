@@ -172,3 +172,43 @@ export function visibleAgentCards(agents: readonly DirectoryAgent[], live: Agent
 	const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
 	return [...direct, ...folded];
 }
+
+export type HomePageState = 'loading' | 'unavailable' | 'empty' | 'ready';
+type HomePageStateInput = {
+	loading: boolean;
+	view: HomeView;
+	personal: PersonalWorkspaceSnapshot | null;
+	scope: HubScope;
+	data: ReturnType<typeof homePageData>;
+	vaultPending?: number;
+};
+
+function hasHomeItems(data: HomePageStateInput['data'], vaultPending = 0) {
+	return (
+		data.needs > 0 ||
+		data.running.length > 0 ||
+		data.entries.length > 0 ||
+		data.agentCards.length > 0 ||
+		vaultPending > 0
+	);
+}
+
+function isHomeUnavailable({ view, scope, data }: HomePageStateInput) {
+	if (scope === 'personal' || view.overview?.status !== 'unavailable') return false;
+	return data.taskCount === null && data.reminderCount === null && data.runningCount === null;
+}
+
+function isWorkEmpty({ view, scope, data }: HomePageStateInput) {
+	if (scope === 'personal') return true;
+	if (!view.trackerConnected || (data.runningCount !== 0 && data.runningCount !== null)) return false;
+	if (data.taskCount === 0) return true;
+	return data.taskCount === null && view.overview?.status === 'ready' && !view.overview.projects.length;
+}
+
+export function homePageState(input: HomePageStateInput): HomePageState {
+	if (input.loading) return 'loading';
+	if (hasHomeItems(input.data, input.vaultPending)) return 'ready';
+	if (isHomeUnavailable(input)) return 'unavailable';
+	if (isWorkEmpty(input) && (input.scope === 'work' || input.personal !== null)) return 'empty';
+	return 'ready';
+}

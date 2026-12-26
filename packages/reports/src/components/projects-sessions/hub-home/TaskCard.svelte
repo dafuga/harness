@@ -1,6 +1,8 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import WayfinderMap from './WayfinderMap.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import ListRow from './ListRow.svelte';
 	let {
@@ -16,6 +18,8 @@
 		summary,
 		open,
 		action,
+		review,
+		linkedMap,
 		map
 	}: {
 		id: string;
@@ -30,6 +34,8 @@
 		summary?: string;
 		open: (event: MouseEvent) => void;
 		action?: { label: string; tone?: 'ok'; run: (event: MouseEvent) => void };
+		review?: boolean;
+		linkedMap?: MapSummary;
 		map?: { state: 'on' | 'offer'; tk?: { s: string }[] };
 	} = $props();
 	const mapTickets = $derived.by(() => {
@@ -93,9 +99,16 @@
 	data-task-id={id}
 >
 	{#if layout === 'home'}
+		{@const quietLine = [project, status].filter(Boolean).join(' · ')}
+		{#snippet details()}
+			<hx-span class="sub" data-field="quietLine">{quietLine}</hx-span>
+			{#if review}<Pill variant="compact" tone="warn">Needs review</Pill>{/if}
+			{#if linkedMap}<WayfinderMap map={linkedMap} compact />{/if}
+		{/snippet}
 		<ListRow
+			meta={review || linkedMap ? details : undefined}
 			{title}
-			quietLine={[project, status].filter(Boolean).join(' · ')}
+			{quietLine}
 			dotColor={tone === 'ok' ? 'ok' : 'warn'}
 			{open}
 			buttons={action ? [{ label: action.label, tone: action.tone }] : []}
