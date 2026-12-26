@@ -10,7 +10,7 @@ import { beforeAll, expect, test } from 'vitest';
 import { HandlerRuntimeAdapter } from '../packages/reports/src/components/explorer-ui/harness-compare/HandlerRuntimeAdapter';
 import { WorkingTreeAdapter } from '../src/adapters/git-source-history/WorkingTreeAdapter';
 import { ImpactService } from '../src/services/reports-media/impact-service/ImpactService';
-import { workspaceImpactSide } from './shared-workspace-impact';
+import { expectedVisual, workspaceImpactSide } from './shared-workspace-impact';
 import {
 	SourceIndexService,
 	type SourceIndex
@@ -203,30 +203,3 @@ test('every active visual module has its own required capture state', () => {
 			});
 	}
 });
-
-function expectedVisual(unit: LoadedUnits['stored'][number]) {
-	if (unit.status !== 'active') return false;
-	if (unit.composition?.level === 'atom' && unit.catalog?.visibility === 'internal') return false;
-	if (['component', 'shell'].includes(unit.kind))
-		return [unit.runtime.entry, ...unit.owns.source].some((path) => path.endsWith('.svelte'));
-	const sources = unit.owns.source;
-	if (unit.kind === 'layout')
-		return (
-			unit.catalog?.visibility !== 'internal' && sources.some((path) => path.endsWith('.svelte'))
-		);
-	return expectedPage(unit);
-}
-
-function expectedPage(unit: LoadedUnits['stored'][number]) {
-	const sources = unit.owns.source;
-	const alias = sources.some(
-		(path) =>
-			path.startsWith('packages/reports/src/routes/harness/') &&
-			(path.endsWith('/[entity]/details/+page.svelte') || /\/shells(?:\/|$)/.test(path))
-	);
-	return (
-		!alias &&
-		unit.catalog?.visibility !== 'internal' &&
-		sources.some((path) => path.endsWith('/+page.svelte'))
-	);
-}
