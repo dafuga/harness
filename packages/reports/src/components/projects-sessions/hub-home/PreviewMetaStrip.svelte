@@ -3,7 +3,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import BuildBadge from './BuildBadge.svelte';
-	import BuildProgress from './BuildProgress.svelte';
 	import CommitBadge from './CommitBadge.svelte';
 	import TestStatusBadge from './TestStatusBadge.svelte';
 	import type {
@@ -46,7 +45,9 @@
 		[
 			`${subject}${platformName ? ` on ${platformName}` : ''}`,
 			build?.builtPercent != null ? `${build.builtPercent}% built` : null,
-			build?.matchPercent != null ? `${build.matchPercent}% match` : null,
+			(build?.matchPercent ?? buildProgress?.matchPercent) != null
+				? `${build?.matchPercent ?? buildProgress?.matchPercent}% match`
+				: null,
 			buildProgress ? `${buildProgress.title} ${buildProgress.percent}% built` : null
 		]
 			.filter(Boolean)
@@ -78,7 +79,14 @@
 				{/if}
 			</hx-div>
 		{:else if buildProgress}
-			<BuildProgress variant="inline" data={buildProgress} />
+			<hx-div class="pvcm-row">
+				<hx-span
+					class="pvcm-pill"
+					class:ok={buildProgress.percent >= 100}
+					class:info={buildProgress.percent < 100}
+				>{buildProgress.percent >= 100 ? 'Built' : `${buildProgress.percent}% built`}</hx-span>
+				<hx-span class="pvcm-text">{buildContext}</hx-span>
+			</hx-div>
 		{/if}
 	</hx-div>
 {/if}

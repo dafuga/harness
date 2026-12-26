@@ -189,7 +189,7 @@
 		display: inline-flex;
 	}
 	.bb-bar {
-		padding: 0 var(--hx-space-8) var(--hx-space-8);
+		padding: var(--hx-space-6) var(--hx-space-12) var(--hx-space-10);
 		gap: var(--hx-space-6);
 	}
 }

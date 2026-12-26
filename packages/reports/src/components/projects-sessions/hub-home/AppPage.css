@@ -10,7 +10,7 @@
 }
 .ap-chrome {
 	flex: none;
-	background: var(--hx-color-surface);
+	background: var(--hx-color-hub-surface);
 	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
 }
 .ap-chrome .pvb-bar {
