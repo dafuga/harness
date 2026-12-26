@@ -85,24 +85,24 @@ vi.mock('../../../src/components/projects-sessions/hubHomeSource.svelte', () => 
 	hubHomeSource: home
 }));
 
-test('only an empty unfiltered Tasks board with no linked computer offers the Mac download', () => {
-	const props = { tasks: [] };
-	const label = 'Connect a computer';
-	for (const live of [null, { linked: 1 }, { linked: 0, unlisted: true }]) {
-		home.mockReturnValueOnce({ home: { granted: true }, live });
-		expect(render(TasksPage, { props }).body).not.toContain(label);
+const disconnected = { home: { granted: true }, live: { linked: 0 } };
+test('an empty workspace shows one agent hint regardless of linked computers', () => {
+	for (const linked of [0, 1]) {
+		home.mockReturnValueOnce({ ...disconnected, live: { linked }, snapshot: {} });
+		const html = render(TasksPage, { props: { tasks: [] } }).body;
+		expect(html.match(/No tasks yet/g)).toHaveLength(1);
+		expect(html).toContain('Tell an agent what you need and it adds the task.');
+		expect(html).not.toMatch(/TaskBoard|Connect a computer|Try again|Find a task/);
 	}
-	home.mockReturnValueOnce({ home: { granted: false }, live: { linked: 0 } });
-	expect(render(TasksPage, { props }).body).not.toContain(label);
-	const disconnected = { home: { granted: true }, live: { linked: 0 } };
-	home.mockReturnValueOnce(disconnected);
-	expect(render(TasksPage, { props: { tasks: [taskData] } }).body).not.toContain(label);
-	home.mockReturnValueOnce(disconnected);
-	expect(render(TasksPage, { props: { ...props, scope: 'personal' } }).body).not.toContain(label);
-	home.mockReturnValueOnce(disconnected);
-	const html = render(TasksPage, { props }).body;
-	expect(html).toContain(label);
-	expect(html).toContain('href="/downloads/Harness-mac-arm64.zip"');
+});
+
+test('failed reads offer retry without a board or connection prompt', () => {
+	for (const source of [disconnected, { home: { granted: false, transient: true } }]) {
+		home.mockReturnValueOnce(source);
+		const html = render(TasksPage, { props: { tasks: [] } }).body;
+		expect(html).toContain('Try again');
+		expect(html).not.toMatch(/TaskBoard|Connect a computer|No tasks yet/);
+	}
 });
 
 const row = {
@@ -206,11 +206,15 @@ test('TasksPage wires Resume only for paused tasks when onResume is provided and
 	expect(withResume.match(/>Resume</g)).toHaveLength(1);
 });
 
-test('Connect a computer sits in tasks-actions outside the Projects filter group', () => {
-	home.mockReturnValueOnce({ home: { granted: true }, live: { linked: 0 } });
-	const html = render(TasksPage, { props: { tasks: [] } }).body;
-	const projectsBlock = html.match(/<div[^>]*aria-label="Projects"[\s\S]*?<\/div>/)?.[0] ?? '';
-	expect(projectsBlock).not.toContain('Connect a computer');
-	expect(html).toContain('class="tasks-actions');
-	expect(html).toContain('Connect a computer');
+test('setup, denied reads and scoped boards keep their own controls', () => {
+	for (const [source, scope] of [
+		[{ home: { granted: false }, live: { linked: 0 } }, 'all'],
+		[disconnected, 'personal'],
+		[{ ...disconnected, snapshot: {} }, 'work']
+	] as const) {
+		home.mockReturnValueOnce(source);
+		const html = render(TasksPage, { props: { tasks: [], scope } }).body;
+		expect(html).toContain('Find a task');
+		expect(html).not.toMatch(/No tasks yet|Try again|Connect a computer/);
+	}
 });

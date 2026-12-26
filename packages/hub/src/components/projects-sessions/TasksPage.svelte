@@ -5,7 +5,6 @@
 	import { workspaceHost } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte';
 	const host = workspaceHost();
 	import { hubHomeSource } from './hubHomeSource.svelte';
-	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
 	import PageHeader from '../shared-primitives/PageHeader.svelte';
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
@@ -52,18 +51,14 @@
 	});
 	const active = $derived(splitWorkPersonal ? (chosen ?? scope) : scope);
 	const uncached = $derived(!!source && !source.snapshot && !tasks.length && active !== 'personal');
-	const loading = $derived(uncached && !source?.home);
-	const unavailable = $derived(uncached && !!source?.home?.granted && !!source?.live);
-	const offerConnection = $derived(
-		source?.home?.granted &&
-			source.live?.linked === 0 &&
-			!source.live.unlisted &&
-			active !== 'personal' &&
-			!tasks.length &&
-			!query.trim()
+	const loading = $derived(
+		uncached && (!source?.home || (source.home.granted && !source.live))
+	);
+	const unavailable = $derived(
+		uncached && !loading && (source?.home?.transient || source?.home?.granted)
 	);
 	const emptyWorkspace = $derived(
-		active === 'all' && !tasks.length && !query.trim() && !!source?.snapshot && !offerConnection
+		active === 'all' && !tasks.length && !query.trim() && !!source?.snapshot
 	);
 	const bareHeader = $derived(loading || unavailable || emptyWorkspace);
 	const scoped = $derived(
@@ -104,7 +99,6 @@
 				<hx-p class="mut" style="margin: var(--hx-space-6) 0 var(--hx-space-14)">The main Mac is not answering. Your tasks are safe.</hx-p>
 				<hx-div class="tasks-actions">
 					<hx-button type="button" class="btn pri" onclick={() => source?.refresh?.()}>Try again</hx-button>
-					{#if offerConnection}<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload>Connect a computer</hx-a>{/if}
 				</hx-div>
 			</hx-div>
 		{:else if emptyWorkspace}
@@ -129,13 +123,6 @@
 						>
 					{/each}
 				</hx-div>
-				{#if offerConnection}
-					<hx-div class="tasks-actions">
-						<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
-							>Connect a computer</hx-a
-						>
-					</hx-div>
-				{/if}
 			</hx-div>
 			<TaskBoard
 				columns={view.columns}
