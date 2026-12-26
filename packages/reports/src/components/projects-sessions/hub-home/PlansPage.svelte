@@ -106,19 +106,19 @@
 	.plans-skel {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--hx-space-14);
+		gap: var(--hx-space-16);
 	}
 	.plans-skel-card {
-		min-height: calc(var(--hx-space-96) + var(--hx-space-24));
-		background: var(--hx-color-surface-raised);
-		border: 0;
-		border-radius: var(--hx-radius-sheet);
+		min-height: calc(var(--hx-space-96) + var(--hx-space-26));
+		background: var(--hx-color-hub-raised);
+		border: var(--hx-border-thin) solid var(--hx-color-hub-line);
+		border-radius: var(--hx-radius-xlarge);
 	}
 	.plans-error :global(div[data-part='EmptyMessage'][data-kind='error']) {
 		justify-items: start;
 		gap: var(--hx-space-8);
 		text-align: left;
-		background: var(--hx-color-surface-raised);
+		background: var(--hx-color-hub-surface);
 		border-color: var(--oh-line, var(--hx-color-border));
 		border-radius: var(--hx-radius-xlarge);
 		color: var(--oh-muted, var(--hx-color-text-muted));
