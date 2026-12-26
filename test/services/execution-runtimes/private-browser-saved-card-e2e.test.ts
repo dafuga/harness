@@ -42,8 +42,7 @@ function findChrome(): string | undefined {
 			);
 		}
 	}
-	const candidates = [process.env.LIGHT_BROWSER, ...pwBins];
-	return candidates.find((p): p is string => Boolean(p && existsSync(p)));
+	return [process.env.LIGHT_BROWSER, ...pwBins].find((p): p is string => Boolean(p && existsSync(p)));
 }
 
 async function waitForSocket(sock: string, timeoutMs = 15_000): Promise<void> {
@@ -58,21 +57,14 @@ async function waitForSocket(sock: string, timeoutMs = 15_000): Promise<void> {
 async function startSyntheticShop(dir: string): Promise<{ server: Server; origin: string }> {
 	const keyPath = join(dir, 'key.pem');
 	const certPath = join(dir, 'cert.pem');
-	execFileSync(
-		'openssl',
-		[
-			'req', '-x509', '-newkey', 'rsa:2048', '-keyout', keyPath, '-out', certPath,
-			'-days', '1', '-nodes', '-subj', '/CN=127.0.0.1'
-		],
-		{ stdio: 'ignore' }
-	);
-	const server = createServer(
-		{ key: readFileSync(keyPath), cert: readFileSync(certPath) },
-		(_req, res) => {
-			res.writeHead(200, { 'Content-Type': 'text/html' });
-			res.end(CHECKOUT_HTML);
-		}
-	);
+	execFileSync('openssl', [
+		'req', '-x509', '-newkey', 'rsa:2048', '-keyout', keyPath, '-out', certPath,
+		'-days', '1', '-nodes', '-subj', '/CN=127.0.0.1'
+	], { stdio: 'ignore' });
+	const server = createServer({ key: readFileSync(keyPath), cert: readFileSync(certPath) }, (_req, res) => {
+		res.writeHead(200, { 'Content-Type': 'text/html' });
+		res.end(CHECKOUT_HTML);
+	});
 	await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
 	const { port } = server.address() as { port: number };
 	return { server, origin: `https://127.0.0.1:${port}` };
@@ -89,7 +81,7 @@ async function stopBrowser(child: ChildProcess): Promise<void> {
 	});
 }
 
-async function createPhoneHarness(adapter: LightBrowserViewAdapter) {
+async function verifyCheckoutFill(adapter: LightBrowserViewAdapter, executor: string, origin: string) {
 	const clock = { now: 1_800_000_000_000 };
 	const phone = new FakePhone();
 	const devices = new VaultDeviceRepository(
@@ -99,11 +91,7 @@ async function createPhoneHarness(adapter: LightBrowserViewAdapter) {
 		() => clock.now
 	);
 	const gate = new PrivateBrowserGateService(
-		{
-			revokeInput: vi.fn(async () => undefined),
-			disposeForm: vi.fn(async () => undefined),
-			verifyResult: vi.fn(async () => true)
-		},
+		{ revokeInput: vi.fn(async () => undefined), disposeForm: vi.fn(async () => undefined), verifyResult: vi.fn(async () => true) },
 		releasedHold()
 	);
 	await gate.recover();
@@ -118,10 +106,69 @@ async function createPhoneHarness(adapter: LightBrowserViewAdapter) {
 		submitField,
 		now: () => clock.now
 	});
-	return { phone, devices, req: req!, submitField, guard, service };
+	let snap = await guard.readSnapshot();
+	for (let i = 0; i < 20 && snap.fields.length < 4; i++) {
+		await new Promise((r) => setTimeout(r, 200));
+		snap = await guard.readSnapshot();
+	}
+	expect(snap.fields).toHaveLength(4);
+	const offered = await service.offerCard(req!.requestId, phone.deviceId, {
+		executor,
+		tabId: '11111111-1111-4111-8111-111111111111'
+	});
+	expect(offered?.origin).toBe(origin);
+	expect(offered?.path).toBe('/checkout/pay');
+	expect(offered?.recipeDigest).toBe(savedCardRecipeDigest(executor, origin, '/checkout/pay'));
+	const { runnerPublicKey, ...scope } = offered!;
+	const sealed = phone.seal.seal(runnerPublicKey, offered!.requestId, Buffer.from(syntheticCard));
+	const { nonce } = devices.issue(phone.deviceId);
+	const proof = phone.proveDecision(brokerOrigin, submitPath, nonce, { ...scope, sealed });
+	expect(await service.submit(proof)).toBe('completed');
+	expect(submitField).toHaveBeenCalledTimes(1);
+	await expect(guard.clearFields!()).resolves.toBeUndefined();
+}
+
+function pyServerScript(sockPath: string): string {
+	return `
+import importlib.util, sys, threading
+from pathlib import Path
+sys.path.insert(0, str(Path(${JSON.stringify(lightBrowserScript)}).parent))
+spec = importlib.util.spec_from_file_location('lb', ${JSON.stringify(lightBrowserScript)})
+lb = importlib.util.module_from_spec(spec); spec.loader.exec_module(lb)
+class FakePipe:
+    def call(self, method, params=None, session=None, timeout=8):
+        if method == 'Page.createIsolatedWorld': return {'executionContextId': 7}
+        if 'setVal.call' in params['expression']: return {'result': {'value': True}}
+        return {'result': {'value': [
+            {'role': 'card-number', 'name': 'cc-number', 'inIframe': False, 'frameOrigin': 'https://shop.example.test'},
+            {'role': 'expiry-month', 'name': 'cc-exp-month', 'inIframe': False, 'frameOrigin': 'https://shop.example.test'},
+            {'role': 'expiry-year', 'name': 'cc-exp-year', 'inIframe': False, 'frameOrigin': 'https://shop.example.test'},
+            {'role': 'security-code', 'name': 'cc-csc', 'inIframe': False, 'frameOrigin': 'https://shop.example.test'},
+        ]}}
+b = object.__new__(lb.Browser)
+b.changed, b.pages, b.failed, b.page, b.pipe = threading.Condition(), {'t1': 's1'}, set(), 'tok-real-py-1', FakePipe()
+b.address = {'t1': 'https://shop.example.test/checkout/pay?step=2#card'}
+srv = lb.Server(${JSON.stringify(sockPath)}, lb.Request)
+srv.browser = b
+srv.serve_forever()`;
 }
 
 const chromeBin = findChrome();
+
+test('light-browser.py ask_card_form and ask_clear_card_fields answer over browser_view_server socket', async () => {
+	const dir = mkdtempSync(join('/tmp', 'lb-proto-'));
+	const sockPath = join(dir, 'view.sock');
+	const child = spawn('python3', ['-c', pyServerScript(sockPath)], { stdio: 'ignore' });
+	const adapter = new LightBrowserViewAdapter({ connect: () => createConnection(sockPath) });
+	try {
+		await waitForSocket(sockPath);
+		await verifyCheckoutFill(adapter, 'exec-real-py', 'https://shop.example.test');
+	} finally {
+		adapter.close();
+		await stopBrowser(child);
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
 
 test.skipIf(!chromeBin || !existsSync(lightBrowserScript))(
 	'real light-browser.py answers card_form and clear_card_fields on /checkout/pay end-to-end',
@@ -129,41 +176,16 @@ test.skipIf(!chromeBin || !existsSync(lightBrowserScript))(
 		const dir = mkdtempSync(join('/tmp', 'lb-card-'));
 		const { server, origin } = await startSyntheticShop(dir);
 		const sockPath = join(dir, 'view.sock');
-		const child = spawn(
-			'python3',
-			[
-				lightBrowserScript, sockPath, `${origin}/checkout/pay?step=2#card`, chromeBin!,
-				'--headless=new', '--no-first-run', '--no-default-browser-check',
-				'--ignore-certificate-errors',
-				...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
-				`--user-data-dir=${join(dir, 'profile')}`
-			],
-			{ stdio: 'ignore' }
-		);
+		const child = spawn('python3', [
+			lightBrowserScript, sockPath, `${origin}/checkout/pay?step=2#card`, chromeBin!,
+			'--headless=new', '--no-first-run', '--no-default-browser-check', '--ignore-certificate-errors',
+			...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+			`--user-data-dir=${join(dir, 'profile')}`
+		], { stdio: 'ignore' });
 		const adapter = new LightBrowserViewAdapter({ connect: () => createConnection(sockPath) });
 		try {
 			await waitForSocket(sockPath);
-			const { phone, devices, req, submitField, guard, service } = await createPhoneHarness(adapter);
-			let snap = await guard.readSnapshot();
-			for (let i = 0; i < 20 && snap.fields.length < 4; i++) {
-				await new Promise((r) => setTimeout(r, 200));
-				snap = await guard.readSnapshot();
-			}
-			expect(snap.fields).toHaveLength(4);
-			const offered = await service.offerCard(req.requestId, phone.deviceId, {
-				executor: 'exec-real-1',
-				tabId: '11111111-1111-4111-8111-111111111111'
-			});
-			expect(offered?.origin).toBe(origin);
-			expect(offered?.path).toBe('/checkout/pay');
-			expect(offered?.recipeDigest).toBe(savedCardRecipeDigest('exec-real-1', origin, '/checkout/pay'));
-			const { runnerPublicKey, ...scope } = offered!;
-			const sealed = phone.seal.seal(runnerPublicKey, offered!.requestId, Buffer.from(syntheticCard));
-			const { nonce } = devices.issue(phone.deviceId);
-			const proof = phone.proveDecision(brokerOrigin, submitPath, nonce, { ...scope, sealed });
-			expect(await service.submit(proof)).toBe('completed');
-			expect(submitField).toHaveBeenCalledTimes(1);
-			await expect(guard.clearFields!()).resolves.toBeUndefined();
+			await verifyCheckoutFill(adapter, 'exec-real-1', origin);
 		} finally {
 			adapter.close();
 			await stopBrowser(child);
