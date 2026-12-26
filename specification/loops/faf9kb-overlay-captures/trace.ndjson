@@ -1,3 +1,4 @@
 {"event":"loop.created","timestamp":"2026-12-26T11:29:33.697Z","name":"faf9kb-overlay-captures","goal":"Compare LabelOverlayToggle to its final prototype states on all three viewports.","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-26T11:29:39.468Z","loop":"faf9kb-overlay-captures","step":"spec","evidence":"The registered toggle has 12 current reference crops and a fixture but no jobs. Include it in the component matrix."}
 {"event":"step.completed","timestamp":"2026-12-26T11:29:45.223Z","loop":"faf9kb-overlay-captures","step":"coverage","evidence":"The standard matrix case used an invented component so it missed a real exclusion. Exercise the registered toggle and its tablet expansion."}
+{"event":"step.completed","timestamp":"2026-12-26T11:31:32.760Z","loop":"faf9kb-overlay-captures","step":"red","evidence":"81a73f6f0f expected eight base captures and received zero."}

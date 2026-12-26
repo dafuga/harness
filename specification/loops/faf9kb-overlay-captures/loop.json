@@ -2,7 +2,7 @@
 	"name": "faf9kb-overlay-captures",
 	"goal": "Compare LabelOverlayToggle to its final prototype states on all three viewports.",
 	"createdAt": "2026-12-26T11:29:33.697Z",
-	"updatedAt": "2026-12-26T11:29:45.223Z",
+	"updatedAt": "2026-12-26T11:31:32.760Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:31:32.760Z",
+			"evidence": "81a73f6f0f expected eight base captures and received zero."
 		},
 		{
 			"id": "implement",
