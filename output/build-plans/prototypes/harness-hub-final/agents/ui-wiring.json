@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "target": "harness-hub-agents",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-m~=\"ItemCard\"][data-m~=\"AgentCard\"]",
+      "label": "Agent cards",
+      "list": {
+        "itemFields": [
+          "sessionId",
+          "displayName",
+          "model",
+          "status",
+          "currentTask",
+          "openChatTarget"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "selector": "[data-m~=\"AgentCard\"] [data-a^=\"chat:\"]",
+      "label": "Open chat"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-m~=\"ItemCard\"][data-m~=\"AgentCard\"]",
+      "list": {
+        "itemFields": [
+          "sessionId",
+          "displayName",
+          "model",
+          "status",
+          "currentTask",
+          "openChatTarget"
+        ]
+      },
+      "label": "Agent cards",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ItemCard.svelte",
+      "prop": "cards",
+      "factory": "AgentsFactory",
+      "step": "format-agent-cards",
+      "port": "agent-cards",
+      "module": "output/built-factories/AgentsFactory/steps/format-agent-cards/format-agent-cards.ts",
+      "moduleSha256": "dbdf58c08a7d5fc8cc7848dad6244b9dfbe142a7f0543030929f4b24ff3c773a",
+      "definitionSha256": "cde989fb6e6155466aa1493c9eeff7e45ea2d3fb14145ff7edcf1bb6a5641598"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-m~=\"AgentCard\"] [data-a^=\"chat:\"]",
+      "label": "Open chat",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ItemCard.svelte",
+      "prop": "onChat",
+      "factory": "ChatFactory",
+      "step": "project-messages",
+      "port": "agent-or-task",
+      "module": "output/built-factories/ChatFactory/steps/project-messages/project-messages.ts",
+      "moduleSha256": "cfd8c9f880fe8cfc8bbce938c3587b450325295f70119b4ac7e53e86e02174bb",
+      "definitionSha256": "0a420b3586c694af64e13e1e8cda31b5c922afc968f87e054bf0593a23e49160"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ItemCard.svelte",
+      "actions": [
+        "onChat -> ChatFactory.project-messages"
+      ],
+      "fields": [
+        "cards[] -> AgentsFactory.format-agent-cards"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Sessions are loading",
+      "shows": "Show the loading message."
+    },
+    {
+      "name": "empty",
+      "when": "No agents are listed",
+      "shows": "Show No agents yet."
+    },
+    {
+      "name": "error",
+      "when": "Sessions could not load",
+      "shows": "Show Agents unavailable and offer retry."
+    },
+    {
+      "name": "populated",
+      "when": "Authorized sessions are available",
+      "shows": "Show each agent, model, status, current task and Open chat."
+    },
+    {
+      "name": "disabled",
+      "when": "Chat is unavailable",
+      "shows": "Disable Open chat."
+    },
+    {
+      "name": "offline",
+      "when": "Live status cannot be reached",
+      "shows": "Mark the agent offline."
+    },
+    {
+      "name": "pending approval",
+      "notApplicable": "This control does not request approval."
+    }
+  ],
+  "issues": [],
+  "kind": "component"
+}

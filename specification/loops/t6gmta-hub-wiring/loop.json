@@ -1,0 +1,15 @@
+{
+	"name": "t6gmta-hub-wiring",
+	"goal": "Prove the approved Hub export and three control bindings pass committed wiring and offline code-part without paid calls.",
+	"createdAt": "2026-12-26T13:43:00.421Z",
+	"updatedAt": "2026-12-26T13:53:17.003Z",
+	"steps": [
+		{
+			"id": "offline",
+			"title": "Check the three committed sidecars and exercise UIBuildFactory code-part with zero paid calls.",
+			"status": "complete",
+			"completedAt": "2026-12-26T13:53:17.003Z",
+			"evidence": "heavy bun x vitest run test/factory-ui-wiring-hub.test.ts at c5addfe954 passed all 3 approved exports, readWiring and mock code-part with zero paid calls."
+		}
+	]
+}
