@@ -1,5 +1,5 @@
 import { prepareCheckout } from './checkUnitPrepare';
-import { nativeBatches, slowBatch, slowLanes } from './checkUnitBatches';
+import { nativeBatches, slowBatch } from './checkUnitBatches';
 import { sweep } from './checkUnitEvents';
 import { runWorkspace } from './checkUnitWorkspace';
 import { runSliced } from './checkUnitSlices';
@@ -9,17 +9,25 @@ import { nativeWorkerLimit } from './checkUnitWorkerCount';
 
 const workspaceOf = (batch: UnitJob[]) => batch[0]!.testFile!.match(/^packages\/[^/]+/)?.[0] ?? '';
 
-// Leave room for another workspace without reserving more than its next batch can use.
+// Slow groups already support concurrent runners. Ordinary work needs an idle workspace.
+function eligible(batch: UnitJob[], active: ReadonlyMap<UnitJob[], unknown>) {
+	if (slowBatch(batch)) return true;
+	for (const running of active.keys())
+		if (workspaceOf(running) === workspaceOf(batch)) return false;
+	return true;
+}
+
 function workerShare(
 	queue: UnitJob[][],
-	active: ReadonlyMap<string, unknown>,
-	current: string,
+	active: ReadonlyMap<UnitJob[], unknown>,
+	batch: UnitJob[],
 	free: number
 ) {
+	if (slowBatch(batch)) return Math.min(batch.length, free);
 	const next = queue.find(
-		(group) => workspaceOf(group) !== current && !active.has(workspaceOf(group))
+		(group) => workspaceOf(group) !== workspaceOf(batch) && eligible(group, active)
 	);
-	return free - Math.min(next?.length ?? 0, Math.floor(free / 2));
+	return Math.min(batch.length, free - Math.min(next?.length ?? 0, Math.floor(free / 2)));
 }
 
 function orderedRows(jobs: UnitJob[], rows: Receipt[]) {
@@ -34,24 +42,24 @@ async function runWorkspaces(
 	cap: () => number,
 	run: (batch: UnitJob[], limit: () => number) => Promise<void>
 ) {
-	const active = new Map<string, Promise<{ name: string; share: number } | { error: unknown }>>();
+	const active = new Map<UnitJob[], Promise<{ batch: UnitJob[]; share: number } | { error: unknown }>>();
 	let busy = 0;
 	async function waitForSlot() {
 		const done = await Promise.race(active.values());
 		if ('error' in done) throw done.error;
-		active.delete(done.name);
+		active.delete(done.batch);
 		busy -= done.share;
 	}
 	try {
 		while (queue.length || active.size) {
-			const index = queue.findIndex((batch) => !active.has(workspaceOf(batch)));
+			const index = queue.findIndex((batch) => eligible(batch, active));
 			if (index < 0 || (active.size && busy >= cap())) {
 				await waitForSlot();
 				continue;
 			}
 			const batch = queue[index]!;
 			const name = workspaceOf(batch);
-			if (!active.size && queue.every((group) => workspaceOf(group) === name)) {
+			if (!active.size && !slowBatch(batch) && queue.every((group) => workspaceOf(group) === name)) {
 				await run(queue.shift()!, cap);
 				continue;
 			}
@@ -64,13 +72,13 @@ async function runWorkspaces(
 				continue;
 			}
 			queue.splice(index, 1);
-			const share = Math.min(batch.length, workerShare(queue, active, name, free));
+			const share = workerShare(queue, active, batch, free);
 			busy += share;
 			const task = run(batch, () => Math.min(cap(), share));
 			active.set(
-				name,
+				batch,
 				task.then(
-					() => ({ name, share }),
+					() => ({ batch, share }),
 					(error: unknown) => ({ error })
 				)
 			);
@@ -108,21 +116,7 @@ export async function runVitestFiles(
 		);
 		if (context) context.groups.done++;
 	};
-	// Slow groups are small, so several run side by side until none is left.
-	const slowGroups = async () => {
-		if (!queue[0] || !slowBatch(queue[0])) return;
-		const workers = await nativeWorkerLimit(Math.min(jobs.length, cap()));
-		await Promise.all(
-			slowLanes(workers).map(async (share) => {
-				while (queue[0] && slowBatch(queue[0]))
-					await runGroup(queue.shift()!, () => Math.min(share, cap()));
-			})
-		);
-	};
-	const local = async () => {
-		await slowGroups();
-		await runWorkspaces(queue, cap, runGroup);
-	};
+	const local = () => runWorkspaces(queue, cap, runGroup);
 	if (peerPin && queue.length > 1) {
 		const { shareNative } = await import('../checkUnitPeer');
 		const [own, peer] = await Promise.allSettled([local(), shareNative(peerPin, queue)]);
