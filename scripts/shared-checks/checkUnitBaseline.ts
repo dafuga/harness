@@ -1,7 +1,7 @@
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { checkGit } from './checkGit';
 import { needsBaseline } from './checkUnitGate';
-import { unitJobs } from './checkUnitJobs';
 import { shareQueue } from './checkUnitPeer';
 import { readSocketStatus } from './checkUnitPoolRegistry';
 import type { Receipt, UnitJob } from './checkUnitProtocol.types';
@@ -58,6 +58,25 @@ export async function baseScores(
 	}
 }
 
+// The broker loads its checkout's generator. A fresh process also avoids cached imports
+// when the same base directory is reused for another revision.
+export function baselineJobs(checkout: string, ids: string[]): Map<string, UnitJob> {
+	const script = `
+		import { unitJobs } from './scripts/shared-checks/checkUnitJobs.ts';
+		const wanted = new Set(await Bun.stdin.json());
+		const jobs = unitJobs(process.cwd(), undefined, true).filter(job => wanted.has(job.id));
+		process.stdout.write(JSON.stringify(jobs));
+	`;
+	const output = execFileSync('bun', ['-e', script], {
+		cwd: checkout,
+		input: JSON.stringify(ids),
+		encoding: 'utf8',
+		maxBuffer: 64 * 1024 * 1024
+	});
+	const jobs: UnitJob[] = JSON.parse(output);
+	return new Map(jobs.map((job) => [job.id, job]));
+}
+
 /** Returns the jobs the other computer did not finish. */
 async function measure(
 	checkout: string,
@@ -65,7 +84,7 @@ async function measure(
 	{ wanted, measured }: { wanted: Receipt[]; measured: Receipt[] },
 	runLocal: LocalRunner
 ) {
-	const catalog = new Map(unitJobs(checkout, undefined, true).map((job) => [job.id, job]));
+	const catalog = baselineJobs(checkout, wanted.map((row) => row.id));
 	const pick = (remote: boolean) =>
 		wanted.flatMap((row) => (!!row.host === remote ? (catalog.get(row.id) ?? []) : []));
 	const queue = pick(true);

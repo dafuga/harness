@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { withTablet } from '../scripts/shared-checks/TestFactory/pictureSets';
 import { dependencies, graph } from '../scripts/shared-checks/checkUnitGraph';
 import { allPassed } from '../scripts/shared-checks/checkUnitHistory';
 import { contextLimit, poolSlots } from '../scripts/shared-checks/checkUnitCapacity';
@@ -13,14 +14,16 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 test('a new registered component inherits the full viewport matrix without a new test', () => {
 	const jobs = screenshots({
-		id: 'component-Example',
-		name: 'Example',
+		id: 'component-LabelOverlayToggle',
+		name: 'LabelOverlayToggle',
 		kind: 'component',
 		pages: [],
 		paths: []
 	});
 	expect(new Set(jobs.map((j) => j.id)).size).toBe(8);
 	expect(jobs.map((j) => j.viewport)).toContain('phone');
+	const matrix = withTablet(process.cwd(), jobs);
+	expect(new Set(matrix.map((j) => j.id)).size).toBe(12);
 });
 test('nested page selection includes module, factory, child, parent, and terminates on cycles', () => {
 	const links = new Map([
