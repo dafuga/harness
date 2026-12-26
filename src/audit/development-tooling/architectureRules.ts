@@ -4,9 +4,12 @@ import type { AuditFinding } from './types';
 import ts from 'typescript';
 import type { AuditFile } from './adapters/types';
 
+/** A built factory step: its loader refuses any import, so the step's types must stay in the one file. */
+const factoryStepEntry = /^output\/built-factories\/[^/]+\/steps\/([^/]+)\/\1\.ts$/;
+
 /** Named declarations belong in a sibling type module, rather than beside executable code. */
 export function auditTypePlacement(file: AuditFile): AuditFinding[] {
-	if (file.relativePath.endsWith('.d.ts')) return [];
+	if (file.relativePath.endsWith('.d.ts') || factoryStepEntry.test(file.relativePath)) return [];
 	const contents =
 		file.extension === '.svelte'
 			? [...file.contents.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
