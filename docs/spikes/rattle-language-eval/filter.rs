@@ -38,7 +38,7 @@ fn scalar_score(row: &[u8], above: Option<&[u8]>, x: usize, scores: &mut [u64; C
 }
 
 #[inline(always)]
-fn scalar_emit(row: &[u8], above: Option<&[u8]>, out: &mut [u8], x: usize, winner: usize) {
+fn scalar_emit(row: &[u8], above: Option<&[u8]>, x: usize, winner: usize) -> u8 {
     let a = if x >= 4 { row[x - 4] as i32 } else { 0 };
     let b = above.map_or(0, |r| r[x] as i32);
     let c = if x >= 4 { above.map_or(0, |r| r[x - 4] as i32) } else { 0 };
@@ -49,10 +49,12 @@ fn scalar_emit(row: &[u8], above: Option<&[u8]>, out: &mut [u8], x: usize, winne
         PAETH => paeth(a, b, c),
         _ => 0,
     };
-    out[x] = (row[x] as i32).wrapping_sub(pred) as u8;
+    (row[x] as i32).wrapping_sub(pred) as u8
 }
 
 #[cfg(all(neon, target_arch = "aarch64"))]
+/// # Safety
+/// The executing CPU must support AArch64 NEON.
 #[inline(always)]
 unsafe fn paeth8(a: uint8x8_t, b: uint8x8_t, c: uint8x8_t) -> uint8x8_t {
     let ac = vreinterpretq_s16_u16(vsubl_u8(a, c));
@@ -66,6 +68,8 @@ unsafe fn paeth8(a: uint8x8_t, b: uint8x8_t, c: uint8x8_t) -> uint8x8_t {
 }
 
 #[cfg(all(neon, target_arch = "aarch64"))]
+/// # Safety
+/// The executing CPU must support AArch64 NEON.
 #[inline(always)]
 unsafe fn paeth16(a: uint8x16_t, b: uint8x16_t, c: uint8x16_t) -> uint8x16_t {
     let low = paeth8(vget_low_u8(a), vget_low_u8(b), vget_low_u8(c));
@@ -74,6 +78,8 @@ unsafe fn paeth16(a: uint8x16_t, b: uint8x16_t, c: uint8x16_t) -> uint8x16_t {
 }
 
 #[cfg(all(neon, target_arch = "aarch64"))]
+/// # Safety
+/// The executing CPU must support AArch64 NEON.
 #[inline(always)]
 unsafe fn distance16(value: uint8x16_t, predictor: uint8x16_t) -> u64 {
     vaddlvq_u8(vabdq_u8(value, predictor)) as u64
@@ -85,27 +91,28 @@ fn score_row(row: &[u8], above: Option<&[u8]>) -> [u64; COUNT] {
     let mut x = 0;
 
     #[cfg(all(neon, target_arch = "aarch64"))]
-    {
-        while x < 4 && x < bytes {
-            scalar_score(row, above, x, &mut scores);
-            x += 1;
-        }
-        unsafe {
-            let zero = vdupq_n_u8(0);
-            while x + 16 <= bytes {
-                let value = vld1q_u8(row.as_ptr().add(x));
-                let a = vld1q_u8(row.as_ptr().add(x - 4));
-                let (b, c) = match above {
-                    Some(ab) => (vld1q_u8(ab.as_ptr().add(x)), vld1q_u8(ab.as_ptr().add(x - 4))),
-                    None => (zero, zero),
-                };
-                scores[NONE] += vaddlvq_u8(value) as u64;
-                scores[SUB] += distance16(value, a);
-                scores[UP] += distance16(value, b);
-                scores[AVG] += distance16(value, vhaddq_u8(a, b));
-                scores[PAETH] += distance16(value, paeth16(a, b, c));
-                x += 16;
-            }
+    while x < 4 && x < bytes {
+        scalar_score(row, above, x, &mut scores);
+        x += 1;
+    }
+    #[cfg(all(neon, target_arch = "aarch64"))]
+    // SAFETY: NEON is enabled. The first pixel is scalar, so x >= 4 in the loop.
+    // Equal row lengths and x + 16 <= bytes bound both current and shifted loads.
+    unsafe {
+        let zero = vdupq_n_u8(0);
+        while x + 16 <= bytes {
+            let value = vld1q_u8(row.as_ptr().add(x));
+            let a = vld1q_u8(row.as_ptr().add(x - 4));
+            let (b, c) = match above {
+                Some(ab) => (vld1q_u8(ab.as_ptr().add(x)), vld1q_u8(ab.as_ptr().add(x - 4))),
+                None => (zero, zero),
+            };
+            scores[NONE] += vaddlvq_u8(value) as u64;
+            scores[SUB] += distance16(value, a);
+            scores[UP] += distance16(value, b);
+            scores[AVG] += distance16(value, vhaddq_u8(a, b));
+            scores[PAETH] += distance16(value, paeth16(a, b, c));
+            x += 16;
         }
     }
 
@@ -121,35 +128,37 @@ fn emit_row(row: &[u8], above: Option<&[u8]>, out: &mut [u8], winner: usize) {
     let mut x = 0;
 
     #[cfg(all(neon, target_arch = "aarch64"))]
-    {
-        while x < 4 && x < bytes {
-            scalar_emit(row, above, out, x, winner);
-            x += 1;
-        }
-        unsafe {
-            let zero = vdupq_n_u8(0);
-            while x + 16 <= bytes {
-                let value = vld1q_u8(row.as_ptr().add(x));
-                let a = vld1q_u8(row.as_ptr().add(x - 4));
-                let (b, c) = match above {
-                    Some(ab) => (vld1q_u8(ab.as_ptr().add(x)), vld1q_u8(ab.as_ptr().add(x - 4))),
-                    None => (zero, zero),
-                };
-                let pred = match winner {
-                    SUB => a,
-                    UP => b,
-                    AVG => vhaddq_u8(a, b),
-                    PAETH => paeth16(a, b, c),
-                    _ => zero,
-                };
-                vst1q_u8(out.as_mut_ptr().add(x), vsubq_u8(value, pred));
-                x += 16;
-            }
+    while x < 4 && x < bytes {
+        out[x] = scalar_emit(row, above, x, winner);
+        x += 1;
+    }
+    #[cfg(all(neon, target_arch = "aarch64"))]
+    // SAFETY: NEON is enabled. The first pixel is scalar, so x >= 4 in the loop.
+    // Equal row lengths and x + 16 <= bytes bound both current and shifted loads.
+    // The exclusive output slice has the same length as the input row.
+    unsafe {
+        let zero = vdupq_n_u8(0);
+        while x + 16 <= bytes {
+            let value = vld1q_u8(row.as_ptr().add(x));
+            let a = vld1q_u8(row.as_ptr().add(x - 4));
+            let (b, c) = match above {
+                Some(ab) => (vld1q_u8(ab.as_ptr().add(x)), vld1q_u8(ab.as_ptr().add(x - 4))),
+                None => (zero, zero),
+            };
+            let pred = match winner {
+                SUB => a,
+                UP => b,
+                AVG => vhaddq_u8(a, b),
+                PAETH => paeth16(a, b, c),
+                _ => zero,
+            };
+            vst1q_u8(out.as_mut_ptr().add(x), vsubq_u8(value, pred));
+            x += 16;
         }
     }
 
     while x < bytes {
-        scalar_emit(row, above, out, x, winner);
+        out[x] = scalar_emit(row, above, x, winner);
         x += 1;
     }
 }
@@ -173,6 +182,11 @@ fn filter_slices(input: &[u8], output: &mut [u8], width: usize, height: usize) {
     }
 }
 
+/// # Safety
+/// For non-null arguments and four fields, shape must point to four aligned u32s.
+/// For valid dimensions and lengths, input and output must cover the declared sizes
+/// in separate allocations, with input initialized and output exclusively writable.
+/// Neither range may overlap shape. All buffers must remain valid during the call.
 #[no_mangle]
 pub unsafe extern "C" fn filter_rgba(
     input: *const u8,
