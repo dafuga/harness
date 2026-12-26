@@ -24,6 +24,10 @@ export type ReconnectOptions = {
 export type LandingOptions = ReconnectOptions & {
 	checkTimeoutMs?: number;
 	maxCheckAttempts?: number;
+	/** Test seam: the gate this runner expects, e.g. a stale runner's retired entry point. */
+	expectedCheck?: string;
+	/** Test seam: installed runner revision when it cannot be read from the checkout. */
+	runnerRevision?: string;
 };
 
 export type CommandResult =

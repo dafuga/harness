@@ -6,6 +6,7 @@ import type {
 	mergeRequest,
 	replayRequest
 } from './trackerLandingQueue';
+export type { LandingFailureReceipt } from './trackerLandingReceipts';
 export type CheckReceipt = z.infer<typeof checkReceipt>;
 export type LandingRequest = z.infer<typeof mergeRequest>;
 export type LandingDecision = z.infer<typeof landingDecision>;
