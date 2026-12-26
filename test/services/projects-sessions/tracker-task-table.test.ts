@@ -211,7 +211,7 @@ test('policy-aware tracker pick honors Neon routing after a failed managed Muse 
 			database
 				.prepare(
 					`INSERT INTO runs (id, item_id, auto_token, attempt, rung, cli, model, effort, state, outcome, failure_reason, queued_at, started_at, ended_at)
-					 VALUES (5301, 'pick5301', 'tok', 1, 'ember', 'muse', 'muse-ember-1.1', 'max', 'finished', 'failed', 'exit 1', ?, ?, ?)`
+					 VALUES (5301, 'pick5301', 'tok', 1, 'ember', 'muse', 'muse-ember-1.1', 'max', 'finished', 'failed', 'session exited without tracker done (exit 0)', ?, ?, ?)`
 				)
 				.run(now - 600_000, now - 540_000, now - 60_000);
 			expect(readTrackerRunEndpoint(['items', 'pick5301', 'pick'], {}, api)).toMatchObject({

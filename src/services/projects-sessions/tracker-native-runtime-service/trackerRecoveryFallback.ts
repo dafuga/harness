@@ -5,7 +5,7 @@ import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { saveRecovery } from './trackerRecoveryFlag';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
-import type { TrackerRecoveryFallback, TrackerRecoveryState } from './trackerSessionRecovery.types';
+import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
 
 const escalationSuffix = ':recheck-missed';
 
@@ -20,81 +20,37 @@ export function escalateMissedRecoveryRechecks(
 ): void {
 	const recorded = new Set(Object.keys(readWatchdogAlerts(store)));
 	const disposition = trackerAlertDisposition(store, now);
-	const status = store.database.prepare('SELECT status FROM items WHERE id = ?');
+	const blocked = store.database.prepare("SELECT 1 FROM items WHERE id = ? AND status = 'blocked'");
 	for (const alert of alerts) {
-		const due = dueRecoveryEscalation(store, alert, { recorded, disposition, status, now });
-		if (!due) continue;
-		recorded.add(due.escalationKey);
-		recordMissedRecoveryEscalation(store, alert, due, now);
+		if (alert.kind !== 'recovery-failed' || alert.identity.endsWith(escalationSuffix)) continue;
+		const key = `tracker_session_recovery:${alert.item_id}`;
+		const state = readRecoveryState(store, key);
+		const fallback = state?.fallback;
+		if (!state || fallback?.state !== 'active' || fallback.identity !== alert.identity) continue;
+		if (now < fallback.recheckAt || disposition(alert) || !blocked.get(alert.item_id)) continue;
+		const escalationKey = `${alert.item_id}:recovery-recheck-missed:${alert.identity}`;
+		if (recorded.has(escalationKey)) continue;
+		recorded.add(escalationKey);
+		const deadline = new Date(fallback.recheckAt).toISOString();
+		const escalated = { ...state, fallback: { ...fallback, state: 'escalated' as const } };
+		recordWatchdogAlert(
+			store,
+			{
+				itemId: alert.item_id,
+				kind: 'recovery-failed',
+				key: escalationKey,
+				host: alert.host,
+				session: alert.session,
+				identity: `${alert.identity}${escalationSuffix}`,
+				reason:
+					`Recovery recheck missed: no ${fallback.owner} acknowledgement by ${deadline}. ` +
+					`Owner: ${fallback.owner}. Inspect the blocked recovery and unblock or resolve the item. ` +
+					`Missed alert: ${alert.reason}`,
+				persist: () => saveRecovery(store, key, escalated)
+			},
+			now
+		);
 	}
-}
-
-function dueRecoveryEscalation(
-	store: TrackerPersistenceService,
-	alert: TrackerWatchdogAlert,
-	context: {
-		recorded: ReadonlySet<string>;
-		disposition: (alert: TrackerWatchdogAlert) => string | undefined;
-		status: { get(id: string): unknown };
-		now: number;
-	}
-): {
-	key: string;
-	escalationKey: string;
-	state: TrackerRecoveryState;
-	fallback: TrackerRecoveryFallback;
-} | null {
-	if (alert.kind !== 'recovery-failed' || alert.identity.endsWith(escalationSuffix)) return null;
-	const key = `tracker_session_recovery:${alert.item_id}`;
-	const state = readRecoveryState(store, key);
-	const fallback = activeFallback(state, alert.identity);
-	if (!fallback || context.now < fallback.recheckAt || context.disposition(alert)) return null;
-	const row = context.status.get(alert.item_id) as { status: string } | undefined;
-	const escalationKey = `${alert.item_id}:recovery-recheck-missed:${alert.identity}`;
-	if (row?.status !== 'blocked' || context.recorded.has(escalationKey)) return null;
-	return { key, escalationKey, state: state!, fallback };
-}
-
-function activeFallback(state: TrackerRecoveryState | null, identity: string) {
-	const fallback = state?.fallback;
-	return fallback?.state === 'active' && fallback.identity === identity ? fallback : null;
-}
-
-function recordMissedRecoveryEscalation(
-	store: TrackerPersistenceService,
-	alert: TrackerWatchdogAlert,
-	{
-		key,
-		escalationKey,
-		state,
-		fallback
-	}: {
-		key: string;
-		escalationKey: string;
-		state: TrackerRecoveryState;
-		fallback: TrackerRecoveryFallback;
-	},
-	now: number
-) {
-	const deadline = new Date(fallback.recheckAt).toISOString();
-	const escalated = { ...state, fallback: { ...fallback, state: 'escalated' as const } };
-	recordWatchdogAlert(
-		store,
-		{
-			itemId: alert.item_id,
-			kind: 'recovery-failed',
-			key: escalationKey,
-			host: alert.host,
-			session: alert.session,
-			identity: `${alert.identity}${escalationSuffix}`,
-			reason:
-				`Recovery recheck missed: no Chief of Staff acknowledgement by ${deadline}. ` +
-				`Owner: ${fallback.owner}. Inspect the blocked recovery and unblock or resolve the item. ` +
-				`Missed alert: ${alert.reason}`,
-			persist: () => saveRecovery(store, key, escalated)
-		},
-		now
-	);
 }
 
 function readRecoveryState(
