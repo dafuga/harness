@@ -154,7 +154,10 @@ test('a recovery notice for started work does not defer its next check to the du
 	expect(stored).not.toContain('unsupported provider');
 	expect(stored).toContain('Chief of Staff should inspect');
 	expect(stored).toContain('unblock the item');
-	expect(stored).toContain('Next eligible check: on the next watchdog pass');
+	const due = new Date(fixture.now() + 30 * minute).toISOString();
+	expect(stored).toContain('Owner: Chief of Staff.');
+	expect(stored).toContain(`Recheck deadline: ${due}.`);
+	expect(stored).not.toContain('Next eligible check: on the next watchdog pass');
 });
 
 test.each([
