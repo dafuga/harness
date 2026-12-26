@@ -35,6 +35,7 @@ import { trackerHandSession } from '../../../utils/projects-sessions/trackerSess
 import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import { trackerHostReport, trackerRouteSessionName, withLaunchOrigin } from './trackerHostReport';
 import { formatTrackerHostBrief, trackerLaunchContext } from './trackerHostBrief';
+import { hasProductionBlock } from './trackerProductionHandoff';
 import { recordedHostEvent } from './trackerHostRunEvents';
 import { startTrackerHost } from './trackerHostLaunchPort';
 import { trackerCpuBudget } from '../../../utils/projects-sessions/trackerCpuBudget';
@@ -87,12 +88,19 @@ export function trackerHostRunner(
 				tmux && legacyRunDirectory,
 				() => inventory.panes
 			),
-			observe: (run: TrackerRunReceipt, key: string, signal: AbortSignal) =>
-				report(
-					recordedHostEvent(run, { key, ...inventory, items, store, legacySession }),
-					run,
-					signal
-				),
+			async observe(run: TrackerRunReceipt, key: string, signal: AbortSignal) {
+				const event = recordedHostEvent(run, { key, ...inventory, items, store, legacySession });
+				// Finished blocks leave the scheduler inventory. Stop the matched worker first.
+				if (
+					event?.type === 'monitor' &&
+					event.session === 'live' &&
+					driver.stop &&
+					hasProductionBlock(store.database, run.item_id) &&
+					!(await driver.stop(run, signal))
+				)
+					return undefined;
+				return report(event, run, signal);
+			},
 			overdue: (run: TrackerRunReceipt, reason: string) =>
 				recordOverdueAlert(store, run, { reason, at: now() }),
 			...optionalHostControls(driver)

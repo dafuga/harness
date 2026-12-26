@@ -4,6 +4,10 @@ import { dependencyWaitAlertKind } from './trackerDependencyReport';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import type { TrackerDependencyWaitItem } from './trackerDependencyWaits.types';
 
+import { readCachedWatchdogAlert } from './watchdogAlertsCache';
+import { productionCheckpoint, productionWait } from './trackerProductionHandoff';
+import { resumeProduction } from './trackerProductionResume';
+
 const waitingPrefix = /^waiting (?:on|for)\b/i;
 const releaseWaitSignal =
 	/\b(?:pr\s*#\d+|#\d+|merge|land(?:ing)?|release|install|deploy|cutover|rollout)\b/i;
@@ -41,6 +45,8 @@ export function sweepReleaseWait(
 	now: number
 ): void {
 	const wait = structuredReleaseWaitFor(item);
+	if (wait && productionWait(wait.reason)?.step === 'complete')
+		return resumeProduction(store, item.id, wait.reason);
 	if (wait && now >= wait.recheckAt) alertReleaseWait(store, item.id, wait, now);
 }
 
@@ -68,6 +74,29 @@ export function alertReleaseWait(
 	wait: StructuredReleaseWait,
 	now: number
 ): void {
+	const plan = productionWait(wait.reason);
+	if (plan) {
+		if (plan.step === 'complete') return;
+		const { owner, due } = productionCheckpoint(plan);
+		const stage = plan.step === 'approve' || plan.step === 'ack-review' ? 'review' : 'rollout';
+		const identity = [plan.pr, plan.sha, stage, owner, due].join(':');
+		const key = itemId + ':production:' + stage;
+		if (readCachedWatchdogAlert(store, key)?.identity === identity) return;
+		return recordWatchdogAlert(
+			store,
+			{
+				itemId,
+				kind: dependencyWaitAlertKind,
+				key,
+				identity,
+				reason:
+					`Chief of Staff: production ${stage} overdue on ${itemId}, PR ${plan.pr} ${plan.sha}. ` +
+					`${plan.cause}. ${owner} missed ${due}. Request tracker note ${itemId} "production ${plan.step} ${plan.sha}" --by "${owner}". ` +
+					`Review by ${plan.reviewer} before installation by ${plan.operator}.`
+			},
+			now
+		);
+	}
 	const short = itemId.slice(0, 6);
 	const recheckIso = new Date(wait.recheckAt).toISOString();
 	recordWatchdogAlert(
