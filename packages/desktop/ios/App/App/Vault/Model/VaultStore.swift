@@ -166,6 +166,9 @@ extension VaultStore {
         #if HARNESS_PAYPAL_CARD_FILL
         return connection.fixture == nil && connection.configuration.role == .approver
             && offer.permitsPayPalCard(broker: connection.machine.origin, now: Int64(Date().timeIntervalSince1970 * 1_000))
+        #elseif HARNESS_SAVED_CARD_FILL
+        return connection.fixture == nil && connection.configuration.role == .approver
+            && offer.permitsPinnedSavedCard(broker: connection.machine.origin, now: Int64(Date().timeIntervalSince1970 * 1_000))
         #else
         return false
         #endif

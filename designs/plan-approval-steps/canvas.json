@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"title": "Plan approval automation steps",
+	"artboards": [
+		{
+			"file": "PlanDetailFilled.html",
+			"title": "Plan detail: approval steps complete"
+		},
+		{
+			"file": "PlanDetailLoading.html",
+			"title": "Plan detail: merging prototype (loading)"
+		},
+		{
+			"file": "PlanDetailConflict.html",
+			"title": "Plan detail: prototype merge conflict (error)"
+		},
+		{
+			"file": "PlanDetailEmpty.html",
+			"title": "Plan detail: pre-approval (empty)"
+		},
+		{
+			"file": "PlanDetailMobile.html",
+			"title": "Plan detail: approval steps on phone"
+		}
+	]
+}

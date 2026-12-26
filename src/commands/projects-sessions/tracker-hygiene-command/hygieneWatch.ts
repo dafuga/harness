@@ -2,9 +2,14 @@
 import { HygieneError } from './HygieneError';
 import { execFile } from 'node:child_process';
 import { existsSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
+import { terminateRunProcesses } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerFinishedRunProcesses';
 import { ProcessIdentityAdapter } from '../../../services/agents-providers/agent-activity-service/ProcessIdentityAdapter';
+import {
+	processDescendants,
+	type Descendants
+} from '../../../utils/development-tooling/processDescendants';
 import { startHygieneChild, waitForHygiene } from './hygieneChild';
 import { hygienePane } from './hygienePane';
 import { sweepHygiene } from './hygieneCleanup';
@@ -44,6 +49,9 @@ export async function watchHygiene(
 async function watchWorker(directory: string, worker: number, start: string, minutes: number) {
 	const deadline = performance.now() + minutes * 60_000;
 	const pane = hygienePane(directory);
+	const tracked = processDescendants(worker);
+	let tick = 0;
+	await tracked.look();
 	while (existsSync(directory) && !isClosing(directory) && workerWasNotReplaced(worker, start)) {
 		if ((await pane?.presence()) === 'gone') break;
 		if (performance.now() >= deadline && (await pane?.timeout())) {
@@ -53,18 +61,26 @@ async function watchWorker(directory: string, worker: number, start: string, min
 			);
 			break;
 		}
+		if (++tick % 3 === 0) await tracked.look();
 		await Bun.sleep(1500);
 	}
-	await cleanupAfterWorker(directory);
+	await cleanupAfterWorker(directory, worker, tracked);
 }
 
-async function cleanupAfterWorker(directory: string) {
+async function cleanupAfterWorker(directory: string, worker: number, tracked: Descendants) {
 	if (!existsSync(directory)) return;
-	const remaining = await sweepHygiene(directory);
+	const reapChildren = () =>
+		terminateRunProcesses({
+			runDir: dirname(directory),
+			hygieneDir: directory,
+			worker,
+			tracked
+		});
+	const remaining = await sweepHygiene(directory, reapChildren);
 	if (remaining.length) {
 		// Retry services that were busy or handling creation when the pane disappeared.
 		await Bun.sleep(2500);
-		const afterRetry = await sweepHygiene(directory);
+		const afterRetry = await sweepHygiene(directory, reapChildren);
 		if (afterRetry.length) {
 			const detail = afterRetry.join(', ').slice(0, 1500);
 			await reportHygiene(

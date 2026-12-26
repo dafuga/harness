@@ -10,6 +10,11 @@ import {
 	type TrackedProcess
 } from '../../../utils/development-tooling/processDescendants';
 import type { CommandProcessRow, ManagedRunReceiptHint } from './trackerFinishedRunProcesses.types';
+import {
+	canSignalProcess,
+	matchProcRunToken,
+	terminateWorkerRunProcesses
+} from './trackerRunProcessMatch';
 
 export type { ManagedRunReceiptHint };
 
@@ -90,17 +95,21 @@ function matchedTokensByRoot(
 	rows: readonly CommandProcessRow[]
 ): Map<string, number[]> {
 	const prefixes = [...new Set(directories.map((dir) => escapeRegExp(dir.replace(/\/+$/, ''))))];
-	const pattern = new RegExp(
-		`(?:${prefixes.join('|')})/([a-f0-9]{64})/(?:launch\\.sh|brief\\.md)(?:\\s|$|["'])`
+	const joined = prefixes.join('|');
+	const argsPattern = new RegExp(
+		`(?:${joined})/([a-f0-9]{64})/(?:launch\\.sh|brief\\.md)(?:\\s|$|["'])`
 	);
+	const envPattern = new RegExp(`^(?:${joined})/([a-f0-9]{64})/(?:hygiene|client\\.json)$`);
+	const cwdPattern = new RegExp(`^(?:${joined})/([a-f0-9]{64})(?:/|$)`);
 	const byToken = new Map<string, number[]>();
 	for (const row of rows) {
-		if (!canSignal(row.pid)) continue;
-		const match = pattern.exec(row.args);
-		if (!match) continue;
-		const list = byToken.get(match[1]) ?? [];
+		if (!canSignalProcess(row.pid)) continue;
+		const token =
+			argsPattern.exec(row.args)?.[1] ?? matchProcRunToken(row.pid, envPattern, cwdPattern);
+		if (!token) continue;
+		const list = byToken.get(token) ?? [];
 		list.push(row.pid);
-		byToken.set(match[1], list);
+		byToken.set(token, list);
 	}
 	return byToken;
 }
@@ -134,6 +143,16 @@ async function collectTokenTargets(
 		for (const item of alive) unique.set(item.pid, item);
 	}
 	return [...unique.values()];
+}
+
+/** Terminate any surviving descendants or run-directory processes for a finishing worker. */
+export async function terminateRunProcesses(options: {
+	runDir: string;
+	hygieneDir: string;
+	worker: number;
+	tracked?: Descendants;
+}): Promise<void> {
+	await terminateWorkerRunProcesses(options, await processCommandTable());
 }
 
 /** Sweep orphaned agent processes (sh parent, agent, and children) whose managed run finished. */

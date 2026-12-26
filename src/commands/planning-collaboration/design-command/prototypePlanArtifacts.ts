@@ -74,15 +74,31 @@ export function buildReferenceCropsManifest(
 	return { ...body, manifestSha256: computeManifestSha256(body) };
 }
 
-// These Hub adapters share their filename with the renderer they wrap.
-// Pin the renderer so a build never guesses between the two Svelte files.
+const hubArtifact = 'Mkdmryjnj1QL6DHTYBZ91L';
+
+// Pin Hub renderers with same-named adapters or no source before the first build.
+const hubRenderers = new Set([
+	'AppShell',
+	'PageHeader',
+	'ScopeSwitch',
+	'TaskCard',
+	'ItemCard',
+	'Meter',
+	'Picker'
+]);
+
 export function prototypeRendererPath(artifact: string, name: string) {
-	if (
-		artifact !== 'Mkdmryjnj1QL6DHTYBZ91L' ||
-		!['AppShell', 'PageHeader', 'ScopeSwitch', 'TaskCard'].includes(name)
-	)
-		return undefined;
+	if (artifact !== hubArtifact || !hubRenderers.has(name)) return undefined;
 	return `packages/reports/src/components/projects-sessions/hub-home/${name}.svelte`;
+}
+
+function pageRenderer(artifact: string, name: string) {
+	if (artifact === hubArtifact && name === 'ComputersPage')
+		return {
+			componentName: 'HubComputersPage',
+			path: 'packages/hub/src/built/pages/HubComputersPage.svelte'
+		};
+	return { componentName: name };
 }
 
 function writePrototypeSnapshot(
@@ -129,7 +145,7 @@ export function writeReferencePlanDocument(
 		parts,
 		sections: pageParts.map((name) => ({
 			id: name,
-			componentName: name,
+			...pageRenderer(manifest.prototype.artifact, name),
 			...(parts.includes('AppShell') ? { layout: 'AppShell' } : {}),
 			content: `Approved prototype page ${name} from ${label}`,
 			referenceCrops: resolvePartReferenceCrops(manifest, name)
@@ -156,7 +172,6 @@ export function mergeLayout(
 	prior: ReferenceCropsManifest,
 	fresh: ReferenceCropsManifest
 ) {
-	const { manifestSha256: _, ...body } = prior;
 	const crops = { ...prior.crops };
 	for (const entry of Object.values(fresh.crops)) {
 		if (entry.part !== 'AppShell')
@@ -166,6 +181,6 @@ export function mergeLayout(
 	for (const entry of Object.values(prior.crops)) {
 		if (!fresh.crops[entry.id]) copyFileSync(join(dir, entry.file), join(outDir, entry.file));
 	}
-	const merged = { ...body, generatedAt: fresh.generatedAt, crops };
+	const merged = { ...prior, generatedAt: fresh.generatedAt, crops };
 	return { ...merged, manifestSha256: computeManifestSha256(merged) };
 }
