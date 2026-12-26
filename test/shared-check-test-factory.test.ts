@@ -1,5 +1,6 @@
+import { commit, git, write as writeFile } from './shared-checks.fixture';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -16,17 +17,7 @@ import type {
 	FactoryRunReceipt
 } from '../src/commands/development-tooling/factory-command/factoryRun.types';
 
-function git(cwd: string, ...args: string[]): string {
-	const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
-	if (result.status !== 0) throw new Error(result.stderr || `git ${args.join(' ')} failed`);
-	return result.stdout.trim();
-}
-
-function writeFile(root: string, rel: string, content: string): void {
-	const target = join(root, rel);
-	mkdirSync(join(target, '..'), { recursive: true });
-	writeFileSync(target, content, 'utf8');
-}
+const gatePath = 'output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts';
 
 function bunBin(): string {
 	const homeBun = join(homedir(), '.bun/bin/bun');
@@ -59,22 +50,16 @@ function initFactoryFixtureRepo(): { repo: string; base: string } {
 	writeFile(repo, 'package.json', '{"name":"fixture","type":"module"}');
 	writeFile(repo, 'harness.units.json', units);
 	writeFile(repo, 'designs/factories/TestFactory/factory.json', '{"name":"TestFactory"}');
-	writeFile(
-		repo,
-		'output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts',
-		'export const ok = 1;\n'
-	);
+	writeFile(repo, gatePath, 'export const ok = 1;\n');
 	writeFile(repo, 'designs/factories/DemoFactory/factory.json', '{"name":"DemoFactory","v":1}');
 	writeFile(repo, 'src/value.ts', 'export const value = 1;\n');
-	git(repo, 'add', '.');
-	git(repo, 'commit', '-qm', 'base');
-	return { repo, base: git(repo, 'rev-parse', 'HEAD') };
+	return { repo, base: commit(repo, 'base') };
 }
 
 describe('changedFactories and testFactoryChecks', () => {
 	const head = new Set([
 		'designs/factories/TestFactory/factory.json',
-		'output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts',
+		gatePath,
 		'designs/factories/DesignFactory/factory.json',
 		'output/built-factories/DesignFactory/steps/read-brief/read-brief.ts',
 		'designs/factories/UIPlanFactory/factory.json'
@@ -112,9 +97,7 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 	vi.stubEnv('HARNESS_TEST_FACTORY_MODEL', 'claude-haiku-5-5:max');
 	try {
 		writeFile(repo, 'src/value.ts', 'export const value = 2;\n');
-		git(repo, 'add', '.');
-		git(repo, 'commit', '-qm', 'non-factory');
-		const c1 = git(repo, 'rev-parse', 'HEAD');
+		const c1 = commit(repo, 'non-factory');
 		const p1 = await checkPlan(
 			{ repo, base, commit: c1, tree: git(repo, 'rev-parse', `${c1}^{tree}`) },
 			false
@@ -122,9 +105,7 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 		expect(p1.checks.some((c) => c.id.startsWith('test-factory:'))).toBe(false);
 
 		writeFile(repo, 'designs/factories/DemoFactory/factory.json', '{"name":"DemoFactory","v":2}');
-		git(repo, 'add', '.');
-		git(repo, 'commit', '-qm', 'factory-change');
-		const c2 = git(repo, 'rev-parse', 'HEAD');
+		const c2 = commit(repo, 'factory-change');
 		const candidate = { repo, base: c1, commit: c2, tree: git(repo, 'rev-parse', `${c2}^{tree}`) };
 		for (const mode of ['focused', 'release']) {
 			const revision = mode === 'release' ? { ...candidate, base: c2 } : candidate;

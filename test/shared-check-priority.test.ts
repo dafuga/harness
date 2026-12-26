@@ -31,60 +31,49 @@ function withQueue(run: string, setup?: (home: string) => void) {
 }
 
 test('CheckQueue raises non-release combined checks with waiters to urgent and leaves lone checks normal', () => {
-	const home = mkdtempSync(join(tmpdir(), 'harness-check-priority-'));
-	try {
-		const result = runQueueScript(
-			`
-			const [home] = process.argv.slice(1);
-			const queue = new CheckQueue(home);
-			const repo = '/tmp/repo';
-			const baseReq = { repo, release: false, priority: 'normal' };
-			queue.add({ ...baseReq, id: 'lone', commit: 'a'.repeat(40), item: 'lone' });
-			const afterLone = queue.pending().map(({ id, priority }) => ({ id, priority }));
-			queue.add({ ...baseReq, id: 'second', commit: 'b'.repeat(40), item: 'second' });
-			const afterSecond = queue.pending().map(({ id, priority }) => ({ id, priority }));
-			queue.add({ ...baseReq, id: 'release', commit: 'c'.repeat(40), item: 'release', release: true, priority: 'urgent' });
-			const withRelease = queue.pending().map(({ id, priority }) => ({ id, priority }));
-			queue.cancel(repo, 'second');
-			const afterCancel = queue.pending().map(({ id, priority }) => ({ id, priority }));
-			queue.add({ ...baseReq, id: 'landing', commit: 'd'.repeat(40), item: 'landing', exact: true });
-			const withLandingBehind = queue.pending().map(({ id, priority }) => ({ id, priority }));
-			queue.cancel(repo, 'lone');
-			queue.cancel(repo, 'release');
-			queue.add({ ...baseReq, id: 'after-landing', commit: 'e'.repeat(40), item: 'after-landing' });
-			const withLandingAhead = queue.pending().map(({ id, priority }) => ({ id, priority }));
-			queue.close();
-			console.log(JSON.stringify({ afterLone, afterSecond, withRelease, afterCancel, withLandingBehind, withLandingAhead }));
-			`,
-			[home]
-		);
-
-		expect(result.afterLone).toEqual([{ id: 'lone', priority: 'normal' }]);
-		expect(result.afterSecond).toEqual([
-			{ id: 'lone', priority: 'urgent' },
-			{ id: 'second', priority: 'urgent' }
-		]);
-		expect(result.withRelease).toEqual([
-			{ id: 'lone', priority: 'urgent' },
-			{ id: 'second', priority: 'urgent' },
-			{ id: 'release', priority: 'urgent' }
-		]);
-		expect(result.afterCancel).toEqual([
-			{ id: 'release', priority: 'urgent' },
-			{ id: 'lone', priority: 'normal' }
-		]);
-		expect(result.withLandingBehind).toEqual([
-			{ id: 'lone', priority: 'urgent' },
-			{ id: 'release', priority: 'urgent' },
-			{ id: 'landing', priority: 'normal' }
-		]);
-		expect(result.withLandingAhead).toEqual([
-			{ id: 'landing', priority: 'normal' },
-			{ id: 'after-landing', priority: 'normal' }
-		]);
-	} finally {
-		rmSync(home, { recursive: true, force: true });
-	}
+	const result = withQueue(`
+		const pick = () => queue.pending().map(({ id, priority }) => ({ id, priority }));
+		const repo = '/tmp/repo';
+		const baseReq = { repo, release: false, priority: 'normal' };
+		queue.add({ ...baseReq, id: 'lone', commit: 'a'.repeat(40), item: 'lone' });
+		const afterLone = pick();
+		queue.add({ ...baseReq, id: 'second', commit: 'b'.repeat(40), item: 'second' });
+		const afterSecond = pick();
+		queue.add({ ...baseReq, id: 'release', commit: 'c'.repeat(40), item: 'release', release: true, priority: 'urgent' });
+		const withRelease = pick();
+		queue.cancel(repo, 'second');
+		const afterCancel = pick();
+		queue.add({ ...baseReq, id: 'landing', commit: 'd'.repeat(40), item: 'landing', exact: true });
+		const withLandingBehind = pick();
+		queue.cancel(repo, 'lone');
+		queue.cancel(repo, 'release');
+		queue.add({ ...baseReq, id: 'after-landing', commit: 'e'.repeat(40), item: 'after-landing' });
+		const withLandingAhead = pick();
+		console.log(JSON.stringify({ afterLone, afterSecond, withRelease, afterCancel, withLandingBehind, withLandingAhead }));
+	`);
+	expect(result.afterLone).toEqual([{ id: 'lone', priority: 'normal' }]);
+	expect(result.afterSecond).toEqual([
+		{ id: 'lone', priority: 'urgent' },
+		{ id: 'second', priority: 'urgent' }
+	]);
+	expect(result.withRelease).toEqual([
+		{ id: 'lone', priority: 'urgent' },
+		{ id: 'second', priority: 'urgent' },
+		{ id: 'release', priority: 'urgent' }
+	]);
+	expect(result.afterCancel).toEqual([
+		{ id: 'release', priority: 'urgent' },
+		{ id: 'lone', priority: 'normal' }
+	]);
+	expect(result.withLandingBehind).toEqual([
+		{ id: 'lone', priority: 'urgent' },
+		{ id: 'release', priority: 'urgent' },
+		{ id: 'landing', priority: 'normal' }
+	]);
+	expect(result.withLandingAhead).toEqual([
+		{ id: 'landing', priority: 'normal' },
+		{ id: 'after-landing', priority: 'normal' }
+	]);
 });
 
 test('CheckQueue keeps explicit normal and low priorities unchanged even when batched', () => {
