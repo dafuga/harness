@@ -9,6 +9,25 @@ import { nativeWorkerLimit } from './checkUnitWorkerCount';
 
 const workspaceOf = (batch: UnitJob[]) => batch[0]!.testFile!.match(/^packages\/[^/]+/)?.[0] ?? '';
 
+// Leave room for another workspace without reserving more than its next batch can use.
+function workerShare(
+	queue: UnitJob[][],
+	active: ReadonlyMap<string, unknown>,
+	current: string,
+	free: number
+) {
+	const next = queue.find(
+		(group) => workspaceOf(group) !== current && !active.has(workspaceOf(group))
+	);
+	return free - Math.min(next?.length ?? 0, Math.floor(free / 2));
+}
+
+function orderedRows(jobs: UnitJob[], rows: Receipt[]) {
+	// The bridge validates replies positionally, even when the second group finished first.
+	const order = new Map(jobs.map((job, index) => [job.id, index]));
+	return rows.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
+}
+
 // Ordinary batches can share the host, but never start two runners for one workspace.
 async function runWorkspaces(
 	queue: UnitJob[][],
@@ -36,7 +55,7 @@ async function runWorkspaces(
 				await run(queue.shift()!, cap);
 				continue;
 			}
-			const workers = await nativeWorkerLimit(Math.min(cap(), busy + batch.length));
+			const workers = await nativeWorkerLimit(Math.min(cap(), busy + batch.length * 2));
 			// The peer can take a batch while the host is being sampled.
 			if (queue[index] !== batch) continue;
 			const free = Math.min(cap(), workers) - busy;
@@ -45,7 +64,7 @@ async function runWorkspaces(
 				continue;
 			}
 			queue.splice(index, 1);
-			const share = Math.min(batch.length, free);
+			const share = Math.min(batch.length, workerShare(queue, active, name, free));
 			busy += share;
 			const task = run(batch, () => Math.min(cap(), share));
 			active.set(
@@ -112,5 +131,5 @@ export async function runVitestFiles(
 		else console.error(`Not shared, everything runs here: ${peer.reason.message}`);
 	}
 	await local();
-	return rows;
+	return orderedRows(jobs, rows);
 }
