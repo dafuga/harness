@@ -35,7 +35,7 @@ function shellContainer(target: HTMLElement, name: string) {
 	} else if (name === 'CommitDiffView') {
 		holder.style.width = phone ? '390px' : '439px';
 		holder.style.boxSizing = 'border-box';
-		holder.style.padding = 'var(--hx-space-16)';
+		holder.style.padding = phone ? 'var(--hx-space-12)' : 'var(--hx-space-16)';
 	} else {
 		holder.style.width = phone ? '308px' : '311px';
 	}
