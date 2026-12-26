@@ -50,12 +50,15 @@ export async function recoverTrackerSession(
 	const eligibleAt = recoveryEligibleAt(item, now, continuing);
 	if (eligibleAt !== null) return waitingProgress(eligibleAt);
 	if (now < state.retryAt) return null;
-	// Headless Muse runs have no conversation to resume after a crash.
-	const resumeCrash = state.failures.length === 0 && latest?.cli !== 'muse';
-	const rung = recoveryRung(latest, item, store.node, resumeCrash);
+	const rung = recoveryRung(latest, item, store.node, canResumeCrash(latest, state));
 	if (latest && latest.cli !== 'none' && !rung)
 		return flagRecovery(store, { item, key, state }, now, recoveryRefusalReason(latest));
 	return submitRecovery(store, { item, key, state, launch }, { now, rung });
+}
+
+// Headless Muse runs have no conversation to resume after a crash.
+function canResumeCrash(run: TrackerListedRun | undefined, state: TrackerRecoveryState) {
+	return state.failures.length === 0 && run?.cli !== 'muse';
 }
 
 function waitForRecoveryProvider(

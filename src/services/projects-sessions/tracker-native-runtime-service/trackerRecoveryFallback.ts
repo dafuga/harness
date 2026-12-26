@@ -24,10 +24,9 @@ export function escalateMissedRecoveryRechecks(
 	for (const alert of alerts) {
 		if (alert.kind !== 'recovery-failed' || alert.identity.endsWith(escalationSuffix)) continue;
 		const key = `tracker_session_recovery:${alert.item_id}`;
-		const state = readRecoveryState(store, key);
-		const fallback = state?.fallback;
-		if (!state || fallback?.state !== 'active' || fallback.identity !== alert.identity) continue;
-		if (now < fallback.recheckAt || disposition(alert) || !blocked.get(alert.item_id)) continue;
+		const due = dueFallback(readRecoveryState(store, key), alert.identity, now);
+		if (!due || disposition(alert) || !blocked.get(alert.item_id)) continue;
+		const { state, fallback } = due;
 		const escalationKey = `${alert.item_id}:recovery-recheck-missed:${alert.identity}`;
 		if (recorded.has(escalationKey)) continue;
 		recorded.add(escalationKey);
@@ -51,6 +50,12 @@ export function escalateMissedRecoveryRechecks(
 			now
 		);
 	}
+}
+
+function dueFallback(state: TrackerRecoveryState | null, identity: string, now: number) {
+	const fallback = state?.fallback;
+	if (!state || fallback?.state !== 'active' || fallback.identity !== identity) return null;
+	return now >= fallback.recheckAt ? { state, fallback } : null;
 }
 
 function readRecoveryState(
