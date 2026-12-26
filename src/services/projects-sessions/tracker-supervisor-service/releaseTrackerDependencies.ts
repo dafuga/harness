@@ -7,6 +7,7 @@ import {
 	describeTrackerScheduleHold,
 	trackerScheduleHold
 } from '../../../utils/projects-sessions/trackerScheduleHold';
+import { isLandingWait } from '../tracker-native-runtime-service/trackerLandingHandoffs';
 import { resolveUpstreamId } from '../tracker-native-runtime-service/trackerDependencyWaits';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type {
@@ -80,6 +81,7 @@ function acknowledgeHeldRelease(
 }
 
 function completedDependency(store: TrackerPersistenceService, item: TrackerDependencyBlock) {
+	if (isLandingWait(store, item)) return undefined;
 	// A structured blocked_on releases on its resolved upstream alone; a legacy free-text wait
 	// releases only for the standalone `waiting on <item-id>` reason, as before.
 	const structured = item.blocked_on?.trim().toLowerCase();

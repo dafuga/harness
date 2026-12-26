@@ -1,4 +1,5 @@
 // @harness-uid u_46eur7qage
+import { sweepLandingHandoffs } from '../tracker-native-runtime-service/trackerLandingHandoffs';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import {
 	alertDetachedCheck,
@@ -41,6 +42,7 @@ export async function sweepDetachedChecks(
 		options.signal?.throwIfAborted();
 		outcomes.push(await evaluateDetached(store, record, port, { at, signal: options.signal }));
 	}
+	await sweepLandingHandoffs(store, port?.inspectPull, at, options.signal);
 	return outcomes;
 }
 

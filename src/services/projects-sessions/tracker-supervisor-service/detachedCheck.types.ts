@@ -8,6 +8,7 @@ export interface DetachedGitHubInspection {
 	state: DetachedGitHubState;
 	head?: string;
 	run?: string;
+	review?: string;
 }
 
 export interface DetachedCheckInspection {
@@ -18,6 +19,7 @@ export interface DetachedCheckInspection {
 }
 
 export interface DetachedCheckPort {
+	inspectPull?(record: Pick<DetachedCheckRecord, 'repo' | 'pr'>): Promise<DetachedGitHubInspection>;
 	inspect(record: DetachedCheckRecord, signal?: AbortSignal): Promise<DetachedCheckInspection>;
 	isAutoLaunchPaused?: () => boolean;
 }

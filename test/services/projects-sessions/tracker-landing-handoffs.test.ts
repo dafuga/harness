@@ -22,7 +22,7 @@ function replay() {
 	const w = detachedWorld();
 	w.seed(train);
 	w.seed(tool);
-	const write = (fields: object) => w.store.appendLocal({ itemId: train, fields });
+	const write = (fields: Record<string, unknown>) => w.store.appendLocal({ itemId: train, fields });
 	write({
 		title: 'Hub finish: merge train (all ready changes to main, fast)',
 		computer: 'dcnuc3',
@@ -88,7 +88,6 @@ test('runs #882 and #888 share one landing handoff, escalate once and recheck to
 	expect(acknowledgeCosReceipt(w.store, cosReceiptReference(all), [all])).toBe(true);
 	w.advance(hour);
 	expect(await w.tick()).toEqual(all);
-	w.write({ blocked_on: tool });
 	w.store.appendLocal({ itemId: tool, fields: { status: 'done' } });
 	const cleared = await w.tick();
 	expect(cleared.reason).toContain('gnma04ehkj done');
@@ -97,5 +96,39 @@ test('runs #882 and #888 share one landing handoff, escalate once and recheck to
 	expect((await w.tick()).reason).toContain('passed');
 	w.approve();
 	expect((await w.tick()).reason).toContain('APPROVED');
-	expect(await w.get(train)).toMatchObject({ status: 'blocked', schedule_never: 1, auto: null });
+	expect(await w.get(train)).toMatchObject({
+		status: 'blocked',
+		schedule_hold: { reason: 'Never auto-launch', until: null },
+		auto: null
+	});
+});
+
+test('a completed structured tooling wait never authorizes release, even without a schedule hold', async () => {
+	const w = replay();
+	w.write({ blocked_on: tool, schedule_never: 0 });
+	w.store.appendLocal({ itemId: tool, fields: { status: 'done' } });
+	const pending = await w.tick();
+	w.write({ 'note+': 'Review approved: PR #3297 at ' + heads.get(3315) + ' by Chief of Staff' });
+	expect(await w.tick()).toEqual(pending);
+	w.write({ 'note+': 'Review approved: PR #3297 at ' + heads.get(3297) + ' by Chief of Staff' });
+	expect((await w.tick()).reason).toContain('Tracker review approved');
+	expect(await w.get(train)).toMatchObject({ status: 'blocked', auto: null });
+});
+
+test('failed inspection never pins a short hash and an in-flight unblock retires the alert', async () => {
+	const w = replay();
+	w.port.inspectPull = async () => {
+		throw new Error('offline');
+	};
+	const alert = await w.tick();
+	expect(alert.reason).toContain('verify exact head');
+	expect(alert.reason).not.toContain('abd652cdd6');
+	w.port.inspectPull = async () => {
+		w.write({ status: 'done' });
+		return { state: 'passed', head: heads.get(3297) };
+	};
+	await sweepDetachedChecks(w.store, w.port, { now: w.now });
+	expect(w.alertsFor(train, 'landing-handoff')).toEqual([alert]);
+	await sweepDetachedChecks(w.store, w.port, { now: w.now });
+	expect(w.alertsFor(train, 'landing-handoff')).toEqual([]);
 });

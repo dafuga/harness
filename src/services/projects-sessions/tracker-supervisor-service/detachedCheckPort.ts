@@ -27,6 +27,7 @@ export function defaultSharedCheckHome(): string {
 export function defaultDetachedCheckPort(node: string): DetachedCheckPort {
 	const github = recentGitHub();
 	return {
+		inspectPull: github,
 		async inspect(record) {
 			const shared = inspectSharedQueue(node, record);
 			const pull =
@@ -95,7 +96,7 @@ async function inspectGitHub(
 			'--repo',
 			record.repo,
 			'--json',
-			'state,headRefOid,statusCheckRollup,url'
+			'state,headRefOid,statusCheckRollup,url,reviewDecision'
 		],
 		{ timeout: 15_000, maxBuffer: 256_000, env: { ...process.env, GH_PROMPT_DISABLED: '1' } }
 	);
@@ -109,27 +110,29 @@ function nonEmpty(value: string | undefined): string | undefined {
 
 export function parseDetachedGitHubChecks(output: string): DetachedGitHubInspection {
 	const parsed = JSON.parse(output) as {
+		reviewDecision?: string;
 		state?: string;
 		headRefOid?: string;
 		statusCheckRollup?: RollupEntry[];
 		url?: string;
 	};
+	const review = parsed.reviewDecision ? { review: parsed.reviewDecision } : {};
 	const head = nonEmpty(parsed.headRefOid?.toLowerCase());
 	const run = nonEmpty(parsed.url);
-	if (parsed.state === 'MERGED') return { state: 'passed', head, run };
-	if (parsed.state === 'CLOSED') return { state: 'failed', head, run };
+	if (parsed.state === 'MERGED') return { state: 'passed', head, run, ...review };
+	if (parsed.state === 'CLOSED') return { state: 'failed', head, run, ...review };
 	const rollup = parsed.statusCheckRollup ?? [];
-	if (!rollup.length) return { state: 'pending', head, run };
+	if (!rollup.length) return { state: 'pending', head, run, ...review };
 	const failed = rollup.some((entry) =>
 		['FAILURE', 'TIMED_OUT', 'CANCELLED', 'STARTUP_FAILURE'].includes(
 			(entry.conclusion ?? '').toUpperCase()
 		)
 	);
-	if (failed) return { state: 'failed', head, run };
+	if (failed) return { state: 'failed', head, run, ...review };
 	const done = rollup.every((entry) => {
 		const conclusion = (entry.conclusion ?? '').toUpperCase();
 		const status = (entry.status ?? '').toUpperCase();
 		return status === 'COMPLETED' || ['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(conclusion);
 	});
-	return { state: done ? 'passed' : 'pending', head, run };
+	return { state: done ? 'passed' : 'pending', head, run, ...review };
 }
