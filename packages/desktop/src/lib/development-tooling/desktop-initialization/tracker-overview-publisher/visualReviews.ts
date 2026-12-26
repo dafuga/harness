@@ -5,6 +5,61 @@ import { homedir } from 'node:os';
 let busy = false;
 let cursor = 0;
 const directory = join(homedir(), '.local/state/harness/test-units/reviews');
+function lookupRecordKey(record: unknown, lookup: string[]): string | null {
+	if (!record || typeof record !== 'object' || !('key' in record)) return null;
+	return typeof record.key === 'string' && lookup.includes(record.key) ? record.key : null;
+}
+
+function lookupRecords(reply: unknown): unknown[] | null {
+	if (!reply || typeof reply !== 'object' || !('records' in reply)) return null;
+	return Array.isArray(reply.records) ? reply.records : null;
+}
+
+async function pendingKeys(dir: string): Promise<string[]> {
+	const files = new Set(await readdir(dir));
+	return [...files]
+		.filter((n) => /^[0-9a-f]{64}\.pending$/.test(n) && !files.has(n.slice(0, 64) + '.receipt'))
+		.map((n) => n.slice(0, 64));
+}
+
+async function processLookupBatch(
+	lookup: string[],
+	context: {
+		send: (body: string) => Promise<Response>;
+		actor: string;
+		current: () => boolean;
+		dir: string;
+	}
+): Promise<boolean> {
+	const response = await context.send(JSON.stringify({ lookup }));
+	if (!context.current() || !response.ok) return !context.current();
+	const records = lookupRecords(await response.json());
+	if (!records) return true;
+	for (const record of records) {
+		if (!context.current()) return true;
+		const key = lookupRecordKey(record, lookup);
+		if (!key) continue;
+		const input = await readCandidate(context.dir, key);
+		if (input) await accept(input, record, context);
+	}
+	return records.length > 0;
+}
+
+async function syncSingleReview(
+	key: string,
+	context: {
+		send: (body: string) => Promise<Response>;
+		actor: string;
+		current: () => boolean;
+		dir: string;
+	}
+) {
+	const input = await readCandidate(context.dir, key);
+	if (!input || !context.current()) return;
+	const response = await context.send(input.body);
+	if (response.ok && context.current()) await accept(input, await response.json(), context);
+}
+
 export async function syncVisualReview(
 	send: (body: string) => Promise<Response>,
 	actor: string,
@@ -13,74 +68,47 @@ export async function syncVisualReview(
 ) {
 	if (busy) return;
 	busy = true;
+	const context = { send, actor, current, dir };
 	try {
-		const files = new Set(await readdir(dir));
-		const keys = [...files]
-			.filter((n) => /^[0-9a-f]{64}\.pending$/.test(n) && !files.has(n.slice(0, 64) + '.receipt'))
-			.map((n) => n.slice(0, 64));
+		const keys = await pendingKeys(dir);
 		if (!keys.length || !current()) return;
 		if (keys.length > 1) {
 			cursor %= keys.length;
 			const lookup = keys.slice(cursor, cursor + 32);
 			cursor += lookup.length;
-			const response = await send(JSON.stringify({ lookup }));
-			if (!current()) return;
-			if (response.ok) {
-				const reply: unknown = await response.json();
-				if (
-					!reply ||
-					typeof reply !== 'object' ||
-					!('records' in reply) ||
-					!Array.isArray(reply.records)
-				)
-					return;
-				const records: unknown[] = reply.records;
-				for (const record of records ?? []) {
-					if (!current()) return;
-					if (
-						!record ||
-						typeof record !== 'object' ||
-						!('key' in record) ||
-						typeof record.key !== 'string' ||
-						!lookup.includes(record.key)
-					)
-						continue;
-					const input = await readCandidate(dir, record.key);
-					if (input) await accept(input, record, actor, current, dir);
-				}
-				if (records?.length) return;
-			}
+			if (await processLookupBatch(lookup, context)) return;
 		}
-		const input = await readCandidate(dir, keys[0]!);
-		if (!input || !current()) return;
-		const response = await send(input.body);
-		if (response.ok && current()) await accept(input, await response.json(), actor, current, dir);
+		await syncSingleReview(keys[0]!, context);
 	} finally {
 		busy = false;
 	}
 }
 
+function isValidBuildApproval(
+	result: Record<string, unknown>,
+	request: Record<string, unknown>
+): boolean {
+	return (
+		result.scope === 'build-reference' &&
+		result.id === request.id &&
+		result.partHash === request.partHash &&
+		result.prototypeHash === request.prototypeHash &&
+		result.version === request.version &&
+		typeof result.at === 'string' &&
+		Number.isFinite(Date.parse(result.at))
+	);
+}
+
 async function accept(
 	{ key, body }: { key: string; body: string },
 	data: unknown,
-	actor: string,
-	current: () => boolean,
-	dir: string
+	{ actor, current, dir }: { actor: string; current: () => boolean; dir: string }
 ) {
 	const result = verifiedDecision(data, key, actor);
 	if (!result || !current()) return;
 	const request = JSON.parse(body);
 	if (request.build && result.action === 'approve') {
-		if (
-			result.scope !== 'build-reference' ||
-			result.id !== request.id ||
-			result.partHash !== request.partHash ||
-			result.prototypeHash !== request.prototypeHash ||
-			result.version !== request.version ||
-			typeof result.at !== 'string' ||
-			!Number.isFinite(Date.parse(result.at))
-		)
-			return;
+		if (!isValidBuildApproval(result, request)) return;
 		const index = join(dir, createHash('sha256').update(request.id).digest('hex') + '.build');
 		const previous = await readFile(index, 'utf8').catch((e) => {
 			if (e.code === 'ENOENT') return null;

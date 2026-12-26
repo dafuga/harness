@@ -18,6 +18,7 @@ import type {
 } from '$reports/lib/projects-sessions/hub-home/homeChat.types';
 import { deliverWorkTask } from './homeTrackerMessage';
 import { deliverHomeChat } from './homeTrackerChat';
+import type { Completion, Item } from './createHomeChatWriter.types';
 
 /**
  * Only what the message is checked against. An answer or a reminder tap needs its own item, and a
@@ -74,10 +75,6 @@ function taskCreator(fetcher: typeof fetch) {
 		return result;
 	};
 }
-
-type Item = TrackerSources['items'][number];
-
-type Completion = { id: string; before: string; after: string };
 
 function eligible(item: Item) {
 	const blocked = [

@@ -13,8 +13,7 @@ import type {
 	InboxWrite,
 	InboxWriteView,
 	ReviewGate,
-	WriteAction,
-	WriteState
+	WriteAction
 } from '../../../models/development-tooling/TrackerInbox.types';
 
 export const trackerStageLabels: Record<TrackerStage, string> = {
@@ -92,26 +91,22 @@ export function matchesQuery(row: InboxRow, query: string): boolean {
 export function writeView(entry: InboxWrite): InboxWriteView {
 	const base = { intentId: entry.intentId, itemId: entry.itemId };
 	if (entry.status === 'queued')
-		return view(base, 'pending', 'Waiting to reach the Tracker', false);
+		return { ...base, state: 'pending', label: 'Waiting to reach the Tracker', discardable: false };
 	if (entry.status === 'accepted')
-		return view(base, 'acknowledged', 'The Tracker accepted it', false);
+		return { ...base, state: 'acknowledged', label: 'The Tracker accepted it', discardable: false };
 	if (entry.reason === 'attention') {
-		return view(base, 'conflict', 'The flag changed. Review it again before you answer.', true);
+		return {
+			...base,
+			state: 'conflict',
+			label: 'The flag changed. Review it again before you answer.',
+			discardable: true
+		};
 	}
 	const label =
 		entry.reason === 'item'
 			? 'The item is no longer on this phone.'
 			: 'The Tracker did not accept this write.';
-	return view(base, 'rejected', label, true);
-}
-
-function view(
-	base: { intentId: string; itemId: string },
-	state: WriteState,
-	label: string,
-	discardable: boolean
-): InboxWriteView {
-	return { ...base, state, label, discardable };
+	return { ...base, state: 'rejected', label, discardable: true };
 }
 
 /**
