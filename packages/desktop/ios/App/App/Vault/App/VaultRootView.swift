@@ -314,7 +314,8 @@ private struct VaultHistoryView: View {
                     .padding(16)
                     .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
-                } else if dayGroups.isEmpty {
+                }
+                if dayGroups.isEmpty && model.historyError == nil {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("No history yet").font(.system(size: 16, weight: .semibold))
                         Text("Completed Vault requests will appear here.")
@@ -324,8 +325,8 @@ private struct VaultHistoryView: View {
                     .padding(16)
                     .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
-                } else {
-                    ForEach(dayGroups, id: \.day) { group in
+                }
+                ForEach(dayGroups, id: \.day) { group in
                         VStack(alignment: .leading, spacing: 12) {
                             Text(group.day).font(.system(size: 17, weight: .bold))
                             ForEach(Array(group.rows.enumerated()), id: \.element.id) { idx, row in
@@ -352,7 +353,6 @@ private struct VaultHistoryView: View {
                         .padding(16)
                         .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
                         .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
-                    }
                 }
             }
             .padding(16)
