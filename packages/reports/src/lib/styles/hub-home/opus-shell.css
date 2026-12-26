@@ -177,7 +177,9 @@ body:has(.hs-shell .opus-tasks) {
 	}
 	.hs-content {
 		flex: 1;
-		padding-inline: var(--hx-space-28);
+		@media (min-width: 961px) {
+			padding-inline: var(--hx-space-28);
+		}
 		padding-bottom: 0;
 		gap: var(--hx-space-16);
 	}

@@ -42,6 +42,20 @@ const baseProps = {
 	onOpenVault: () => {}
 };
 
+test.each([
+	['MacIntel', '⌘ K'],
+	['Linux x86_64', 'Ctrl K'],
+	['Win32', 'Ctrl K']
+])('AppShell shows the search shortcut for %s', (platform, hint) => {
+	vi.stubGlobal('navigator', { platform });
+	try {
+		const { body } = render(AppShell, { props: { ...baseProps, activePage: 'plans' } });
+		expect(body).toContain(hint);
+	} finally {
+		vi.unstubAllGlobals();
+	}
+});
+
 test('AppShell renders Search triggers and keeps SearchWindow closed by default', () => {
 	const { body } = render(AppShell, { props: baseProps });
 	expect(body).toContain('data-action="search"');
