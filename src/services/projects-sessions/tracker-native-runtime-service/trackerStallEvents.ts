@@ -37,6 +37,7 @@ export function watchdogAlertJournalFields(
 	identity: string,
 	session?: string | null
 ) {
+	if (kind === 'overdue' && identity.endsWith(':recheck-missed')) return {};
 	if (kind === 'pane-delivery' && session)
 		return trackerPaneDeliveryFields(session, reason, identity);
 	return kind === 'idle' || kind === 'overdue' ? trackerStallFields(kind, reason, identity) : {};
@@ -204,11 +205,11 @@ export function recordLandingBlocker(
 	const receipt = detail.startsWith('invalid') ? 'invalid' : 'absent';
 	const identity = `pr-${pr}:${base}:${head}:${receipt}:${obsolete}`;
 	const reason =
-		`Landing blocker PR #${pr}. Local base ${base} head ${head}. Receipt ${receipt}. ` +
+		`Landing blocker PR #${pr}. Owner: Chief of Staff. Receipt ${receipt}. ` +
 		(obsolete
 			? 'Obsolete tzd4cw prerequisite. Update the landing tooling. '
 			: 'Preflight refused. Inspect the candidate. ') +
-		`Owner: Chief of Staff. After repair run tracker land ${op.item_id} ${pr}.`;
+		`Local base ${base} head ${head}. After repair run tracker land ${op.item_id} ${pr}.`;
 	recordAlert(
 		store,
 		{

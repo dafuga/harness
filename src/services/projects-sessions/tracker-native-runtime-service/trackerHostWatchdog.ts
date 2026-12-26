@@ -155,15 +155,13 @@ function stillApplies(
 	// A leaked pane or idle run matters whatever its item says.
 	if (slotAlerts.has(kind)) return true;
 	const item = active(item_id);
+	if (kind === 'overdue' && identity.endsWith(':recheck-missed'))
+		return item?.status === 'in_progress';
 	if (sessionAlerts.has(kind))
 		return sessionAlertApplies(item, liveSessions.get(String(session)), { kind, identity });
 	const rotation = exposureRotationId(kind, identity);
-	if (rotation) {
-		// The scanner uses the first ten hex digits of its event hash as the rotation item ID.
-		return Boolean(active(rotation));
-	}
-	if (recoveryFailures.has(kind))
-		return item?.status === 'blocked' && item.blocked_reason?.startsWith('Tracker recovery:');
+	if (rotation) return Boolean(active(rotation));
+	if (recoveryFailures.has(kind)) return recoveryBlocked(item);
 	return Boolean(item);
 }
 function exposureRotationId(kind: string, identity: string) {
@@ -210,4 +208,8 @@ function inspectHostWatchdog(
 function watchdogLaunchHold(enabled?: () => boolean, paused?: () => boolean): string | null {
 	if (enabled?.() === false) return 'automatic launcher disabled';
 	return paused?.() === true ? 'automatic launch is paused' : null;
+}
+
+function recoveryBlocked(item: WatchdogItemState | undefined) {
+	return item?.status === 'blocked' && item.blocked_reason?.startsWith('Tracker recovery:');
 }
