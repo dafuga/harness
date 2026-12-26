@@ -7,6 +7,7 @@ import {
 	normalizeTrackerWorkstream,
 	normalizeTrackerWorkstreamEvidence
 } from './trackerWorkstream';
+import { normalizeTrackerManualPresence } from './trackerManualPresence';
 import { trackerTextFields as textFields } from './trackerTextFields';
 import { normalizeTrackerCheckout } from './trackerCheckout';
 import { normalizeText, normalizeTrackerItemValues } from './normalizeTrackerItemValues';
@@ -44,6 +45,7 @@ const normalizers = {
 	start: normalizeTrackerDue,
 	workstream: normalizeTrackerWorkstream,
 	workstream_evidence: normalizeTrackerWorkstreamEvidence,
+	manual_presence: normalizeTrackerManualPresence,
 	ignored_until: normalizeTrackerDue,
 	checkout: normalizeTrackerCheckout,
 	context_limit: normalizeContextLimit,

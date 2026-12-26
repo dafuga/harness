@@ -20,6 +20,7 @@ import {
 	watchdogSnapshot
 } from './trackerHostWatchdogState';
 import { readTrackerSessionHealth, trackerRecoveryLaunch } from './trackerSessionHealthRuntime';
+import { watchdogManualSessions } from './trackerManualPresenceState';
 import { readTrackerSlotState, slotAlertKinds } from './trackerSlotInvariants';
 import { withSlotSummary } from './trackerSlotAlerts';
 import { trackerTranscriptScan } from './trackerTranscriptScan';
@@ -195,6 +196,7 @@ function inspectHostWatchdog(
 			slots: { ...slots.report, violations: slots.violations },
 			sessions: new WatchdogIdleService().plan({ ...snapshot, itemId }).actions,
 			startup: new WatchdogStartupService().plan({ ...snapshot, itemId }).actions,
+			manual_sessions: watchdogManualSessions(rows, snapshot.now, itemId),
 			recovery: readTrackerSessionHealth(store, rows, { panes, now: snapshot.now, windows })
 				.filter((issue) => !itemId || itemId === issue.item_id)
 				.map((issue) =>

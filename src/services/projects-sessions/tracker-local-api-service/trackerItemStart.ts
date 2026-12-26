@@ -4,6 +4,7 @@ import type { TrackerItemAction } from '../../../utils/projects-sessions/planTra
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerItemFields } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
+import { buildTrackerManualPresence } from '../../../utils/projects-sessions/trackerManualPresence';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { handStartNote } from '../tracker-native-runtime-service/trackerManualLiveness';
 import { guardTrackerItemStart } from './trackerLocalItemMutation';
@@ -24,14 +25,55 @@ export function guardTrackerStartAction(
  * A start that no managed run made is the hand session's first liveness signal. It joins the
  * start's own write, and withdraws a requested launch that no run has taken.
  */
+const presenceClearingActions = new Set(['done', 'block', 'ignore']);
+
 export function handStartFields(
 	store: TrackerPersistenceService,
 	action: TrackerItemAction | 'add' | undefined,
 	{ itemId, body }: { itemId: string; body: TrackerItemInput }
 ): TrackerItemFields {
+	if (body.manual_presence !== undefined) return {};
+	if (action && presenceClearingActions.has(action)) return { manual_presence: null };
+	if (action === 'note') return notePresenceFields(store, itemId, body);
 	if (action !== 'start' || body.session_run || unfinishedRun(store, itemId)) return {};
+	return manualStartFields(store, itemId);
+}
+
+function manualStartFields(store: TrackerPersistenceService, itemId: string): TrackerItemFields {
 	const withdrawn = { auto: null, launch_target: null, launch_source: null, launch_pick: null };
-	return { 'note+': `${handStartNote} ${store.node}.`, ...withdrawn };
+	const presence = buildTrackerManualPresence({ itemId, host: store.node, now: store.now() });
+	return {
+		'note+': `${handStartNote} ${store.node}.`,
+		manual_presence: JSON.stringify(presence),
+		...withdrawn
+	};
+}
+
+function notePresenceFields(
+	store: TrackerPersistenceService,
+	itemId: string,
+	body: TrackerItemInput
+): TrackerItemFields {
+	if (body.session_run) return {};
+	const note = typeof body.text === 'string' ? body.text : body.note;
+	return typeof note === 'string' ? manualNotePresenceFields(store, itemId, note) : {};
+}
+
+function manualNotePresenceFields(
+	store: TrackerPersistenceService,
+	itemId: string,
+	note: string
+): TrackerItemFields {
+	if (/^\s*stopped:/i.test(note)) return { manual_presence: null };
+	const heartbeat = /^\s*session heartbeat:\s*(.*)$/i.exec(note);
+	if (!heartbeat || unfinishedRun(store, itemId)) return {};
+	const presence = buildTrackerManualPresence({
+		itemId,
+		host: store.node,
+		now: store.now(),
+		summary: heartbeat[1] || undefined
+	});
+	return { manual_presence: JSON.stringify(presence) };
 }
 
 function unfinishedRun(store: TrackerPersistenceService, itemId: string): boolean {

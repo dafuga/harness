@@ -18,7 +18,9 @@
 			"src/utils/projects-sessions/trackerItemValueOr.ts",
 			"src/utils/projects-sessions/trackerTextFields.ts",
 			"src/utils/projects-sessions/trackerWorkstream.ts",
-			"src/utils/projects-sessions/trackerWorkstream.types.ts"
+			"src/utils/projects-sessions/trackerWorkstream.types.ts",
+			"src/utils/projects-sessions/trackerManualPresence.ts",
+			"src/utils/projects-sessions/trackerManualPresence.types.ts"
 		],
 		"symbols": [
 			"normalizeTrackerCron",

@@ -1,9 +1,14 @@
 // @harness-uid u_xba7ieg4je
 import { trackerItemPriority } from '../../../utils/projects-sessions/trackerItemPriority';
+import {
+	readTrackerManualPresence,
+	trackerManualPresenceStatus
+} from '../../../utils/projects-sessions/trackerManualPresence';
 import type {
 	TrackerDigest,
 	TrackerDigestGroups,
 	TrackerDigestItem,
+	TrackerDigestManualSession,
 	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
 import { trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
@@ -42,6 +47,7 @@ export function buildTrackerDigest(
 		launch_holds: []
 	};
 	const itemsById = new Map<string, TrackerDigestItem>();
+	const manualSessions: TrackerDigestManualSession[] = [];
 	for (const row of rows) {
 		const item = summarize(row, nowMs);
 		itemsById.set(row.id, item);
@@ -49,6 +55,8 @@ export function buildTrackerDigest(
 		if (digestActive(row, nowMs)) {
 			groupActive(groups, row, item, { today, timeZone });
 			groupTrackerLaunches(groups, row, item, { nowMs, runs });
+			const manual = digestManualSession(row, item, nowMs);
+			if (manual) manualSessions.push(manual);
 		}
 	}
 	splitTrackerAsks(groups);
@@ -61,6 +69,7 @@ export function buildTrackerDigest(
 		local_time: `${localTime} ${timeZone}`,
 		today,
 		...groups,
+		...(manualSessions.length ? { manual_sessions: manualSessions } : {}),
 		projects,
 		to_unblock: toUnblock,
 		blocked_on_cos: blockedOnCos,
@@ -109,6 +118,18 @@ function groupActive(
 		if (day < today) groups.overdue.push(item);
 		if (day === today) groups.due_today.push(item);
 	}
+}
+
+function digestManualSession(
+	row: TrackerItemRow,
+	item: TrackerDigestItem,
+	nowMs: number
+): TrackerDigestManualSession | undefined {
+	if (row.status !== 'in_progress') return undefined;
+	const presence = readTrackerManualPresence(row.manual_presence ?? null);
+	const status = trackerManualPresenceStatus(presence, row.id, nowMs);
+	if (status.state === 'none') return undefined;
+	return { ...item, manual_presence: { ...status.presence, state: status.state } };
 }
 
 function digestActive(row: TrackerItemRow, now: number): boolean {

@@ -11,7 +11,8 @@ import type {
 } from './trackerSessionHealth.types';
 
 import { handSessionNode } from './trackerHandLaunchSelection';
-import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
+import { manualPresenceHost, resolveManualLiveness } from './trackerManualPresenceState';
+import type { ResolvedManualLiveness } from './trackerManualPresenceState.types';
 import { handOwnedItems, paneItems, unownedPane } from './trackerSessionHealthPanes';
 import {
 	missingIssue,
@@ -75,9 +76,9 @@ function handLiveness(
 		history,
 		pending
 	}: { item: TrackerItem; history: readonly TrackerListedRun[]; pending: boolean }
-): ManualLiveness {
+): ResolvedManualLiveness {
 	const managed = pending || history.some(({ state }) => state !== 'finished');
-	return managed ? { state: 'none' } : manualSessionLiveness(item, history, now);
+	return managed ? { state: 'none' } : resolveManualLiveness(item, history, now);
 }
 
 function assignTarget(issue: TrackerSessionHealthIssue, target: string, host: string) {
@@ -149,6 +150,7 @@ function owner(item: TrackerItem, history: readonly TrackerListedRun[], pending:
 	const choices = pending
 		? [item.launch_target, item.computer, latest?.node, item.created_by]
 		: [
+				manualPresenceHost(item, latest?.started_at ?? 0),
 				handSessionNode(item, latest?.started_at ?? 0),
 				latest?.node,
 				item.launch_target,

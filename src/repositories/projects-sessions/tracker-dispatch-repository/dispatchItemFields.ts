@@ -1,5 +1,6 @@
 // @harness-uid u_ksy76trvsj
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
+import { readTrackerManualPresence } from '../../../utils/projects-sessions/trackerManualPresence';
 import { readTrackerCheckout } from '../../../utils/projects-sessions/trackerCheckout';
 import {
 	describeTrackerScheduleHold,
@@ -69,6 +70,7 @@ export function dispatchItem(
 		closedBySource: flag(row.adapter_closed),
 		completionVersion: clocks.status,
 		updatedAt: row.updated_at ? Date.parse(row.updated_at) : undefined,
+		...dispatchManualPresence(row),
 		launch: launchIntent(row)
 	};
 }
@@ -84,9 +86,11 @@ export function trackerCompletionVersion(database: SqliteDatabase, id: string): 
 	return row && (JSON.parse(row.clocks) as Record<string, string>).status;
 }
 
-function flag(value: string | null): boolean {
-	return Number(value) === 1;
-}
+const flag = (value: string | null): boolean => Number(value) === 1;
+const dispatchManualPresence = (row: TrackerDispatchRow) => {
+	const manualPresence = readTrackerManualPresence(row.manual_presence ?? null);
+	return manualPresence ? { manualPresence } : {};
+};
 
 function launchIntent(row: TrackerDispatchRow): TrackerLaunchIntent | null {
 	if (!row.auto) return null;
@@ -123,7 +127,6 @@ function answeredBlock(
 function hasRecentAnswer(row: TrackerDispatchRow, answer: string, question: string): boolean {
 	return Boolean(row.answered_at && row.resolved && !row.needs_daniel && answer > question);
 }
-
 export function trackerStoredSchedulingHold(item: TrackerItem, now: number) {
 	return schedulingHold(
 		{
@@ -195,7 +198,6 @@ function ownsPortableLaunch(item: TrackerDispatchItem, node: string, token: stri
 function portableLaunchItem(item: TrackerDispatchItem, now: number) {
 	return !item.sensitive && !item.repo && schedulingHold(item, now) === null;
 }
-
 export function hasUnmanagedSession(
 	db: SqliteDatabase,
 	itemId: string,
