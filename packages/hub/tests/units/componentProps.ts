@@ -182,7 +182,7 @@ const options: Record<string, object> = {
 	},
 	PartCard: { part: { ...item, category: 'Pages', name: 'TasksPage' } },
 	PartContract: projectExamples.PartContract,
-	PageSpeed: projectExamples.PageSpeed,
+	PageSpeed: {},
 	PrototypeCanvas: { review, title },
 	CommentList: { review, draft: '' },
 	AppWindow: { environments: [], project: 'Atlas' },
