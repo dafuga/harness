@@ -1,8 +1,9 @@
-import { mkdtemp, mkdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { appendFile, mkdtemp, mkdir, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { quotaTranscriptFiles } from '../../../src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFiles';
+import { readQuotaTranscriptUsage } from '../../../src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
 
 vi.mock('node:fs/promises', async (original) => ({
 	...(await original<object>())
@@ -42,29 +43,33 @@ test('Gemini brain roots read fixed transcript.jsonl paths without recursing int
 	}
 });
 
-test('quota discovery prunes stale non-date project directories without listing them', async () => {
+test('quota discovery counts new lines in old project folders and skips stale files', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'quota-prune-'));
-	const fs = await import('node:fs/promises');
-	const current = Date.now();
-	const cutoff = current - 24 * hour;
-	const oldDate = new Date(current - 48 * hour);
-	const spy = vi.spyOn(fs, 'readdir');
+	const project = join(root, 'project');
+	const resumed = join(project, 'session.jsonl');
+	const stale = join(project, 'idle.jsonl');
+	const now = Date.now();
+	const old = new Date(now - 48 * hour);
+	const row = (timestamp: Date, id: string) =>
+		JSON.stringify({
+			type: 'assistant',
+			timestamp,
+			message: { id, model: 'claude-opus-5-5', usage: { input_tokens: 15, output_tokens: 10 } }
+		}) + '\n';
 	try {
-		const staleDir = join(root, 'claude', 'stale-project');
-		const freshDir = join(root, 'claude', 'fresh-project');
-		await mkdir(join(staleDir, 'subagents'), { recursive: true });
-		await mkdir(freshDir, { recursive: true });
-		await writeFile(join(staleDir, 'old.jsonl'), '{}\n');
-		await writeFile(join(freshDir, 'new.jsonl'), '{}\n');
-		await utimes(join(staleDir, 'old.jsonl'), oldDate, oldDate);
-		await utimes(staleDir, oldDate, oldDate);
+		await mkdir(project);
+		await writeFile(resumed, row(old, 'old'));
+		await writeFile(stale, row(old, 'idle'));
+		await utimes(resumed, old, old);
+		await utimes(stale, old, old);
+		await utimes(project, old, old);
+		await appendFile(resumed, row(new Date(now - 1000), 'fresh'));
 
-		const found = await quotaTranscriptFiles(join(root, 'claude'), 0, undefined, cutoff);
-		expect(found).toEqual([join(freshDir, 'new.jsonl')]);
-		const listed = spy.mock.calls.map(([p]) => String(p));
-		expect(listed).not.toContain(staleDir);
+		expect(await quotaTranscriptFiles(root, 0, undefined, now - 24 * hour)).toEqual([resumed]);
+		const roots = { claude: [root], codex: [], gemini: [] };
+		const usage = await readQuotaTranscriptUsage(roots, new Map(), now);
+		expect(usage.day.models.map((model) => model.tokens)).toEqual([25]);
 	} finally {
-		spy.mockRestore();
 		await rm(root, { recursive: true, force: true });
 	}
 });
