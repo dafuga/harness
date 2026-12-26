@@ -55,7 +55,7 @@ export class BrowserComputerService {
 	async request(
 		hostId: string,
 		method: RemoteMethod,
-		input: { version: number } & Partial<HomeTasksPage> & { itemId?: string },
+		input: { version: number } & Partial<HomeTasksPage> & { itemId?: string; projectId?: string },
 		lost: () => void
 	): Promise<unknown> {
 		this.ready ??= this.open(hostId, lost);

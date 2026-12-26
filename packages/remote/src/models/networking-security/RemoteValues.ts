@@ -48,7 +48,8 @@ export const homeReadMethods = [
 	'homeChiefMessages',
 	'homeReminders',
 	'homeAgents',
-	'homePlans'
+	'homePlans',
+	'homeProjectParts'
 ] as const;
 /** The version of those answers. Both sides name it, so an older or newer app is recognised. */
 export const homeReadVersion = 1;

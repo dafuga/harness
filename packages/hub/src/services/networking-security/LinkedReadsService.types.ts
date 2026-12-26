@@ -12,7 +12,7 @@ export type Connect = (hostId: string) => BrowserComputerService;
 export interface LinkedRequest<T> {
 	method: RemoteMethod;
 	parse: (value: unknown) => T | null;
-	fields?: { itemId: string } | HomeTasksPage;
+	fields?: { itemId: string } | { projectId: string } | HomeTasksPage;
 }
 
 /** What one computer answered: its data, or why there is none. */

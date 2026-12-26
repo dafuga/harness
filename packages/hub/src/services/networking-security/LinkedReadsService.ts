@@ -93,20 +93,19 @@ export class LinkedReadsService {
 			fields: { itemId }
 		});
 	}
-
-	/** The last messages with Chief of Staff, with receipts and replies. */
 	chiefMessages() {
 		return this.freshest({ method: 'homeChiefMessages', parse: payload.parseChiefMessages });
 	}
-
 	agents() {
 		return this.freshest({ method: 'homeAgents', parse: payload.parseAgents });
 	}
-
 	plans() {
 		return this.freshest({ method: 'homePlans', parse: payload.parsePlans });
 	}
-
+	projectParts(projectId?: string) {
+		const fields = projectId ? { projectId } : undefined;
+		return this.freshest({ method: 'homeProjectParts', parse: payload.parseProjectParts, fields });
+	}
 	reminders() {
 		return this.freshest(
 			{ method: 'homeReminders', parse: payload.parseReminders },

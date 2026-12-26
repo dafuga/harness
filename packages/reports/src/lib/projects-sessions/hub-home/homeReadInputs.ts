@@ -17,3 +17,12 @@ export const taskReadInput = z.strictObject({
 
 /** The start of each column, or one part of one column: its three fields come together. */
 export const boardReadInput = z.union([plainReadInput, z.strictObject({ version, ...page })]);
+
+/** All opened projects' parts, or one project named by its exact id. */
+export const projectPartsReadInput = z.union([
+	plainReadInput,
+	z.strictObject({
+		version,
+		projectId: z.string().regex(/^[a-z0-9._-]{1,200}$/i)
+	})
+]);
