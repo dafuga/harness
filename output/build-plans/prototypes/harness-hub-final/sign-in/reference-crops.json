@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T06:43:15.180Z",
+  "generatedAt": "2026-12-22T07:39:19.876Z",
   "prototype": {
     "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
-    "version": "1797919839-2e0c",
-    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "version": "1797923775-743e",
+    "sha256": "ff6daf520fcf07d68b8821033f37aeeec752771ee8a27a1062fcb06e2aff74fd",
     "sourcePath": "index.html",
     "markerContract": "data-part-or-data-m"
   },
   "approval": {
     "status": "approved",
     "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
-    "approvedAt": "2026-12-22T06:43:07.426Z",
+    "approvedAt": "2026-12-22T07:39:13.526Z",
     "trackerItem": "70hn3j",
-    "proofSha256": "050fde94534658a70e6971c3b0f9f5a7d4fbd184098100d5ea29b134890fa9e7"
+    "proofSha256": "3ca5f14363e784b89f7c07ddd206afb40fab5fca53fa6012d28766a0855a0cca"
   },
   "mockFixture": {
     "source": "prototype-inline-seed",
-    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sha256": "ff6daf520fcf07d68b8821033f37aeeec752771ee8a27a1062fcb06e2aff74fd",
     "fixedTime": "2026-12-21T10:30:00Z",
     "timezoneId": "UTC",
     "locale": "en-US",
@@ -42,6 +42,27 @@
     }
   },
   "crops": {
+    "component-AppShell-signin-default-desktop": {
+      "id": "component-AppShell-signin-default-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-default",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-signin-default-desktop.png",
+      "sha256": "4433765365f190a2849fc436fbb86ee3de9ef52f25a6fc68078f4e7d3fe8b1e4",
+      "bytes": 5821,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
     "component-AppShell-signin-default-phone": {
       "id": "component-AppShell-signin-default-phone",
       "kind": "component",
@@ -84,16 +105,16 @@
         "method": "bbox"
       }
     },
-    "component-AppShell-signin-default-desktop": {
-      "id": "component-AppShell-signin-default-desktop",
-      "kind": "component",
-      "part": "AppShell",
+    "page-SignInPage-default-desktop": {
+      "id": "page-SignInPage-default-desktop",
+      "kind": "page",
+      "part": "SignInPage",
       "page": "signin",
-      "state": "signin-default",
+      "state": "default",
       "viewport": "desktop",
-      "file": "reference-crops/component-AppShell-signin-default-desktop.png",
-      "sha256": "4433765365f190a2849fc436fbb86ee3de9ef52f25a6fc68078f4e7d3fe8b1e4",
-      "bytes": 5821,
+      "file": "reference-crops/page-SignInPage-default-desktop.png",
+      "sha256": "e6b15973534b7d914c9bca3ca97f98be3f68b8be91f75e004c76ccd21c17cea4",
+      "bytes": 49117,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -101,8 +122,8 @@
         "y": 0,
         "width": 1440,
         "height": 900,
-        "selector": "AppShell",
-        "method": "bbox"
+        "selector": "viewport",
+        "method": "viewport"
       }
     },
     "page-SignInPage-default-phone": {
@@ -147,16 +168,16 @@
         "method": "viewport"
       }
     },
-    "page-SignInPage-default-desktop": {
-      "id": "page-SignInPage-default-desktop",
-      "kind": "page",
-      "part": "SignInPage",
+    "component-AppShell-signin-empty-desktop": {
+      "id": "component-AppShell-signin-empty-desktop",
+      "kind": "component",
+      "part": "AppShell",
       "page": "signin",
-      "state": "default",
+      "state": "signin-empty",
       "viewport": "desktop",
-      "file": "reference-crops/page-SignInPage-default-desktop.png",
-      "sha256": "e6b15973534b7d914c9bca3ca97f98be3f68b8be91f75e004c76ccd21c17cea4",
-      "bytes": 49117,
+      "file": "reference-crops/component-AppShell-signin-empty-desktop.png",
+      "sha256": "82cfbb9de8e7231bbd43dfdc65f0abad38a6ccc415d167c4da1fbcf5f153a1d4",
+      "bytes": 5944,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -164,8 +185,8 @@
         "y": 0,
         "width": 1440,
         "height": 900,
-        "selector": "viewport",
-        "method": "viewport"
+        "selector": "AppShell",
+        "method": "bbox"
       }
     },
     "component-AppShell-signin-empty-phone": {
@@ -210,16 +231,16 @@
         "method": "bbox"
       }
     },
-    "component-AppShell-signin-empty-desktop": {
-      "id": "component-AppShell-signin-empty-desktop",
-      "kind": "component",
-      "part": "AppShell",
+    "page-SignInPage-empty-desktop": {
+      "id": "page-SignInPage-empty-desktop",
+      "kind": "page",
+      "part": "SignInPage",
       "page": "signin",
-      "state": "signin-empty",
+      "state": "empty",
       "viewport": "desktop",
-      "file": "reference-crops/component-AppShell-signin-empty-desktop.png",
-      "sha256": "82cfbb9de8e7231bbd43dfdc65f0abad38a6ccc415d167c4da1fbcf5f153a1d4",
-      "bytes": 5944,
+      "file": "reference-crops/page-SignInPage-empty-desktop.png",
+      "sha256": "9cfa4f52edd5dea35d90373bbf04f747c9c1631a805cd17169dcca6b52ae23b3",
+      "bytes": 19855,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -227,8 +248,8 @@
         "y": 0,
         "width": 1440,
         "height": 900,
-        "selector": "AppShell",
-        "method": "bbox"
+        "selector": "viewport",
+        "method": "viewport"
       }
     },
     "page-SignInPage-empty-phone": {
@@ -273,16 +294,16 @@
         "method": "viewport"
       }
     },
-    "page-SignInPage-empty-desktop": {
-      "id": "page-SignInPage-empty-desktop",
-      "kind": "page",
-      "part": "SignInPage",
+    "component-AppShell-signin-loading-desktop": {
+      "id": "component-AppShell-signin-loading-desktop",
+      "kind": "component",
+      "part": "AppShell",
       "page": "signin",
-      "state": "empty",
+      "state": "signin-loading",
       "viewport": "desktop",
-      "file": "reference-crops/page-SignInPage-empty-desktop.png",
-      "sha256": "9cfa4f52edd5dea35d90373bbf04f747c9c1631a805cd17169dcca6b52ae23b3",
-      "bytes": 19855,
+      "file": "reference-crops/component-AppShell-signin-loading-desktop.png",
+      "sha256": "0ace3f348ea282d3b8db0ac3c6e1147c759bd68f94dfc6646baddf7c217d7fb4",
+      "bytes": 5940,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -290,27 +311,6 @@
         "y": 0,
         "width": 1440,
         "height": 900,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "component-AppShell-signin-loading-phone": {
-      "id": "component-AppShell-signin-loading-phone",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-loading",
-      "viewport": "phone",
-      "file": "reference-crops/component-AppShell-signin-loading-phone.png",
-      "sha256": "3da5649662d27eb61cf96b73b5e06f0b8f69616cd0eb76cc2a9501afd6255245",
-      "bytes": 2166,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
         "selector": "AppShell",
         "method": "bbox"
       }
@@ -336,37 +336,16 @@
         "method": "bbox"
       }
     },
-    "component-AppShell-signin-loading-desktop": {
-      "id": "component-AppShell-signin-loading-desktop",
+    "component-AppShell-signin-loading-phone": {
+      "id": "component-AppShell-signin-loading-phone",
       "kind": "component",
       "part": "AppShell",
       "page": "signin",
       "state": "signin-loading",
-      "viewport": "desktop",
-      "file": "reference-crops/component-AppShell-signin-loading-desktop.png",
-      "sha256": "0ace3f348ea282d3b8db0ac3c6e1147c759bd68f94dfc6646baddf7c217d7fb4",
-      "bytes": 5940,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SignInPage-loading-phone": {
-      "id": "page-SignInPage-loading-phone",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "loading",
       "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-loading-phone.png",
-      "sha256": "d29b1ae4b12f509fe3ca2884def190d2f5fc84547a3126128544eadc68fa84b7",
-      "bytes": 11818,
+      "file": "reference-crops/component-AppShell-signin-loading-phone.png",
+      "sha256": "3da5649662d27eb61cf96b73b5e06f0b8f69616cd0eb76cc2a9501afd6255245",
+      "bytes": 2166,
       "width": 390,
       "height": 844,
       "crop": {
@@ -374,6 +353,27 @@
         "y": 0,
         "width": 390,
         "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-SignInPage-loading-desktop": {
+      "id": "page-SignInPage-loading-desktop",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "loading",
+      "viewport": "desktop",
+      "file": "reference-crops/page-SignInPage-loading-desktop.png",
+      "sha256": "b840c7a3c4f56d1aba215ea1f8211ee6fee9445182146256a15eda7655b4bb8b",
+      "bytes": 15634,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
         "selector": "viewport",
         "method": "viewport"
       }
@@ -399,79 +399,16 @@
         "method": "viewport"
       }
     },
-    "page-SignInPage-loading-desktop": {
-      "id": "page-SignInPage-loading-desktop",
+    "page-SignInPage-loading-phone": {
+      "id": "page-SignInPage-loading-phone",
       "kind": "page",
       "part": "SignInPage",
       "page": "signin",
       "state": "loading",
-      "viewport": "desktop",
-      "file": "reference-crops/page-SignInPage-loading-desktop.png",
-      "sha256": "b840c7a3c4f56d1aba215ea1f8211ee6fee9445182146256a15eda7655b4bb8b",
-      "bytes": 15634,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "component-AppShell-signin-unavailable-phone": {
-      "id": "component-AppShell-signin-unavailable-phone",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-unavailable",
       "viewport": "phone",
-      "file": "reference-crops/component-AppShell-signin-unavailable-phone.png",
-      "sha256": "14e2c87dc015be92e6b178cb87f51455a5d28de588a58d3ef935e0706b721497",
-      "bytes": 2191,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "component-AppShell-signin-unavailable-tablet": {
-      "id": "component-AppShell-signin-unavailable-tablet",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-unavailable",
-      "viewport": "tablet",
-      "file": "reference-crops/component-AppShell-signin-unavailable-tablet.png",
-      "sha256": "4275471053c7cb26b43dc41f9de30a6b2b8db36ff633783efa247fe82c4915d7",
-      "bytes": 4755,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SignInPage-unavailable-phone": {
-      "id": "page-SignInPage-unavailable-phone",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "unavailable",
-      "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-unavailable-phone.png",
-      "sha256": "b20b772cce4e2dfaa30522461a7d1ff12da5922e4bcd1a6ef809f4c7462ed7dd",
-      "bytes": 16867,
+      "file": "reference-crops/page-SignInPage-loading-phone.png",
+      "sha256": "d29b1ae4b12f509fe3ca2884def190d2f5fc84547a3126128544eadc68fa84b7",
+      "bytes": 11818,
       "width": 390,
       "height": 844,
       "crop": {
@@ -504,16 +441,16 @@
         "method": "bbox"
       }
     },
-    "page-SignInPage-unavailable-tablet": {
-      "id": "page-SignInPage-unavailable-tablet",
-      "kind": "page",
-      "part": "SignInPage",
+    "component-AppShell-signin-unavailable-tablet": {
+      "id": "component-AppShell-signin-unavailable-tablet",
+      "kind": "component",
+      "part": "AppShell",
       "page": "signin",
-      "state": "unavailable",
+      "state": "signin-unavailable",
       "viewport": "tablet",
-      "file": "reference-crops/page-SignInPage-unavailable-tablet.png",
-      "sha256": "cd46ef74ffa4d6cfe4809a5dfbb4ac121c4fff8fca60879647bc6dd3642a0bf9",
-      "bytes": 20163,
+      "file": "reference-crops/component-AppShell-signin-unavailable-tablet.png",
+      "sha256": "4275471053c7cb26b43dc41f9de30a6b2b8db36ff633783efa247fe82c4915d7",
+      "bytes": 4755,
       "width": 834,
       "height": 1194,
       "crop": {
@@ -521,27 +458,6 @@
         "y": 0,
         "width": 834,
         "height": 1194,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "component-AppShell-signin-approve-phone": {
-      "id": "component-AppShell-signin-approve-phone",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-approve",
-      "viewport": "phone",
-      "file": "reference-crops/component-AppShell-signin-approve-phone.png",
-      "sha256": "7ea643a8fbeb5f433127dc3ecfc9a1dd161cce8f4e3fb03dc0c55ccb651705e2",
-      "bytes": 2063,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
         "selector": "AppShell",
         "method": "bbox"
       }
@@ -567,37 +483,16 @@
         "method": "viewport"
       }
     },
-    "component-AppShell-signin-approve-tablet": {
-      "id": "component-AppShell-signin-approve-tablet",
+    "component-AppShell-signin-unavailable-phone": {
+      "id": "component-AppShell-signin-unavailable-phone",
       "kind": "component",
       "part": "AppShell",
       "page": "signin",
-      "state": "signin-approve",
-      "viewport": "tablet",
-      "file": "reference-crops/component-AppShell-signin-approve-tablet.png",
-      "sha256": "8417276a9cc8d4f7f7e2e2ebcaa5a31c88457cc4fe290ee63cf4360c310a6a50",
-      "bytes": 4637,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SignInPage-approve-phone": {
-      "id": "page-SignInPage-approve-phone",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "approve",
+      "state": "signin-unavailable",
       "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-approve-phone.png",
-      "sha256": "1e91c69ab8ede2a9a48c069a5338ec4455d272ec41359aabce0fab0ba3a708e6",
-      "bytes": 30050,
+      "file": "reference-crops/component-AppShell-signin-unavailable-phone.png",
+      "sha256": "14e2c87dc015be92e6b178cb87f51455a5d28de588a58d3ef935e0706b721497",
+      "bytes": 2191,
       "width": 390,
       "height": 844,
       "crop": {
@@ -605,20 +500,20 @@
         "y": 0,
         "width": 390,
         "height": 844,
-        "selector": "viewport",
-        "method": "viewport"
+        "selector": "AppShell",
+        "method": "bbox"
       }
     },
-    "page-SignInPage-approve-tablet": {
-      "id": "page-SignInPage-approve-tablet",
+    "page-SignInPage-unavailable-tablet": {
+      "id": "page-SignInPage-unavailable-tablet",
       "kind": "page",
       "part": "SignInPage",
       "page": "signin",
-      "state": "approve",
+      "state": "unavailable",
       "viewport": "tablet",
-      "file": "reference-crops/page-SignInPage-approve-tablet.png",
-      "sha256": "771414462918c830faf2cad6faf7ead547a8a1c28f738ee8af54d9643bc766df",
-      "bytes": 34389,
+      "file": "reference-crops/page-SignInPage-unavailable-tablet.png",
+      "sha256": "cd46ef74ffa4d6cfe4809a5dfbb4ac121c4fff8fca60879647bc6dd3642a0bf9",
+      "bytes": 20163,
       "width": 834,
       "height": 1194,
       "crop": {
@@ -626,6 +521,27 @@
         "y": 0,
         "width": 834,
         "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-unavailable-phone": {
+      "id": "page-SignInPage-unavailable-phone",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "unavailable",
+      "viewport": "phone",
+      "file": "reference-crops/page-SignInPage-unavailable-phone.png",
+      "sha256": "b20b772cce4e2dfaa30522461a7d1ff12da5922e4bcd1a6ef809f4c7462ed7dd",
+      "bytes": 16867,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
         "selector": "viewport",
         "method": "viewport"
       }
@@ -638,8 +554,134 @@
       "state": "signin-approve",
       "viewport": "desktop",
       "file": "reference-crops/component-AppShell-signin-approve-desktop.png",
-      "sha256": "ede3903d3b8dcfb0004ce6a9985a441d74a2ac58821ca6fcb39ce5cbe218c82e",
-      "bytes": 5831,
+      "sha256": "02e00afc08d49723786bff208a9561e3f88040e6a96b32df4b122e5a9ed1eb1e",
+      "bytes": 5833,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-signin-approve-phone": {
+      "id": "component-AppShell-signin-approve-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-approve",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-signin-approve-phone.png",
+      "sha256": "d350c098eb22e4e1b028f2f348125570fc1ca24b9437d92ec981a28645ba5ae6",
+      "bytes": 2054,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-signin-approve-tablet": {
+      "id": "component-AppShell-signin-approve-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-approve",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-signin-approve-tablet.png",
+      "sha256": "4097c3c6c5d83b39ab80b6ed22dd5d80ab002b0e9137a197b206ed10032a62ec",
+      "bytes": 4637,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-SignInPage-approve-desktop": {
+      "id": "page-SignInPage-approve-desktop",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "approve",
+      "viewport": "desktop",
+      "file": "reference-crops/page-SignInPage-approve-desktop.png",
+      "sha256": "b39402a0645c077080f3966c32eff7b80202f18d8ed04d335d95eedbf114ec16",
+      "bytes": 47311,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-approve-tablet": {
+      "id": "page-SignInPage-approve-tablet",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "approve",
+      "viewport": "tablet",
+      "file": "reference-crops/page-SignInPage-approve-tablet.png",
+      "sha256": "a776a5d12563cf8987aa0e5bd29531f55ff51a7186abcdf8a0351df06913e340",
+      "bytes": 45962,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-approve-phone": {
+      "id": "page-SignInPage-approve-phone",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "approve",
+      "viewport": "phone",
+      "file": "reference-crops/page-SignInPage-approve-phone.png",
+      "sha256": "edabf1256378bf44e4343cc5d6c150e445544f2b2cb2c9e3bc9e37bd56cb64c9",
+      "bytes": 41200,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-signin-refused-desktop": {
+      "id": "component-AppShell-signin-refused-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-refused",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-signin-refused-desktop.png",
+      "sha256": "9942f63a0092c32008dfe2ca1fdd43e0bf046b7ad857318bc6da96540e907044",
+      "bytes": 5832,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -672,16 +714,37 @@
         "method": "bbox"
       }
     },
-    "page-SignInPage-approve-desktop": {
-      "id": "page-SignInPage-approve-desktop",
+    "component-AppShell-signin-refused-tablet": {
+      "id": "component-AppShell-signin-refused-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-refused",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-signin-refused-tablet.png",
+      "sha256": "cbe3b61b762541b343f18b47073a3776b3d7fd040e0bd926afd0486ac543c14d",
+      "bytes": 4636,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-SignInPage-refused-desktop": {
+      "id": "page-SignInPage-refused-desktop",
       "kind": "page",
       "part": "SignInPage",
       "page": "signin",
-      "state": "approve",
+      "state": "refused",
       "viewport": "desktop",
-      "file": "reference-crops/page-SignInPage-approve-desktop.png",
-      "sha256": "523394d7500ea39ab557273cade19b96858bff98f6043bcd290e504b3202c072",
-      "bytes": 34964,
+      "file": "reference-crops/page-SignInPage-refused-desktop.png",
+      "sha256": "30596ab036fd9f4d1d962285f0a7ee70927e0e42dd03599bd765736b99a6020c",
+      "bytes": 22244,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -714,27 +777,6 @@
         "method": "viewport"
       }
     },
-    "component-AppShell-signin-refused-tablet": {
-      "id": "component-AppShell-signin-refused-tablet",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-refused",
-      "viewport": "tablet",
-      "file": "reference-crops/component-AppShell-signin-refused-tablet.png",
-      "sha256": "cbe3b61b762541b343f18b47073a3776b3d7fd040e0bd926afd0486ac543c14d",
-      "bytes": 4636,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
     "page-SignInPage-refused-tablet": {
       "id": "page-SignInPage-refused-tablet",
       "kind": "page",
@@ -745,153 +787,6 @@
       "file": "reference-crops/page-SignInPage-refused-tablet.png",
       "sha256": "f042d7d03bcdf4b6c358c54f23aa88955eaa6117d07657916b9dd4f163256b6d",
       "bytes": 21820,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "component-AppShell-signin-expired-phone": {
-      "id": "component-AppShell-signin-expired-phone",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-expired",
-      "viewport": "phone",
-      "file": "reference-crops/component-AppShell-signin-expired-phone.png",
-      "sha256": "f0f3526e64a143feb989d1da52e9959ec4f55d745eefdd3a55e2e404e899557f",
-      "bytes": 2054,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "component-AppShell-signin-refused-desktop": {
-      "id": "component-AppShell-signin-refused-desktop",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-refused",
-      "viewport": "desktop",
-      "file": "reference-crops/component-AppShell-signin-refused-desktop.png",
-      "sha256": "9942f63a0092c32008dfe2ca1fdd43e0bf046b7ad857318bc6da96540e907044",
-      "bytes": 5832,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SignInPage-expired-phone": {
-      "id": "page-SignInPage-expired-phone",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "expired",
-      "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-expired-phone.png",
-      "sha256": "66510c6e8f2dcfd461aee67edb581bed7795560fe0039d52654a129b0ed3b4d5",
-      "bytes": 19186,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "page-SignInPage-refused-desktop": {
-      "id": "page-SignInPage-refused-desktop",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "refused",
-      "viewport": "desktop",
-      "file": "reference-crops/page-SignInPage-refused-desktop.png",
-      "sha256": "30596ab036fd9f4d1d962285f0a7ee70927e0e42dd03599bd765736b99a6020c",
-      "bytes": 22244,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "component-AppShell-signin-expired-tablet": {
-      "id": "component-AppShell-signin-expired-tablet",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-expired",
-      "viewport": "tablet",
-      "file": "reference-crops/component-AppShell-signin-expired-tablet.png",
-      "sha256": "cbe3b61b762541b343f18b47073a3776b3d7fd040e0bd926afd0486ac543c14d",
-      "bytes": 4636,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "component-AppShell-signin-wrong-phone": {
-      "id": "component-AppShell-signin-wrong-phone",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-wrong",
-      "viewport": "phone",
-      "file": "reference-crops/component-AppShell-signin-wrong-phone.png",
-      "sha256": "f0f3526e64a143feb989d1da52e9959ec4f55d745eefdd3a55e2e404e899557f",
-      "bytes": 2054,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SignInPage-expired-tablet": {
-      "id": "page-SignInPage-expired-tablet",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "expired",
-      "viewport": "tablet",
-      "file": "reference-crops/page-SignInPage-expired-tablet.png",
-      "sha256": "1c121949727e9f3c08676a9b58be9a2ecf8e758ecc7cef8a307c07d6ec1d3a5e",
-      "bytes": 22953,
       "width": 834,
       "height": 1194,
       "crop": {
@@ -924,16 +819,16 @@
         "method": "bbox"
       }
     },
-    "page-SignInPage-wrong-phone": {
-      "id": "page-SignInPage-wrong-phone",
-      "kind": "page",
-      "part": "SignInPage",
+    "component-AppShell-signin-expired-phone": {
+      "id": "component-AppShell-signin-expired-phone",
+      "kind": "component",
+      "part": "AppShell",
       "page": "signin",
-      "state": "wrong",
+      "state": "signin-expired",
       "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-wrong-phone.png",
-      "sha256": "156c12c2d6674fc653db002cb420a079c811eb25e39272c1ec59f519be07ed5e",
-      "bytes": 17977,
+      "file": "reference-crops/component-AppShell-signin-expired-phone.png",
+      "sha256": "f0f3526e64a143feb989d1da52e9959ec4f55d745eefdd3a55e2e404e899557f",
+      "bytes": 2054,
       "width": 390,
       "height": 844,
       "crop": {
@@ -941,8 +836,8 @@
         "y": 0,
         "width": 390,
         "height": 844,
-        "selector": "viewport",
-        "method": "viewport"
+        "selector": "AppShell",
+        "method": "bbox"
       }
     },
     "page-SignInPage-expired-desktop": {
@@ -966,37 +861,16 @@
         "method": "viewport"
       }
     },
-    "component-AppShell-signin-done-phone": {
-      "id": "component-AppShell-signin-done-phone",
+    "component-AppShell-signin-expired-tablet": {
+      "id": "component-AppShell-signin-expired-tablet",
       "kind": "component",
       "part": "AppShell",
       "page": "signin",
-      "state": "signin-done",
-      "viewport": "phone",
-      "file": "reference-crops/component-AppShell-signin-done-phone.png",
-      "sha256": "4a885c48d838a1ef38b0058c28d7cb55d1ef17a8fb95fdc56f81315c6faf21a9",
-      "bytes": 2063,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "component-AppShell-signin-wrong-tablet": {
-      "id": "component-AppShell-signin-wrong-tablet",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-wrong",
+      "state": "signin-expired",
       "viewport": "tablet",
-      "file": "reference-crops/component-AppShell-signin-wrong-tablet.png",
-      "sha256": "9a8c0dfa5c103515a98d8aa63054517fbed96a9bdc5019d48e9743563cc587ce",
-      "bytes": 4646,
+      "file": "reference-crops/component-AppShell-signin-expired-tablet.png",
+      "sha256": "cbe3b61b762541b343f18b47073a3776b3d7fd040e0bd926afd0486ac543c14d",
+      "bytes": 4636,
       "width": 834,
       "height": 1194,
       "crop": {
@@ -1006,6 +880,48 @@
         "height": 1194,
         "selector": "AppShell",
         "method": "bbox"
+      }
+    },
+    "page-SignInPage-expired-phone": {
+      "id": "page-SignInPage-expired-phone",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "expired",
+      "viewport": "phone",
+      "file": "reference-crops/page-SignInPage-expired-phone.png",
+      "sha256": "66510c6e8f2dcfd461aee67edb581bed7795560fe0039d52654a129b0ed3b4d5",
+      "bytes": 19186,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-expired-tablet": {
+      "id": "page-SignInPage-expired-tablet",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "expired",
+      "viewport": "tablet",
+      "file": "reference-crops/page-SignInPage-expired-tablet.png",
+      "sha256": "1c121949727e9f3c08676a9b58be9a2ecf8e758ecc7cef8a307c07d6ec1d3a5e",
+      "bytes": 22953,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
       }
     },
     "component-AppShell-signin-wrong-desktop": {
@@ -1025,6 +941,90 @@
         "y": 0,
         "width": 1440,
         "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-signin-wrong-phone": {
+      "id": "component-AppShell-signin-wrong-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-wrong",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-signin-wrong-phone.png",
+      "sha256": "f0f3526e64a143feb989d1da52e9959ec4f55d745eefdd3a55e2e404e899557f",
+      "bytes": 2054,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-SignInPage-wrong-desktop": {
+      "id": "page-SignInPage-wrong-desktop",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "wrong",
+      "viewport": "desktop",
+      "file": "reference-crops/page-SignInPage-wrong-desktop.png",
+      "sha256": "d5f6650c9e66e09df62c9f108f09780a8bf7dc8c05f59f073b7b2c9dd9f19974",
+      "bytes": 21726,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-wrong-phone": {
+      "id": "page-SignInPage-wrong-phone",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "wrong",
+      "viewport": "phone",
+      "file": "reference-crops/page-SignInPage-wrong-phone.png",
+      "sha256": "156c12c2d6674fc653db002cb420a079c811eb25e39272c1ec59f519be07ed5e",
+      "bytes": 17977,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-signin-wrong-tablet": {
+      "id": "component-AppShell-signin-wrong-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-wrong",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-signin-wrong-tablet.png",
+      "sha256": "9a8c0dfa5c103515a98d8aa63054517fbed96a9bdc5019d48e9743563cc587ce",
+      "bytes": 4646,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
         "selector": "AppShell",
         "method": "bbox"
       }
@@ -1050,16 +1050,37 @@
         "method": "viewport"
       }
     },
-    "page-SignInPage-done-phone": {
-      "id": "page-SignInPage-done-phone",
-      "kind": "page",
-      "part": "SignInPage",
+    "component-AppShell-signin-done-desktop": {
+      "id": "component-AppShell-signin-done-desktop",
+      "kind": "component",
+      "part": "AppShell",
       "page": "signin",
-      "state": "done",
+      "state": "signin-done",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-signin-done-desktop.png",
+      "sha256": "9942f63a0092c32008dfe2ca1fdd43e0bf046b7ad857318bc6da96540e907044",
+      "bytes": 5832,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-signin-done-phone": {
+      "id": "component-AppShell-signin-done-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-done",
       "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-done-phone.png",
-      "sha256": "6b2f1cb8ba6f442f97e8e37634457939d337de62c44aa4b4bee2b6c977cc79cd",
-      "bytes": 15772,
+      "file": "reference-crops/component-AppShell-signin-done-phone.png",
+      "sha256": "f0f3526e64a143feb989d1da52e9959ec4f55d745eefdd3a55e2e404e899557f",
+      "bytes": 2054,
       "width": 390,
       "height": 844,
       "crop": {
@@ -1067,20 +1088,20 @@
         "y": 0,
         "width": 390,
         "height": 844,
-        "selector": "viewport",
-        "method": "viewport"
+        "selector": "AppShell",
+        "method": "bbox"
       }
     },
-    "page-SignInPage-wrong-desktop": {
-      "id": "page-SignInPage-wrong-desktop",
+    "page-SignInPage-done-desktop": {
+      "id": "page-SignInPage-done-desktop",
       "kind": "page",
       "part": "SignInPage",
       "page": "signin",
-      "state": "wrong",
+      "state": "done",
       "viewport": "desktop",
-      "file": "reference-crops/page-SignInPage-wrong-desktop.png",
-      "sha256": "d5f6650c9e66e09df62c9f108f09780a8bf7dc8c05f59f073b7b2c9dd9f19974",
-      "bytes": 21726,
+      "file": "reference-crops/page-SignInPage-done-desktop.png",
+      "sha256": "de4a9d946700ffb6d18783d429592b4b8aeffecd0365d37331496dd5e56f85a5",
+      "bytes": 22670,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -1100,8 +1121,8 @@
       "state": "signin-done",
       "viewport": "tablet",
       "file": "reference-crops/component-AppShell-signin-done-tablet.png",
-      "sha256": "9a8c0dfa5c103515a98d8aa63054517fbed96a9bdc5019d48e9743563cc587ce",
-      "bytes": 4646,
+      "sha256": "cbe3b61b762541b343f18b47073a3776b3d7fd040e0bd926afd0486ac543c14d",
+      "bytes": 4636,
       "width": 834,
       "height": 1194,
       "crop": {
@@ -1109,6 +1130,69 @@
         "y": 0,
         "width": 834,
         "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-SignInPage-done-phone": {
+      "id": "page-SignInPage-done-phone",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "done",
+      "viewport": "phone",
+      "file": "reference-crops/page-SignInPage-done-phone.png",
+      "sha256": "158e5acee23e439634514a7f7e0a527abe918d54e44bb2fdab2ae41800fb08b6",
+      "bytes": 18198,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-done-tablet": {
+      "id": "page-SignInPage-done-tablet",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "done",
+      "viewport": "tablet",
+      "file": "reference-crops/page-SignInPage-done-tablet.png",
+      "sha256": "2a0a214d29705e4915ba81024cb9fe1b5104c575a21635f84de16d1d40e6bd0c",
+      "bytes": 22231,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-signin-email-desktop": {
+      "id": "component-AppShell-signin-email-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-email",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-signin-email-desktop.png",
+      "sha256": "cc29ae1b7cb988519594509c12e1e74ad5bb5001142687b084894bdc615b8f91",
+      "bytes": 5833,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
         "selector": "AppShell",
         "method": "bbox"
       }
@@ -1122,111 +1206,6 @@
       "viewport": "phone",
       "file": "reference-crops/component-AppShell-signin-email-phone.png",
       "sha256": "0fb6e058c31661b97b4a7f2b251618a57a778c13d673dee7dfa30107ce4b92eb",
-      "bytes": 2063,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "component-AppShell-signin-done-desktop": {
-      "id": "component-AppShell-signin-done-desktop",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-done",
-      "viewport": "desktop",
-      "file": "reference-crops/component-AppShell-signin-done-desktop.png",
-      "sha256": "644b14c39bdfd703a4782582c372bf8163391092febfcbbf395bd71fa19c0823",
-      "bytes": 5822,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SignInPage-done-tablet": {
-      "id": "page-SignInPage-done-tablet",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "done",
-      "viewport": "tablet",
-      "file": "reference-crops/page-SignInPage-done-tablet.png",
-      "sha256": "a6f4d72b08b6905667991c68a3a05a7d283f7d763719cc4d61895376a0b1b899",
-      "bytes": 19288,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "page-SignInPage-email-phone": {
-      "id": "page-SignInPage-email-phone",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "email",
-      "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-email-phone.png",
-      "sha256": "08480e25eebc82238e9df514539a8667454cb45b45dc09afdee046e3718e008e",
-      "bytes": 32954,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "page-SignInPage-done-desktop": {
-      "id": "page-SignInPage-done-desktop",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "done",
-      "viewport": "desktop",
-      "file": "reference-crops/page-SignInPage-done-desktop.png",
-      "sha256": "833be6c66813dc17bbc76dcafe606fbe317426ff20452c62892886e6007dec5c",
-      "bytes": 19729,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "component-AppShell-signin-emailsent-phone": {
-      "id": "component-AppShell-signin-emailsent-phone",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-emailsent",
-      "viewport": "phone",
-      "file": "reference-crops/component-AppShell-signin-emailsent-phone.png",
-      "sha256": "9f8f93fa3278a89c1fa1c7bf9427e27276473e0c19e06ef2a6b7d2ffe35f5d46",
       "bytes": 2063,
       "width": 390,
       "height": 844,
@@ -1260,16 +1239,37 @@
         "method": "bbox"
       }
     },
-    "page-SignInPage-emailsent-phone": {
-      "id": "page-SignInPage-emailsent-phone",
+    "page-SignInPage-email-desktop": {
+      "id": "page-SignInPage-email-desktop",
       "kind": "page",
       "part": "SignInPage",
       "page": "signin",
-      "state": "emailsent",
+      "state": "email",
+      "viewport": "desktop",
+      "file": "reference-crops/page-SignInPage-email-desktop.png",
+      "sha256": "bac55cf98dd632623ec0e5c6587a84f97e800da711dc2f423d214cdb19b85979",
+      "bytes": 37502,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-email-phone": {
+      "id": "page-SignInPage-email-phone",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "email",
       "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-emailsent-phone.png",
-      "sha256": "86bc41e8aa43e16521ccd5d05666682afff220d77c6d82761e93defdb385f394",
-      "bytes": 38910,
+      "file": "reference-crops/page-SignInPage-email-phone.png",
+      "sha256": "08480e25eebc82238e9df514539a8667454cb45b45dc09afdee046e3718e008e",
+      "bytes": 32954,
       "width": 390,
       "height": 844,
       "crop": {
@@ -1302,132 +1302,6 @@
         "method": "viewport"
       }
     },
-    "component-AppShell-signin-email-desktop": {
-      "id": "component-AppShell-signin-email-desktop",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-email",
-      "viewport": "desktop",
-      "file": "reference-crops/component-AppShell-signin-email-desktop.png",
-      "sha256": "cc29ae1b7cb988519594509c12e1e74ad5bb5001142687b084894bdc615b8f91",
-      "bytes": 5833,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "component-AppShell-signin-emailwrong-phone": {
-      "id": "component-AppShell-signin-emailwrong-phone",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-emailwrong",
-      "viewport": "phone",
-      "file": "reference-crops/component-AppShell-signin-emailwrong-phone.png",
-      "sha256": "1a160907401e92e5209fc37733b571bb1ef93667536ea388e0abea9efbb84282",
-      "bytes": 2054,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SignInPage-email-desktop": {
-      "id": "page-SignInPage-email-desktop",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "email",
-      "viewport": "desktop",
-      "file": "reference-crops/page-SignInPage-email-desktop.png",
-      "sha256": "bac55cf98dd632623ec0e5c6587a84f97e800da711dc2f423d214cdb19b85979",
-      "bytes": 37502,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "component-AppShell-signin-emailsent-tablet": {
-      "id": "component-AppShell-signin-emailsent-tablet",
-      "kind": "component",
-      "part": "AppShell",
-      "page": "signin",
-      "state": "signin-emailsent",
-      "viewport": "tablet",
-      "file": "reference-crops/component-AppShell-signin-emailsent-tablet.png",
-      "sha256": "f8ccf71e35a5f65f132057323f0dee9998bbeba58cd02c0bb6892cd16eba41f6",
-      "bytes": 4648,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SignInPage-emailsent-tablet": {
-      "id": "page-SignInPage-emailsent-tablet",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "emailsent",
-      "viewport": "tablet",
-      "file": "reference-crops/page-SignInPage-emailsent-tablet.png",
-      "sha256": "b1e93c0207e05ce9a573e0a2f784dd444a7497c59e7b860035e19fa89e426222",
-      "bytes": 42457,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "page-SignInPage-emailwrong-phone": {
-      "id": "page-SignInPage-emailwrong-phone",
-      "kind": "page",
-      "part": "SignInPage",
-      "page": "signin",
-      "state": "emailwrong",
-      "viewport": "phone",
-      "file": "reference-crops/page-SignInPage-emailwrong-phone.png",
-      "sha256": "929fcd6da799e1e031b7948823f375d9fd5609776fecfecc217651f730de81a0",
-      "bytes": 43809,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
     "component-AppShell-signin-emailsent-desktop": {
       "id": "component-AppShell-signin-emailsent-desktop",
       "kind": "component",
@@ -1449,16 +1323,37 @@
         "method": "bbox"
       }
     },
-    "component-AppShell-signin-emailwrong-tablet": {
-      "id": "component-AppShell-signin-emailwrong-tablet",
+    "component-AppShell-signin-emailsent-phone": {
+      "id": "component-AppShell-signin-emailsent-phone",
       "kind": "component",
       "part": "AppShell",
       "page": "signin",
-      "state": "signin-emailwrong",
+      "state": "signin-emailsent",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-signin-emailsent-phone.png",
+      "sha256": "9f8f93fa3278a89c1fa1c7bf9427e27276473e0c19e06ef2a6b7d2ffe35f5d46",
+      "bytes": 2063,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-signin-emailsent-tablet": {
+      "id": "component-AppShell-signin-emailsent-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-emailsent",
       "viewport": "tablet",
-      "file": "reference-crops/component-AppShell-signin-emailwrong-tablet.png",
-      "sha256": "d96a0f848be1cc763011942597917662f99f240b098f5a3f73cf57a105f12674",
-      "bytes": 4635,
+      "file": "reference-crops/component-AppShell-signin-emailsent-tablet.png",
+      "sha256": "f8ccf71e35a5f65f132057323f0dee9998bbeba58cd02c0bb6892cd16eba41f6",
+      "bytes": 4648,
       "width": 834,
       "height": 1194,
       "crop": {
@@ -1491,16 +1386,37 @@
         "method": "viewport"
       }
     },
-    "page-SignInPage-emailwrong-tablet": {
-      "id": "page-SignInPage-emailwrong-tablet",
+    "page-SignInPage-emailsent-phone": {
+      "id": "page-SignInPage-emailsent-phone",
       "kind": "page",
       "part": "SignInPage",
       "page": "signin",
-      "state": "emailwrong",
+      "state": "emailsent",
+      "viewport": "phone",
+      "file": "reference-crops/page-SignInPage-emailsent-phone.png",
+      "sha256": "86bc41e8aa43e16521ccd5d05666682afff220d77c6d82761e93defdb385f394",
+      "bytes": 38910,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-emailsent-tablet": {
+      "id": "page-SignInPage-emailsent-tablet",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "emailsent",
       "viewport": "tablet",
-      "file": "reference-crops/page-SignInPage-emailwrong-tablet.png",
-      "sha256": "cadbc713923c87b586f64e7d17d91ca9947e1f89824bd48827da4bebd0f6afa2",
-      "bytes": 47234,
+      "file": "reference-crops/page-SignInPage-emailsent-tablet.png",
+      "sha256": "b1e93c0207e05ce9a573e0a2f784dd444a7497c59e7b860035e19fa89e426222",
+      "bytes": 42457,
       "width": 834,
       "height": 1194,
       "crop": {
@@ -1533,6 +1449,48 @@
         "method": "bbox"
       }
     },
+    "component-AppShell-signin-emailwrong-tablet": {
+      "id": "component-AppShell-signin-emailwrong-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-emailwrong",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-signin-emailwrong-tablet.png",
+      "sha256": "d96a0f848be1cc763011942597917662f99f240b098f5a3f73cf57a105f12674",
+      "bytes": 4635,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-signin-emailwrong-phone": {
+      "id": "component-AppShell-signin-emailwrong-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "signin",
+      "state": "signin-emailwrong",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-signin-emailwrong-phone.png",
+      "sha256": "1a160907401e92e5209fc37733b571bb1ef93667536ea388e0abea9efbb84282",
+      "bytes": 2054,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
     "page-SignInPage-emailwrong-desktop": {
       "id": "page-SignInPage-emailwrong-desktop",
       "kind": "page",
@@ -1553,7 +1511,49 @@
         "selector": "viewport",
         "method": "viewport"
       }
+    },
+    "page-SignInPage-emailwrong-tablet": {
+      "id": "page-SignInPage-emailwrong-tablet",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "emailwrong",
+      "viewport": "tablet",
+      "file": "reference-crops/page-SignInPage-emailwrong-tablet.png",
+      "sha256": "cadbc713923c87b586f64e7d17d91ca9947e1f89824bd48827da4bebd0f6afa2",
+      "bytes": 47234,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-SignInPage-emailwrong-phone": {
+      "id": "page-SignInPage-emailwrong-phone",
+      "kind": "page",
+      "part": "SignInPage",
+      "page": "signin",
+      "state": "emailwrong",
+      "viewport": "phone",
+      "file": "reference-crops/page-SignInPage-emailwrong-phone.png",
+      "sha256": "929fcd6da799e1e031b7948823f375d9fd5609776fecfecc217651f730de81a0",
+      "bytes": 43809,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
     }
   },
-  "manifestSha256": "e976d099f5eaa19ad2fdf6a88cfa895dbd8968139780abcdc21b6f3fb6a75c47"
+  "manifestSha256": "d14f7c0fbfbace4141f80c58841e3e45b21686072ea20e5897d0dae1eabf10c9"
 }
