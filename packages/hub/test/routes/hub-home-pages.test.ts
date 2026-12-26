@@ -1,3 +1,11 @@
+import {
+	pageAccess,
+	pageClient,
+	pageGateway
+} from '../../../engine/src/lib/development-tooling/pageAccess';
+import registry from '../../../../designs/page-operations.json';
+import rules from '../../../../designs/page-access.json';
+
 import { expect, test } from 'vitest';
 import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
 import { OTHER, OWNER, overviewFixture } from '../support/trackerOverviewFixture';
@@ -156,6 +164,8 @@ test('page operations use only registered routes for the browser session and pre
 	}
 	for (const query of [
 		'page=plans&operation=devices',
+		'page=plans&operation=linked',
+		'page=plans&operation=linked&q.linked=0',
 		'page=app&operation=devices',
 		'page=signin&operation=apps&arg.project=x',
 		'page=home&operation=devices&owner=other',
@@ -173,7 +183,22 @@ test('page operations use only registered routes for the browser session and pre
 	).toBe(404);
 	expect(calls).toEqual([]);
 	expect((await invoke('page=signin&operation=sessionStatus', 'GET', {})).status).toBe(200);
-	expect((await invoke(query)).headers.get('cache-control')).toBe('private, no-store');
+	const client = pageClient(registry.execution, registry.operations)('settings', (async (
+		url: string,
+		init: RequestInit
+	) => {
+		expect(init).toMatchObject({
+			credentials: 'same-origin',
+			redirect: 'error',
+			cache: 'no-store'
+		});
+		expect(url).toBe('/api/hub-home?' + query);
+		return invoke(url.split('?')[1]!);
+	}) as unknown as typeof fetch);
+	expect((await client('/api/account/devices')).headers.get('cache-control')).toBe(
+		'private, no-store'
+	);
+	expect((await invoke('page=plans&operation=linked&q.linked=1')).status).toBe(200);
 	expect(
 		(await invoke('page=app&operation=comments&arg.project=harness&q.version=abc&q.page=home'))
 			.status
@@ -182,7 +207,73 @@ test('page operations use only registered routes for the browser session and pre
 	expect(calls).toEqual([
 		{ path: '/api/auth/status', method: 'GET', body: '' },
 		{ path: '/api/account/devices', method: 'GET', body: '' },
+		{ path: '/api/remote/hosts?linked=1', method: 'GET', body: '' },
 		{ path: '/api/projects/harness/comments?version=abc&page=home', method: 'GET', body: '' },
 		{ path: '/api/push', method: 'POST', body: '{"quiet":true}' }
 	]);
+});
+
+test('only the verified platform and account can grant a page operation', async () => {
+	const access = pageAccess(
+		{
+			...rules,
+			roles: {
+				editor: { settings: ['devices', 'changeDevices'] },
+				viewer: { settings: ['devices'] }
+			}
+		},
+		registry.sources,
+		registry.operations
+	);
+	const execution = {
+		...registry.execution,
+		platforms: { web: ['devices'], desktop: ['devices', 'changeDevices'] }
+	};
+	const gateway = pageGateway(execution, registry.operations, access);
+	const calls: string[] = [];
+	const send = (async (input: Request) => {
+		calls.push(input.method);
+		return Response.json({ ok: true });
+	}) as unknown as typeof fetch;
+	const run = (role: string, platform: string, extra = '') =>
+		gateway.handle(
+			homeRequest('POST', {}, '?page=settings&operation=changeDevices' + extra, {}),
+			async () => ({ actor: 'same-account', owner: 'same-account', roles: [role], platform }),
+			send
+		);
+	for (const [role, platform] of [
+		['editor', 'web'],
+		['viewer', 'desktop'],
+		['other', 'desktop'],
+		['editor', 'unknown']
+	] as const)
+		expect(await run(role, platform)).toBeNull();
+	expect(await run('editor', 'web', '&platform=desktop')).toBeNull();
+	expect(await run('viewer', 'desktop', '&role=editor')).toBeNull();
+	expect(access.grantsFor('settings', [])).toBeNull();
+	expect(access.grantsFor('settings', ['viewer', 'editor'])?.write).toEqual(['changeDevices']);
+	expect(access.grantsFor('settings', ['viewer'])?.write).toEqual([]);
+	expect(() =>
+		pageAccess(
+			{ ...rules, roles: { viewer: { settings: ['bad'] } } },
+			registry.sources,
+			registry.operations
+		)
+	).toThrow();
+	expect(() =>
+		pageAccess({ ...rules, users: {} }, registry.sources, registry.operations)
+	).toThrow();
+	expect(calls).toEqual([]);
+	expect((await run('editor', 'desktop'))?.status).toBe(200);
+	expect(calls).toEqual(['POST']);
+	expect(() =>
+		pageGateway({ ...execution, platforms: { web: ['typo'] } }, registry.operations, access)
+	).toThrow();
+	expect(() =>
+		pageGateway(
+			{ ...execution, publicReads: { settings: ['changeDevices'] } },
+			registry.operations,
+			access
+		)
+	).toThrow();
 });

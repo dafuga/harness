@@ -51,11 +51,36 @@ The local example uses trusted plans. The host must supply the authenticated pri
 
 Declare allowed data in `designs/page-access.json` during planning. Each page names snapshot fields in `read`, named GET operations in `queries`, and named mutations in `write`. Empty arrays grant nothing. Register each operation in `designs/page-operations.json` with its method, service route and permitted query parameters. The server reconstructs a same-origin request and applies the existing service checks. Use the session resolved by the server to identify the reader. Never accept a user, owner or field list from the browser.
 
-The host compiles the policy with `pageAccess` from `@harness/engine/page-access` and a fixed source registry. An unknown page is denied. A user without an override has the page defaults within their existing access. A user entry is a complete allowlist, so this example grants only the Plans source on the Plans page to an otherwise eligible account.
+The host compiles the policy with `pageAccess` from `@harness/engine/page-access`. Store assignments in the application's account or membership store. Resolve roles from the verified session for each request and scope them to the relevant workspace. The role names and permissions belong in project JSON. This example uses two roles and the registered Settings operations.
 
 ```json
-{ "users": { "example-account": { "plans": ["plans"] } } }
+{
+  "version": 1,
+  "default": "deny",
+  "pages": {
+    "settings": { "read": [], "queries": ["devices"], "write": ["changeDevices"] }
+  },
+  "roles": {
+    "viewer": { "settings": ["devices"] },
+    "editor": { "settings": ["devices", "changeDevices"] }
+  }
+}
 ```
+
+The engine combines the permissions of verified roles within each page's limits. Unmatched roles and pages receive no access. A role with `"all"` inherits the page limits, including future additions. Hub supplies either `owner` or `signedIn` from the verified session and configured workspace owner. Both retain the old page limits and each service still checks ownership and project membership. Other projects can resolve roles like `editor` from their own database. Before upgrading, move any assignments out of the old page `users` and database `roles` maps. Validation rejects those maps.
+
+The `execution` section of `designs/page-operations.json` limits named requests by platform. In this example only an editor on desktop can change devices.
+
+```json
+{
+  "execution": {
+    "endpoint": "/api/hub-home",
+    "platforms": { "web": ["devices"], "desktop": ["devices", "changeDevices"] }
+  }
+}
+```
+
+The server adapter passed to `pageGateway` verifies the platform. Adding a platform name requires a trusted way to recognize it. Hub currently accepts web sessions for page operations, including server rendering. Native publishing has its own path through the Home factory. A native token alone does not distinguish macOS from iOS. Keep `publicReads` limited to intentional anonymous GETs such as sign-in status. Use `requiredQuery` to constrain service parameters. Platform rules scope these named operations. They do not change direct service routes, snapshot fields, record permissions or where code runs. Factory steps use `placement` to specify client or server execution.
 
 Hub requests the workspace snapshot with `GET /api/hub-home?page=plans`. The server checks ownership and projects the response. The Plans collection selects its row fields and required permissions from `designs/engine-pages/plans.json`. No page factory runs to read a collection. On Home and Projects, the same endpoint supports `resource=projectList` and `resource=projectSnapshot&projectId=…` through the existing collaboration service. Project membership still applies.
 
@@ -101,8 +126,8 @@ These commands change the design catalog. Cached pages can only tell you about d
 Review the preview before adding `--apply`. The commands edit project JSON only. Commit reviewed changes before Plan pins the inputs.
 
 - `harness plan configure SettingsPage --json` shows the entry, current permissions and available operations. A page operation is a name for a server request. The registry fixes the route, method and accepted arguments. Use `--bind` with an existing service and grant it in the same update.
-- `harness plan database tasks.status --read owner --write role.editor --on added,changed,deleted --factory HomeServerFactory` plans a scalar field and events. First use requires both permissions. Adding a value, changing it and removing it are distinct. JSON null counts as a value. A missing key counts as absent. Run `harness plan database --account example --roles editor` to plan that role for an account. Roles from the browser are never accepted.
-- `harness plan configure TasksPage --records read.tasks.status,write.tasks.status` limits which fields the page can use. `--user example --records read.tasks.status` further limits that account. Account overrides are complete allowlists. Omitted pages are denied. The Hub currently confines records to the signed-in account. Only the host can pass a different owner and verified roles to the engine.
+- `harness plan database tasks.status --read owner --write role.editor --on added,changed,deleted --factory HomeServerFactory` plans a scalar field and events. First use requires both permissions. Adding a value, changing it and removing it are distinct. JSON null counts as a value. A missing key counts as absent. Resolve the editor role on the server.
+- `harness plan configure TasksPage --records read.tasks.status,write.tasks.status` limits which fields the page can use. `--role viewer --records read.tasks.status` grants that role read access to the field on Tasks. The Hub currently confines records to the signed-in account. Only the host can pass a different owner and verified roles to the engine.
 - `harness plan page HubPages --target engine --no-publish --json` plans all entries with three workers. `harness build page HubPages --target engine --no-publish --json` checks those plans and factory registration, writes D1 migration SQL alongside the local build receipt and compiles one Hub worker. Neither command applies migrations or deploys.
 
 ### Runtime
@@ -151,7 +176,7 @@ reloads the saved schedule. The existing Settings screen uses the same engine fo
    `harness build page HubPages --target engine --no-publish` and `harness test`.
 
 Other hosts can import `@harness/engine/page-views` to parse the catalog, check bindings,
-load data and run actions with their own transport. Keep user policy and identity on the
+load data and run actions with their own transport. Keep role policy and identity on the
 server. Only issued queries and explicitly selected fields belong in a rendered view.
 Existing custom pages can adopt individual actions under `bindings`. Host-specific
 components, custom services and new factory modules still require implementations.

@@ -26,7 +26,7 @@ async function createRecordsEndpoint(db: D1Database, seen: string[]) {
 			version: 1,
 			default: 'deny',
 			pages: { tasks: { read: [], write: [], records: grants } },
-			users: { [OTHER.id]: { tasks: [grants[0]] } }
+			roles: { owner: 'all', signedIn: { tasks: [grants[0]] } }
 		},
 		[],
 		{},
@@ -49,6 +49,8 @@ test('the shared endpoint scopes D1 fields and fires the planned factory after a
 		const get = (who: string) => serveHubHome(homeRequest('GET', { cookie: who }, query), deps);
 		const add = { revision: null, changes: { status: 'ready' } };
 		expect((await post(add, other)).status).toBe(404);
+		expect((await post(add, other, query + '&role=owner')).status).toBe(404);
+		expect((await post({ ...add, roles: ['owner'] }, other)).status).toBe(404);
 		expect((await post(add, cookie, query + '&actorId=any')).status).toBe(404);
 		expect((await post(add, cookie, query.replace('page=tasks', 'page=home'))).status).toBe(404);
 		expect((await post({ ...add, changes: { secret: true } })).status).toBe(404);

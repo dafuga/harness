@@ -51,10 +51,7 @@ export function configureWorkflow(selectedCommand: Command, model: string) {
 			)
 			.option('--queries <names>', 'Registered read operations, comma-separated or none.')
 			.option('--write <names>', 'Registered actions, comma-separated or none.')
-			.option(
-				'--user <account>',
-				'Narrow access for one account. Other pages are denied unless listed.'
-			)
+			.option('--role <name>', 'Configure page permissions for a role assigned by the server.')
 			.option('--entry <file>', 'Register an existing Svelte entry for this design.')
 			.option('--scope <scope>', 'Workspace or project scope for a new page.')
 			.option(
@@ -78,8 +75,6 @@ export function configureWorkflow(selectedCommand: Command, model: string) {
 			.description('Inspect or plan database field permissions and post-commit factories.')
 			.option('--read <rule>', 'owner, role.<name> or never')
 			.option('--write <rule>', 'owner, role.<name> or never')
-			.option('--account <id>', 'Assign roles for the verified account')
-			.option('--roles <names>', 'Comma-separated roles or none')
 			.option('--on <events>', 'Comma-separated added, changed, deleted')
 			.option('--factory <name>', 'Registered server factory for the selected events')
 			.option('--remove', 'Remove this factory binding for the selected events')

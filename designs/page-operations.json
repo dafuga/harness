@@ -1,4 +1,20 @@
 {
+  "execution": {
+    "endpoint": "/api/hub-home",
+    "platforms": {
+      "web": "all"
+    },
+    "publicReads": {
+      "signin": [
+        "sessionStatus"
+      ]
+    },
+    "requiredQuery": {
+      "linked": {
+        "linked": "1"
+      }
+    }
+  },
   "pages": {
     "home": {
       "name": "HomePage",

@@ -6,7 +6,7 @@ export type Options = {
 	write?: string;
 	entry?: string;
 	scope?: string;
-	user?: string;
+	role?: string;
 	bind?: string;
 	route?: string;
 	method?: string;
@@ -15,6 +15,4 @@ export type Options = {
 	on?: string;
 	factory?: string;
 	remove?: boolean;
-	roles?: string;
-	account?: string;
 };
