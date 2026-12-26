@@ -30,6 +30,18 @@ test('TasksPage renders its supplied data and controls', () => {
 		expect(html).toContain(expected);
 });
 
+test('an uncached Tasks board shows six decorative blocks only while busy', () => {
+	home.mockReturnValueOnce({ home: null, snapshot: null });
+	const pending = render(TasksPage, { props: { tasks: [] } }).body;
+	expect(pending).toMatch(/class="tasks-loading"[^>]*aria-busy="true"/);
+	expect(pending.match(/class="task-skeleton"[^>]*aria-hidden="true"/g)).toHaveLength(6);
+	expect(pending).not.toContain('data-part="TaskBoard"');
+
+	const filled = render(TasksPage, { props: { tasks: [taskData] } }).body;
+	expect(filled).toContain('Read &amp; review');
+	expect(filled).not.toMatch(/task-skeleton|aria-busy="true"/);
+});
+
 test('Tasks separates paused from waiting work, formats project names, filters and searches notes', async () => {
 	const { filterTaskBoard } = await import('../../../src/lib/factories/TasksFactory');
 	const tasks = [
