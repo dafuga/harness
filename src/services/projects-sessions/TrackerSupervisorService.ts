@@ -39,8 +39,10 @@ export class TrackerSupervisorService {
 
 	status() {
 		// Sync stays on the spoke. Only the current starts owner can report dispatch ticks.
-		const scheduler = this.jobRuntime('/autolaunch')?.scheduler;
-		return trackerSupervisorStatus(this.runtime, this.startedAt, this.options.views?.(), scheduler);
+		return trackerSupervisorStatus(this.runtime, this.startedAt, this.options.views?.(), {
+			scheduler: this.jobRuntime('/autolaunch')?.scheduler,
+			fleet: this.jobRuntime('/status')
+		});
 	}
 
 	assertLegacyRollbackSafe(): void {
@@ -91,13 +93,18 @@ export class TrackerSupervisorService {
 
 	private workers() {
 		const { scheduler, notifications, recurring, telemetry, watchdog, backups } = this.runtime;
+		// The jobs runtime publishes the primary's runner while it holds the lease.
+		const spokeTelemetry = async (signal: AbortSignal) => {
+			if (this.jobRuntime('/')?.telemetry) return;
+			await telemetry?.(signal);
+		};
 		const ticks = {
 			...jobWorkers(this.runtime, this.options),
 			...dependencyReleaseWorker(this.runtime, this.options),
 			...checkHandoffWorker(this.runtime),
 			...sharedCheckRecheckWorker(this.runtime, this.options),
 			...detachedCheckWorker(this.runtime, this.options),
-			...(telemetry && { telemetry }),
+			...(telemetry && { telemetry: this.options.jobs ? spokeTelemetry : telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
 			...(watchdog && { watchdog: watchdog.tick, electron: electronGuard() }),
