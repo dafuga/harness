@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import { joinCrops, readPictureSets } from '../scripts/shared-checks/TestFactory/pictureSets';
 import { gapList, readGaps, withGaps } from '../scripts/shared-checks/TestFactory/prototypeStates';
 import { unitJobs } from '../scripts/shared-checks/checkUnitJobs';
 import type { Manifest } from '../scripts/shared-checks/checkUnitProtocol.types';
@@ -27,7 +28,9 @@ test('the pictures of the compared commit are read from Git', () => {
 		git('init', '-q');
 		git(...who, 'commit', '--allow-empty', '-qm', 'none');
 		const none = git('rev-parse', 'HEAD');
-		cpSync(join(root, referencePath), join(repo, referencePath), { recursive: true });
+		// Keep this legacy comparison on the original set where empty copies default.
+		for (const file of ['plan.json', 'reference-crops.json'])
+			cpSync(join(root, referencePath, file), join(repo, referencePath, file));
 		const path = join(repo, referencePath, 'reference-crops.json');
 		const now = readFileSync(path, 'utf8');
 		const id = 'page-SignInPage-empty-phone';
@@ -48,10 +51,13 @@ test('the pictures of the compared commit are read from Git', () => {
 
 test('the approved Hub plan names each missing state, and only states without a picture', () => {
 	const dir = join(root, referencePath);
-	const { crops: pictures } = checkedManifest(dir);
+	const { crops: original } = checkedManifest(dir);
+	const pictures = joinCrops(original, readPictureSets(root), (set) =>
+		checkedManifest(join(root, set)).crops
+	);
 	const find = readGaps(root);
 	const shots = unitJobs(root).flatMap((entry) => entry.shot ?? []);
-	expect(shots.filter((shot) => !pictures[shot.id] && !find(shot))).toEqual([]);
+	expect.soft(shots.filter((shot) => !pictures[shot.id] && !find(shot))).toEqual([]);
 	const { states } = JSON.parse(readFileSync(join(dir, 'plan.json'), 'utf8'));
 	const named = Object.entries(states.notInPrototype as Record<string, string[]>);
 	const stale = named.flatMap(([part, list]) =>
@@ -61,9 +67,10 @@ test('the approved Hub plan names each missing state, and only states without a 
 			)
 			.map((state) => `${part} ${state}`)
 	);
-	expect(stale).toEqual([]);
+	expect.soft(stale).toEqual([]);
 	const rows = shots.map(({ id }) => ({ id, elapsedMs: 0 }));
 	const jobs = shots.map((shot) => ({ id: shot.id, shot, files: [] }));
 	const listed = gapList(withGaps(rows, jobs, find), 'not-in-prototype').map((row) => row.id);
-	expect(listed).toContain('page-SignInPage-empty-phone');
+	expect(listed).toContain('component-DetailPanel-empty-phone');
+	expect(listed).not.toContain('page-SignInPage-empty-phone');
 });

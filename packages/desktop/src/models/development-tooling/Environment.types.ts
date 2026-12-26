@@ -7,6 +7,7 @@ import type {
 } from '../../../../remote/src/models/networking-security/RemoteControl.types';
 import type { RemoteMobileStatus } from '../../../../remote/src/models/networking-security/RemoteControl.types';
 import type { TrackerHomeSource } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { PrivateBrowserConnect } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer.types';
 import type { DesktopBridge } from './DesktopBridge.types';
 import type { RemoteMethod } from '../../../../remote/src/models/Remote.types';
 import type { WireChannel } from '../../../../remote/src/models/Remote.types';
@@ -46,6 +47,8 @@ export interface Environment extends RemotePorts {
 	account?: boolean;
 	/** Capacitor only: local Tracker reads and an independent app refresh control. */
 	tracker?: PhoneTrackerTools;
+	/** Capacitor only: native Swift private-browser viewer relay transport. */
+	connectPrivateBrowser?: PrivateBrowserConnect;
 	trackerHome?: TrackerHomeSource;
 	personalTasks?: DesktopBridge['personalTasks'];
 }
@@ -87,6 +90,8 @@ export interface RemoteNativeEvents {
 	event: RemoteNativeEvent;
 	/** The Tracker copy moved, or the pushes that say so started or stopped. */
 	tracker: TrackerChangeEvent;
+	privateBrowserCode: { sessionId: string; code: string | null };
+	privateBrowserLost: { sessionId: string };
 }
 
 /**
@@ -106,6 +111,13 @@ export interface RemoteNativePlugin {
 	refreshTracker?(): Promise<void>;
 	/** Whether tracker changes are being pushed now; `tracker` events report what follows. */
 	trackerPush?(): Promise<Pick<TrackerChangeEvent, 'state'>>;
+	privateBrowserOpen?(call: { hostId: string }): Promise<{ sessionId: string }>;
+	privateBrowserRequest?(call: {
+		sessionId: string;
+		method: string;
+		input: Record<string, unknown>;
+	}): Promise<{ value: unknown }>;
+	privateBrowserClose?(call: { sessionId?: string }): Promise<void>;
 	addListener<K extends keyof RemoteNativeEvents>(
 		eventName: K,
 		listener: (value: RemoteNativeEvents[K]) => void

@@ -93,8 +93,11 @@ test('the default launcher honors due times across watchdog and scheduler ticks'
 			.toContainEqual(['later00001', 'due']);
 		instant = night + 26 * 60 * 60_000;
 		await runtime.scheduler!.tick(signal);
-		expect(start.mock.calls.map(([{ run }]) => run.item_id)).toContain('held000001');
+		expect(start.mock.calls.map(([{ run }]) => run.item_id)).not.toContain('held000001');
 		expect(start.mock.calls.map(([{ run }]) => run.item_id)).not.toContain('never00001');
+		await trackerDueLaunchAction(runtime, 'held000001', 'schedule-on');
+		await runtime.scheduler!.tick(signal);
+		expect(start.mock.calls.map(([{ run }]) => run.item_id)).toContain('held000001');
 		expect(await sweepIdleWork(runtime, 'never00001', signal)).toBeNull();
 		await verifyNeverAutoLaunch(runtime, 'never00001', 'clear');
 		instant += 15_000;

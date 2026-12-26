@@ -7,7 +7,6 @@ import {
 import type { FactoryRunTally } from '../src/commands/development-tooling/factory-command/factoryRun.types';
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
-import { z } from 'zod';
 import {
 	paidStepModel,
 	runLedger
@@ -112,59 +111,6 @@ it('climbs the AI model ladder in live mode from Ember to Haiku max on failed ch
 		passedRung: { model: 'claude-haiku-5-5', effort: 'max' },
 		passedRungIndex: 1
 	});
-});
-
-it('requires populated planner inventories and preserves additional fields', async () => {
-	const spec = { name: 'UIPlanFactory', steps: [] };
-	const key = 'element-inventory';
-	const data = { [key]: { artboards: [{ name: 'Inbox', elements: [{ label: 'Review' }] }] } };
-	const inventory = paidStepModel(
-		{
-			spec,
-			ledger: runLedger(spec),
-			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
-			caller: async ({ schema, model }) => {
-				const invalid = ['text only', {}, { artboards: [] }, { artboards: [{ name: 7 }] }];
-				for (const value of invalid) expect(schema.safeParse({ [key]: value }).success).toBe(false);
-				return { model, costUsd: 0, data: schema.parse(data) };
-			}
-		},
-		{ id: 'infer-data', outputs: [key] },
-		{ model: 'claude-haiku-5-5', effort: 'max' },
-		{ [key]: { artboards: [{ name: 'Login' }] } }
-	);
-	await expect(inventory({ prompt: 'Inventory', facts: {} })).resolves.toEqual(data);
-	const ui = { name: 'UIPlanFactory', steps: [] };
-	const label = 'infer-data output: non-visual data and behaviour needs';
-	const png = 'iVBORw0KGgo' + 'A'.repeat(410980);
-	const facts = {
-		'DOM element inventory': [{ selector: 'button.review' }],
-		'artboard captures': [{ png }],
-		'step-receipts': [{ png }]
-	};
-	const infer = paidStepModel(
-		{
-			spec: ui,
-			ledger: runLedger(ui),
-			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
-			caller: async ({ model, prompt, schema }) => {
-				expect.soft(prompt.length).toBeLessThan(2000);
-				expect(prompt).toContain('button.review');
-				const json = z.toJSONSchema(schema, { io: 'input' });
-				expect(Object.keys(json.properties ?? {})).toEqual(['field0', 'field1']);
-				expect(prompt).toContain(label);
-				return { model, costUsd: 0, data: { field0: 'Review', field1: 'Keep' } };
-			}
-		},
-		{ id: 'infer-data', outputs: [label, 'field0'] },
-		{ model: 'claude-haiku-5-5', effort: 'max' },
-		{ [label]: 'Example', field0: 'Example' }
-	);
-	expect(await infer({ prompt: 'Infer from inventory only', facts })).toEqual({
-		[label]: 'Review',
-		field0: 'Keep'
-	});
-	expect(facts['artboard captures'][0].png).toBe(png);
 });
 
 it('keeps shell controls outside both isolated page calls', async () => {

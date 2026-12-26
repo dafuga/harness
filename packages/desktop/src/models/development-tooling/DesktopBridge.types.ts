@@ -29,6 +29,8 @@ import type { EvidenceArtifactResult } from '../verification-evidence/DesktopEvi
 import type { ProjectTaskRequest } from '../projects-sessions/ProjectTask.types';
 import type { RunEvent } from './RunContext.types';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
+import type { BrowserFacts } from '../../../../remote/src/models/networking-security/RemoteBrowser.types';
+import type { PrivateBrowserListItem } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer.types';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
@@ -176,6 +178,8 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	designCanvases?(input: DesignCanvasRequest): Promise<DesignCanvasPage>;
 	/** The local tracker's read-only overview; takes no input. Absent on hosts without a local tracker. */
 	projectOverview?(): Promise<OverviewSnapshot>;
+	/** Open private browser sessions visible to the signed-in account. */
+	browserSessions?(): Promise<(PrivateBrowserListItem & BrowserFacts)[]>;
 	homeSnapshot?(): Promise<OwnerHomeSnapshot>;
 	/** The signed-in account's preview of a design attached to an open Tracker ask. */
 	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;

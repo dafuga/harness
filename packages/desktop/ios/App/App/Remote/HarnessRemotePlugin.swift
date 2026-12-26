@@ -18,15 +18,25 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "trackerTool", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "refreshTracker", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "trackerPush", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "trackerPush", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "privateBrowserOpen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "privateBrowserRequest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "privateBrowserClose", returnType: CAPPluginReturnPromise)
     ]
 
-    private let session = TrackerRefresh.session
+    let session = TrackerRefresh.session
+    let viewer = TrackerRefresh.viewerSession
 
     override public func load() {
         session.onStatus = { [weak self] status in self?.notifyListeners("status", data: status) }
         session.onEvent = { [weak self] event in self?.notifyListeners("event", data: event) }
         session.onTrackerChange = { [weak self] change in self?.notifyListeners("tracker", data: change) }
+        viewer.onCode = { [weak self] sessionId, code in
+            self?.notifyListeners("privateBrowserCode", data: ["sessionId": sessionId, "code": code ?? NSNull()])
+        }
+        viewer.onLost = { [weak self] sessionId in
+            self?.notifyListeners("privateBrowserLost", data: ["sessionId": sessionId])
+        }
         session.start()
     }
 

@@ -16,7 +16,7 @@ A Bun project can link the package with a local file dependency. Link the existi
 | Import                     | Responsibility                                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `@harness/engine`          | Component composition, field selection, permission checks, request payloads, factory selection, database adapters |
-| `@harness/engine/database` | Record access, D1, SQLite and PostgreSQL drivers, schema generation and post-commit factory dispatch |
+| `@harness/engine/database` | Record access, D1, SQLite and PostgreSQL drivers, schema generation and post-commit factory dispatch              |
 | `@harness/engine/design`   | Find typed Svelte props and slots, resolve layouts, report missing and ambiguous contracts                        |
 | `@harness/engine/compiler` | Compile a virtual Svelte tree for browsers or SSR                                                                 |
 | `@harness/engine/runtime`  | Observable store, operation graph, revision checks and replay journal                                             |
@@ -27,7 +27,7 @@ The Hub migration candidate uses the [page and database commands](#hub-migration
 
 ## Local Harness example
 
-Run the command from the migration branch with `bun src/cli/index.ts` in place of the installed `harness` binary.
+Run these commands with the installed `harness` CLI.
 
 ```sh
 harness design compose Plans --screenshots
@@ -98,7 +98,7 @@ These commands change the design catalog. Cached pages can only tell you about d
 
 ## Hub migration branch
 
-Run the checkout's commands with `bun src/cli/index.ts` in place of `harness` until the candidate is installed. Review the preview before adding `--apply`. The commands edit project JSON only. Commit reviewed changes before Plan pins the inputs.
+Review the preview before adding `--apply`. The commands edit project JSON only. Commit reviewed changes before Plan pins the inputs.
 
 - `harness plan configure SettingsPage --json` shows the entry, current permissions and available operations. A page operation is a name for a server request. The registry fixes the route, method and accepted arguments. Use `--bind` with an existing service and grant it in the same update.
 - `harness plan database tasks.status --read owner --write role.editor --on added,changed,deleted --factory HomeServerFactory` plans a scalar field and events. First use requires both permissions. Adding a value, changing it and removing it are distinct. JSON null counts as a value. A missing key counts as absent. Run `harness plan database --account example --roles editor` to plan that role for an account. Roles from the browser are never accepted.

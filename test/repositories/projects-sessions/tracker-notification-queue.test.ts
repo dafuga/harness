@@ -160,6 +160,41 @@ test('startup refuses incompatible notification tables and rolls back the queue 
 	);
 });
 
+test('idle notification ticks reuse cached queue state instead of rereading cos_queue every poll', async () => {
+	await measureWorkload(unit, 'idle-cache', () =>
+		withFixtureFiles(async (files) => {
+			let now = start;
+			const db = files.open();
+			db.exec(legacyTables);
+			putMetadata(db);
+			putAttention(db);
+			const runtime = fixtureRuntime(db, { batch: true, now: () => now });
+			await runtime.service.tick();
+
+			let cosQueueReads = 0;
+			const origPrepare = db.prepare.bind(db);
+			db.prepare = (sql: string) => {
+				if (sql.includes('FROM cos_queue')) cosQueueReads++;
+				return origPrepare(sql);
+			};
+
+			now += 5000;
+			await runtime.service.tick();
+			now += 5000;
+			await runtime.service.tick();
+			now += 5000;
+			await runtime.service.tick();
+			expect(cosQueueReads).toBe(0);
+
+			// External or same-connection SQL writes still invalidate the cache immediately.
+			db.exec("UPDATE cos_queue SET status = 'sent'");
+			now += 5000;
+			await runtime.service.tick();
+			expect(cosQueueReads).toBeGreaterThan(0);
+		})
+	);
+});
+
 function assertLegacyResume(legacy: DatabaseSync, now: number): void {
 	expect(legacy.prepare('SELECT status, attempts, done_at FROM deliveries').get()).toEqual({
 		status: 'ok',

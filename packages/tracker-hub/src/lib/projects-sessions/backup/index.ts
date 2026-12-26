@@ -1,20 +1,25 @@
 export { InMemoryJobFence, type InMemoryJobFenceOptions } from './backupFence';
 export {
+	BackupServerFactory,
+	routeAdminBackup,
+	verifyBackupSnapshot,
+	type BackupAdminDeps
+} from './BackupServerFactory';
+export {
 	ensurePendingStateTable,
 	exportHubSnapshot,
 	formatSnapshotId,
 	normalizePrefix,
 	pointerObjectKey,
 	sha256Hex,
-	snapshotObjectKey,
-	verifyBackupSnapshot
-} from './backupFormat';
+	snapshotObjectKey
+} from './BackupServerFactory.format';
 export {
 	backupJobName,
 	TrackerBackupJobRunner,
 	type BackupRunOutcome,
 	type BackupRunnerOptions
-} from './backupJobRunner';
+} from './BackupServerFactory.runner';
 export {
 	assertMockBackupAllowed,
 	assertNonProductionBucket,
@@ -24,7 +29,6 @@ export {
 	type MockBackupFault
 } from './backupMock';
 export { compareHubStates, restoreHubBackup, type RestoreHubBackupOptions } from './backupRestore';
-export { routeAdminBackup, type BackupAdminDeps } from './backupRoutes';
 export type {
 	TrackerBackupBucket,
 	TrackerBackupCadence,
@@ -52,4 +56,4 @@ export {
 	readLatestBackupPointer,
 	writeHubBackup,
 	type WriteHubBackupOptions
-} from './backupWriter';
+} from './BackupServerFactory.writer';

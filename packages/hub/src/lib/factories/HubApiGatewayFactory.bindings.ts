@@ -58,6 +58,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	),
 	bind('ChatServerFactory', ['/api/hub-home/chat'], ['GET', 'POST', 'PUT']),
 	bind('AgentsServerFactory', ['/api/hub-home/agents'], ['POST', 'DELETE']),
+	bind('AgentsServerFactory', ['/api/runs/[id]/pause', '/api/runs/[id]/resume'], ['POST']),
 	bind('TasksServerFactory', ['/api/hub-personal'], ['GET', 'POST']),
 	bind(
 		'NotificationsServerFactory',

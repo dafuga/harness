@@ -12,6 +12,7 @@ extension VaultRootView {
             let privateOfferFresh = await privateFresh
             let fresh = legacyFresh || privateOfferFresh
             guard !Task.isCancelled else { return }
+            openInitialRequestIfPresent()
             let openedFromNotification = resolveNotification(target, at: connection)
             if alertsEnabled, fresh, !openedFromNotification {
                 await notifications.notify()

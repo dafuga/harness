@@ -15,7 +15,7 @@ import type {
 } from './releaseTrackerDependencies.types';
 
 const blocked = `SELECT i.id, i.blocked_reason, i.blocked_on, i.kind, i.every, i.schedule_off, i.schedule_never,
-	i.schedule_hold_reason, ${trackerManualIntakeProjection}, i.clocks, i.created_at, i.updated_at,
+	i.schedule_hold_reason, i.parked_until, ${trackerManualIntakeProjection}, i.clocks, i.created_at, i.updated_at,
 	i.auto, i.launch_target, i.computer
 	FROM items i WHERE i.deleted = 0 AND i.title IS NOT NULL AND i.status = 'blocked'
 	AND (i.needs_daniel = 0 OR i.resolved = 1) AND i.chief_review IS NULL
@@ -36,7 +36,7 @@ export function releaseTrackerDependencies(store: TrackerPersistenceService): vo
 			const row = current.get(candidate.id) as TrackerDependencyBlock | undefined;
 			const dependency = row && completedDependency(store, row);
 			if (!row || !dependency) return { result: undefined };
-			const hold = trackerScheduleHold(row, store.now());
+			const hold = dependencyReleaseHold(row, store.now());
 			if (hold) return acknowledgeHeldRelease(database, row.id, dependency, hold);
 			// Recheck live runs at the wakeup: a waiting item that already has a live run
 			// must not be launched again, whatever released its previous attempt.
@@ -54,6 +54,14 @@ export function releaseTrackerDependencies(store: TrackerPersistenceService): vo
 			return { result: undefined, operation: { itemId: row.id, fields } };
 		});
 	}
+}
+
+function dependencyReleaseHold(row: TrackerDependencyBlock, now: number) {
+	const hold = trackerScheduleHold(row, now);
+	if (hold) return hold;
+	if (row.parked_until && Date.parse(row.parked_until) > now)
+		return { reason: 'Item is parked', until: row.parked_until };
+	return null;
 }
 
 function acknowledgeHeldRelease(

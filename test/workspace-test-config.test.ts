@@ -151,8 +151,8 @@ test.each(managedWorkspaces)(
 	(workspace) => {
 		const { scripts } = JSON.parse(
 			readFileSync(join(repository, workspace, 'package.json'), 'utf8')
-		) as { scripts: Record<string, string> };
-		for (const [name, command] of Object.entries(scripts)) {
+		) as { scripts?: Record<string, string> };
+		for (const [name, command] of Object.entries(scripts ?? {})) {
 			checkScriptAdmission(workspace, name, command);
 		}
 	}

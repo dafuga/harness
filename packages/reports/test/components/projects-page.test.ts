@@ -74,6 +74,25 @@ test('cards use ImageCard for non-factory parts and accept only local explorer s
 	expect(html).toContain('AppShell');
 	for (const url of ['https://example.org/view.png', '/api/explore/screenshot/../private.png'])
 		expect(parts(url)[0].image).toBeUndefined();
+	const tabletOnly = explorerParts({
+		project: 'Harness',
+		source: 'live',
+		counts: { pages: 1, components: 0, factories: 0, completeFactories: 0 },
+		pages: [
+			{
+				name: 'HomePage',
+				kind: 'page',
+				group: 'Hub',
+				path: 'HomePage.svelte',
+				status: 'Built',
+				usedBy: ['AppShell'],
+				screenshots: { tablet: safe }
+			}
+		],
+		components: [],
+		factories: []
+	});
+	expect(tabletOnly[0].image).toBe(safe);
 	const openHtml = render(PartCard, { props: { part: parts(safe)[0], onOpen: () => {} } }).body;
 	expect(openHtml.match(/data-part="PartCard"/g)).toHaveLength(1);
 	const factoryHtml = render(PartCard, {

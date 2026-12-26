@@ -13,6 +13,8 @@ const DEFAULT_ENDPOINT = '/api/speech';
 const PREFERRED_MIMES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
 const MIME_EXTENSIONS: Record<string, string> = { 'audio/mp4': 'm4a', 'audio/ogg': 'ogg' };
 const ERROR_MESSAGES: Record<string, string> = {
+	'shared-limit-reached':
+		'Shared daily dictation limit reached. Try again tomorrow. No charge was made.',
 	'daily-cap-reached': 'Daily 5-minute dictation limit reached. Try again tomorrow.',
 	'no-speech': 'No speech detected. Try again.',
 	'provider-rate-limited': 'Dictation is temporarily busy. Try again shortly.',
@@ -32,13 +34,12 @@ export async function fetchDictationStatus(
 	options: Pick<SpeechDictationOptions, 'endpoint' | 'fetchImpl'> = {},
 	signal?: AbortSignal
 ): Promise<SpeechDictationStatus> {
-	const init: RequestInit = {
-		method: 'GET',
-		credentials: 'same-origin',
-		...(signal && { signal })
-	};
 	try {
-		const res = await (options.fetchImpl ?? fetch)(options.endpoint ?? DEFAULT_ENDPOINT, init);
+		const res = await (options.fetchImpl ?? fetch)(options.endpoint ?? DEFAULT_ENDPOINT, {
+			method: 'GET',
+			credentials: 'same-origin',
+			...(signal && { signal })
+		});
 		return res.ok ? ((await res.json()) as SpeechDictationStatus) : { available: false };
 	} catch {
 		return { available: false };
@@ -126,10 +127,8 @@ async function uploadRecording(
 	if (ctx.isCancelled()) return;
 	const body = (await res.json()) as Record<string, unknown>;
 	if (ctx.isCancelled()) return;
-	if (!res.ok)
-		return ctx.events.onDone(
-			(typeof body.error === 'string' && ERROR_MESSAGES[body.error]) || FALLBACK_ERROR
-		);
+	const err = typeof body.error === 'string' ? ERROR_MESSAGES[body.error] : undefined;
+	if (!res.ok) return ctx.events.onDone(err || FALLBACK_ERROR);
 	ctx.events.onTranscript(String(body.text ?? ''), parseMeta(body));
 	ctx.events.onDone();
 }
@@ -140,6 +139,8 @@ async function acquireRecorder(
 	const status = await fetchDictationStatus(ctx.options, ctx.signal);
 	if (ctx.isCancelled()) return null;
 	if (!status.available) return (ctx.events.onDone(FALLBACK_ERROR), null);
+	if (status.sharedLimitReached)
+		return (ctx.events.onDone(ERROR_MESSAGES['shared-limit-reached']), null);
 	if ((status.remainingSeconds ?? 0) <= 0)
 		return (ctx.events.onDone(ERROR_MESSAGES['daily-cap-reached']), null);
 	const next = await (ctx.options.createRecorder ?? createBrowserRecorder)();

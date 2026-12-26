@@ -1,8 +1,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Receipt, UnitJob } from '../checkUnitProtocol.types';
-
-type Line = { row: Receipt; final: boolean };
+import type { Line } from './checkUnitProgress.types';
 
 function readLines(path: string): Line[] {
 	if (!existsSync(path)) return [];

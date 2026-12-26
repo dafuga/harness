@@ -1,14 +1,10 @@
 // @harness-uid u_xwkimz47da
 import { z } from 'zod';
-import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultSealAdapter } from '../../adapters/accounts-access/VaultSealAdapter';
 import type { VaultChallenge } from '../../repositories/accounts-access/VaultDeviceRepository.types';
 import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
 import { VaultWireValidator } from '../../validators/accounts-access/VaultWireValidator';
-import type {
-	VaultProof,
-	VaultSealed
-} from '../../validators/accounts-access/VaultWireValidator.types';
+import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import type {
 	PendingPhoneOffer,
 	PrivateBrowserDelivery,
@@ -21,6 +17,7 @@ import {
 	fieldScope,
 	refusesOffer
 } from './private-browser-phone-service/offerAnswer';
+import { deliverSealedField, prepareCardOffer } from './private-browser-phone-service/cardOffer';
 
 export const privateBrowserPhonePaths = {
 	challenge: '/v1/private-browser/challenge',
@@ -72,6 +69,20 @@ export class PrivateBrowserPhoneService {
 		};
 		this.pending = { offer, scope: { ...scope }, deviceId, key };
 		return copyOffer(offer);
+	}
+
+	async offerCard(
+		requestId: string,
+		deviceId: string,
+		scope: Omit<
+			PrivateBrowserFieldScope,
+			'origin' | 'path' | 'recipeDigest' | 'action' | 'field' | 'fields'
+		>
+	): Promise<PrivateBrowserPhoneOffer | undefined> {
+		const prepared = await prepareCardOffer(this.config.cardFormGuard, scope);
+		const offer = prepared && this.offer(requestId, deviceId, prepared.scope);
+		if (offer && this.pending) this.pending.cardPin = prepared.pin;
+		return offer;
 	}
 
 	challenge(proof: VaultProof): VaultChallenge {
@@ -134,29 +145,16 @@ export class PrivateBrowserPhoneService {
 				return 'refused';
 			}
 			const completed = await this.config.gate.nativeInput(requestId, deviceId, (signal) =>
-				this.write(pending, sealed, signal)
+				deliverSealedField(
+					{ config: this.config, wire: this.wire, now: this.now },
+					pending,
+					sealed,
+					signal
+				)
 			);
 			return completed ? 'completed' : 'unavailable';
 		} catch {
 			return 'unavailable';
-		}
-	}
-
-	private async write(
-		{ key, offer, scope }: PendingPhoneOffer,
-		sealed: VaultSealed,
-		signal: AbortSignal
-	): Promise<void> {
-		if (this.now() >= offer.expiresAt) throw new ExpectedCliError('Private delivery expired.');
-		const plaintext = key.open(offer.requestId, sealed);
-		try {
-			if (scope.fields) {
-				const values = z.array(z.string().min(1)).length(scope.fields.length);
-				this.wire.json(values, plaintext, 'private fields');
-			}
-			await this.config.submitField(scope, plaintext, signal);
-		} finally {
-			plaintext.fill(0);
 		}
 	}
 }

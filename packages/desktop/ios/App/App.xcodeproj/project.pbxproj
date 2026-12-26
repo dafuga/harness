@@ -29,6 +29,12 @@
 		0CE34E901FFB2435752FF2AF /* HarnessAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BEB4F63930D50425734A44 /* HarnessAppearance.swift */; };
 		47FE69F250EC78B675F7372E /* HarnessRemotePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */; };
 		9D8B139CFC5490F81876029C /* RemoteChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC9192536BB1DFA531C4D41C /* RemoteChannel.swift */; };
+		A1B2C3D4E5F601010101000B /* PrivateBrowserNativeSession+Pair.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F601010101000C /* PrivateBrowserNativeSession+Pair.swift */; };
+		A1B2C3D4E5F6010101010009 /* HarnessRemotePlugin+PrivateBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F601010101000A /* HarnessRemotePlugin+PrivateBrowser.swift */; };
+		A1B2C3D4E5F6010101010007 /* PrivateBrowserNativeSession+Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6010101010008 /* PrivateBrowserNativeSession+Link.swift */; };
+		A1B2C3D4E5F6010101010005 /* PrivateBrowserNativeSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6010101010006 /* PrivateBrowserNativeSession.swift */; };
+		A1B2C3D4E5F6010101010003 /* PrivateBrowserViewerCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6010101010004 /* PrivateBrowserViewerCode.swift */; };
+		A1B2C3D4E5F6010101010001 /* PrivateBrowserViewerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6010101010002 /* PrivateBrowserViewerStore.swift */; };
 		EAB63F810D290BBE9065EA4C /* RemoteCoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0DDE774D5E4E90DCFCB2B0 /* RemoteCoding.swift */; };
 		625995DF4E38087725C34197 /* SealedBytes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE12237D0E6719312420E8C /* SealedBytes.swift */; };
 		546C6B47C09BD3DF3F051C21 /* SealedChain.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC35F5265A1D0C09CFD4A505 /* SealedChain.swift */; };
@@ -204,6 +210,12 @@
 		42BEB4F63930D50425734A44 /* HarnessAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAppearance.swift; sourceTree = "<group>"; };
 		5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/HarnessRemotePlugin.swift; sourceTree = "<group>"; };
 		DC9192536BB1DFA531C4D41C /* RemoteChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemoteChannel.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F601010101000C /* PrivateBrowserNativeSession+Pair.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/PrivateBrowserNativeSession+Pair.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F601010101000A /* HarnessRemotePlugin+PrivateBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/HarnessRemotePlugin+PrivateBrowser.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6010101010008 /* PrivateBrowserNativeSession+Link.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/PrivateBrowserNativeSession+Link.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6010101010006 /* PrivateBrowserNativeSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/PrivateBrowserNativeSession.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6010101010004 /* PrivateBrowserViewerCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/PrivateBrowserViewerCode.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6010101010002 /* PrivateBrowserViewerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/PrivateBrowserViewerStore.swift; sourceTree = "<group>"; };
 		DB0DDE774D5E4E90DCFCB2B0 /* RemoteCoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/RemoteCoding.swift; sourceTree = "<group>"; };
 		BCE12237D0E6719312420E8C /* SealedBytes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sealed/SealedBytes.swift; sourceTree = "<group>"; };
 		FC35F5265A1D0C09CFD4A505 /* SealedChain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sealed/SealedChain.swift; sourceTree = "<group>"; };
@@ -411,6 +423,12 @@
 				42BEB4F63930D50425734A44 /* HarnessAppearance.swift */,
 				5615B84648E3DBF68605069E /* HarnessRemotePlugin.swift */,
 				DC9192536BB1DFA531C4D41C /* RemoteChannel.swift */,
+				A1B2C3D4E5F601010101000C /* PrivateBrowserNativeSession+Pair.swift */,
+				A1B2C3D4E5F601010101000A /* HarnessRemotePlugin+PrivateBrowser.swift */,
+				A1B2C3D4E5F6010101010008 /* PrivateBrowserNativeSession+Link.swift */,
+				A1B2C3D4E5F6010101010006 /* PrivateBrowserNativeSession.swift */,
+				A1B2C3D4E5F6010101010004 /* PrivateBrowserViewerCode.swift */,
+				A1B2C3D4E5F6010101010002 /* PrivateBrowserViewerStore.swift */,
 				DB0DDE774D5E4E90DCFCB2B0 /* RemoteCoding.swift */,
 				BCE12237D0E6719312420E8C /* SealedBytes.swift */,
 				FC35F5265A1D0C09CFD4A505 /* SealedChain.swift */,
@@ -698,6 +716,12 @@
 				0CE34E901FFB2435752FF2AF /* HarnessAppearance.swift in Sources */,
 				47FE69F250EC78B675F7372E /* HarnessRemotePlugin.swift in Sources */,
 				9D8B139CFC5490F81876029C /* RemoteChannel.swift in Sources */,
+				A1B2C3D4E5F601010101000B /* PrivateBrowserNativeSession+Pair.swift in Sources */,
+				A1B2C3D4E5F6010101010009 /* HarnessRemotePlugin+PrivateBrowser.swift in Sources */,
+				A1B2C3D4E5F6010101010007 /* PrivateBrowserNativeSession+Link.swift in Sources */,
+				A1B2C3D4E5F6010101010005 /* PrivateBrowserNativeSession.swift in Sources */,
+				A1B2C3D4E5F6010101010003 /* PrivateBrowserViewerCode.swift in Sources */,
+				A1B2C3D4E5F6010101010001 /* PrivateBrowserViewerStore.swift in Sources */,
 				EAB63F810D290BBE9065EA4C /* RemoteCoding.swift in Sources */,
 				625995DF4E38087725C34197 /* SealedBytes.swift in Sources */,
 				546C6B47C09BD3DF3F051C21 /* SealedChain.swift in Sources */,

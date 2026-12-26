@@ -15,6 +15,7 @@ import { createTempDirectory } from './support/temporary';
 
 const header = 'packages/reports/src/Panel.svelte';
 const footer = 'src/Footer.svelte';
+const panel = '<section data-part="Header"><h2 data-part="Title">Welcome</h2></section>';
 const planSha256 = 'a'.repeat(64);
 const prepared = ['Header', 'Title', 'Footer'].map((part, i) => ({
 	part,
@@ -26,10 +27,7 @@ const prepared = ['Header', 'Title', 'Footer'].map((part, i) => ({
 	sharedDependencies: []
 }));
 const files = [
-	{
-		path: header,
-		content: '<section data-part="Header"><h2 data-part="Title">Welcome</h2></section>'
-	},
+	{ path: header, content: panel },
 	{ path: footer, content: '<footer data-part="Footer">Copyright</footer>' }
 ];
 const code = ' ' + JSON.stringify({ files }) + '\n';
@@ -122,13 +120,12 @@ test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied 
 	symlinkSync(tmpdir(), join(root, 'src'));
 	await expect(runUiModuleTests(root, moduleRequest, outDir)).rejects.toThrow();
 	const passed = { status: 'passed', ok: true, passed: true };
-	const receipts = { mock: passed, live: passed };
 	const query = {
 		...inputs,
 		target: header,
 		modes: ['mock', 'live'],
 		budgetUsd: 0.5,
-		receipts,
+		receipts: { mock: passed, live: passed },
 		...passed
 	};
 	await expect(runUiTestFactory(root, query, outDir)).rejects.toThrow();

@@ -142,11 +142,17 @@ export function serveAccountSyncRoute({
 	platform
 }: HubApiFactoryEvent): Promise<Response> {
 	const config = hubEnvConfig(mergeEnv(platform));
+	const nonOwnerStorageLimitBytes =
+		config.HARNESS_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES !== undefined
+			? Number(config.HARNESS_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES)
+			: undefined;
 	return serveSync(request, {
 		sessions: overviewSessions(config),
 		db: config.DB,
 		bucket: config.CACHE,
 		accounts: config.ACCOUNT_SYNC ?? null,
+		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
+		nonOwnerStorageLimitBytes,
 		now: Date.now()
 	});
 }

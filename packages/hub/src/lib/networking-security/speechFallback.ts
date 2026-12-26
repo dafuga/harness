@@ -50,6 +50,8 @@ async function createBrowserRecorder(): Promise<FallbackRecorder> {
 }
 
 function errorCopy(code: string | undefined): string {
+	if (code === 'shared-limit-reached')
+		return 'Shared daily dictation limit reached. Try again tomorrow. No charge was made.';
 	if (code === 'daily-cap-reached')
 		return 'Daily 5-minute dictation limit reached. Try again tomorrow.';
 	if (code === 'no-speech') return 'No speech detected. Try again.';
@@ -127,6 +129,10 @@ export function startPaidSpeechFallback(
 		if (cancelled) return;
 		if (!status.available) {
 			events.ended('Paid dictation is unavailable in this browser.');
+			return;
+		}
+		if (status.sharedLimitReached) {
+			events.ended(errorCopy('shared-limit-reached'));
 			return;
 		}
 		if ((status.remainingSeconds ?? 0) <= 0) {

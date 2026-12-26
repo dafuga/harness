@@ -6,13 +6,7 @@ import {
 	withinTime
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineRun';
 import type { RefineDeps } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineRun.types';
-
-type Reply = {
-	outputs?: Record<string, unknown>;
-	error?: string;
-	costUsd?: number;
-	tookMs?: number;
-};
+import type { Reply } from './refine-factory-run.test.types';
 const request = {
 	page: 'PlansPage',
 	parts: ['PlansPage'],

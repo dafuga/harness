@@ -1,15 +1,7 @@
-import { baseScores, type LocalRunner } from '../checkUnitBaseline';
-import type { Receipt, UnitJob } from '../checkUnitProtocol.types';
+import { baseScores } from '../checkUnitBaseline';
+import type { Receipt } from '../checkUnitProtocol.types';
 import { sweep } from './checkUnitEvents';
-
-type Compare = {
-	root: string;
-	home: string;
-	base: string;
-	jobs: UnitJob[];
-	targets: ReadonlySet<string>;
-	run: LocalRunner;
-};
+import type { Compare } from './checkUnitEarly.types';
 
 /**
  * Score main for a red code file as soon as it is red. The gate reads the stored score later and
