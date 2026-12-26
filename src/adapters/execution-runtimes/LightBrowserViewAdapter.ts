@@ -74,9 +74,9 @@ export class LightBrowserViewAdapter implements PrivateBrowserView {
 	/** Reads the top-frame payment form snapshot from the light browser and clears fields on drift. */
 	cardFormGuard(): CardFormGuardHooks {
 		return {
-			readSnapshot: async () => cardFormReply.parse(await this.done('card-form')),
+			readSnapshot: async () => cardFormReply.parse(await this.done('card_form')),
 			clearFields: async () => {
-				await this.done('clear-card-fields');
+				await this.done('clear_card_fields');
 			}
 		};
 	}

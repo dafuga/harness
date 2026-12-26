@@ -49,13 +49,13 @@ function fakeLightBrowser(
 					for (const line of lines) {
 						if (!line.trim()) continue;
 						const req = JSON.parse(line) as { ask: string };
-						if (req.ask === 'card-form') {
+						if (req.ask === 'card_form') {
 							try {
 								this.push(JSON.stringify({ ok: readSnapshot() }) + '\n');
 							} catch {
 								this.push(JSON.stringify({ error: 'page-changed' }) + '\n');
 							}
-						} else if (req.ask === 'clear-card-fields') {
+						} else if (req.ask === 'clear_card_fields') {
 							onClear();
 							this.push(JSON.stringify({ ok: null }) + '\n');
 						}

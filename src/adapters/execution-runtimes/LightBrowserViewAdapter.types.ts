@@ -13,5 +13,5 @@ export type LightBrowserAsk =
 	| 'status'
 	| 'size'
 	| 'input'
-	| 'card-form'
-	| 'clear-card-fields';
+	| 'card_form'
+	| 'clear_card_fields';
