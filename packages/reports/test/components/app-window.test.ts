@@ -1,5 +1,5 @@
 import { render } from 'svelte/server';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import AppWindow from '../../src/components/projects-sessions/hub-home/AppWindow.svelte';
 import {
 	buildPartSelection,
@@ -175,7 +175,17 @@ test('Compare forwards only bounded motion to the approved frame origin', async 
 	expect(parseFrameMessage({ type: 'harness:scrolled', scroll: 2 })).toBeNull();
 });
 
-test('retrying an unconfirmed comparison keeps the same request until the target or text changes', async () => {
+test('retrying an unconfirmed comparison keeps the same request until the target or text changes', async ({
+	onTestFinished
+}) => {
+	const storage = new Map<string, string>();
+	vi.stubGlobal('localStorage', {
+		getItem: (key: string) => storage.get(key) ?? null,
+		setItem: (key: string, value: string) => storage.set(key, value)
+	});
+	onTestFinished(() => {
+		vi.unstubAllGlobals();
+	});
 	const { AppPageControls } =
 		await import('../../src/components/projects-sessions/hub-home/appPageControls.svelte');
 	const controls = new AppPageControls();
@@ -183,7 +193,9 @@ test('retrying an unconfirmed comparison keeps the same request until the target
 	const scope = 'alpha::staging::v2';
 	const reference = { note: 'A vs B', version: 'b:123', page: 'home' };
 	const next = { ...reference, version: 'b:456' };
-	controls.drafts[scope] = 'Adjust the margin';
+	const place = { account: 'owner', project: 'alpha', target: 'staging:v2' };
+	controls.initialize(scope, place);
+	controls.edit(scope, 'Adjust the margin');
 	const send = async (_text: string, key: string) => {
 		keys.push(key);
 		if (keys.length < 4) throw new Error('No confirmation');
@@ -192,16 +204,22 @@ test('retrying an unconfirmed comparison keeps the same request until the target
 	await controls.submit(send, scope, reference);
 	await controls.submit(send, scope, reference);
 	expect(keys[1]).toBe(keys[0]);
+	const reopened = new AppPageControls();
+	reopened.initialize(scope, place);
+	reopened.initialize('other', { ...place, account: 'other' });
+	expect(reopened.drafts[scope]).toBe('Adjust the margin');
+	expect(reopened.drafts.other).toBe('');
 	expect(controls.activeComparison[scope]).toBeUndefined();
 	await controls.submit(send, scope, next);
 	expect(keys[2]).not.toBe(keys[1]);
-	controls.drafts[scope] = 'Adjust the border';
+	controls.edit(scope, 'Adjust the border');
 	await controls.submit(send, scope, next);
 	expect(keys[3]).not.toBe(keys[2]);
 	expect(controls.activeComparison[scope]).toBe(keys[3]);
 	expect(controls.activeComparison['another::staging::v2']).toBeUndefined();
 	expect(controls.drafts[scope]).toBe('');
-	controls.drafts[scope] = 'Adjust the border';
+	expect([...storage.values()]).toEqual(['']);
+	controls.edit(scope, 'Adjust the border');
 	await controls.submit(send, scope, next);
 	expect(keys[4]).not.toBe(keys[3]);
 });
