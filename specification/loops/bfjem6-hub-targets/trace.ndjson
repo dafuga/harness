@@ -4,3 +4,5 @@
 {"event":"step.completed","timestamp":"2026-12-26T10:53:26.027Z","loop":"bfjem6-hub-targets","step":"red","evidence":"Red 3d29f34364. Each new Hub renderer returned undefined. The existing adapter test passed."}
 {"event":"step.completed","timestamp":"2026-12-26T10:53:29.655Z","loop":"bfjem6-hub-targets","step":"implement","evidence":"Pin three Hub-only shared paths. writeReferencePlanDocument added one path per plan, with all source and crop hashes preserved."}
 {"event":"step.completed","timestamp":"2026-12-26T10:55:20.612Z","loop":"bfjem6-hub-targets","step":"green","evidence":"Same four Hub assertions passed on 0903b33d4a. The build factory resolved all three pinned targets."}
+{"event":"step.completed","timestamp":"2026-12-26T11:00:00.512Z","loop":"bfjem6-hub-targets","step":"siblings","evidence":"siblings-909180b4-c818-45f1-93ae-c58ec7523c18.json"}
+{"event":"step.completed","timestamp":"2026-12-26T11:01:08.439Z","loop":"bfjem6-hub-targets","step":"verify","evidence":"3/3 TestFactory suites on b081996253. 21 tests passed. Lint, formatting, typecheck, all Hub component targets and 189 layout crops verified."}

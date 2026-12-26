@@ -2,7 +2,7 @@
 	"name": "bfjem6-hub-targets",
 	"goal": "Resolve ItemCard, Meter and Picker in approved Hub plans before the first build without changing any picture.",
 	"createdAt": "2026-12-26T10:52:07.975Z",
-	"updatedAt": "2026-12-26T10:55:20.612Z",
+	"updatedAt": "2026-12-26T11:01:08.439Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:00:00.512Z",
+			"evidence": "siblings-909180b4-c818-45f1-93ae-c58ec7523c18.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:01:08.439Z",
+			"evidence": "3/3 TestFactory suites on b081996253. 21 tests passed. Lint, formatting, typecheck, all Hub component targets and 189 layout crops verified."
 		}
 	],
 	"evaluators": [
