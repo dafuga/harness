@@ -21,6 +21,8 @@ export function modelStatusJson(status: number, payload: unknown): Response {
 		status,
 		headers: {
 			'content-type': 'application/json',
+			'cache-control': 'private, no-store',
+			'x-content-type-options': 'nosniff',
 			'content-length': String(utf8Encoder.encode(body).byteLength)
 		}
 	});

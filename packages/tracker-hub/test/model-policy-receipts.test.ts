@@ -73,6 +73,8 @@ it('accepts a receipt built only from the pull reply, and replaying it changes n
 	};
 	for (let sent = 0; sent < 2; sent++) {
 		const reply = await send(receipt);
+		expect(reply.headers.get('cache-control')).toBe('private, no-store');
+		expect(reply.headers.get('x-content-type-options')).toBe('nosniff');
 		expect([reply.status, await reply.json()]).toEqual([200, accepted]);
 		expect(await receipts()).toEqual([expected]);
 	}
