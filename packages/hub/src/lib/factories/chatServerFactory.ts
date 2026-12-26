@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { env } from '$env/dynamic/private';
@@ -27,9 +28,11 @@ const address = z.strictObject({
 	itemId: identifier
 });
 const intent = z.strictObject({ scope: address, id: z.uuid(), text: z.string().max(2000) });
+const statuses = ['sent', 'queued', 'refused', 'unconfirmed'] as const;
+const confirmMessage = confirmReceipt({ outcomes: statuses });
 const outcome = z.strictObject({
 	id: z.uuid(),
-	status: z.enum(['sent', 'queued', 'refused', 'unconfirmed'])
+	status: z.enum(statuses)
 });
 
 export const ChatServerFactory = {
@@ -131,9 +134,12 @@ async function dispatch(
 		deps
 	);
 	if (!response.ok) return response;
-	const receipt = outcome.safeParse(await response.json());
-	if (!receipt.success || receipt.data.id !== id) return refuse('unconfirmed');
-	return json({ ...receipt.data, id: save.message.id, scope: save.scope }, response.status);
+	const receipt = confirmMessage(await response.json().catch(() => null), {
+		parse: (value) => outcome.safeParse(value).data,
+		match: (reply) => (reply.id === id ? reply.status : undefined)
+	});
+	if (!receipt.confirmed) return refuse('unconfirmed');
+	return json({ status: receipt.outcome, id: save.message.id, scope: save.scope }, response.status);
 }
 
 export const serveChat: HubApiFactoryHandler = async (event) => {
