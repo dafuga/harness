@@ -47,6 +47,12 @@
 				"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
 				"required": false,
 				"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher."
+			},
+			{
+				"name": "createHomeReads.projectParts",
+				"type": "() => Promise<HomeProjectPartsSource[] | null>",
+				"required": false,
+				"description": "Reads parts from open local projects on request. An empty list means no projects are open. Defaults to returning null when the source is unavailable."
 			}
 		],
 		"outputs": [
@@ -122,6 +128,12 @@
 						"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
 						"required": false,
 						"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher."
+					},
+					{
+						"name": "createHomeReads.projectParts",
+						"type": "() => Promise<HomeProjectPartsSource[] | null>",
+						"required": false,
+						"description": "Reads parts from open local projects on request. An empty list means no projects are open. Defaults to returning null when the source is unavailable."
 					}
 				],
 				"outputs": [
