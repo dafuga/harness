@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"authorizedRequest\"]",
+      "label": "authorized-request"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"authorizedTasks\"]",
+      "label": "authorized-tasks"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"changesSinceCursor\"]",
+      "label": "changes-since-cursor"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"acceptedChanges\"]",
+      "label": "accepted-changes"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"projectedTasks\"]",
+      "label": "projected-tasks"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"durableReceipts\"]",
+      "label": "durable-receipts"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"TasksPage\"] [data-action=\"authenticatedScopedRequest\"]",
+      "label": "authenticated scoped request"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"authorizedRequest\"]",
+      "label": "authorized-request",
+      "component": "src/pages/TasksPage.svelte",
+      "prop": "authorizedRequest",
+      "factory": "TasksServerFactory",
+      "step": "authenticate-and-authorize",
+      "port": "authorized-request",
+      "module": "output/built-factories/TasksServerFactory/steps/authenticate-and-authorize/authenticate-and-authorize.ts",
+      "moduleSha256": "89c891ff59bdaa91e5816b5661ba8f06eeac68dd665d6b1efef78b640fa6ad88",
+      "definitionSha256": "17dc115d9f2adfda1e0a70798b425042640d19de776d967b9debbbabcda41335"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"authorizedTasks\"]",
+      "label": "authorized-tasks",
+      "component": "src/pages/TasksPage.svelte",
+      "prop": "authorizedTasks",
+      "factory": "TasksServerFactory",
+      "step": "pull-tasks-and-changes",
+      "port": "authorized-tasks",
+      "module": "output/built-factories/TasksServerFactory/steps/pull-tasks-and-changes/pull-tasks-and-changes.ts",
+      "moduleSha256": "8fd0d65a3cf39cb27b4710584a0e1de3046d85eab316398b65cec26e859d91be",
+      "definitionSha256": "17dc115d9f2adfda1e0a70798b425042640d19de776d967b9debbbabcda41335"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"changesSinceCursor\"]",
+      "label": "changes-since-cursor",
+      "component": "src/pages/TasksPage.svelte",
+      "prop": "changesSinceCursor",
+      "factory": "TasksServerFactory",
+      "step": "pull-tasks-and-changes",
+      "port": "changes-since-cursor",
+      "module": "output/built-factories/TasksServerFactory/steps/pull-tasks-and-changes/pull-tasks-and-changes.ts",
+      "moduleSha256": "8fd0d65a3cf39cb27b4710584a0e1de3046d85eab316398b65cec26e859d91be",
+      "definitionSha256": "17dc115d9f2adfda1e0a70798b425042640d19de776d967b9debbbabcda41335"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"acceptedChanges\"]",
+      "label": "accepted-changes",
+      "component": "src/pages/TasksPage.svelte",
+      "prop": "acceptedChanges",
+      "factory": "TasksServerFactory",
+      "step": "accept-task-changes",
+      "port": "accepted-changes",
+      "module": "output/built-factories/TasksServerFactory/steps/accept-task-changes/accept-task-changes.ts",
+      "moduleSha256": "6efe040cd111a3464f2413b8bd620776addab48150f5f8f9d11ea49a505cc95a",
+      "definitionSha256": "17dc115d9f2adfda1e0a70798b425042640d19de776d967b9debbbabcda41335"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"projectedTasks\"]",
+      "label": "projected-tasks",
+      "component": "src/pages/TasksPage.svelte",
+      "prop": "projectedTasks",
+      "factory": "TasksServerFactory",
+      "step": "deduplicate-and-project",
+      "port": "projected-tasks",
+      "module": "output/built-factories/TasksServerFactory/steps/deduplicate-and-project/deduplicate-and-project.ts",
+      "moduleSha256": "7ca7d465ea16a775211e34e88a94edd0372fd9261c6f739c0a8500a0f75505c8",
+      "definitionSha256": "17dc115d9f2adfda1e0a70798b425042640d19de776d967b9debbbabcda41335"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"TasksPage\"] [data-field=\"durableReceipts\"]",
+      "label": "durable-receipts",
+      "component": "src/pages/TasksPage.svelte",
+      "prop": "durableReceipts",
+      "factory": "TasksServerFactory",
+      "step": "issue-durable-receipts",
+      "port": "durable-receipts",
+      "module": "output/built-factories/TasksServerFactory/steps/issue-durable-receipts/issue-durable-receipts.ts",
+      "moduleSha256": "99bf37ff0231d769676e9efcef186c42c51b041f05354d00b3b4f67ca7c6cfbc",
+      "definitionSha256": "17dc115d9f2adfda1e0a70798b425042640d19de776d967b9debbbabcda41335"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"TasksPage\"] [data-action=\"authenticatedScopedRequest\"]",
+      "label": "authenticated scoped request",
+      "component": "src/pages/TasksPage.svelte",
+      "prop": "authenticatedScopedRequest",
+      "factory": "TasksServerFactory",
+      "step": "authenticate-and-authorize",
+      "port": "authenticated-scoped-request",
+      "module": "output/built-factories/TasksServerFactory/steps/authenticate-and-authorize/authenticate-and-authorize.ts",
+      "moduleSha256": "89c891ff59bdaa91e5816b5661ba8f06eeac68dd665d6b1efef78b640fa6ad88",
+      "definitionSha256": "17dc115d9f2adfda1e0a70798b425042640d19de776d967b9debbbabcda41335"
+    }
+  ],
+  "components": [
+    {
+      "component": "src/pages/TasksPage.svelte",
+      "actions": [
+        "authenticatedScopedRequest -> TasksServerFactory.authenticate-and-authorize"
+      ],
+      "fields": [
+        "authorizedRequest -> TasksServerFactory.authenticate-and-authorize",
+        "authorizedTasks -> TasksServerFactory.pull-tasks-and-changes",
+        "changesSinceCursor -> TasksServerFactory.pull-tasks-and-changes",
+        "acceptedChanges -> TasksServerFactory.accept-task-changes",
+        "projectedTasks -> TasksServerFactory.deduplicate-and-project",
+        "durableReceipts -> TasksServerFactory.issue-durable-receipts"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for TasksPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for TasksPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for TasksPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for TasksPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in TasksPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for TasksPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in TasksPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

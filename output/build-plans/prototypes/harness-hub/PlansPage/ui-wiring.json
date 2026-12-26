@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] [data-field=\"plansWithProgress\"]",
+      "label": "plans-with-progress"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] [data-field=\"planSummaryCards\"]",
+      "label": "plan-summary-cards"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] [data-field=\"planDetail\"]",
+      "label": "plan-detail"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] [data-field=\"planState\"]",
+      "label": "plan-state"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"PlansPage\"] [data-action=\"authorizedPlans\"]",
+      "label": "authorized plans"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] [data-field=\"plansWithProgress\"]",
+      "label": "plans-with-progress",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "plansWithProgress",
+      "factory": "PlansFactory",
+      "step": "read-plans",
+      "port": "plans-with-progress",
+      "module": "output/built-factories/PlansFactory/steps/read-plans/read-plans.ts",
+      "moduleSha256": "6e2d971e9482311bb6d504d9b799ed79f3751ebc5ed4fde2b1865c7bab6a711e",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] [data-field=\"planSummaryCards\"]",
+      "label": "plan-summary-cards",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "planSummaryCards",
+      "factory": "PlansFactory",
+      "step": "format-plan-summary-cards",
+      "port": "plan-summary-cards",
+      "module": "output/built-factories/PlansFactory/steps/format-plan-summary-cards/format-plan-summary-cards.ts",
+      "moduleSha256": "69064c0dcbc3c7ec1a46b835e55ba6dae5078b16168f41e6b6b1b00c719d4760",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] [data-field=\"planDetail\"]",
+      "label": "plan-detail",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "planDetail",
+      "factory": "PlansFactory",
+      "step": "load-plan-detail",
+      "port": "plan-detail",
+      "module": "output/built-factories/PlansFactory/steps/load-plan-detail/load-plan-detail.ts",
+      "moduleSha256": "7c14d436e8dc184ec9727a1b4ad6ed94d961cad82e7012ec017340980e9e4e72",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] [data-field=\"planState\"]",
+      "label": "plan-state",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "planState",
+      "factory": "PlansFactory",
+      "step": "handle-plan-states",
+      "port": "plan-state",
+      "module": "output/built-factories/PlansFactory/steps/handle-plan-states/handle-plan-states.ts",
+      "moduleSha256": "9e0690562b6f4cb730557e6a500b9f5b23ccde227ee23e479994041f34be9317",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"PlansPage\"] [data-action=\"authorizedPlans\"]",
+      "label": "authorized plans",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "authorizedPlans",
+      "factory": "PlansFactory",
+      "step": "read-plans",
+      "port": "authorized-plans",
+      "module": "output/built-factories/PlansFactory/steps/read-plans/read-plans.ts",
+      "moduleSha256": "6e2d971e9482311bb6d504d9b799ed79f3751ebc5ed4fde2b1865c7bab6a711e",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "actions": [
+        "authorizedPlans -> PlansFactory.read-plans"
+      ],
+      "fields": [
+        "plansWithProgress -> PlansFactory.read-plans",
+        "planSummaryCards -> PlansFactory.format-plan-summary-cards",
+        "planDetail -> PlansFactory.load-plan-detail",
+        "planState -> PlansFactory.handle-plan-states"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for PlansPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for PlansPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for PlansPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for PlansPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in PlansPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for PlansPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in PlansPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

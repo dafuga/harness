@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"accountProfile\"]",
+      "label": "account-profile"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"linkedComputers\"]",
+      "label": "linked-computers"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"themePreference\"]",
+      "label": "theme-preference"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"tasksSplitToggle\"]",
+      "label": "tasks-split-toggle"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"notificationStatus\"]",
+      "label": "notification-status"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"validatedPreferences\"]",
+      "label": "validated-preferences"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"settingsStatusLines\"]",
+      "label": "settings-status-lines"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"dialogActions\"]",
+      "label": "dialog-actions"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"SettingsPage\"] [data-action=\"accountSession\"]",
+      "label": "account session"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"accountProfile\"]",
+      "label": "account-profile",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "accountProfile",
+      "factory": "SettingsFactory",
+      "step": "read-account-and-preferences",
+      "port": "account-profile",
+      "module": "output/built-factories/SettingsFactory/steps/read-account-and-preferences/read-account-and-preferences.ts",
+      "moduleSha256": "f9e48e69dc45d64a0ceb8fef91bc7029fa8f8f3cad561bd2ca8f9f342896bd33",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"linkedComputers\"]",
+      "label": "linked-computers",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "linkedComputers",
+      "factory": "SettingsFactory",
+      "step": "read-account-and-preferences",
+      "port": "linked-computers",
+      "module": "output/built-factories/SettingsFactory/steps/read-account-and-preferences/read-account-and-preferences.ts",
+      "moduleSha256": "f9e48e69dc45d64a0ceb8fef91bc7029fa8f8f3cad561bd2ca8f9f342896bd33",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"themePreference\"]",
+      "label": "theme-preference",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "themePreference",
+      "factory": "SettingsFactory",
+      "step": "read-account-and-preferences",
+      "port": "theme-preference",
+      "module": "output/built-factories/SettingsFactory/steps/read-account-and-preferences/read-account-and-preferences.ts",
+      "moduleSha256": "f9e48e69dc45d64a0ceb8fef91bc7029fa8f8f3cad561bd2ca8f9f342896bd33",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"tasksSplitToggle\"]",
+      "label": "tasks-split-toggle",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "tasksSplitToggle",
+      "factory": "SettingsFactory",
+      "step": "read-account-and-preferences",
+      "port": "tasks-split-toggle",
+      "module": "output/built-factories/SettingsFactory/steps/read-account-and-preferences/read-account-and-preferences.ts",
+      "moduleSha256": "f9e48e69dc45d64a0ceb8fef91bc7029fa8f8f3cad561bd2ca8f9f342896bd33",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"notificationStatus\"]",
+      "label": "notification-status",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "notificationStatus",
+      "factory": "SettingsFactory",
+      "step": "read-notification-status",
+      "port": "notification-status",
+      "module": "output/built-factories/SettingsFactory/steps/read-notification-status/read-notification-status.ts",
+      "moduleSha256": "7f888ea82158be8eae9ee970d3e536e0aa2cf7ca19389754e677a7ad24509c65",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"validatedPreferences\"]",
+      "label": "validated-preferences",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "validatedPreferences",
+      "factory": "SettingsFactory",
+      "step": "validate-preference-updates",
+      "port": "validated-preferences",
+      "module": "output/built-factories/SettingsFactory/steps/validate-preference-updates/validate-preference-updates.ts",
+      "moduleSha256": "fb737d041c25f941ef4a8110d7aef3f507df58ae6b61bcb0623c33d79ae49491",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"settingsStatusLines\"]",
+      "label": "settings-status-lines",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "settingsStatusLines",
+      "factory": "SettingsFactory",
+      "step": "format-settings-display",
+      "port": "settings-status-lines",
+      "module": "output/built-factories/SettingsFactory/steps/format-settings-display/format-settings-display.ts",
+      "moduleSha256": "c60afaf056bae6d7db2ca105ac2b9348064b22bd13448d6746f55c788109053b",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SettingsPage\"] [data-field=\"dialogActions\"]",
+      "label": "dialog-actions",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "dialogActions",
+      "factory": "SettingsFactory",
+      "step": "format-settings-display",
+      "port": "dialog-actions",
+      "module": "output/built-factories/SettingsFactory/steps/format-settings-display/format-settings-display.ts",
+      "moduleSha256": "c60afaf056bae6d7db2ca105ac2b9348064b22bd13448d6746f55c788109053b",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"SettingsPage\"] [data-action=\"accountSession\"]",
+      "label": "account session",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "prop": "accountSession",
+      "factory": "SettingsFactory",
+      "step": "read-account-and-preferences",
+      "port": "account-session",
+      "module": "output/built-factories/SettingsFactory/steps/read-account-and-preferences/read-account-and-preferences.ts",
+      "moduleSha256": "f9e48e69dc45d64a0ceb8fef91bc7029fa8f8f3cad561bd2ca8f9f342896bd33",
+      "definitionSha256": "a376242f332cb52cb338132bded452777c692281434497c3b157acc521564cb2"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+      "actions": [
+        "accountSession -> SettingsFactory.read-account-and-preferences"
+      ],
+      "fields": [
+        "accountProfile -> SettingsFactory.read-account-and-preferences",
+        "linkedComputers -> SettingsFactory.read-account-and-preferences",
+        "themePreference -> SettingsFactory.read-account-and-preferences",
+        "tasksSplitToggle -> SettingsFactory.read-account-and-preferences",
+        "notificationStatus -> SettingsFactory.read-notification-status",
+        "validatedPreferences -> SettingsFactory.validate-preference-updates",
+        "settingsStatusLines -> SettingsFactory.format-settings-display",
+        "dialogActions -> SettingsFactory.format-settings-display"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for SettingsPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for SettingsPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for SettingsPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for SettingsPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in SettingsPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for SettingsPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in SettingsPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

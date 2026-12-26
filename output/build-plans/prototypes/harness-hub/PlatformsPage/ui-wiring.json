@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"verifiedProject\"]",
+      "label": "verifiedProject"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"platforms\"]",
+      "label": "platforms"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"parts\"]",
+      "label": "parts"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"versions\"]",
+      "label": "versions"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"classifiedParts\"]",
+      "label": "classifiedParts"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"countsByKind\"]",
+      "label": "countsByKind"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"platformVersions\"]",
+      "label": "platformVersions"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"platformCards\"]",
+      "label": "platformCards"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"countsTable\"]",
+      "label": "countsTable"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"platformParts\"]",
+      "label": "platformParts"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"partPlatforms\"]",
+      "label": "partPlatforms"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"PlatformsPage\"] [data-action=\"project\"]",
+      "label": "project"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"verifiedProject\"]",
+      "label": "verifiedProject",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "verifiedProject",
+      "factory": "PlatformsFactory",
+      "step": "verify-project",
+      "port": "verifiedProject",
+      "module": "output/built-factories/PlatformsFactory/steps/verify-project/verify-project.ts",
+      "moduleSha256": "cf7b1fde451e726fcbdddea2331f730c1ae87ee207c271dc043123bea9a8c329",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"platforms\"]",
+      "label": "platforms",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "platforms",
+      "factory": "PlatformsFactory",
+      "step": "load-records",
+      "port": "platforms",
+      "module": "output/built-factories/PlatformsFactory/steps/load-records/load-records.ts",
+      "moduleSha256": "82715cf734611da297164cfc68f80a505e91add249359cba3081d09d327612a0",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"parts\"]",
+      "label": "parts",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "parts",
+      "factory": "PlatformsFactory",
+      "step": "load-records",
+      "port": "parts",
+      "module": "output/built-factories/PlatformsFactory/steps/load-records/load-records.ts",
+      "moduleSha256": "82715cf734611da297164cfc68f80a505e91add249359cba3081d09d327612a0",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"versions\"]",
+      "label": "versions",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "versions",
+      "factory": "PlatformsFactory",
+      "step": "load-records",
+      "port": "versions",
+      "module": "output/built-factories/PlatformsFactory/steps/load-records/load-records.ts",
+      "moduleSha256": "82715cf734611da297164cfc68f80a505e91add249359cba3081d09d327612a0",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"classifiedParts\"]",
+      "label": "classifiedParts",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "classifiedParts",
+      "factory": "PlatformsFactory",
+      "step": "classify-parts",
+      "port": "classifiedParts",
+      "module": "output/built-factories/PlatformsFactory/steps/classify-parts/classify-parts.ts",
+      "moduleSha256": "81c937e25fe502859e17ff8503b4f2c822170ab5beea949b5a49a52793d2f2d2",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"countsByKind\"]",
+      "label": "countsByKind",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "countsByKind",
+      "factory": "PlatformsFactory",
+      "step": "classify-parts",
+      "port": "countsByKind",
+      "module": "output/built-factories/PlatformsFactory/steps/classify-parts/classify-parts.ts",
+      "moduleSha256": "81c937e25fe502859e17ff8503b4f2c822170ab5beea949b5a49a52793d2f2d2",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"platformVersions\"]",
+      "label": "platformVersions",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "platformVersions",
+      "factory": "PlatformsFactory",
+      "step": "resolve-versions",
+      "port": "platformVersions",
+      "module": "output/built-factories/PlatformsFactory/steps/resolve-versions/resolve-versions.ts",
+      "moduleSha256": "158402cbc0e378d62442287d225fd7241db2db8eb9e4a4e8d07e195b274f7e82",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"platformCards\"]",
+      "label": "platformCards",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "platformCards",
+      "factory": "PlatformsFactory",
+      "step": "present-platforms",
+      "port": "platformCards",
+      "module": "output/built-factories/PlatformsFactory/steps/present-platforms/present-platforms.ts",
+      "moduleSha256": "4759f454e3321bf15cb67712612c32ab21bc884556cdcbd4b5b29491aee3a215",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"countsTable\"]",
+      "label": "countsTable",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "countsTable",
+      "factory": "PlatformsFactory",
+      "step": "present-platforms",
+      "port": "countsTable",
+      "module": "output/built-factories/PlatformsFactory/steps/present-platforms/present-platforms.ts",
+      "moduleSha256": "4759f454e3321bf15cb67712612c32ab21bc884556cdcbd4b5b29491aee3a215",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"platformParts\"]",
+      "label": "platformParts",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "platformParts",
+      "factory": "PlatformsFactory",
+      "step": "present-platforms",
+      "port": "platformParts",
+      "module": "output/built-factories/PlatformsFactory/steps/present-platforms/present-platforms.ts",
+      "moduleSha256": "4759f454e3321bf15cb67712612c32ab21bc884556cdcbd4b5b29491aee3a215",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlatformsPage\"] [data-field=\"partPlatforms\"]",
+      "label": "partPlatforms",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "partPlatforms",
+      "factory": "PlatformsFactory",
+      "step": "present-platforms",
+      "port": "partPlatforms",
+      "module": "output/built-factories/PlatformsFactory/steps/present-platforms/present-platforms.ts",
+      "moduleSha256": "4759f454e3321bf15cb67712612c32ab21bc884556cdcbd4b5b29491aee3a215",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"PlatformsPage\"] [data-action=\"project\"]",
+      "label": "project",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "prop": "project",
+      "factory": "PlatformsFactory",
+      "step": "verify-project",
+      "port": "project",
+      "module": "output/built-factories/PlatformsFactory/steps/verify-project/verify-project.ts",
+      "moduleSha256": "cf7b1fde451e726fcbdddea2331f730c1ae87ee207c271dc043123bea9a8c329",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "actions": [
+        "project -> PlatformsFactory.verify-project"
+      ],
+      "fields": [
+        "verifiedProject -> PlatformsFactory.verify-project",
+        "platforms -> PlatformsFactory.load-records",
+        "parts -> PlatformsFactory.load-records",
+        "versions -> PlatformsFactory.load-records",
+        "classifiedParts -> PlatformsFactory.classify-parts",
+        "countsByKind -> PlatformsFactory.classify-parts",
+        "platformVersions -> PlatformsFactory.resolve-versions",
+        "platformCards -> PlatformsFactory.present-platforms",
+        "countsTable -> PlatformsFactory.present-platforms",
+        "platformParts -> PlatformsFactory.present-platforms",
+        "partPlatforms -> PlatformsFactory.present-platforms"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for PlatformsPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for PlatformsPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for PlatformsPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for PlatformsPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in PlatformsPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for PlatformsPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in PlatformsPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

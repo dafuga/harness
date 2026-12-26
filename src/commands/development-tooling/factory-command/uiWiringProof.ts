@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
+import { prototypeWiringPath } from './UIPlanFactory/prototypeUiWiringInventory';
 import { z } from 'zod';
 import { wiring, coverage } from './uiWiringPlan';
 import { resolveOwner, digest } from './uiWiringRegistry';
@@ -59,11 +60,12 @@ function selection(root: string, commit: string, input: Record<string, unknown>)
 	const target = input.buildName ?? input.name;
 	const approved = input.planPath === undefined ? undefined : committedPlan(root, commit, input);
 	if (approved && approved.name !== target) throw Error();
-	if (!input.wiringPath) return wiring.parse(approved?.uiWiring);
+	const sidecar = prototypeWiringPath(input, approved);
+	if (!sidecar) return wiring.parse(approved?.uiWiring);
 	const path = z
 		.string()
 		.regex(/^(?:[\w-]+\/)*ui-wiring\.json$/)
-		.parse(input.wiringPath);
+		.parse(sidecar);
 	const ownerCommit = mappingCommit(root, commit, input);
 	const plan = wiring.parse(JSON.parse(pinned(root, ownerCommit, path)));
 	if (approved?.uiWiring && !isDeepStrictEqual(plan, approved.uiWiring)) throw Error();
@@ -71,10 +73,7 @@ function selection(root: string, commit: string, input: Record<string, unknown>)
 }
 export function readWiring(root: string, input: Record<string, unknown>) {
 	try {
-		const commit = z
-			.string()
-			.regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/)
-			.parse(input.planCommit);
+		const commit = revision.parse(input.planCommit);
 		const plan = selection(root, commit, input);
 		if (plan.target !== (input.buildName ?? input.name)) throw Error();
 		return verify(root, plan);

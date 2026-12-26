@@ -1,16 +1,25 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { z } from 'zod';
 import { findFactoryModule } from '@dafuga01/factory-runtime/modules/factoryModules';
 import { toPascalCase } from '../../../../core/case';
 import { ExpectedCliError } from '../../../../core/errors';
 import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
 import { pagePlanPath } from '../../../../../scripts/shared-checks/TestFactory/pictureSets';
+import { storedInventory } from './prototypeUiWiringInventory';
 import { choosePictures } from './pagePictures';
 import { designPath } from '../../../../../packages/hub/src/lib/explorer/readPartContractAndMedia';
 import { imports, pinned } from '../../build-command/UIBuildFactory/existingUiFiles';
-import { prototypeList, doubleParts, neededParts, planPage, staleParts } from './pageParts';
+import { loadPageDesignFactories, writePrototypePageWiring } from './prototypeUiWiring';
+import {
+	doubleParts,
+	neededParts,
+	planPage,
+	prototypeList,
+	referencePath,
+	staleParts
+} from './pageParts';
 import type { LivePart, PagePartKind, PagePlan } from './pageParts.types';
 
 const name = z.string().regex(/^[\w-]+$/);
@@ -112,7 +121,27 @@ export function savePagePlan(root: string, page: string) {
 	mkdirSync(dirname(path), { recursive: true });
 	writeFileSync(path, JSON.stringify(plan, null, '\t') + '\n');
 	const pictures = choosePictures(root, page, route, plan.parts);
-	return { plan: planFile(page), prototype: version, pictures, plannedAgain, parts: plan.parts };
+	const planDoc = join(referencePath, 'plan.json');
+	const wiring =
+		existsSync(join(root, planDoc)) && loadPageDesignFactories(root, page)
+			? relative(
+					root,
+					writePrototypePageWiring(join(root, referencePath), {
+						root,
+						target: String((json(root, planDoc) as { name?: string }).name ?? 'HarnessHub'),
+						pageName: page,
+						inventory: storedInventory(join(root, referencePath), page)
+					}).file
+				)
+			: undefined;
+	return {
+		plan: planFile(page),
+		prototype: version,
+		pictures,
+		...(wiring ? { wiring } : {}),
+		plannedAgain,
+		parts: plan.parts
+	};
 }
 
 /** Before `harness build page <Page>`: the plan must still be exactly what the code has. */

@@ -1,0 +1,15 @@
+{
+	"name": "y4939v-prototype-wiring",
+	"goal": "Prove approved prototype pages produce pinned factory bindings and unresolved controls fail closed.",
+	"createdAt": "2026-12-26T12:21:57.395Z",
+	"updatedAt": "2026-12-26T12:25:19.089Z",
+	"steps": [
+		{
+			"id": "wiring",
+			"title": "Verify generated and committed wiring against current owners",
+			"status": "complete",
+			"completedAt": "2026-12-26T12:25:19.089Z",
+			"evidence": "Focused Vitest 17 passed. 13 sidecars reproduce. Chromium fixture resolved action, field and route and reported the mystery action."
+		}
+	]
+}

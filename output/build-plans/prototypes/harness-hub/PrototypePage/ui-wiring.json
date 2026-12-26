@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"scopedPlan\"]",
+      "label": "scopedPlan"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"designToShow\"]",
+      "label": "designToShow"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"commentThreads\"]",
+      "label": "commentThreads"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"partsToChange\"]",
+      "label": "partsToChange"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"typedIntents\"]",
+      "label": "typedIntents"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"PrototypePage\"] [data-action=\"actor\"]",
+      "label": "actor"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"scopedPlan\"]",
+      "label": "scopedPlan",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PrototypePage.svelte",
+      "prop": "scopedPlan",
+      "factory": "PrototypesFactory",
+      "step": "check-scope-and-project-plan",
+      "port": "scopedPlan",
+      "module": "output/built-factories/PrototypesFactory/steps/check-scope-and-project-plan/check-scope-and-project-plan.ts",
+      "moduleSha256": "164a07d738c0aed31ef7c37d25595d5a4c99849192be60a82188fdd2ea866d69",
+      "definitionSha256": "9644ede30cc7ed0c4ee3f647b084923e2c7559178e44312c232683736565e111"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"designToShow\"]",
+      "label": "designToShow",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PrototypePage.svelte",
+      "prop": "designToShow",
+      "factory": "PrototypesFactory",
+      "step": "project-design-to-show",
+      "port": "designToShow",
+      "module": "output/built-factories/PrototypesFactory/steps/project-design-to-show/project-design-to-show.ts",
+      "moduleSha256": "43b4af205e2b8120333faedd4c096b9ed9e1a9063f6ddd7009c5dafea9499808",
+      "definitionSha256": "9644ede30cc7ed0c4ee3f647b084923e2c7559178e44312c232683736565e111"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"commentThreads\"]",
+      "label": "commentThreads",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PrototypePage.svelte",
+      "prop": "commentThreads",
+      "factory": "PrototypesFactory",
+      "step": "resolve-comments-to-parts",
+      "port": "commentThreads",
+      "module": "output/built-factories/PrototypesFactory/steps/resolve-comments-to-parts/resolve-comments-to-parts.ts",
+      "moduleSha256": "d73a40ea06a317334f41780fa2bc9711b1600952e11222b55bce531eee1efad2",
+      "definitionSha256": "9644ede30cc7ed0c4ee3f647b084923e2c7559178e44312c232683736565e111"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"partsToChange\"]",
+      "label": "partsToChange",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PrototypePage.svelte",
+      "prop": "partsToChange",
+      "factory": "PrototypesFactory",
+      "step": "resolve-comments-to-parts",
+      "port": "partsToChange",
+      "module": "output/built-factories/PrototypesFactory/steps/resolve-comments-to-parts/resolve-comments-to-parts.ts",
+      "moduleSha256": "d73a40ea06a317334f41780fa2bc9711b1600952e11222b55bce531eee1efad2",
+      "definitionSha256": "9644ede30cc7ed0c4ee3f647b084923e2c7559178e44312c232683736565e111"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PrototypePage\"] [data-field=\"typedIntents\"]",
+      "label": "typedIntents",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PrototypePage.svelte",
+      "prop": "typedIntents",
+      "factory": "PrototypesFactory",
+      "step": "emit-scoped-work-intents",
+      "port": "typedIntents",
+      "module": "output/built-factories/PrototypesFactory/steps/emit-scoped-work-intents/emit-scoped-work-intents.ts",
+      "moduleSha256": "ee8933086573312546fb678876ae7e7c628c778e14fdaa3a38782567cd5d5e0c",
+      "definitionSha256": "9644ede30cc7ed0c4ee3f647b084923e2c7559178e44312c232683736565e111"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"PrototypePage\"] [data-action=\"actor\"]",
+      "label": "actor",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PrototypePage.svelte",
+      "prop": "actor",
+      "factory": "PrototypesFactory",
+      "step": "check-scope-and-project-plan",
+      "port": "actor",
+      "module": "output/built-factories/PrototypesFactory/steps/check-scope-and-project-plan/check-scope-and-project-plan.ts",
+      "moduleSha256": "164a07d738c0aed31ef7c37d25595d5a4c99849192be60a82188fdd2ea866d69",
+      "definitionSha256": "9644ede30cc7ed0c4ee3f647b084923e2c7559178e44312c232683736565e111"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PrototypePage.svelte",
+      "actions": [
+        "actor -> PrototypesFactory.check-scope-and-project-plan"
+      ],
+      "fields": [
+        "scopedPlan -> PrototypesFactory.check-scope-and-project-plan",
+        "designToShow -> PrototypesFactory.project-design-to-show",
+        "commentThreads -> PrototypesFactory.resolve-comments-to-parts",
+        "partsToChange -> PrototypesFactory.resolve-comments-to-parts",
+        "typedIntents -> PrototypesFactory.emit-scoped-work-intents"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for PrototypePage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for PrototypePage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for PrototypePage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for PrototypePage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in PrototypePage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for PrototypePage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in PrototypePage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}
