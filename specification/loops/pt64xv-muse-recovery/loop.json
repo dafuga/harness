@@ -1,0 +1,61 @@
+{
+	"name": "pt64xv-muse-recovery",
+	"goal": "Recover eligible Muse/Ember exit-0 runs via current approved routing, preserve explicit model pins and holds, accept all supported launcher providers including Gemini, and alert cleanly when no approved route exists",
+	"createdAt": "2026-12-26T04:18:20.223Z",
+	"updatedAt": "2026-12-26T04:20:10.740Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-26T04:19:39.474Z",
+			"evidence": "Reproduced #5017 (cli=muse, rung=ember, model=muse-ember-1.1, outcome=failed, failure_reason='session exited without tracker done (exit 0)'): keepsModel treats Muse exit-0 as resumable crash on firstRestart=true, bypassing reroute/current approved routing. Also recordedRung and recoveryRefusalReason omit supported provider gemini, and handLaunchSelection omits gemini/antigravity-claude/muse."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-26T04:20:10.740Z",
+			"evidence": "Existing tracker-ember-recovery.test.ts seeded failure_reason=null and tracker-recovery-reroute.test.ts passed synthetic failure_reason with firstRestart=false, missing keepsModel/crashedRun on exit-0 Muse runs, explicit pin preservation, done/held/no-approved-route cases, and Gemini provider recovery."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
