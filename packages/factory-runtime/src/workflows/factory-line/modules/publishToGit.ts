@@ -5,7 +5,8 @@ import type {
 	PublishGit,
 	Published,
 	PublishRequest,
-	PublishToGitSettings
+	PublishToGitSettings,
+	QuietGit
 } from './publishToGit.types';
 
 const schema = z.strictObject({ allow: z.array(z.enum(['topic', 'plan', 'build'])).min(1) });
@@ -22,7 +23,7 @@ function refuse(code: 'E_BAD_ACTION_REQUEST' | 'E_GIT_PUSH_FAILED', message: str
 }
 
 /** Git's own message can carry the remote address, so it is never passed on. */
-function quiet(git: PublishGit) {
+function quiet(git: PublishGit): QuietGit {
 	return async (...args: string[]) => {
 		try {
 			return (await git(args)).trimEnd();
@@ -32,17 +33,19 @@ function quiet(git: PublishGit) {
 	};
 }
 
-type Git = ReturnType<typeof quiet>;
+function isAllowedBranch(branch: string, allow: PublishToGitSettings['allow']): boolean {
+	if (protectedBranch.test(branch)) return false;
+	return (
+		(allow.includes('topic') && topic.test(branch)) ||
+		(allow.includes('build') && buildBranch.test(branch))
+	);
+}
 
-async function target(git: Git, ref: string, allow: PublishToGitSettings['allow']) {
+async function target(git: QuietGit, ref: string, allow: PublishToGitSettings['allow']) {
 	const branch = ref.replace(/^refs\/heads\//, '');
 	const plan = planRef.exec(ref);
-	const branchAllowed =
-		!protectedBranch.test(branch) &&
-		((allow.includes('topic') && topic.test(branch)) ||
-			(allow.includes('build') && buildBranch.test(branch)));
-	if (!(plan ? allow.includes('plan') : branchAllowed))
-		refuse('E_BAD_ACTION_REQUEST', 'Expected an allowed branch or pinned plan');
+	const allowed = plan ? allow.includes('plan') : isAllowedBranch(branch, allow);
+	if (!allowed) refuse('E_BAD_ACTION_REQUEST', 'Expected an allowed branch or pinned plan');
 	const dest = plan ? ref : 'refs/heads/' + branch;
 	await git('check-ref-format', dest);
 	const pin = plan?.[1] ?? designBranch.exec(branch)?.[1];
@@ -53,7 +56,7 @@ async function target(git: Git, ref: string, allow: PublishToGitSettings['allow'
 	return { dest, sha };
 }
 
-async function checkRemote(git: Git, remote: unknown): Promise<string> {
+async function checkRemote(git: QuietGit, remote: unknown): Promise<string> {
 	if (typeof remote !== 'string' || !/^\w[\w.-]*$/.test(remote))
 		return refuse('E_BAD_ACTION_REQUEST', 'Expected a configured Git remote name');
 	const urls = await git('remote', 'get-url', '--push', '--all', remote);
