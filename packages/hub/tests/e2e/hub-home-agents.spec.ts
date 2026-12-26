@@ -140,7 +140,9 @@ for (const size of ['desktop', 'phone'] as const) {
 	}
 }
 
-test('Computers distinguishes a service outage from denied access after retry', async ({ page }) => {
+test('Computers distinguishes a service outage from denied access after retry', async ({
+	page
+}) => {
 	await hubHomeFixture(page, 'default');
 	let denied = false;
 	await page.route(/page=computers&operation=computers$/, (route) =>
