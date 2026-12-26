@@ -10,7 +10,7 @@ import {
 } from '../../src/routes/api/push/pushStore';
 import { ORIGIN } from '../support/authFixture';
 import { mac, pushHub } from '../support/pushFixture';
-import { NOW, OTHER } from '../support/trackerOverviewFixture';
+import { NOW, OTHER, OWNER } from '../support/trackerOverviewFixture';
 
 test('signed reports affect only the configured owner and cannot restore a removed device', async () => {
 	expect(legacyPolicy).toBe(servePush);
@@ -27,7 +27,7 @@ test('signed reports affect only the configured owner and cannot restore a remov
 		expect(await (await hub.serve(hub.browser('GET', '', owner))).json()).toMatchObject({
 			browsers: [{ deliveredAt: null }]
 		});
-		const store = { db: hub.db, actor: hub.sessions.owner };
+		const store = { db: hub.db, actor: OWNER.id };
 		const repeated = { delivered: [mac, mac], gone: [] };
 		expect(await recordDelivery(store, repeated, NOW)).toBe(1);
 		expect(await recordDelivery(store, repeated, NOW)).toBe(0);
