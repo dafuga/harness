@@ -1,11 +1,13 @@
+import { productionReason } from '../../support/trackerDependencyStallFixture';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import type { TrackerTmuxAdapter } from '../../../src/adapters/projects-sessions/TrackerTmuxAdapter';
+import { trackerHostRunner } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunner';
 import { trackerHostInventory } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostInventory';
 import type { TrackerHostLaunchPort } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import type { WatchdogPane } from '../../../src/services/projects-sessions/WatchdogPaneService.types';
-import { primary } from '../../support/trackerDispatcherFixture';
+import { primary, dispatcherFixture, runFixture } from '../../support/trackerDispatcherFixture';
 
 const signal = new AbortController().signal;
 const noon = Date.parse('2026-11-25T12:00:00Z');
@@ -69,6 +71,35 @@ test('managed sessions count pane output and live background work as activity', 
 			noon,
 			noon - 90 * minute
 		]);
+	} finally {
+		database.close();
+	}
+});
+
+test('a production handoff stops only its own live managed attempt', async () => {
+	const database = new DatabaseSync(':memory:');
+	const store = new TrackerPersistenceService(database, primary, { now: () => noon });
+	const { run, session } = await runFixture(dispatcherFixture());
+	const stopped: number[] = [];
+	const driver: TrackerHostLaunchPort = {
+		inspect: async () => [{ ...session, itemId: run.item_id, state: 'live' }],
+		start: async () => ({ status: 'pending' }),
+		stop: async (attempt) => {
+			stopped.push(attempt.id);
+			return true;
+		}
+	};
+	const { runner } = trackerHostRunner(store, driver, () => undefined, { now: () => noon });
+	try {
+		store.appendLocal({
+			itemId: run.item_id,
+			fields: { title: 'Production', status: 'blocked', blocked_reason: productionReason }
+		});
+		await runner.refresh(signal, [run]);
+		await runner.observe({ ...run, session_id: 'other-attempt' }, session.key, signal);
+		expect(stopped).toEqual([]);
+		expect(await runner.observe(run, session.key, signal)).toMatchObject({ type: 'monitor' });
+		expect(stopped).toEqual([run.id]);
 	} finally {
 		database.close();
 	}

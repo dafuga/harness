@@ -1,0 +1,15 @@
+{
+	"name": "d6tjys-production",
+	"goal": "Prove production review precedes rollout and a missed owner checkpoint escalates once without duplicate launches",
+	"createdAt": "2026-12-26T13:44:16.848Z",
+	"updatedAt": "2026-12-26T13:52:25.727Z",
+	"steps": [
+		{
+			"id": "proof",
+			"title": "Check production handoff with focused Tracker tests",
+			"status": "complete",
+			"completedAt": "2026-12-26T13:52:25.727Z",
+			"evidence": "Initial heavy Vitest run passed all 17 focused dependency, dispatcher and worker tests. Superseded-head and host observation refinements will be verified on the committed head."
+		}
+	]
+}

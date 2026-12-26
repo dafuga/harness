@@ -1,4 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
+import { productionWait } from '../../projects-sessions/tracker-native-runtime-service/trackerProductionHandoff';
 import type {
 	TrackerDispatchEvent,
 	TrackerDispatchItem,
@@ -28,6 +29,7 @@ export function monitorBlocked(
 	};
 	const finished = finishRun(run, { ...failure, now });
 	// An explicit question holds the item for an answer. Never replace a live worker.
+	if (productionWait(item.blockedReason)) return recordRun(finished);
 	if (item.awaitingAnswer || !policy.mapFallback?.(item, finished)) return recordRun(finished);
 	if (event.session !== 'exited' && event.session !== 'lost' && event.exitCode == null)
 		return skip('held', 'waiting for the blocked worker to exit before fallback');
@@ -40,6 +42,6 @@ export function lostWhileBlocked(
 	route: TrackerLaunchPick | null | undefined
 ): boolean {
 	if (item?.status !== 'blocked') return false;
-	if (route) return true;
+	if (route || productionWait(item.blockedReason)) return true;
 	return Boolean(item.awaitingAnswer) && !item.blockedReason;
 }

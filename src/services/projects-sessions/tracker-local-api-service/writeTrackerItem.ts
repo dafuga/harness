@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import { productionFields } from '../tracker-native-runtime-service/trackerProductionHandoff';
 import { guardTrackerStartAction, handStartFields } from './trackerItemStart';
 import { cancelQueuedDispatchRuns } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
@@ -77,9 +78,10 @@ function applyItemWrite(
 	if (action === 'add') return createItem(ports, { actor, input });
 	const context = itemMutationContext(store, items, ports.options, verb === 'launch');
 	const body = trackerMutationBody(input, action, actor, Boolean(context.planLaunch));
+	const item = items.resolve(id);
 	const plan = action
-		? planTrackerItemMutation(itemMutation(action, id, body, items), context)
-		: manualPlan(ports, route, body, context);
+		? planTrackerItemMutation({ action, item, body }, context)
+		: manualPlan(ports, item, verb, body, context);
 	guardTrackerStartAction(ports, action, { itemId: plan.itemId, body });
 	const persist = () => {
 		if (action === 'start') recordTrackerSessionItem(store.database, plan.itemId, body.session_run);
@@ -98,6 +100,7 @@ function applyItemWrite(
 				itemId: plan.itemId,
 				fields: {
 					...plan.fields,
+					...productionFields(item, plan.fields, action ?? verb, actor),
 					...handStartFields(store, action, { itemId: plan.itemId, body })
 				},
 				actor
@@ -152,11 +155,11 @@ function createItem(
 
 function manualPlan(
 	ports: TrackerLocalApiDependencies,
-	{ id, verb }: TrackerItemRoute,
+	item: ReturnType<TrackerLocalApiDependencies['items']['resolve']>,
+	verb: TrackerItemRoute['verb'],
 	body: Parameters<typeof planTrackerManualLaunch>[2],
 	context: Parameters<typeof planTrackerManualLaunch>[3]
 ) {
-	const item = ports.items.resolve(id);
 	if (verb !== 'launch') return planTrackerManualLaunch(verb as never, item, body, context);
 	const force = body.force === true;
 	const replace = guardTrackerLaunchOverlap(ports, item, force);

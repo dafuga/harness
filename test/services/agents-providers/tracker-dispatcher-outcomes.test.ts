@@ -1,3 +1,4 @@
+import { productionReason } from '../../support/trackerDependencyStallFixture';
 import { test } from 'vitest';
 import { expect } from '../../verificationExpect';
 import {
@@ -200,4 +201,20 @@ test('a pinned model stays pinned when a completed result is rejected', async ()
 		escalated_from: run.id
 	});
 	expect(item()?.status).toBe('open');
+});
+
+test('a production handoff finishes a live worker without attempting provider fallback', async () => {
+	const mapFallback = (): never => {
+		throw new Error('unexpected fallback');
+	};
+	const fixture = dispatcherFixture({ policy: { mapFallback } });
+	const { run } = await runFixture(fixture);
+	fixture.changeItem({
+		status: 'blocked',
+		blockedReason: productionReason
+	});
+	const result = recorded(
+		await fixture.service.record(sampleId, run, { type: 'monitor', session: 'live' })
+	);
+	expect(result.run).toMatchObject({ state: 'finished', outcome: 'blocked' });
 });
