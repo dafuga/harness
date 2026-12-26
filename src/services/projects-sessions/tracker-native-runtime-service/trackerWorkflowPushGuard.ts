@@ -7,9 +7,9 @@ import type {
 } from './trackerWorkerCapabilities.types';
 import {
 	probeRepositoryWorkflowPush,
-	type TrustedWorkflowPushMap,
+	type WorkflowEditPushGuardInput,
 	type WorkflowPushAuthEntry,
-	type WorkflowPushProbeOptions,
+	type WorkflowEditPushGuardResult,
 	type WorkflowPushProbeResult
 } from './trackerWorkflowPushProbe';
 
@@ -62,7 +62,9 @@ function resolveWorkflowPushEntry(
 	const project = (item.project ?? item.agent)?.toLowerCase();
 	const repo =
 		explicitGithubRepoInItem(item) ?? (project ? probe.projectRepos[project] : undefined);
-	if (repo && probe.repositories[repo]) return probe.repositories[repo];
+	const entry = repo ? probe.repositories[repo] : undefined;
+	const mapped = project && probe.projectRepos[project];
+	if (entry && entry.repo === repo && (!mapped || mapped === repo)) return entry;
 	return {
 		repo: repo ?? project ?? 'unknown-repository',
 		identity: 'unknown',
@@ -110,29 +112,6 @@ export function workflowPushCapacityFields(
 	return { projects: enriched, workflowPush };
 }
 
-export interface WorkflowEditPushGuardInput {
-	readonly cwd: string;
-	readonly base?: string;
-	readonly head?: string;
-	readonly files?: readonly string[];
-	readonly trustedMetadata?: TrustedWorkflowPushMap;
-	readonly probeOptions?: WorkflowPushProbeOptions;
-	readonly probe?: (cwd: string) => Promise<WorkflowPushAuthEntry | undefined>;
-}
-
-export type WorkflowEditPushGuardResult =
-	| {
-			readonly allowed: true;
-			readonly files: readonly string[];
-			readonly entry?: WorkflowPushAuthEntry;
-	  }
-	| {
-			readonly allowed: false;
-			readonly files: readonly string[];
-			readonly entry: WorkflowPushAuthEntry;
-			readonly reason: string;
-	  };
-
 function capacityProjectRepo(
 	projects: Record<string, { repo?: string } | unknown> | undefined,
 	project?: string
@@ -170,19 +149,23 @@ export function workflowPushCapacityAuthorized(
 	if (!req.requiresWorkflowPush) return true;
 	const repo = resolveTargetWorkflowRepo(capacity?.projects, req);
 	if (!repo) return false;
-	return capacity?.capabilities?.workflowPush?.[repo]?.state === 'authorized';
+	const entry = capacity?.capabilities?.workflowPush?.[repo];
+	return (
+		entry?.state === 'authorized' && Boolean(entry.identity.trim()) && entry.identity !== 'unknown'
+	);
 }
 
 async function changedFilesInRange(cwd: string, base: string, head: string): Promise<string[]> {
-	const { stdout } = await exec('git', ['-C', cwd, 'diff', '--name-only', base, head], {
-		encoding: 'utf8',
-		timeout: 15_000,
-		maxBuffer: 2 * 1024 * 1024
-	});
-	return stdout
-		.split('\n')
-		.map((line) => line.trim())
-		.filter(Boolean);
+	const { stdout } = await exec(
+		'git',
+		['-C', cwd, 'diff', '--name-only', '--no-renames', '-z', base, head, '--'],
+		{
+			encoding: 'utf8',
+			timeout: 15_000,
+			maxBuffer: 2 * 1024 * 1024
+		}
+	);
+	return stdout.split('\0').filter(Boolean);
 }
 
 /**
@@ -197,13 +180,18 @@ export async function guardWorkflowEditsBeforePush(
 		(input.base && input.head ? await changedFilesInRange(input.cwd, input.base, input.head) : []);
 	const files = workflowFilesInPaths(paths);
 	if (!files.length) return { allowed: true, files: [] };
-	const entry = input.probe
+	const observed = input.probe
 		? await input.probe(input.cwd)
 		: await probeRepositoryWorkflowPush(input.cwd, {
 				...input.probeOptions,
 				...(input.trustedMetadata ? { trustedMetadata: input.trustedMetadata } : {})
 			});
-	if (!entry) return { allowed: true, files };
+	const entry: WorkflowPushAuthEntry = observed ?? {
+		repo: 'unknown-repository',
+		identity: 'unknown',
+		state: 'unknown',
+		source: 'unverified'
+	};
 	if (entry.state === 'authorized') return { allowed: true, files, entry };
 	const detail = entry.detail ? ` (${entry.detail})` : '';
 	const reason =

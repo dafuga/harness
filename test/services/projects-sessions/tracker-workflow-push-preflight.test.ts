@@ -77,6 +77,10 @@ test('preflight fails closed with an actionable CoS alert for dcnuc3 App-denied 
 	expect(unknown?.missing).toEqual([githubWorkflowPushCapability]);
 	expect(unknown?.alertReason).toContain('unknown');
 
+	expect(
+		preflightTrackerCapabilities(item, target, { hostCapabilities: [githubWorkflowPushCapability] })
+			?.missing
+	).toEqual([githubWorkflowPushCapability]);
 	expect(preflightTrackerCapabilities(item, target, authorizedProfile)).toBeNull();
 });
 

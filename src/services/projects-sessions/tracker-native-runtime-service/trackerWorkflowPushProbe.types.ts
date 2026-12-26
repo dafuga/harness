@@ -56,3 +56,26 @@ export interface CachedWorkflowPushProbe {
 	read(): WorkflowPushProbeResult;
 	refresh(): Promise<void>;
 }
+
+export interface WorkflowEditPushGuardInput {
+	readonly cwd: string;
+	readonly base?: string;
+	readonly head?: string;
+	readonly files?: readonly string[];
+	readonly trustedMetadata?: TrustedWorkflowPushMap;
+	readonly probeOptions?: WorkflowPushProbeOptions;
+	readonly probe?: (cwd: string) => Promise<WorkflowPushAuthEntry | undefined>;
+}
+
+export type WorkflowEditPushGuardResult =
+	| {
+			readonly allowed: true;
+			readonly files: readonly string[];
+			readonly entry?: WorkflowPushAuthEntry;
+	  }
+	| {
+			readonly allowed: false;
+			readonly files: readonly string[];
+			readonly entry: WorkflowPushAuthEntry;
+			readonly reason: string;
+	  };

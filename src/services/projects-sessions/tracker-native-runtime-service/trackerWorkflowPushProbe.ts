@@ -23,8 +23,14 @@ export function parseGithubRepoSlug(remoteUrl: string): string | undefined {
 
 /** @pure Extract active GitHub login and OAuth scopes from `gh auth status` without reading tokens. */
 export function parseGhAuthStatus(output: string): { identity?: string; scopes?: string[] } {
-	const identity = ghAccountPattern.exec(output)?.[1]?.trim();
-	const rawScopes = ghScopesPattern.exec(output)?.[1];
+	const accounts = output
+		.split(/(?=Logged in to github\.com account )/i)
+		.filter((part) => ghAccountPattern.test(part));
+	const active =
+		accounts.find((part) => /Active account: true/i.test(part)) ??
+		(accounts.length === 1 && !/Active account: false/i.test(accounts[0]) ? accounts[0] : '');
+	const identity = ghAccountPattern.exec(active)?.[1]?.trim();
+	const rawScopes = ghScopesPattern.exec(active)?.[1];
 	const scopes = rawScopes
 		? rawScopes
 				.split(',')
@@ -67,10 +73,8 @@ async function tryExec(
 ): Promise<string | undefined> {
 	try {
 		return (await exec(input)).trim();
-	} catch (error) {
-		const { stdout, stderr } = error as { stdout?: unknown; stderr?: unknown };
-		const combined = [stdout, stderr].filter((v): v is string => typeof v === 'string').join('\n');
-		return combined.trim() || undefined;
+	} catch {
+		return undefined;
 	}
 }
 
@@ -85,46 +89,11 @@ async function resolvePushRemote(
 ): Promise<string | undefined> {
 	const pushUrl = await tryExec(deps.exec, {
 		executable: deps.git,
-		args: ['-C', repoPath, 'remote', 'get-url', '--push', 'origin'],
+		args: ['-C', repoPath, 'remote', 'get-url', '--push', '--all', 'origin'],
 		env: deps.env,
 		timeoutMs: deps.timeoutMs
 	});
-	const url =
-		pushUrl ??
-		(await tryExec(deps.exec, {
-			executable: deps.git,
-			args: ['-C', repoPath, 'remote', 'get-url', 'origin'],
-			env: deps.env,
-			timeoutMs: deps.timeoutMs
-		}));
-	return url ? parseGithubRepoSlug(url) : undefined;
-}
-
-async function hasGithubAppCredentialHelper(
-	repoPath: string,
-	repo: string,
-	deps: {
-		exec: WorkflowPushExec;
-		git: string;
-		env: Record<string, string | undefined>;
-		timeoutMs: number;
-	}
-): Promise<boolean> {
-	const keys = [
-		`credential.https://github.com/${repo}.helper`,
-		`credential.https://github.com/${repo}.git.helper`,
-		'credential.https://github.com.helper'
-	];
-	for (const key of keys) {
-		const out = await tryExec(deps.exec, {
-			executable: deps.git,
-			args: ['-C', repoPath, 'config', '--get-all', key],
-			env: deps.env,
-			timeoutMs: deps.timeoutMs
-		});
-		if (out && appCredentialPattern.test(out)) return true;
-	}
-	return false;
+	return pushUrl;
 }
 
 /**
@@ -140,18 +109,38 @@ export async function probeRepositoryWorkflowPush(
 	const gh = options.ghExecutable ?? 'gh';
 	const env = probeEnv(options.env, options.ghConfigDir);
 	const timeoutMs = options.timeoutMs ?? 5000;
-	const repo = await resolvePushRemote(repoPath, { exec, git, env, timeoutMs });
+	const url = await resolvePushRemote(repoPath, { exec, git, env, timeoutMs });
+	const repo = url && parseGithubRepoSlug(url);
 	if (!repo) return undefined;
-	const [isAppHelper, ghOut] = await Promise.all([
-		hasGithubAppCredentialHelper(repoPath, repo, { exec, git, env, timeoutMs }),
-		tryExec(exec, {
+	const helper =
+		url && /^https:\/\/github\.com\//i.test(url)
+			? await tryExec(exec, {
+					executable: git,
+					args: ['-C', repoPath, 'config', '--get-urlmatch', 'credential.helper', url],
+					env,
+					timeoutMs
+				})
+			: undefined;
+	const isAppHelper = appCredentialPattern.test(helper ?? '');
+	if (!isAppHelper && !/^!(?:[^\s]*\/)?gh auth git-credential$/.test(helper ?? ''))
+		return classifyWorkflowPush({ repo, isAppHelper: false });
+	const ghOut = await tryExec(exec, {
+		executable: gh,
+		args: ['auth', 'status', '--active', '--hostname', 'github.com'],
+		env,
+		timeoutMs
+	});
+	const { identity, scopes } = parseGhAuthStatus(ghOut ?? '');
+	if (isAppHelper) return classifyWorkflowPush({ repo, identity, isAppHelper });
+	if (!options.trustedMetadata?.[repo] && scopes?.includes('workflow')) {
+		const push = await tryExec(exec, {
 			executable: gh,
-			args: ['auth', 'status', '--hostname', 'github.com'],
+			args: ['api', 'repos/' + repo, '--jq', '.permissions.push'],
 			env,
 			timeoutMs
-		})
-	]);
-	const { identity, scopes } = parseGhAuthStatus(ghOut ?? '');
+		});
+		if (push !== 'true') return classifyWorkflowPush({ repo, identity, isAppHelper });
+	}
 	return classifyWorkflowPush({
 		repo,
 		identity,

@@ -61,7 +61,7 @@ export function cachedWorkflowPushProbe(
 	return {
 		read: () => {
 			if (!isFresh()) void refresh();
-			return cached?.result ?? emptyWorkflowProbeResult;
+			return isFresh() && cached ? cached.result : emptyWorkflowProbeResult;
 		},
 		refresh
 	};

@@ -185,6 +185,11 @@ function verifyHostCapability(
 	node: string,
 	profile: TrackerWorkerCapabilityProfile
 ): TrackerWorkerCapabilityRequirement[] {
+	if (requirement.id === githubWorkflowPushCapability) {
+		const auth = profile.workflowPushAuth;
+		if (auth?.state !== 'authorized' || !auth.identity.trim() || auth.identity === 'unknown')
+			return [requirement];
+	}
 	if (requirement.requiredHost && node !== requirement.requiredHost)
 		return [
 			{

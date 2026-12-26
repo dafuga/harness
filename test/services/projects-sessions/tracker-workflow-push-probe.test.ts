@@ -25,10 +25,10 @@ function syntheticExec(handlers: {
 			if (!handlers.remoteUrl) throw new Error('no remote');
 			return handlers.remoteUrl;
 		}
-		if (executable === 'git' && args.includes('--get-all')) {
-			if (!handlers.credentialHelper) throw new Error('no helper');
-			return handlers.credentialHelper;
+		if (executable === 'git' && args.includes('--get-urlmatch')) {
+			return handlers.credentialHelper ?? '!gh auth git-credential';
 		}
+		if (executable === 'gh' && args[1] === 'repos/dafuga/harness') return 'true';
 		if (executable === 'gh' && args[0] === 'auth') {
 			if (!handlers.ghAuthStatus) throw new Error('not logged in');
 			return handlers.ghAuthStatus;
@@ -105,15 +105,17 @@ test('probe classifies identity mismatch, unknown capability, and OAuth workflow
 		source: 'trusted-metadata'
 	});
 
+	const unrelated = await probeRepositoryWorkflowPush('/repo', {
+		exec: syntheticExec({
+			remoteUrl: 'git@github.com:dafuga/harness.git',
+			ghAuthStatus: "Logged in to github.com account dafuga\nToken scopes: 'repo', 'workflow'"
+		})
+	});
+	expect(unrelated?.state).toBe('unknown');
 	const unknown = await probeRepositoryWorkflowPush('/repo', {
 		exec: syntheticExec({ remoteUrl: 'https://github.com/dafuga/harness.git' })
 	});
-	expect(unknown).toMatchObject({
-		repo: 'dafuga/harness',
-		identity: 'unknown',
-		state: 'unknown',
-		source: 'unverified'
-	});
+	expect(unknown).toMatchObject({ identity: 'unknown', state: 'unknown', source: 'unverified' });
 
 	const oauthAuth = await probeRepositoryWorkflowPush('/repo', {
 		exec: syntheticExec({
@@ -202,6 +204,13 @@ test('post-launch pre-push guard blocks workflow edits discovered after launch b
 		});
 		expect(authorized.allowed).toBe(true);
 
+		const unresolved = await guardWorkflowEditsBeforePush({
+			cwd: root,
+			base,
+			head: wfHead,
+			probe: async () => undefined
+		});
+		expect(unresolved.allowed).toBe(false);
 		const hook = new HookRunService(root, deniedProbe);
 		const hookOutcome = await hook.prePush(`refs/heads/main ${wfHead} refs/heads/main ${base}\n`);
 		expect(hookOutcome.verified).toHaveLength(0);
