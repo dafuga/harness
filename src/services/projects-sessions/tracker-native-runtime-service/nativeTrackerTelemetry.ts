@@ -107,6 +107,7 @@ function telemetryExchange(
 function launchSampleRevision(
 	runner: {
 		enabled: boolean;
+		last_tick_at?: string | null;
 		last_error?: string | null;
 		capacity?: unknown;
 		automatic_enabled?: boolean;
@@ -119,6 +120,7 @@ function launchSampleRevision(
 ) {
 	return JSON.stringify([
 		runner.enabled,
+		Boolean(runner.last_tick_at),
 		runner.last_error,
 		runner.capacity,
 		runner.automatic_enabled,
