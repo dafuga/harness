@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -57,3 +58,19 @@ export const partFixture = {
 	markup,
 	footerMarkup
 };
+
+export const digest = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
+export function partRequest(
+	code = JSON.stringify({ files }, null, 2),
+	prepared = [header, footer]
+) {
+	return {
+		part: header.part,
+		target,
+		planSha256,
+		'prepared-targets': prepared,
+		'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
+		'ui-part-code': code,
+		'module-test-result': { ok: true, passed: true, codeSha256: digest(code) }
+	};
+}
