@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import { loadLastEnvironments, rememberEnvironment } from '../../../../../hub/src/lib/factories/AppsFactory.last';
 	import { previewFetcher, usePreview, pageFetch } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { readProjectAppComments, readProjectApps, submitProjectAppComment } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
 	import type { AppCommentsReader, AppCommentWriter, AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
@@ -62,7 +63,8 @@
 		error = null;
 		commentsByEnvironment = {};
 		commentsAuthorized = false;
-		const res = await readApps({ fetcher, projectId, projectName, allowedHosts, preferredEnvironment });
+		const lastUsedStore = loadLastEnvironments(() => localStorage);
+		const res = await readApps({ fetcher, projectId, projectName, allowedHosts, preferredEnvironment, lastUsedStore });
 		if (id !== seq) return;
 		loading = false;
 		loaded = true;
@@ -74,6 +76,9 @@
 		selectedEnvId = res.selectedEnvironmentId;
 		revision = res.revision;
 		openInSecureBrowser = res.openInSecureBrowser;
+		if (preferredEnvironment && selectedEnvId && res.projectId === projectId) {
+			rememberEnvironment(projectId, selectedEnvId, res.revision, () => localStorage);
+		}
 		const active = res.environments.find((e) => e.id === res.selectedEnvironmentId) ?? res.environments[0] ?? null;
 		if (active) await loadComments(active, res.revision);
 	}

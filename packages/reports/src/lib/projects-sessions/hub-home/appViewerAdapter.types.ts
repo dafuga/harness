@@ -23,6 +23,8 @@ export interface AppViewerLoadOptions {
 	readonly projectName?: string;
 	readonly allowedHosts?: readonly string[];
 	readonly preferredEnvironment?: string | null;
+	/** The app viewer alone restores its last environment on this device. */
+	readonly lastUsedStore?: AppsLastUsedStore;
 	readonly shownInHub?: boolean;
 	readonly fetcher?: AppViewerFetcher;
 }
