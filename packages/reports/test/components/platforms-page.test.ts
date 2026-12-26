@@ -15,23 +15,13 @@ import { previewFetcher } from '../../src/lib/projects-sessions/hub-home/nativeP
 import { submitProjectAppComment } from '../../src/lib/projects-sessions/hub-home/appViewerAdapter';
 import CommentList from '../../src/components/projects-sessions/hub-home/CommentList.svelte';
 const part = (id: string, category: ProjectPart['category']): ProjectPart => ({
-	id,
-	title: id,
-	category,
-	summary: '',
-	status: 'Source'
+	id, title: id, category, summary: '', status: 'Source'
 });
 const iosAdapter = [{ id: 'Phone', name: 'Phone', description: 'Phone adapter', path: 'phone' }];
 const platforms: Platform[] = ['ios', 'macos', 'web', 'worker', 'cli', 'android'].map((id) => ({
-	id,
-	name: id,
-	version: null,
-	build: null,
-	recordedAt: null,
+	id, name: id, version: null, build: null, recordedAt: null,
 	status: id === 'android' ? 'Not set up' : 'Set up',
-	description: '',
-	technology: id,
-	path: id,
+	description: '', technology: id, path: id,
 	adapters: id === 'ios' ? iosAdapter : []
 }));
 const parts = [
@@ -68,12 +58,16 @@ test('cards and matrix reflect the same active screens and adapters', async () =
 	const rows = await projectPlatforms(platforms, parts);
 	const build = '963fd1ea4fd33ae499eab2a0ea8742d6b1a37eac';
 	const web = {
-		status: 'Live',
-		version: '0.1.0-' + build + '.1797792400',
-		build,
-		recordedAt: '2026-12-20T18:48:00Z'
+		status: 'Live', version: '0.1.0-' + build + '.1797792400',
+		build, recordedAt: '2026-12-20T18:48:00Z'
 	};
-	const live = platforms.map((p) => (p.id === 'web' ? { ...p, ...web } : p));
+	const live = platforms.map((p) => {
+		if (p.id === 'web') return { ...p, ...web };
+		if (p.id === 'ios') return { ...p, status: 'Update ready', version: '4.31.2', build: 'Build 431' };
+		if (p.id === 'macos') return { ...p, status: 'Up to date', version: '4.32.0' };
+		if (p.id === 'worker') return { ...p, status: 'Release unknown' };
+		return p;
+	});
 	const props = { platforms: live, rows, counts: new Map([['ios', 2]]), onOpen: () => {} };
 	const html = render(PlatformsPage, { props }).body;
 	expect(html.match(/data-part="PlatformCard"/g)).toHaveLength(6);
@@ -82,6 +76,16 @@ test('cards and matrix reflect the same active screens and adapters', async () =
 	))
 		expect(html).toContain(expected);
 	expect(html).not.toContain('on android');
+	expect(html).toMatch(/Desktop.*Server.*Runs as.*Server factories.*Built or used.*Tests.*PlatformCard.*What runs where/s);
+	expect(html.split('What runs where').at(-1)).toContain('2 server factories on worker');
+	expect(html).toMatch(/Update ready.*4\.31\.2.*Build 431.*Up to date.*4\.32\.0/s);
+	expect(html).toMatch(/Release unknown.*No version yet/s);
+	expect(html).toContain('Not shown here');
+	const progress = render(PlatformsPage, { props: { ...props, commitBuild: { platforms: {
+		ios: { build: { partId: 'ios', status: 'building', builtPercent: 0 },
+			test: { status: 'failing', visual: true, currentSha: '1234567' } }
+	} } } }).body;
+	expect(progress).toMatch(/Built or used.*0%.*Tests.*Failing/s);
 	const detail = render(PlatformsPage, { props: { ...props, selected: 'ios' } }).body;
 	for (const label of ['All platforms', 'Pages 1', 'Adapters 1', 'Only here', 'HomePage'])
 		expect(detail).toContain(label);

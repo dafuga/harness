@@ -1,4 +1,5 @@
 import { shortCommit } from '../../../helpers/strings/shortCommit';
+import type { ProjectCommitBuildContext } from '../../../components/projects-sessions/hub-home/partCommitBuild.types';
 import type { Placement, Platform } from './PlatformsFactory';
 
 export const kinds = [
@@ -42,4 +43,47 @@ export function platformRelease(p: Platform) {
 	const date = p.recordedAt && new Date(p.recordedAt);
 	const when = date && Number.isFinite(date.getTime()) ? releaseDate.format(date) : p.recordedAt;
 	return { version, details: [build, when].filter(Boolean).join(' · ') };
+}
+
+const comparisonGroups = [
+	['ios'], ['android'], ['web'], ['macos', 'windows'], ['worker', 'server']
+];
+
+export const comparisonKinds: Kind[] = [
+	'Server factories', 'Adapters', 'Pages', 'Components', 'App factories'
+];
+
+const testLabels = {
+	tested: 'Passing', failing: 'Failing', 'not-tested': 'Not tested on this version', testing: 'Testing'
+};
+
+/** Count a shared placement once across the active members of a comparison column. */
+export function platformComparison(
+	platforms: Platform[],
+	rows: Placement[],
+	status?: ProjectCommitBuildContext['platforms']
+) {
+	return comparisonGroups.flatMap((ids) => {
+		const members = ids.flatMap((id) => platforms.filter((p) => p.id === id));
+		const active = members.filter(enabled);
+		const first = active[0] ?? members[0];
+		if (!first) return [];
+		const desktop = ids.includes('macos');
+		const server = ids.includes('worker');
+		const heading = desktop
+			? ids.map((id) => `${id === 'macos' ? 'macOS' : 'Windows'} ${active.some((p) => p.id === id) ? 'set up' : 'not set up'}`).join(' · ')
+			: undefined;
+		const meta = active.length === 1 ? status?.[first.id] : undefined;
+		const percent = meta?.build?.builtPercent;
+		const test = meta?.test?.status;
+		return [{
+			platform: first,
+			title: desktop ? 'Desktop' : server ? 'Server' : first.name,
+			heading,
+			active,
+			percent: percent != null && percent >= 0 && percent <= 100 ? percent : undefined,
+			tests: test ? testLabels[test] : 'Not shown here',
+			placements: rows.filter((r) => active.some((p) => r.on.includes(p.id)))
+		}];
+	});
 }
