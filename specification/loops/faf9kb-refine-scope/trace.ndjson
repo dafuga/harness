@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-26T11:47:05.536Z","name":"faf9kb-refine-scope","goal":"Prevent a selected component refinement from editing a separately owned Svelte dependency.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-26T11:47:09.446Z","loop":"faf9kb-refine-scope","step":"spec","evidence":"Refining PageSpeed changed shared Notice at 6c037eab98. Offer only selected Svelte sources and their stylesheets."}
+{"event":"step.completed","timestamp":"2026-12-26T11:47:13.220Z","loop":"faf9kb-refine-scope","step":"coverage","evidence":"The fixture had a CSS and a rune import but no child component. Add a styled child and check both selectors and declarations."}
