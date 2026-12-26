@@ -85,6 +85,8 @@ export interface PauseMark {
 	phase: 'pausing' | 'paused';
 	at: number;
 	paneKey?: string;
+	/** The newest step when the agent was seen standing still. */
+	stamp?: string;
 }
 
 export interface AgentPauseOptions extends AgentMergeOwner {

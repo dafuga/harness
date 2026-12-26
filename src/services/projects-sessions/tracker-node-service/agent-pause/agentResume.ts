@@ -1,6 +1,7 @@
 // @harness-uid u_gvqtr5mdwv
 import type { TrackerTmuxPane } from '../../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
 import { WatchdogPaneService } from '../../WatchdogPaneService';
+import { launchedRun } from './agentPauseRun';
 import { agentStepState } from './agentStepState';
 import { markPausedRun, pausedRuns, restartStallClock } from './pausedRuns';
 import type { AgentPauseOptions, AgentRun, PauseMark } from './agentPause.types';
@@ -24,6 +25,26 @@ export async function resumeAgent(
 	restartStallClock(store, run.id, host.now());
 	note(run.itemId, `resumed run #${run.id}`);
 	return 'running';
+}
+
+/**
+ * A paused run whose record moved on is working again: someone typed in it, or a resume saw it too
+ * late. It loses its mark, or every watcher would go on ignoring it.
+ */
+export async function releaseWorkingRuns(options: AgentPauseOptions, signal: AbortSignal) {
+	const { store, host, note } = options;
+	for (const [id, mark] of Object.entries(pausedRuns(store))) {
+		if (mark.phase !== 'paused' || !mark.stamp) continue;
+		const run = launchedRun(options.runs, { ...mark, id: Number(id) });
+		if ('refusal' in run) continue;
+		const target = await host.pane(run, signal);
+		if (!target || target === 'gone' || target.pane.key !== mark.paneKey) continue;
+		const step = await stampOf(host, run, { target, signal });
+		if (!step || step.stamp === mark.stamp) continue;
+		markPausedRun(store, run.id);
+		restartStallClock(store, run.id, host.now());
+		note(run.itemId, `run #${run.id} is working again and no longer paused`);
+	}
 }
 
 function samePause(mark: PauseMark | undefined, run: AgentRun): mark is PauseMark {
