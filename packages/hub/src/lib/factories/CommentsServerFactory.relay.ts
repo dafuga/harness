@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { z } from 'zod';
 import type {
 	CommentProgressStage,
@@ -17,6 +18,7 @@ const KEY_RE = /^[A-Za-z0-9._:-]{8,128}$/;
 const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._:+-]{0,63}$/;
 const REF_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+-]{1,127}$/;
 
+const confirmVersion = confirmReceipt({ outcomes: ['verified'] });
 const evidenceSchema = z.strictObject({
 	kind: z.enum(['commit', 'build', 'release', 'run', 'prototype']),
 	ref: z.string().regex(REF_RE),
@@ -29,6 +31,7 @@ const evidenceSchema = z.strictObject({
 	revision: z.string().min(1).max(64)
 });
 
+const verifiedEvidence = evidenceSchema.extend({ verified: z.literal(true) });
 const receiptSchema = z.strictObject({
 	receiptId: z.string().trim().min(1).max(128),
 	taskId: z.string().regex(TASK_ID_RE),
@@ -99,20 +102,21 @@ export function verifyCommentVersionEvidence(
 		version: string;
 	}
 ): { ok: true; data: CommentVersionEvidence } | { ok: false; message: string } {
-	const parsed = evidenceSchema.safeParse(raw);
-	if (!parsed.success || parsed.data.verified !== true) {
-		return { ok: false, message: 'Verified evidence is required for a version update.' };
-	}
-	const ev = parsed.data;
-	const mismatch =
-		ev.projectId !== expected.projectId ||
-		ev.commentId !== expected.commentId ||
-		ev.revision !== expected.revision ||
-		ev.version !== expected.version ||
-		(expected.taskId !== undefined && ev.taskId !== expected.taskId);
-	return mismatch
-		? { ok: false, message: 'Verified evidence does not match the comment task scope.' }
-		: { ok: true, data: ev as CommentVersionEvidence };
+	let message = 'Verified evidence is required for a version update.';
+	const result = confirmVersion(raw, {
+		parse: (value) => verifiedEvidence.safeParse(value).data,
+		match: (ev) => {
+			message = 'Verified evidence does not match the comment task scope.';
+			return ev.projectId === expected.projectId &&
+				ev.commentId === expected.commentId &&
+				ev.revision === expected.revision &&
+				ev.version === expected.version &&
+				(expected.taskId === undefined || ev.taskId === expected.taskId)
+				? 'verified'
+				: undefined;
+		}
+	});
+	return result.confirmed ? { ok: true, data: result.receipt } : { ok: false, message };
 }
 
 function receiptMatchesExpected(
