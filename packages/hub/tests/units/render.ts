@@ -184,15 +184,15 @@ export async function showState(
 	await page.goto('/?page=' + route);
 	await shellShown(page, route);
 	if (route === 'tasks') {
-		if (state === 'loading')
-			await expect(page.locator('[data-part=TasksPage] [aria-busy=true]')).toBeVisible();
-		else if (state === 'unavailable')
-			await expect(
-				page.locator('[data-part=TasksPage]').getByRole('button', { name: 'Try again' })
-			).toBeVisible();
-		else if (state === 'empty')
-			await expect(page.locator('[data-harness-component="task-board"] .empty')).toHaveCount(6);
-		else await expect(page.getByRole('region', { name: 'Needs you' })).toBeVisible();
+		const tasks = page.locator('[data-part=TasksPage]');
+		if (state === 'loading') await expect(tasks.locator('[aria-busy=true]')).toBeVisible();
+		else if (state === 'unavailable' || state === 'empty') {
+			const empty = state === 'empty';
+			const name = empty ? 'No tasks yet' : 'Try again';
+			await expect(tasks.getByRole(empty ? 'heading' : 'button', { name })).toBeVisible();
+			await expect(tasks.locator('[data-part=TaskBoard]')).toHaveCount(0);
+			await expect(tasks.getByText('Connect a computer')).toHaveCount(0);
+		} else await expect(page.getByRole('region', { name: 'Needs you' })).toBeVisible();
 	}
 	await page.evaluate(async () => {
 		await document.fonts.ready;
