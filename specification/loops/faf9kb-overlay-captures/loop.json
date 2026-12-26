@@ -2,7 +2,7 @@
 	"name": "faf9kb-overlay-captures",
 	"goal": "Compare LabelOverlayToggle to its final prototype states on all three viewports.",
 	"createdAt": "2026-12-26T11:29:33.697Z",
-	"updatedAt": "2026-12-26T11:31:32.760Z",
+	"updatedAt": "2026-12-26T11:34:21.124Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:34:07.333Z",
+			"evidence": "e26afeced9 restores the standard component state and viewport matrix for the toggle."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:34:21.124Z",
+			"evidence": "e26afeced9 passed unchanged case and selected 12 jobs. All 14 focused tests passed."
 		},
 		{
 			"id": "siblings",
