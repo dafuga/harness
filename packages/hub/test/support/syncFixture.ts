@@ -45,7 +45,7 @@ function statements(name: string): string[] {
 		.filter(Boolean);
 }
 
-function hubWorker(script: string) {
+function hubWorker(script: string, options: SyncStart) {
 	return {
 		config: {
 			name: 'hub-sync',
@@ -58,7 +58,18 @@ function hubWorker(script: string) {
 					type: 'durable-object' as const,
 					worker: 'relay',
 					exportName: 'AccountSyncObject'
-				}
+				},
+				...(options.ownerId !== undefined
+					? { OWNER_ID: { type: 'text' as const, value: options.ownerId } }
+					: {}),
+				...(options.nonOwnerStorageLimitBytes !== undefined
+					? {
+							NON_OWNER_STORAGE_LIMIT_BYTES: {
+								type: 'text' as const,
+								value: String(options.nonOwnerStorageLimitBytes)
+							}
+						}
+					: {})
 			}
 		}
 	};
@@ -95,11 +106,11 @@ export async function startSync(options: SyncStart = {}): Promise<SyncFixture> {
 		cf: false,
 		host: '127.0.0.1',
 		unsafeInspectDurableObjects: true,
-		workers: [hubWorker(hub), relayWorker(relay)]
+		workers: [hubWorker(hub, options), relayWorker(relay)]
 	});
 	const origin = (await miniflare.ready).origin;
 	const db = (await miniflare.getD1Database('DB', 'hub-sync')) as unknown as D1Database;
-	for (const name of ['0008-sealed-sync', ...(options.migrations ?? [])])
+	for (const name of ['0008-sealed-sync', '0014-non-owner-limits', ...(options.migrations ?? [])])
 		for (const sql of statements(name)) await db.prepare(sql).run();
 	const sent: (string | Uint8Array)[] = [];
 	const bucket = (await miniflare.getR2Bucket('CACHE', 'hub-sync')) as unknown as R2Bucket;

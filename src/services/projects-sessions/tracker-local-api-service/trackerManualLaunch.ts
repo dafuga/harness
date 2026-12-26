@@ -66,7 +66,7 @@ export function planTrackerManualLaunch(
 
 function scheduleChangeNote(verb: string): string {
 	if (verb === 'unlaunch-never') return 'automatic launch disabled until explicitly re-enabled';
-	if (verb === 'unlaunch') return 'auto-launch turned off for 24 hours';
+	if (verb === 'unlaunch') return 'automatic launch paused until explicitly re-enabled';
 	return 'automatic due launch allowed';
 }
 

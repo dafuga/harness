@@ -1,20 +1,13 @@
 import { socketPath } from './checkUnitBroker';
 import { poolCall } from './checkUnitClient';
 import { spawnDetachedPool, tryReuseLocalPool } from './checkUnitPoolState';
+import type { PoolNeed } from './checkUnitPoolRun.types';
 export { withPool } from './TestFactory/checkUnitWithPool';
 
 export async function poolStatus(root: string, head: string) {
 	const body = await poolCall(root, head, 'status').catch(() => undefined);
 	return body && JSON.parse(body);
 }
-
-type PoolNeed = {
-	trial: boolean;
-	dev: boolean;
-	needPreview?: boolean;
-	tree?: string;
-	ephemeral?: boolean;
-};
 
 /** Returns a cleanup only for a pool that must not outlive its caller. */
 export async function ensurePool(root: string, head: string, need: PoolNeed) {

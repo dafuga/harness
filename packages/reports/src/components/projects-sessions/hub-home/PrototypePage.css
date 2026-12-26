@@ -8,41 +8,50 @@
 	border: 0;
 	padding: 0;
 	background: var(--hx-color-background);
+	color: var(--hx-color-text);
 }
-.prototype .hx-detail-panel {
-	width: 100%;
-	border: 0;
+.prototype[open] {
+	display: flex;
+	flex-direction: column;
 }
-.prototype .hx-detail-panel-head {
-	padding: calc(env(safe-area-inset-top) + var(--hx-space-8)) var(--hx-space-14) var(--hx-space-8);
+.proto-shell {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+}
+.proto-chrome {
+	flex: none;
 	background: var(--hx-color-surface);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
 }
-.prototype .hx-detail-panel-title {
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-	overflow: hidden;
+.proto-chrome .pvb-bar {
+	background: transparent;
 }
-.prototype .hx-detail-panel-body {
-	padding: var(--hx-space-10);
+.proto-chrome .pvb-bar,
+.proto-chrome .pvcm {
+	border-bottom: 0;
 }
-.prototype .hx-detail-panel-icon,
-.prototype .toggle {
-	background: var(--hx-color-border);
-	border: 0;
-	border-radius: var(--hx-radius-pill);
-	min-height: 44px;
+.proto-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	min-width: 0;
+	overflow: auto;
+	padding: 0;
 }
 .prototype .toggle {
 	display: inline-flex;
-	align-self: start;
-	cursor: pointer;
 	align-items: center;
 	gap: var(--hx-space-8);
+	min-height: var(--hx-space-44);
 	padding: 0 var(--hx-space-14);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface);
 	font-size: var(--hx-type-size-compact);
 	color: var(--hx-color-text);
+	cursor: pointer;
 }
 .prototype .sizes {
 	position: relative;
@@ -61,12 +70,19 @@
 .prototype .toggle[aria-expanded='true'] {
 	outline: var(--hx-border-thin) solid currentColor;
 }
-
 .prototype .layout {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--hx-space-16);
 	overflow-wrap: anywhere;
+}
+.prototype .layout[data-screen-size='phone'] > :first-child {
+	width: min(390px, 100%);
+	margin-inline: auto;
+}
+.prototype .layout[data-screen-size='tablet'] > :first-child {
+	width: min(834px, 100%);
+	margin-inline: auto;
 }
 @media (min-width: 850px) {
 	.prototype .comments {
@@ -81,11 +97,5 @@
 @media (max-width: 640px) {
 	.prototype .sizes {
 		display: none;
-	}
-	.prototype .hx-detail-panel-head {
-		flex-wrap: wrap;
-	}
-	.prototype .hx-detail-panel-actions {
-		flex: 1 1 100%;
 	}
 }

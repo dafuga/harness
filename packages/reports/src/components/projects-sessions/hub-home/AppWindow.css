@@ -6,6 +6,7 @@
 	min-width: 0;
 }
 .aw-shell {
+	flex: 1 1 auto;
 	min-height: 360px;
 	background: var(--hx-color-surface);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
@@ -16,6 +17,7 @@
 	margin: auto;
 }
 .aw-state {
+	flex: 1 1 auto;
 	align-items: center;
 	justify-content: center;
 	gap: var(--hx-space-12);

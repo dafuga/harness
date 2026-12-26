@@ -16,7 +16,7 @@ export type InspectWatchdogContext = {
 };
 
 export type InspectWatchdogOptions = {
-	readItems: () => readonly TrackerItem[];
+	readItems: (extraIds?: Iterable<string>) => readonly TrackerItem[];
 	now: () => number;
 	automaticEnabled?(): boolean;
 	autolaunchPaused?(): boolean;

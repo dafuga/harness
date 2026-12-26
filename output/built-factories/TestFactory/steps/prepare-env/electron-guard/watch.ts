@@ -6,22 +6,18 @@ import { groupReader } from './group';
 import {
 	alive,
 	footprintsLater,
-	freePercent,
+	freePercentLater,
 	lowMemoryWindow,
 	processesLater,
 	signal
-} from './host';
+} from './hostAsync';
 import { readLease } from './lease';
 import { limits, tree, type Proc } from './policy';
 import { largestGroups, lowMemoryDue, sweepElectron, type Stop } from './sweep';
+import type { Watch } from './watch.types';
+export type { Watch } from './watch.types';
 
 const item = 'jm0247';
-
-export interface Watch {
-	report?: boolean;
-	everyMs?: number;
-	alert?: (message: string) => void;
-}
 
 function trackerAlert(message: string): void {
 	const cli = join(userInfo().homedir, '.local/bin/tracker');
@@ -44,7 +40,7 @@ export function electronWatch(options: Watch = {}) {
 		for (const line of lines) alert(line);
 		if (now - window.at >= limits.lowMemoryMs / 2)
 			Object.assign(window, { at: now, up: await lowMemoryWindow().catch(() => false) });
-		const free = freePercent();
+		const free = await freePercentLater();
 		if (lowMemoryDue(low, window.up || free < limits.brakeFreePercent, now)) {
 			const message = await lowMemoryMessage(free, window.up, processes, footprints);
 			lines.push(message);

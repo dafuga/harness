@@ -1,6 +1,7 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import {
 		commentCountForEnvironment,
 		describeUrlRejection,
@@ -9,7 +10,7 @@
 	} from './BrowserBar';
 	import type { BrowserBarProps } from './BrowserBar.types';
 	import EmptyMessage from './EmptyMessage.svelte';
-	import StatusLabel from './StatusLabel.svelte';
+	import './BrowserBar.css';
 
 	let {
 		environments,
@@ -23,20 +24,31 @@
 		onReload
 	}: BrowserBarProps = $props();
 
+	let envMenuOpen = $state(false);
+	let menuWrap = $state<HTMLElement>();
+
 	const activeEnv = $derived(
 		environments.find((env) => env.id === selectedEnvironmentId) ?? environments[0] ?? null
 	);
 	const effectiveHosts = $derived(activeEnv?.allowedHosts ?? allowedHosts);
 	const urlCheck = $derived(sanitizeAppUrl(address ?? activeEnv?.address, effectiveHosts));
+	const displayUrl = $derived(urlCheck.ok ? urlCheck.display.replace(/^https:\/\//i, '') : '');
 	const displayVersion = $derived((version ?? activeEnv?.version ?? '').trim());
-	const activeBadge = $derived(
-		!urlCheck.ok && urlCheck.reason !== 'missing'
-			? { state: 'error', label: 'Blocked' }
-			: activeEnv
-				? environmentBadge(activeEnv)
-				: null
-	);
+	const activeBadge = $derived(activeEnv ? environmentBadge(activeEnv) : null);
+
+	function handleWindowClick(event: MouseEvent) {
+		if (!envMenuOpen || !menuWrap) return;
+		if (event.target instanceof Node && !menuWrap.contains(event.target)) envMenuOpen = false;
+	}
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && envMenuOpen) {
+			event.stopPropagation();
+			envMenuOpen = false;
+		}
+	}
 </script>
+
+<svelte:window onclick={handleWindowClick} onkeydown={handleKeydown} />
 
 <hx-div
 	class="bb-bar"
@@ -48,10 +60,9 @@
 	{#if !environments.length}
 		<EmptyMessage text="No environments available for this project." />
 	{:else}
-		<hx-div class="bb-envs" role="group" aria-label="Environments">
+		<hx-div class="bb-seg" role="group" aria-label="Environments">
 			{#each environments as env (env.id)}
 				{@const count = commentCountForEnvironment(env, openCommentsByEnvironment)}
-				{@const badge = environmentBadge(env)}
 				<hx-button
 					type="button"
 					class="bb-env"
@@ -61,7 +72,6 @@
 					onclick={() => onPickEnvironment?.(env.id)}
 				>
 					<hx-span class="bb-env-name">{env.name.trim() || env.id}</hx-span>
-					<StatusLabel state={badge.state} label={badge.label} />
 					{#if count > 0}
 						<hx-span
 							class="bb-count"
@@ -71,142 +81,73 @@
 				</hx-button>
 			{/each}
 		</hx-div>
-		<hx-div class="bb-meta">
-			<hx-div class="bb-address" class:bb-blocked={!urlCheck.ok && urlCheck.reason !== 'missing'}>
-				{#if urlCheck.ok}
-					<hx-span class="bb-proto" aria-hidden="true">HTTPS</hx-span>
-					<hx-code class="bb-url">{urlCheck.display}</hx-code>
-				{:else}
-					<hx-span role={urlCheck.reason === 'missing' ? 'status' : 'alert'}
-						>{describeUrlRejection(urlCheck.reason)}</hx-span
-					>
-				{/if}
-			</hx-div>
-			<hx-div class="bb-right">
-				{#if activeBadge}<StatusLabel state={activeBadge.state} label={activeBadge.label} />{/if}
-				<hx-span class="bb-version" data-field="version"
-					>{displayVersion || 'Version unavailable'}</hx-span
-				>
+
+		{#if activeEnv}
+			<hx-div class="bb-env-phone" bind:this={menuWrap}>
 				<hx-button
 					type="button"
-					class="bb-reload"
-					disabled={loading || !onReload || !activeEnv}
-					onclick={() => onReload?.()}>{loading ? 'Loading…' : 'Load again'}</hx-button
+					class="bb-env-chip"
+					aria-haspopup="menu"
+					aria-expanded={envMenuOpen}
+					aria-label={`Environment: ${activeEnv.name.trim() || activeEnv.id}. Change`}
+					disabled={!onPickEnvironment || loading}
+					onclick={() => (envMenuOpen = !envMenuOpen)}
 				>
+					<hx-span class="bb-dot" data-state={activeBadge?.state ?? 'unknown'} aria-hidden="true"
+					></hx-span>
+					<hx-span>{activeEnv.name.trim() || activeEnv.id}</hx-span>
+					<HarnessIcon name="chevron-down" size={14} />
+				</hx-button>
+				{#if envMenuOpen}
+					<hx-div class="bb-env-menu" role="menu" aria-label="Choose environment">
+						{#each environments as env (env.id)}
+							{@const active = activeEnv.id === env.id}
+							<hx-button
+								type="button"
+								role="menuitemradio"
+								aria-checked={active}
+								class="bb-env-opt"
+								class:on={active}
+								onclick={() => {
+									onPickEnvironment?.(env.id);
+									envMenuOpen = false;
+								}}
+							>
+								<hx-span class="bb-dot" data-state={environmentBadge(env).state} aria-hidden="true"
+								></hx-span>
+								<hx-span>{env.name.trim() || env.id}</hx-span>
+							</hx-button>
+						{/each}
+					</hx-div>
+				{/if}
 			</hx-div>
+		{/if}
+
+		<hx-div class="bb-address" class:bb-blocked={!urlCheck.ok && urlCheck.reason !== 'missing'}>
+			{#if urlCheck.ok}
+				<hx-span class="bb-lock" aria-hidden="true"><HarnessIcon name="lock" size={15} /></hx-span>
+				<hx-span class="bb-url">{displayUrl}</hx-span>
+			{:else}
+				<hx-span class="bb-url" role={urlCheck.reason === 'missing' ? 'status' : 'alert'}
+					>{describeUrlRejection(urlCheck.reason)}</hx-span
+				>
+			{/if}
+			{#if displayVersion}
+				<hx-span class="bb-version" data-field="version"
+					><hx-span class="bb-ver-word">Version</hx-span>{' '}{displayVersion}</hx-span
+				>
+			{/if}
 		</hx-div>
+
+		<hx-button
+			type="button"
+			class="bb-reload"
+			aria-label={loading ? 'Loading…' : 'Load again'}
+			title={loading ? 'Loading…' : 'Load again'}
+			disabled={loading || !onReload || !activeEnv}
+			onclick={() => onReload?.()}
+		>
+			<HarnessIcon name="refresh" size={17} />
+		</hx-button>
 	{/if}
 </hx-div>
-
-<style>
-	.bb-bar {
-		display: flex;
-		flex-direction: column;
-		gap: var(--hx-space-10);
-		padding: var(--hx-space-12);
-		background: var(--hx-color-surface);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-xlarge);
-		min-width: 0;
-	}
-	.bb-envs,
-	.bb-meta,
-	.bb-right {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--hx-space-8);
-		min-width: 0;
-	}
-	.bb-meta {
-		justify-content: space-between;
-	}
-	.bb-env,
-	.bb-reload {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--hx-space-8);
-		min-height: 44px;
-		padding: 0 var(--hx-space-12);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-pill);
-		background: transparent;
-		color: inherit;
-		font: inherit;
-		font-size: var(--hx-type-size-compact);
-		font-weight: var(--hx-style-weight-semibold);
-		cursor: pointer;
-	}
-	.bb-env[aria-pressed='true'],
-	.bb-reload {
-		background: var(--hx-color-surface-raised);
-	}
-	.bb-env[aria-pressed='true'] {
-		border-color: var(--hx-color-border-strong);
-	}
-	.bb-env:disabled,
-	.bb-reload:disabled {
-		opacity: var(--hx-opacity-dim);
-		cursor: default;
-	}
-	.bb-env-name,
-	.bb-address,
-	.bb-url {
-		overflow-wrap: anywhere;
-		min-width: 0;
-	}
-	.bb-count {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-width: 22px;
-		height: 22px;
-		padding: 0 var(--hx-space-6);
-		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-warning);
-		color: var(--hx-color-inverse-text);
-		font-size: var(--hx-type-size-xs);
-		font-weight: var(--hx-style-weight-bold);
-		font-variant-numeric: var(--hx-style-numeric-tabular);
-	}
-	.bb-address {
-		display: flex;
-		align-items: center;
-		gap: var(--hx-space-8);
-		flex: 1 1 240px;
-		min-height: 44px;
-		padding: var(--hx-space-8) var(--hx-space-12);
-		border-radius: var(--hx-radius-large);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		font-size: var(--hx-type-size-compact);
-	}
-	.bb-blocked {
-		border-color: var(--hx-color-error-ink);
-		color: var(--hx-color-error-ink);
-	}
-	.bb-proto {
-		flex: none;
-		font-size: var(--hx-type-size-2xs);
-		font-weight: var(--hx-style-weight-bold);
-		color: var(--hx-color-success);
-	}
-	.bb-url {
-		font-family: var(--hx-font-family-code);
-		font-size: var(--hx-type-size-compact);
-	}
-	.bb-version {
-		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-compact);
-		font-variant-numeric: var(--hx-style-numeric-tabular);
-		white-space: nowrap;
-	}
-	@media (max-width: 640px) {
-		.bb-bar {
-			padding: var(--hx-space-10);
-		}
-		.bb-right {
-			width: 100%;
-			justify-content: space-between;
-		}
-	}
-</style>

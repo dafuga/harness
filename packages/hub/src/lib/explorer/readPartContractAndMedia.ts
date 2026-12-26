@@ -12,12 +12,13 @@ import { join } from 'node:path';
 import type { ExplorerPartContract, ExplorerPartScreenshots } from './readLiveProjectParts.types';
 
 const PAGE_SCREENSHOT_SLUGS: Record<string, string> = {
-	HubHomePage: 'home',
-	HubTasksDuetPage: 'tasks',
-	HubProjectOverviewPage: 'projects',
-	HubProjectFactoriesPage: 'factories',
-	HubExplorePartsPage: 'explore',
-	HubAgentsPage: 'agents'
+	HomePage: 'home',
+	TasksPage: 'tasks',
+	ProjectsPage: 'projects',
+	AgentsPage: 'agents',
+	PlansPage: 'plans',
+	SettingsPage: 'settings',
+	VaultPage: 'vault'
 };
 
 const STATE_PROP_NAMES = new Set([

@@ -8,15 +8,11 @@ import {
 	readTrackerSessionHealth
 } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealthRuntime';
 import type { TrackerWatchdogLaunch } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.types';
+import type { ManualFields } from './trackerManualLivenessFixture.types';
+export type { ManualFields } from './trackerManualLivenessFixture.types';
 
 const minuteMs = 60_000;
 const signal = new AbortController().signal;
-
-export interface ManualFields {
-	host: string;
-	itemId: string;
-	now: number;
-}
 
 export function manualSessionFixture(
 	fields: ManualFields,

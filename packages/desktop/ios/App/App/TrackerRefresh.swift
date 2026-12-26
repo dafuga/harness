@@ -9,6 +9,25 @@ enum TrackerRefresh {
         session.useTrackerDoorbell(doorbell(on: session.queue))
         return session
     }()
+    static let viewerSession: PrivateBrowserNativeSession = {
+        let pairQueue = DispatchQueue(label: "com.dafuga.harness.remote.browser-viewer.pair")
+        return PrivateBrowserNativeSession(config: .init(
+            accountSubject: HarnessAccountPlugin.storedSubject,
+            pairHost: { hostId, name, done in
+                HarnessAccountPlugin.sharedSession.computerPairing(hostId, name: name) { result in
+                    switch result {
+                    case .failure(let failure):
+                        done(.failure(RemoteFailure(code: failure.code, message: failure.message)))
+                    case .success(let input):
+                        let pairing = RemotePairing(input, queue: pairQueue)
+                        pairing.start(done: done)
+                    }
+                }
+            },
+            makeLink: RemoteChannel.init,
+            vault: PrivateBrowserViewerKeychain()
+        ))
+    }()
     private static let identifier = "com.dafuga.harness.tracker-refresh"
     private static let path = NWPathMonitor()
 
@@ -40,6 +59,7 @@ enum TrackerRefresh {
     }
 
     static func background() {
+        viewerSession.background()
         session.setTrackerForeground(false)
         schedule()
     }

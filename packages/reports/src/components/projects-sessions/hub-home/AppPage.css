@@ -1,11 +1,41 @@
-.ap-actions,
+.ap-shell {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
+}
+.ap-chrome {
+	flex: none;
+	background: var(--hx-color-hub-surface);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.ap-chrome .pvb-bar {
+	border-bottom: 0;
+}
+.ap-chrome .pvcm {
+	border-bottom: 0;
+}
+.ap-body {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+	padding: 0;
+	overflow: auto;
+}
+.ap-body > [data-harness-component='empty-message'] {
+	margin: auto;
+}
 .ap-head {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--hx-space-8);
 	align-items: center;
-}
-.ap-head {
 	justify-content: space-between;
 	margin-bottom: var(--hx-space-10);
 }
@@ -19,37 +49,36 @@
 	color: var(--hx-color-warning);
 	font-size: var(--hx-type-size-compact);
 }
-.ap-toggle {
-	min-height: 44px;
-	padding: 0 var(--hx-space-14);
-	border-radius: var(--hx-radius-pill);
-	border: var(--hx-border-thin) solid var(--hx-color-border);
-	background: var(--hx-color-surface);
-	color: inherit;
-	font: inherit;
-	font-size: var(--hx-type-size-compact);
-	font-weight: var(--hx-style-weight-semibold);
-	cursor: pointer;
-}
-.ap-toggle[aria-expanded='true'] {
-	background: var(--hx-color-surface-raised);
-	border-color: var(--hx-color-border-strong);
-}
 .ap-layout {
+	flex: 1 1 auto;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--hx-space-16);
-	align-items: start;
+	grid-template-rows: minmax(0, 1fr);
+	gap: 0;
+	align-items: stretch;
+	min-height: 100%;
 	min-width: 0;
+}
+.ap-layout > .aw-shell {
+	flex: 1 1 auto;
+	min-height: 100%;
+	border: 0;
+	border-radius: 0;
+}
+.ap-with-comments {
+	padding: var(--hx-space-12);
+	gap: var(--hx-space-16);
+}
+.ap-with-comments > .aw-shell {
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-xlarge);
 }
 @media (min-width: 980px) {
 	.ap-with-comments {
 		grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
 	}
 }
-dialog.viewer-dialog[open]:has([data-harness-component='app-page']) {
-	display: flex;
-	flex-direction: column;
+dialog.app-viewer-dialog {
 	box-sizing: border-box;
 	width: 100vw;
 	max-width: none;
@@ -62,40 +91,10 @@ dialog.viewer-dialog[open]:has([data-harness-component='app-page']) {
 	background: var(--hx-color-background);
 	color: var(--hx-color-text);
 }
-dialog:has([data-harness-component='app-page']) .viewer-header {
-	padding: calc(env(safe-area-inset-top) + var(--hx-space-8)) var(--hx-space-14) var(--hx-space-8);
+dialog.app-viewer-dialog[open] {
 	display: flex;
-	gap: var(--hx-space-10);
-	align-items: center;
-	background: var(--hx-color-surface);
-	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+	flex-direction: column;
 }
-dialog:has([data-harness-component='app-page']) .hh-dialog-titles {
-	min-width: 0;
-	flex: 1;
-}
-dialog:has([data-harness-component='app-page']) .viewer-header p {
-	margin: 0;
-	color: var(--hx-color-text-muted);
-	font-size: var(--hx-type-size-compact);
-}
-dialog:has([data-harness-component='app-page']) .viewer-header button {
-	background: var(--hx-color-surface-raised);
-	color: inherit;
-	border: 0;
-	border-radius: var(--hx-radius-pill);
-	min-height: 44px;
-	min-width: 44px;
-	cursor: pointer;
-}
-dialog:has([data-harness-component='app-page']) .viewer-content {
-	padding: var(--hx-space-14);
-	overflow: auto;
-	min-height: 0;
-	flex: 1;
-}
-@media (max-width: 640px) {
-	.ap-has-platform .ap-size {
-		display: none;
-	}
+dialog.app-viewer-dialog::backdrop {
+	background: var(--hx-color-scrim);
 }

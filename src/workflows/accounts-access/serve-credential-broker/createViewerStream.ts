@@ -56,6 +56,7 @@ export async function createViewerStream(
 			afterRead: () => void fallback.check(),
 			state: () => (registered ? connection() : 'unregistered')
 		},
+		cardFormGuard: page.cardFormGuard(),
 		close: async () => {
 			await relay.close();
 			await stream.close();

@@ -27,23 +27,48 @@ class HarnessVaultPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func open(_ call: CAPPluginCall) {
+        let requestId = call.getString("requestId")
+        let viewerAvailable = call.getBool("viewerAvailable") ?? false
         DispatchQueue.main.async {
             guard #available(iOS 17.0, *) else { return call.reject("Vault needs iOS 17 or later.") }
             guard let host = self.bridge?.viewController, host.presentedViewController == nil else {
                 return call.reject("Vault is already open.")
             }
-            HarnessVaultPlugin.present(on: host)
+            let takeOver: ((PrivateBrowserOffer) -> Void)? = viewerAvailable ? { [weak self] offer in
+                self?.notifyListeners("takeOver", data: [
+                    "requestId": offer.requestId,
+                    "executor": offer.executor,
+                    "origin": offer.origin,
+                    "tabId": offer.tabId,
+                    "action": offer.action
+                ])
+            } : nil
+            HarnessVaultPlugin.present(on: host, initialRequestId: requestId, onTakeOver: takeOver)
             call.resolve()
         }
     }
 
     @available(iOS 17.0, *)
     @MainActor
-    static func present(on host: UIViewController, invite: PairingOffer? = nil) {
+    static func present(
+        on host: UIViewController,
+        invite: PairingOffer? = nil,
+        initialRequestId: String? = nil,
+        onTakeOver: ((PrivateBrowserOffer) -> Void)? = nil
+    ) {
         UNUserNotificationCenter.current().delegate = VaultNotifications.shared
         let screen = UIHostingController(rootView: AnyView(EmptyView()))
         screen.rootView = AnyView(VaultSceneHost {
-            VaultRootView(notifications: .shared, invite: invite) { [weak screen] in
+            VaultRootView(
+                notifications: .shared,
+                invite: invite,
+                initialRequestId: initialRequestId,
+                onTakeOver: onTakeOver.map { callback in
+                    { offer in
+                        screen.dismiss(animated: true) { callback(offer) }
+                    }
+                }
+            ) { [weak screen] in
                 screen?.dismiss(animated: true)
             }
         })

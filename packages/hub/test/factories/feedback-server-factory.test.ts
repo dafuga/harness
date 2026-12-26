@@ -46,7 +46,7 @@ test('reject private content and bind retries to account, page and text', async 
 
 import { overviewFixture } from '../support/trackerOverviewFixture';
 import { homeRequest, sheets } from '../support/hubHomeFixture';
-import { submitFeedback } from '../../src/lib/factories/serveFeedback';
+import { submitFeedback } from '../../src/lib/factories/FeedbackServerFactory';
 import { claimChat, finishChat } from '../../src/routes/api/hub-home/homeChatStore';
 
 test('owner feedback goes from the Hub queue to Tracker exactly once, even after retry', async () => {

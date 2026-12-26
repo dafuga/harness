@@ -1,5 +1,4 @@
 // @harness-uid u_bl6xl2h4a3
-import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { ensureTrackerRunSchema } from '../../../repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { createTrackerNoteCache } from '../../../repositories/projects-sessions/tracker-item-read-repository/trackerNoteCache';
@@ -40,13 +39,12 @@ import type { WatchdogItemState } from './trackerWatchdogItemStates.types';
 import { trackerHubMessageDelivery } from './trackerHubMessages';
 import { trackerAnswerDelivery } from './trackerAnswerDelivery';
 import type { HostWatchdogOptions } from './trackerWatchHostSessions.types';
+import { watchdogItemReader } from './watchdogItemReader';
 import { createWatchdogTick } from './trackerHostWatchdogTick';
 
 const slotAlerts = new Set(['orphan', 'finished', ...slotAlertKinds]);
 const recoveryFailures = new Set(['recovery-failed', 'handoff-failed']);
 const sessionAlerts = new Set(['idle', 'context', 'overdue', 'startup']);
-const needsNoteHistory = ({ status }: Pick<TrackerItem, 'status'>) =>
-	status === 'open' || status === 'in_progress';
 export function trackerHostWatchdog(
 	store: TrackerPersistenceService,
 	config: NonNullable<TrackerHostEffects['watchdog']>,
@@ -62,7 +60,7 @@ export function trackerHostWatchdog(
 		createTrackerNoteCache(store.database)
 	);
 	const chiefOfStaff = config.chiefOfStaff === true && store.node === 'daniel-primary-mbp';
-	const readItems = () => items.list({ status: 'all', limit: -1 }, now(), needsNoteHistory);
+	const readItems = watchdogItemReader(store, items, now);
 	let liveSessions = new Map<string, WatchdogPane>();
 	const relayHealth = chiefOfStaff ? trackerRelayHealthFor(config.relays, now) : undefined;
 	const cos = trackerCosRound(store, driver, {

@@ -31,8 +31,9 @@
 			{
 				"name": "trackerScheduleHold.now",
 				"type": "number",
-				"required": true,
-				"description": "Current Unix time in milliseconds for testing the expiry boundary."
+				"required": false,
+				"default": "0",
+				"description": "Optional Unix timestamp in milliseconds retained for compatibility; explicit schedule pauses do not auto-expire."
 			},
 			{
 				"name": "describeTrackerScheduleHold.reason",
@@ -65,7 +66,7 @@
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "trackerScheduleHold",
@@ -79,8 +80,9 @@
 					{
 						"name": "trackerScheduleHold.now",
 						"type": "number",
-						"required": true,
-						"description": "Current Unix time in milliseconds for testing the expiry boundary."
+						"required": false,
+						"default": "0",
+						"description": "Optional Unix timestamp in milliseconds retained for compatibility; explicit schedule pauses do not auto-expire."
 					}
 				],
 				"outputs": [
@@ -122,13 +124,7 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [
-		{
-			"unit": "function.projects-sessions-next-tracker-clock",
-			"via": "import",
-			"origin": "derived"
-		}
-	],
+	"dependencies": [],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/utils/projects-sessions/trackerScheduleHold.ts",

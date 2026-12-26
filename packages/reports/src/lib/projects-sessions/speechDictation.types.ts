@@ -7,6 +7,7 @@ export interface SpeechDictationStatus {
 	dailyLimitSeconds?: number;
 	usedSeconds?: number;
 	remainingSeconds?: number;
+	sharedLimitReached?: boolean;
 	maxClipSeconds?: number;
 	model?: string;
 }

@@ -80,6 +80,9 @@ jobs:
       - &chromium
         if: *assigned
         run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - &ffmpeg
+        if: *assigned
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Restore the scores main had before this change
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
@@ -205,6 +208,7 @@ jobs:
       - *install
       - *rust
       - *chromium
+      - *ffmpeg
       - name: Run assigned units on a fresh checkout
         if: *assigned
         env:
@@ -264,13 +268,16 @@ jobs:
         if: needs.select.outputs.parallel == 'true'
         env:
           TREE: ${{ needs.select.outputs.tree }}
+          AGAINST: ${{ needs.select.outputs.against }}
         run: |
           python3 -I - <<'PY'
           import json, os, pathlib, shutil
           temp = pathlib.Path(os.environ["RUNNER_TEMP"])
           plan = temp / "receipts/units-plan"
           ids = json.loads((plan / "all.json").read_text())
+          against = os.environ.get("AGAINST", "")
           rows = []
+          known = []
           for part in sorted(plan.glob("*.json")):
               if part.name == "all.json":
                   continue
@@ -282,12 +289,20 @@ jobs:
                       and result["cached"] == 0 and result["total"] == len(expected)
                       and sorted(row["id"] for row in result["rows"]) == sorted(expected)):
                   raise ValueError(f"Invalid results for {part.stem}")
+              if against:
+                  gate = result.get("gate")
+                  if not (isinstance(gate, dict) and gate.get("passed") is True
+                          and gate.get("blocking") == [] and isinstance(gate.get("known"), list)):
+                      raise ValueError(f"Invalid regression gate for {part.stem}")
+                  known.extend(gate["known"])
               rows.extend(result["rows"])
               shutil.copytree(folder / "tree-scores", ".git/harness-unit-results/tree-scores", dirs_exist_ok=True)
           if not ids or len(ids) != len(set(ids)) or sorted(row["id"] for row in rows) != sorted(ids):
               raise ValueError("Missing, duplicate or unexpected unit results")
           report = dict(head=os.environ["COMMIT"], tree=os.environ["TREE"], trial=False,
                         passed=True, completed=True, cached=0, total=len(ids), rows=rows)
+          if against:
+              report["gate"] = dict(passed=True, blocking=[], known=known)
           (temp / "units.json").write_text(json.dumps(report))
           PY
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0

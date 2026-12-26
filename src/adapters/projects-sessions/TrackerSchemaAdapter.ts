@@ -1,6 +1,10 @@
 // @harness-uid u_tzqekyfiyf
 import { randomUUID } from 'node:crypto';
-import type { SqliteDatabase, SqliteValue } from '../../core/development-tooling/sqliteTypes';
+import type {
+	SqliteDatabase,
+	SqliteStatement,
+	SqliteValue
+} from '../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerDatabaseIdentity,
 	TrackerReplayOperation,
@@ -92,7 +96,23 @@ export const trackerItemFields = [
 	...trackerPlanningPromotionFields
 ] as const;
 
+const migratedItemIndexes = `
+CREATE INDEX IF NOT EXISTS items_remind_at ON items(remind_at)
+	WHERE remind_at IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored');
+CREATE INDEX IF NOT EXISTS items_ignored_until ON items(status, deleted, id)
+	WHERE deleted = 0 AND title IS NOT NULL AND status = 'ignored' AND ignored_until IS NOT NULL;
+CREATE INDEX IF NOT EXISTS items_direct_reminder ON items(deleted, status)
+	WHERE title IS NOT NULL AND deleted = 0 AND status <> 'ignored' AND (needs_daniel = 1 OR (status <> 'done' AND due IS NOT NULL));
+CREATE INDEX IF NOT EXISTS items_callback ON items(id)
+	WHERE title IS NOT NULL AND callback IS NOT NULL;
+CREATE INDEX IF NOT EXISTS items_answered_at ON items(answered_at)
+	WHERE deleted = 0 AND answered_at IS NOT NULL;
+`;
+
 export class TrackerSchemaAdapter {
+	private getMetaStatement?: SqliteStatement;
+	private setMetaStatement?: SqliteStatement;
+
 	constructor(
 		private readonly database: SqliteDatabase,
 		private readonly config: TrackerSchemaAdapterConfig = {}
@@ -104,6 +124,7 @@ export class TrackerSchemaAdapter {
 		try {
 			this.database.exec(trackerCoreSchema);
 			this.migrateColumns();
+			this.database.exec(migratedItemIndexes);
 			this.database.exec(chaseProjection + trackerMapProgressTable + trackerChatSessionsTable);
 			initTrackerAreaProjection(this.database);
 			initTrackerManualIntakeTable(this.database);
@@ -119,16 +140,16 @@ export class TrackerSchemaAdapter {
 	}
 
 	getMeta(key: string): string | null {
-		const row = this.database.prepare('SELECT v FROM meta WHERE k = ?').get(key) as
-			| { v: string | null }
-			| undefined;
+		const row = (this.getMetaStatement ??= this.database.prepare(
+			'SELECT v FROM meta WHERE k = ?'
+		)).get(key) as { v: string | null } | undefined;
 		return row?.v ?? null;
 	}
 
 	setMeta(key: string, value: string | number): void {
-		this.database
-			.prepare('INSERT INTO meta(k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v')
-			.run(key, String(value));
+		(this.setMetaStatement ??= this.database.prepare(
+			'INSERT INTO meta(k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v'
+		)).run(key, String(value));
 	}
 
 	private migrateColumns(): void {

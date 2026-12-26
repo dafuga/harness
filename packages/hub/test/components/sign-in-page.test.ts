@@ -13,6 +13,8 @@ test('the signed-out root shows one Google challenge and no mock controls', () =
 	expect(page).toContain('aria-label="Sign in to Harness"');
 	expect(page).toContain('Harness Hub');
 	expect(page).toContain('See what your agents are doing');
+	expect(page).toContain('data-brand-mark="modular-h"');
+	expect(page).toContain('width="36"');
 	expect(page).toContain('Use the same account on every device.');
 	expect(page.match(/class="google-button/g)).toHaveLength(1);
 	expect(page).not.toContain('Mock sign-in');

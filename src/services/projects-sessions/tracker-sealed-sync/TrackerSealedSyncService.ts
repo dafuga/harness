@@ -133,9 +133,22 @@ export class TrackerSealedSyncService {
 			redirect: 'error',
 			headers: { 'Content-Type': 'application/json', 'X-Harness-Device': this.options.deviceId }
 		});
-		if (!response.ok)
-			throw new TrackerNodeTransportError(`Tracker sealed sync failed (HTTP ${response.status})`);
+		if (!response.ok) {
+			const detail = await readErrorMessage(response);
+			throw new TrackerNodeTransportError(
+				detail ?? `Tracker sealed sync failed (HTTP ${response.status})`
+			);
+		}
 		return response.json();
+	}
+}
+
+async function readErrorMessage(response: Response): Promise<string | null> {
+	try {
+		const body = (await response.json()) as { message?: unknown };
+		return typeof body?.message === 'string' && body.message.trim() ? body.message.trim() : null;
+	} catch {
+		return null;
 	}
 }
 

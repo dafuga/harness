@@ -32,6 +32,13 @@ export function platformFrameKind(platformId?: string | null): PlatformFrameKind
 	return 'console';
 }
 
+export function screenSizeForWidth(width?: number | null): 'phone' | 'tablet' | 'desktop' {
+	if (typeof width !== 'number' || !Number.isFinite(width) || width <= 0) return 'desktop';
+	if (width <= 640) return 'phone';
+	if (width <= 1024) return 'tablet';
+	return 'desktop';
+}
+
 export function platformEffectiveScreenSize(
 	size: PreviewPlatformScreenSize,
 	platformId?: string | null

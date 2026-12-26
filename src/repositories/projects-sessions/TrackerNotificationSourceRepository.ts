@@ -34,18 +34,40 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 	}
 
 	items(): TrackerNotificationItem[] {
-		const rows = this.store.database
-			.prepare('SELECT * FROM items WHERE title IS NOT NULL')
-			.all() as TrackerStoredNotificationItem[];
-		return rows.map((row) => this.notificationItem(row));
+		return this.queryItems('SELECT * FROM items WHERE title IS NOT NULL');
 	}
 
 	scheduledItems(through: number): TrackerNotificationItem[] {
-		const rows = this.store.database
-			.prepare(
-				"SELECT * FROM items WHERE remind_at <= ? AND title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored')"
-			)
-			.all(new Date(through).toISOString()) as TrackerStoredNotificationItem[];
+		return this.queryItems(
+			"SELECT * FROM items WHERE remind_at <= ? AND title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored')",
+			new Date(through).toISOString()
+		);
+	}
+
+	directReminderItems(): TrackerNotificationItem[] {
+		return this.queryItems(
+			"SELECT * FROM items WHERE title IS NOT NULL AND deleted = 0 AND status <> 'ignored' AND (needs_daniel = 1 OR (status <> 'done' AND due IS NOT NULL))"
+		);
+	}
+
+	callbackItems(): TrackerNotificationItem[] {
+		return this.queryItems('SELECT * FROM items WHERE title IS NOT NULL AND callback IS NOT NULL');
+	}
+
+	flaggedItems(): TrackerNotificationItem[] {
+		return this.queryItems(
+			"SELECT * FROM items WHERE title IS NOT NULL AND deleted = 0 AND status <> 'ignored' AND needs_daniel = 1"
+		);
+	}
+
+	dueItems(): TrackerNotificationItem[] {
+		return this.queryItems(
+			"SELECT * FROM items WHERE title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored') AND due IS NOT NULL"
+		);
+	}
+
+	private queryItems(sql: string, ...params: string[]): TrackerNotificationItem[] {
+		const rows = this.store.database.prepare(sql).all(...params) as TrackerStoredNotificationItem[];
 		return rows.map((row) => this.notificationItem(row));
 	}
 
