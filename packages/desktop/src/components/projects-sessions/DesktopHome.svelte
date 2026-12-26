@@ -31,6 +31,7 @@
 		provideHomeCosChat
 	} from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import { hubSpecDocumentKey } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
+	import { privateBrowserConnectKey } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
 	import type { DesktopHomeProps } from '../../utils/projects-sessions/desktopHomeView.types';
@@ -51,6 +52,9 @@
 			inbox: workspace.bridge?.trackerInbox
 		}));
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
+	if (account?.environment?.connectPrivateBrowser) {
+		setContext(privateBrowserConnectKey, account.environment.connectPrivateBrowser);
+	}
 	if (!homeCosChat())
 		provideHomeCosChat(
 			() => void source.sync(),

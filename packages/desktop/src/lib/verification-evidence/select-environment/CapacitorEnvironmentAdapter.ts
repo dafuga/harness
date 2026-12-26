@@ -10,6 +10,7 @@ import type {
 	TrackerHomeSource
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { phoneTrackerTools } from './phoneTrackerTools';
+import { nativePrivateBrowserConnect } from './nativePrivateBrowserConnect';
 import type {
 	AccountNativePlugin,
 	Environment,
@@ -84,12 +85,14 @@ export class CapacitorEnvironmentAdapter {
 		if (this.account) offerAccountComputers(phone, plugin, note);
 		offerVault(phone);
 		const tracker = phoneTrackerTools(plugin);
+		const connectPrivateBrowser = nativePrivateBrowserConnect(plugin);
 		const local = {
 			kind: 'capacitor',
 			local: false,
 			trackerHome: phoneHome(plugin),
 			phone,
-			...(tracker ? { tracker } : {})
+			...(tracker ? { tracker } : {}),
+			...(connectPrivateBrowser ? { connectPrivateBrowser } : {})
 		} as const;
 		if (!this.account) return { ...local, bridge: mac };
 		const account = new CapacitorAccountAdapter({ plugin: this.account });
