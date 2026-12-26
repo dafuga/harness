@@ -40,13 +40,18 @@ function firstEscalation(
 	return { nextAt: nextEscalation(firstAt, options), escalation: 1 };
 }
 
+const flaggedSourceItems = (source: TrackerNotificationOptions['source']) =>
+	source.flaggedItems?.() ?? source.items();
+const dueSourceItems = (source: TrackerNotificationOptions['source']) =>
+	source.dueItems?.() ?? source.items();
+
 function trackFlags(
 	state: TrackerNotificationState,
 	options: TrackerNotificationOptions,
 	now: number
 ) {
 	const active = new Map<string, TrackerNotificationItem>();
-	for (const item of options.source.items()) {
+	for (const item of flaggedSourceItems(options.source)) {
 		if (!flagged(item)) continue;
 		const key = `${item.id}|${item.clocks.needs_daniel ?? ''}`;
 		active.set(key, item);
@@ -128,7 +133,7 @@ export function scanWebhookDue(
 	now: number
 ): void {
 	const { source } = options;
-	for (const item of source.items()) {
+	for (const item of dueSourceItems(source)) {
 		if (
 			!activeItem(item) ||
 			item.kind === 'reminder' ||

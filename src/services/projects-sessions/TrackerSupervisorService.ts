@@ -119,20 +119,37 @@ export class TrackerSupervisorService {
 	}
 }
 
+const idleDependencySweepMs = 30_000;
+
+function dependencyWatermark(store: TrackerNativeRuntimeService['store']): string {
+	const row = store.database
+		.prepare(
+			"SELECT (SELECT count(*) FROM runs WHERE state <> 'finished') AS live, (SELECT coalesce(max(id), 0) FROM runs) AS max_id"
+		)
+		.get() as { live?: number; max_id?: number } | undefined;
+	return `${store.maxSeq()}:${row?.live ?? 0}:${row?.max_id ?? 0}`;
+}
+
 function dependencyReleaseWorker(
-	{ role, store }: TrackerNativeRuntimeService,
+	{ role, store, now }: TrackerNativeRuntimeService,
 	{ ownsJob }: TrackerSupervisorOptions
 ) {
-	return (
-		role === 'hub' && {
-			'dependency-release': async () => {
-				releaseTrackerDependencies(store);
-				sweepDependencyWaits(store);
-				if (ownsJob?.('chief') !== false) sweepApprovalWaits(store);
-				backfillDetachedChecks(store);
-			}
+	if (role !== 'hub') return false;
+	let lastWatermark = '';
+	let lastSweepAt = -Infinity;
+	return {
+		'dependency-release': async () => {
+			const watermark = dependencyWatermark(store);
+			const at = now();
+			if (watermark === lastWatermark && at - lastSweepAt < idleDependencySweepMs) return;
+			lastWatermark = watermark;
+			lastSweepAt = at;
+			releaseTrackerDependencies(store);
+			sweepDependencyWaits(store);
+			if (ownsJob?.('chief') !== false) sweepApprovalWaits(store);
+			backfillDetachedChecks(store);
 		}
-	);
+	};
 }
 
 function checkHandoffWorker({ role, store, now }: TrackerNativeRuntimeService) {
