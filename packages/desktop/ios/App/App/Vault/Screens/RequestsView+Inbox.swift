@@ -17,7 +17,7 @@ extension RequestsView {
                 CloudGrantSection(model: model, connections: connections)
                 card {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Waiting for you").font(.headline)
+                        Text("Waiting for you").font(.system(size: 17, weight: .bold))
                         if pending.isEmpty {
                             emptyPending(connections)
                         } else {
@@ -83,11 +83,11 @@ extension RequestsView {
                     .frame(width: 8, height: 8)
                     .padding(.top, 6)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.title).font(.headline)
-                    Text(item.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                    Text(item.title).font(.system(size: 15, weight: .semibold))
+                    Text(item.subtitle).font(.system(size: 13)).foregroundStyle(.secondary)
                     HStack(spacing: 8) {
                         Text("Open \((item.milliseconds + 999) / 1_000)s")
-                            .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                            .font(.system(size: 12)).foregroundStyle(.secondary).monospacedDigit()
                         if offline {
                             Text("Needs your Mac")
                                 .font(.caption.weight(.semibold))

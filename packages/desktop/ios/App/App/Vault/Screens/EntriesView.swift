@@ -89,7 +89,7 @@ struct EntriesView: View {
     private var loginsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Logins").font(.headline)
+                Text("Logins").font(.system(size: 17, weight: .bold))
                 Spacer()
                 Button {
                     editingLabel = nil
@@ -158,7 +158,7 @@ struct EntriesView: View {
     private var cardsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Cards").font(.headline)
+                Text("Cards").font(.system(size: 17, weight: .bold))
                 Spacer()
                 Button { showCard = true } label: {
                     Label(hasSavedCard ? "Manage card" : "Add card", systemImage: hasSavedCard ? "creditcard" : "plus")

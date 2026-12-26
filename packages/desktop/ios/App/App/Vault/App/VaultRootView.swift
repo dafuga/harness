@@ -10,17 +10,22 @@ enum VaultTheme {
     }
 
     static func card(_ scheme: ColorScheme) -> Color {
-        scheme == .light ? Color.white : Color(red: 33 / 255, green: 33 / 255, blue: 33 / 255)
+        scheme == .light
+            ? Color(red: 243 / 255, green: 242 / 255, blue: 238 / 255)
+            : Color(red: 33 / 255, green: 33 / 255, blue: 33 / 255)
     }
 
     static func primary(_ scheme: ColorScheme) -> Color {
-        scheme == .light
-            ? Color(red: 184 / 255, green: 134 / 255, blue: 11 / 255)
-            : Color(red: 243 / 255, green: 195 / 255, blue: 59 / 255)
+        // Hub gold (#F3C33B) in both dark and light mode, never brown.
+        Color(red: 243 / 255, green: 195 / 255, blue: 59 / 255)
     }
 
     static func primaryContrast(_ scheme: ColorScheme) -> Color {
-        scheme == .light ? Color.white : Color(red: 25 / 255, green: 25 / 255, blue: 25 / 255)
+        Color(red: 25 / 255, green: 25 / 255, blue: 25 / 255)
+    }
+
+    static func chipActiveText(_ scheme: ColorScheme) -> Color {
+        scheme == .light ? Color(red: 25 / 255, green: 25 / 255, blue: 25 / 255) : primary(scheme)
     }
 
     static func border(_ scheme: ColorScheme) -> Color {
@@ -125,27 +130,30 @@ struct VaultRootView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 12) {
                 Text("Vault")
-                    .font(.title2.bold())
+                    .font(.system(size: 26, weight: .bold))
                 Spacer()
                 Button(action: model.retryPoll) {
                     Image(systemName: "arrow.clockwise")
+                        .foregroundStyle(.primary)
                         .frame(minWidth: 36, minHeight: 36)
                 }
                 .accessibilityLabel("Refresh requests")
                 Button(action: { showSettings = true }) {
                     Image(systemName: "gearshape")
+                        .foregroundStyle(.primary)
                         .frame(minWidth: 36, minHeight: 36)
                 }
                 .accessibilityLabel("Settings")
                 .accessibilityIdentifier("vault-settings")
                 Button("Done", action: close)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.primary)
                     .accessibilityIdentifier("close-vault")
             }
             Text(pendingCount > 0
                  ? "\(pendingCount) \(pendingCount == 1 ? "request" : "requests") waiting · secrets stay hidden"
                  : "Secrets stay hidden on this iPhone")
-                .font(.footnote)
+                .font(.system(size: 13))
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 16)
@@ -169,13 +177,15 @@ struct VaultRootView: View {
         let active = tab == value
         return Button { tab = value } label: {
             Text(label)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(active ? VaultTheme.primary(scheme) : Color.primary)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(active ? VaultTheme.chipActiveText(scheme) : Color.primary)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 38)
+                .frame(minHeight: 36)
                 .background(
                     Capsule().fill(
-                        active ? VaultTheme.primary(scheme).opacity(0.14) : VaultTheme.card(scheme)
+                        active
+                            ? VaultTheme.primary(scheme).opacity(scheme == .light ? 0.24 : 0.14)
+                            : VaultTheme.card(scheme)
                     )
                 )
                 .overlay(
