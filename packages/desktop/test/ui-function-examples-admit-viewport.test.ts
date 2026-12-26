@@ -1,20 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Page, TestInfo } from '@playwright/test';
 import { pictured } from '../tests/e2e/ui-function-examples-fixture';
-
-type RectInit = { left: number; top: number; right: number; bottom: number };
-
-interface FakeElement {
-	tagName: string;
-	textContent: string;
-	outerHTML: string;
-	parentElement: FakeElement | null;
-	rect: RectInit;
-	style: Record<string, string>;
-	attrs: Record<string, string>;
-	getBoundingClientRect(): RectInit;
-	getAttribute(name: string): string | null;
-}
+import type { FakeElement, RectInit } from './ui-function-examples-admit-viewport.test.types';
 
 function makeElement(
 	tagName: string,

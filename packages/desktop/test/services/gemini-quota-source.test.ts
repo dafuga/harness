@@ -1,13 +1,15 @@
 import type * as nodeChildProcess from 'node:child_process';
-import { execFile as nodeExecFile } from 'node:child_process';
 import type * as nodeFs from 'node:fs';
 import { existsSync as nodeExistsSync } from 'node:fs';
-import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import type * as nodeOs from 'node:os';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+	createFakeAgyHome,
+	geminiQuotaScreen as screen,
+	listQuotaTmuxPids,
+	spawnOrphanTmux
+} from './geminiQuotaSource.fixture';
 
 const probeMock = vi.hoisted(() => ({
 	home: null as string | null,
@@ -62,32 +64,11 @@ vi.mock('node:child_process', async (importOriginal) => {
 
 import { createGeminiQuotaSource } from '../../src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaSource';
 
-const execAsync = promisify(nodeExecFile);
 const realTmuxBin = ['/opt/homebrew/bin/tmux', '/usr/local/bin/tmux', '/usr/bin/tmux'].find(
 	nodeExistsSync
 );
 const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
 const now = Date.parse('2026-11-29T21:00:00Z');
-const screen = `Antigravity CLI 1.5.20
-user@example.invalid (Google AI Ultra)
-└ Models & Quota
-Account: user@example.invalid
-GEMINI MODELS
-Models within this group: Gemini 4 Neon, Gemini 4 Carbon
-  Weekly Limit Remaining
-    [██████████████] 99.99%
-    Refreshes in 6d 23h 58m
-  Five Hour Limit Remaining
-    [██████████████] 99.98%
-    Refreshes in 4h 58m
-CLAUDE AND GPT MODELS
-Models within this group: Claude Opus 5.5, Claude Sonnet 5.5
-Weekly Limit Remaining
-[██████████████] 100.00%
-Quota available
-Five Hour Limit Remaining
-[██████████████] 100.00%
-Quota available`;
 
 function isAlive(pid: number): boolean {
 	try {
@@ -96,48 +77,6 @@ function isAlive(pid: number): boolean {
 	} catch {
 		return false;
 	}
-}
-
-async function listQuotaTmuxPids(): Promise<number[]> {
-	const { stdout } = await execAsync('ps', ['-eo', 'pid=,args=']);
-	return stdout
-		.split('\n')
-		.map((line) => line.trim())
-		.filter((line) => /tmux\b.*harness-gemini-quota-/.test(line))
-		.map((line) => Number(line.split(/\s+/, 1)[0]))
-		.filter((pid) => Number.isInteger(pid) && pid > 0);
-}
-
-async function createFakeAgyHome() {
-	const home = await mkdtemp(join(await realpath(tmpdir()), 'gemini-quota-test-home-'));
-	const pidFile = join(home, 'agy.pid');
-	await mkdir(join(home, '.local', 'bin'), { recursive: true });
-	const agyPath = join(home, '.local', 'bin', 'agy');
-	const script = `#!/bin/sh
-[ "$1" = "models" ] && exit 0
-trap '' HUP
-echo $$ > ${JSON.stringify(pidFile)}
-printf 'Antigravity CLI 1.5.20\\nuser@example.invalid (Google AI Ultra)\\n? for shortcuts\\n'
-while IFS= read -r line; do
-  case "$line" in *"/usage"*) cat <<'EOF'
-${screen}
-EOF
-  ;; esac
-done
-while true; do sleep 1; done
-`;
-	await writeFile(agyPath, script, 'utf8');
-	await chmod(agyPath, 0o755);
-	return { home, pidFile };
-}
-
-async function spawnOrphanTmux() {
-	const dir = await mkdtemp(join(await realpath(tmpdir()), 'harness-gemini-quota-'));
-	const args = ['-f', '/dev/null', '-S', join(dir, 'tmux'), 'new-session', '-d', '-P', '-F'];
-	const cmd = ['#{pid} #{pane_pid}', '-s', 'quota', 'sh', '-c', "trap '' HUP; sleep 60"];
-	const { stdout } = await execAsync(realTmuxBin!, [...args, ...cmd]);
-	await rm(dir, { recursive: true, force: true });
-	return stdout.trim().split(/\s+/).map(Number) as [number, number];
 }
 
 const tempDirs: string[] = [];
@@ -220,7 +159,7 @@ describe.runIf(Boolean(realTmuxBin))('Gemini quota probe tmux lifecycle', () => 
 
 	it('reaps orphaned harness-gemini-quota tmux servers and children with deleted sockets', async () => {
 		const pidFile = await setupProbeEnv();
-		const [orphanServerPid, orphanChildPid] = await spawnOrphanTmux();
+		const [orphanServerPid, orphanChildPid] = await spawnOrphanTmux(realTmuxBin!);
 		trackedPids.push(orphanServerPid, orphanChildPid);
 		expect(isAlive(orphanServerPid)).toBe(true);
 		await createGeminiQuotaSource()(now);
