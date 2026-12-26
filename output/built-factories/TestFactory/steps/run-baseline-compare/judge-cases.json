@@ -1,0 +1,313 @@
+[
+	{
+		"id": "run-baseline-compare:call-baseline-output",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify run-baseline-compare loads baselineOutput and returns baselineDiff and baselinePassed against targetOutputs.",
+		"input": {
+			"targetOutputs": "artifacts/factory-output.json",
+			"baselineOutput": "artifacts/baseline-output.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"status\":\"ok\",\"total\":3}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"skipped": false,
+					"differences": []
+				},
+				"baselinePassed": true
+			},
+			"requests": [
+				{
+					"action": "read-target-files:read",
+					"input": {
+						"path": "artifacts/factory-output.json"
+					}
+				},
+				{
+					"action": "read-target-files:read",
+					"input": {
+						"path": "artifacts/baseline-output.json"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "run-baseline-compare:call-compare-command",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify run-baseline-compare runs compareCommand and returns baselineDiff and baselinePassed against targetOutputs.",
+		"input": {
+			"targetOutputs": "artifacts/factory-output.json",
+			"compareCommand": "baseline-generator --format json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"status\":\"ok\",\"total\":3}"
+					}
+				},
+				"run-baseline-command:run": {
+					"reply": {
+						"ok": true,
+						"stdout": "{\"status\":\"ok\",\"total\":3}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"skipped": false,
+					"differences": []
+				},
+				"baselinePassed": true
+			},
+			"requests": [
+				{
+					"action": "read-target-files:read",
+					"input": {
+						"path": "artifacts/factory-output.json"
+					}
+				},
+				{
+					"action": "run-baseline-command:run",
+					"input": {
+						"command": "baseline-generator --format json"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "run-baseline-compare:call-skipped",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify run-baseline-compare records a skipped passing comparison with baselineDiff and baselinePassed when baselineOutput and compareCommand are not given.",
+		"input": {
+			"targetOutputs": "artifacts/factory-output.json"
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"skipped": true,
+					"differences": []
+				},
+				"baselinePassed": true
+			},
+			"requests": []
+		}
+	},
+	{
+		"id": "run-baseline-compare:call-tools-inputs-shape",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify run-baseline-compare invokes run-baseline-command with compareCommand and read-target-files for targetOutputs.",
+		"input": {
+			"targetOutputs": "out/result.json",
+			"compareCommand": "baseline-generator --format json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"status\":\"ok\",\"total\":3}"
+					}
+				},
+				"run-baseline-command:run": {
+					"reply": {
+						"ok": true,
+						"stdout": "{\"status\":\"ok\",\"total\":3}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"skipped": false,
+					"differences": []
+				},
+				"baselinePassed": true
+			},
+			"requests": [
+				{
+					"action": "read-target-files:read",
+					"input": {
+						"path": "out/result.json"
+					}
+				},
+				{
+					"action": "run-baseline-command:run",
+					"input": {
+						"command": "baseline-generator --format json"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "run-baseline-compare:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Verify run-baseline-compare honors failurePolicy (stop) on error.",
+		"input": {
+			"targetOutputs": "artifacts/factory-output.json",
+			"baselineOutput": "artifacts/baseline-output.json",
+			"$actions": {
+				"read-target-files:read": {
+					"error": "TARGET_LOAD_FAILED"
+				}
+			}
+		},
+		"expect": {
+			"error": "TARGET_LOAD_FAILED",
+			"requests": [
+				{
+					"action": "read-target-files:read",
+					"input": {
+						"path": "artifacts/factory-output.json"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "run-baseline-compare:absolute-target",
+		"lane": "failure",
+		"scenario": "failure",
+		"heldOut": true,
+		"description": "An absolute target path is never read.",
+		"input": {
+			"targetOutputs": "/etc/hosts.json",
+			"baselineOutput": "artifacts/baseline-output.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"status\":\"ok\",\"total\":3}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED",
+			"requests": []
+		}
+	},
+	{
+		"id": "run-baseline-compare:parent-baseline",
+		"lane": "failure",
+		"scenario": "failure",
+		"heldOut": true,
+		"description": "A baseline path that climbs out is refused before the target is read.",
+		"input": {
+			"targetOutputs": "artifacts/factory-output.json",
+			"baselineOutput": "artifacts/../../secret.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"status\":\"ok\",\"total\":3}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED",
+			"requests": []
+		}
+	},
+	{
+		"id": "run-baseline-compare:path-object",
+		"lane": "failure",
+		"scenario": "failure",
+		"heldOut": true,
+		"description": "A path object is held to the same rule.",
+		"input": {
+			"targetOutputs": {
+				"path": ".."
+			},
+			"baselineOutput": "artifacts/baseline-output.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"status\":\"ok\",\"total\":3}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED",
+			"requests": []
+		}
+	},
+	{
+		"id": "run-baseline-compare:path-list",
+		"lane": "failure",
+		"scenario": "failure",
+		"heldOut": true,
+		"description": "One bad entry refuses the whole list.",
+		"input": {
+			"targetOutputs": [
+				"artifacts/factory-output.json",
+				"..\\outside.json"
+			],
+			"baselineOutput": "artifacts/baseline-output.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"status\":\"ok\",\"total\":3}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED",
+			"requests": []
+		}
+	},
+	{
+		"id": "run-baseline-compare:relative-dots",
+		"lane": "call",
+		"scenario": "success",
+		"heldOut": true,
+		"description": "A name with dots inside the folder is still read.",
+		"input": {
+			"targetOutputs": "./run..1/out.json",
+			"baselineOutput": "artifacts/baseline-output.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"status\":\"ok\",\"total\":3}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"skipped": false,
+					"differences": []
+				},
+				"baselinePassed": true
+			},
+			"requests": [
+				{
+					"action": "read-target-files:read",
+					"input": {
+						"path": "./run..1/out.json"
+					}
+				},
+				{
+					"action": "read-target-files:read",
+					"input": {
+						"path": "artifacts/baseline-output.json"
+					}
+				}
+			]
+		}
+	}
+]
