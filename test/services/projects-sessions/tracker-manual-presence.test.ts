@@ -86,7 +86,8 @@ test('fresh manual presence with zero managed runs blocks duplicate launch and i
 					status: 'in_progress',
 					manualPresence: refreshed.manual_presence
 				},
-				runs: []
+				runs: [],
+				nextRunId: 1
 			},
 			{ node: host } as never,
 			fixture.now()
@@ -188,7 +189,7 @@ test('future-due eligibility hold across three polls keeps budget intact, never 
 		expectedWait(fixture.items.getStored(itemId), {
 			kind: 'blocked',
 			reason: 'item is not due',
-			at: fixture.now()
+			identity: 'hold:1'
 		})
 	).toBe(true);
 });
