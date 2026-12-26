@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { z } from 'zod';
 import type {
 	AgentAction,
@@ -27,9 +28,11 @@ const requestSchema = z.strictObject({
 	action: actionSchema
 });
 
+const receiptStates = ['running', 'paused', 'stalled', 'failed'] as const;
+const confirmAgent = confirmReceipt({ outcomes: receiptStates });
 const receiptSchema = requestSchema.extend({
 	position: safePosition,
-	state: z.enum(['running', 'paused', 'stalled', 'failed'])
+	state: z.enum(receiptStates)
 });
 
 const controlSchema = z.strictObject({
@@ -159,11 +162,12 @@ function verifyReceipt(
 	raw: unknown,
 	minPosition: number
 ): AgentFactoryOutcome {
-	const result = receiptSchema.safeParse(raw);
-	if (!result.success || !matchesReceipt(intent, result.data, minPosition)) {
-		return { status: 'unconfirmed' };
-	}
-	return { status: result.data.state, run: intent.run, position: result.data.position };
+	const result = confirmAgent(raw, {
+		parse: (value) => receiptSchema.safeParse(value).data,
+		match: (receipt) => (matchesReceipt(intent, receipt, minPosition) ? receipt.state : undefined)
+	});
+	if (!result.confirmed) return { status: 'unconfirmed' };
+	return { status: result.outcome, run: intent.run, position: result.receipt.position };
 }
 
 function matchesReceipt(
