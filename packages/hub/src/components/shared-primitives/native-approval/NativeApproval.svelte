@@ -4,14 +4,22 @@
 <script lang="ts">
 	import { deviceApproval } from '../../../lib/factories/signInView';
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { browserAuth } from '../../../utils/accounts-access/browserAuth';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
 	import { nativeScope } from './nativeScope';
+	import type { ApiFailure } from '../../../utils/browserApi';
+	import SignInPage from '../../accounts-access/SignInPage.svelte';
 	let { handoffId }: { handoffId: string } = $props();
 	const { api, projects, session } = browserContext();
 	const auth = browserAuth(api);
-	let request = $state<'reading' | 'pending' | 'approved' | 'expired' | 'unavailable'>('reading');
+	let request = $state<
+		'reading' | 'pending' | 'approved' | 'refused' | 'expired' | 'cancelled' | 'unavailable'
+	>('reading');
 	let scope = $state('');
+	/** An approval for one project is never described as all of the person's work. */
+	let oneProject = $state(false);
+	let device = $state('');
 	let code = $state('');
 	let error = $state('');
 	let busy = $state(false);
@@ -22,7 +30,14 @@
 	onMount(async () => {
 		try {
 			const asked = await auth.nativeRequest(handoffId);
+			oneProject = asked.resource !== 'projects';
 			scope = await nativeScope(asked.resource, projects);
+			// Without a name the page still asks; the name is only a label.
+			if (asked.status === 'pending')
+				device = await auth.nativeDeviceName(handoffId).then(
+					(named) => named.deviceName ?? '',
+					() => ''
+				);
 			request = asked.status;
 		} catch {
 			request = 'unavailable';
@@ -39,53 +54,85 @@
 			done = true;
 			code = '';
 		} catch (cause) {
-			error = String(cause);
+			const failed = cause as Partial<ApiFailure>;
+			error = failed.message ?? String(cause);
+			// Three wrong codes end the request, so there is no field left to type in.
+			if (failed.code === 'code-cancelled') request = 'cancelled';
 		} finally {
 			busy = false;
 		}
 	}
+	async function refuse() {
+		if (busy || framed || done) return;
+		busy = true;
+		error = '';
+		try {
+			await auth.nativeRefuse(handoffId);
+			request = 'refused';
+		} catch (cause) {
+			error = (cause as Partial<ApiFailure>).message ?? String(cause);
+		} finally {
+			busy = false;
+		}
+	}
+	const ready = $derived(
+		request === 'pending' && deviceApproval(request, code, busy || framed || done) !== null
+	);
+	const card = $derived.by(() => {
+		if (framed)
+			return ['Connect this device', 'Open this page in its own browser tab to approve a device.'];
+		if (done)
+			return [
+				'Connected',
+				`${device || 'Your device'} can now open ${oneProject ? scope : 'your tasks'}. Signing out here also disconnects it.`
+			];
+		switch (request) {
+			case 'reading':
+				return ['Connect this device', 'Reading the request…'];
+			case 'unavailable':
+				return [
+					'Connect this device',
+					'Could not read the request. Reopen the link from your device to try again.'
+				];
+			case 'approved':
+				return ['Connected', 'This request was already approved. Nothing more is needed here.'];
+			case 'refused':
+				return [
+					'Not connected',
+					'You refused it. Nothing was connected and the code no longer works.'
+				];
+			case 'expired':
+				return [
+					'The code has expired',
+					'A code works once, for 5 minutes. Start again on the other device.'
+				];
+			case 'cancelled':
+				return ['Wrong three times', 'This request is cancelled. Start again on the other device.'];
+			default:
+				return [
+					`Connect ${device || 'this device'}?`,
+					`It is running the Harness app and asks to open ${scope} as ${session.actor?.email}.`
+				];
+		}
+	});
+	const asking = $derived(!framed && !done && request === 'pending');
+	const settled = $derived(!framed && request !== 'reading' && !asking);
 </script>
 
-<hx-section class="hub-card gate-card">
-	{#if framed}<hx-p>Open this page in its own browser tab to approve a device.</hx-p>
-	{:else if done}<hx-p role="status">
-			<hx-strong>Approved.</hx-strong> Return to your Harness device; it connects within a few seconds.
-			Signing out here also disconnects it.
-		</hx-p>{:else if request === 'reading'}<hx-p class="muted">Reading the request…</hx-p>
-	{:else if request === 'unavailable'}<hx-p role="alert"
-			>Could not read the request. Reopen the link from your device to try again.</hx-p
-		>{:else if request === 'expired'}<hx-p>
-			<hx-strong>This request has expired.</hx-strong> Start again on your Harness device to get a new
-			code.
-		</hx-p>
-	{:else if request === 'approved'}<hx-p>
-			<hx-strong>This request was already approved.</hx-strong> Nothing more is needed here.
-		</hx-p>
-	{:else}<hx-p class="muted">
-			It can open <hx-strong>{scope}</hx-strong> as {session.actor?.email}.
-		</hx-p>
-		<hx-details>
-			<hx-summary>What this allows</hx-summary>
-			<hx-p>
-				Your project role controls access: readers can view, commenters can also comment, and
-				writers can ask agents to make changes.
-			</hx-p>
-		</hx-details>
-		<hx-p>
-			Approve only what you started yourself on your own Harness device just now. Never type a code
-			that someone sent you.
-		</hx-p>
+<SignInPage standalone title={card[0]} lede={card[1]} footnote="">
+	{#if asking}
+		{#if device}<hx-p class="note">The device gave itself this name.</hx-p>{/if}
 		<hx-form
-			class="hub-form"
+			class="approve"
 			onsubmit={(event) => {
 				event.preventDefault();
 				void approve();
 			}}
 		>
 			<hx-label
-				>Code shown on your Harness device<hx-input
-					class="code-field"
-					placeholder="ABCD-EFGH"
+				>Type the code it shows<hx-input
+					class="code"
+					placeholder="XXXX-XXXX"
 					bind:value={code}
 					required
 					autocomplete="one-time-code"
@@ -93,9 +140,109 @@
 					spellcheck="false"
 				/></hx-label
 			>
-			<hx-button class="primary" disabled={!deviceApproval(request, code, busy || framed || done)}
-				>Approve this device</hx-button
+			{#if error}<hx-p class="note bad" role="alert">{error}</hx-p>{/if}
+			<hx-p class="note"
+				>Only approve a device that is in front of you. Never type a code that someone sent you.</hx-p
 			>
-			{#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
-		</hx-form>{/if}
-</hx-section>
+			<hx-div class="row">
+				<hx-button class="go" type="submit" disabled={!ready}>Approve</hx-button>
+				<hx-button class="no" type="button" disabled={busy} onclick={() => void refuse()}
+					>Refuse</hx-button
+				>
+			</hx-div>
+		</hx-form>
+		<hx-details>
+			<hx-summary>What this allows</hx-summary>
+			<hx-p class="note">
+				Your project role controls access: readers can view, commenters can also comment, and
+				writers can ask agents to make changes.
+			</hx-p>
+		</hx-details>
+	{:else if settled}
+		<hx-a class="go" href={resolve('/')}>Open Harness Hub</hx-a>
+	{/if}
+</SignInPage>
+
+<style>
+	.approve {
+		margin: var(--hx-space-3) 0 0;
+		display: grid;
+		justify-items: center;
+		gap: var(--hx-space-14);
+		width: 100%;
+	}
+	.approve :global(label) {
+		display: grid;
+		justify-items: center;
+		gap: var(--hx-space-6);
+		width: 100%;
+		font-size: var(--hx-type-size-compact-plus);
+		color: var(--hx-color-hub-text-supporting);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+	.code {
+		box-sizing: border-box;
+		width: min(100%, 360px);
+		min-height: calc(var(--hx-space-44) + var(--hx-space-14));
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-large);
+		background: var(--hx-color-hub-inset);
+		color: var(--hx-color-text);
+		text-align: center;
+		text-transform: uppercase;
+		font-family: var(--hx-font-family-code);
+		font-size: var(--hx-type-size-page-title);
+		letter-spacing: var(--hx-style-tracking-caps);
+	}
+	.note {
+		margin: 0;
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-normal);
+	}
+	:global([data-part='SignInPage'] summary) {
+		margin-bottom: var(--hx-space-3);
+		font-weight: var(--hx-style-weight-regular);
+		cursor: pointer;
+	}
+	.bad {
+		color: var(--hx-color-hub-error);
+	}
+	.row {
+		display: flex;
+		gap: var(--hx-space-8);
+		justify-content: center;
+	}
+	.go,
+	.no {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--hx-space-36);
+		padding: 0 var(--hx-space-15);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-hub-bubble);
+		color: var(--hx-color-text);
+		font: inherit;
+		font-size: var(--hx-type-size-compact-plus);
+		font-weight: var(--hx-style-weight-semibold);
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.go {
+		border-color: var(--hx-color-hub-gold);
+		background: var(--hx-color-hub-gold);
+		color: var(--hx-color-hub-on-gold);
+	}
+	.go:disabled {
+		opacity: var(--hx-opacity-disabled);
+		cursor: default;
+	}
+	@media (max-width: 600px) {
+		.go,
+		.no {
+			min-height: var(--hx-space-42);
+		}
+	}
+</style>

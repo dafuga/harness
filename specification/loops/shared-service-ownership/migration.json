@@ -6652,13 +6652,13 @@
 			"unit": "hub.function.d1-one-time-stores",
 			"from": "packages/hub/src/adapters/d1-auth-store-adapter/d1OneTimeStores.ts",
 			"to": "packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts",
-			"definition": "aca8da0fa65a74e5c4b0251c43eee68328662a510d491ec498a9159955a55084",
+			"definition": "103031fea5197e5f0a5b55f665bd61fd418922751ded02e43b4493a5582b8378",
 			"relocationDefinition": "aa3dea355811dea4b698aa64ddfdbeb5fd74d5ff211c3cd96f916bf275f9e46c",
 			"review": {
-				"commit": "0b4ebf6645be12495da7296085738ed6b7e9ad6a",
+				"commit": "a4cfb867d417ced341bf1ac85cd5a792cdfc8a94",
 				"path": "packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts",
-				"reason": "Later committed behaviour: feat: scope Hub sign-in and cancel device approval after three wrong codes (#2345); feat: sign in to Harness with Google across devices (#230)",
-				"definition": "aca8da0fa65a74e5c4b0251c43eee68328662a510d491ec498a9159955a55084"
+				"reason": "Refuse only pending, unexpired typed-code requests in one conditional update.",
+				"definition": "103031fea5197e5f0a5b55f665bd61fd418922751ded02e43b4493a5582b8378"
 			},
 			"previousReviews": [
 				{
@@ -6666,6 +6666,12 @@
 					"path": "packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts",
 					"definition": "1742d7b1474897dd0311877e9371be8b71079b98d2b628d895d56aa63381b47b",
 					"reason": "Persist and consume a native Google browser-return proof bound to the handoff."
+				},
+				{
+					"commit": "0b4ebf6645be12495da7296085738ed6b7e9ad6a",
+					"path": "packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts",
+					"reason": "Later committed behaviour: feat: scope Hub sign-in and cancel device approval after three wrong codes (#2345); feat: sign in to Harness with Google across devices (#230)",
+					"definition": "aca8da0fa65a74e5c4b0251c43eee68328662a510d491ec498a9159955a55084"
 				}
 			]
 		},
@@ -7644,13 +7650,13 @@
 			"unit": "hub.controller.native-handoff",
 			"from": "packages/hub/src/controllers/NativeHandoffController.ts",
 			"to": "packages/hub/src/lib/verification-evidence/server/auth/NativeHandoffController.ts",
-			"definition": "cb0ba4bed349f357c9e0ebe9fa82fd194e779faa50dee758ec22efc2ba6287ba",
+			"definition": "23b2c93e182648ed509a14deb5af0603fa58299f401f7a47e216efb1826cfe37",
 			"relocationDefinition": "b880ee1b45081519ef68e430763b436645845191782190d93682b383357ea2b0",
 			"review": {
-				"commit": "7782acbcfa730f6e67a889da43223d5579b03483",
+				"commit": "32fdbe5dc01b93d731c045e9f4cdc49d3052fa35",
 				"path": "packages/hub/src/lib/verification-evidence/server/auth/NativeHandoffController.ts",
-				"definition": "cb0ba4bed349f357c9e0ebe9fa82fd194e779faa50dee758ec22efc2ba6287ba",
-				"reason": "Expose the current browser and native devices through the browser-authorized account endpoint."
+				"reason": "Require the browser session and same origin for device name and refusal requests.",
+				"definition": "23b2c93e182648ed509a14deb5af0603fa58299f401f7a47e216efb1826cfe37"
 			},
 			"previousReviews": [
 				{
@@ -7664,6 +7670,12 @@
 					"path": "packages/hub/src/lib/verification-evidence/server/auth/NativeHandoffController.ts",
 					"definition": "c06a3f6e0641b635f1c5bb94c25a983e86032a6dfcec20d0bd8959ff64d0a64d",
 					"reason": "Expose the Google handoff and redirect only after the existing account is verified."
+				},
+				{
+					"commit": "7782acbcfa730f6e67a889da43223d5579b03483",
+					"path": "packages/hub/src/lib/verification-evidence/server/auth/NativeHandoffController.ts",
+					"definition": "cb0ba4bed349f357c9e0ebe9fa82fd194e779faa50dee758ec22efc2ba6287ba",
+					"reason": "Expose the current browser and native devices through the browser-authorized account endpoint."
 				}
 			]
 		},
@@ -7873,13 +7885,13 @@
 			"unit": "hub.service.native-handoff",
 			"from": "packages/hub/src/services/native-handoff-service/NativeHandoffService.ts",
 			"to": "packages/hub/src/lib/verification-evidence/server/auth/native-handoff-service/NativeHandoffService.ts",
-			"definition": "ae4eda63a545e3d7060956e8b00d99f2c3f245c20871e2c666c8ae89d27909a7",
+			"definition": "18ffc682de69b7e3bac126b9ed4a2a3a7f6f8b6e93885e9a3422ea1118654b45",
 			"relocationDefinition": "adc1bff1069ed8336168cc7c69a01b7f363508d47402950f6e3b624e4df87831",
 			"review": {
-				"commit": "8797a02ce2cf6efc12e34a2eb179d4d52b173163",
+				"commit": "a4cfb867d417ced341bf1ac85cd5a792cdfc8a94",
 				"path": "packages/hub/src/lib/verification-evidence/server/auth/native-handoff-service/NativeHandoffService.ts",
-				"definition": "ae4eda63a545e3d7060956e8b00d99f2c3f245c20871e2c666c8ae89d27909a7",
-				"reason": "Committed service update: feat: tell the approval page tries left or cancelled (xytcy9)"
+				"reason": "Expose the name only for open typed-code requests and refuse without undoing an approval.",
+				"definition": "18ffc682de69b7e3bac126b9ed4a2a3a7f6f8b6e93885e9a3422ea1118654b45"
 			},
 			"previousReviews": [
 				{
@@ -7893,6 +7905,12 @@
 					"path": "packages/hub/src/lib/verification-evidence/server/auth/native-handoff-service/NativeHandoffService.ts",
 					"definition": "e3f000fc2270e5f14d9adb6cef26edc829497daed36f8fb9dda680eecd5d9ab0",
 					"reason": "Verify PKCE-bound Google enrollment and retain one-time-code recovery."
+				},
+				{
+					"commit": "8797a02ce2cf6efc12e34a2eb179d4d52b173163",
+					"path": "packages/hub/src/lib/verification-evidence/server/auth/native-handoff-service/NativeHandoffService.ts",
+					"definition": "ae4eda63a545e3d7060956e8b00d99f2c3f245c20871e2c666c8ae89d27909a7",
+					"reason": "Committed service update: feat: tell the approval page tries left or cancelled (xytcy9)"
 				}
 			]
 		},

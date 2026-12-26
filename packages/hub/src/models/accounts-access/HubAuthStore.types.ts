@@ -147,6 +147,8 @@ export interface ExchangeStore {
 	find(id: string): Promise<NativeExchangeRecord | null>;
 	/** pending to approved, only with the matching user code. False when nothing changed. */
 	approve(approval: NativeApproval): Promise<boolean>;
+	/** A pending typed-code request to consumed, once. Wrong-code tries are left as they are. */
+	refuse(id: string, now: number): Promise<boolean>;
 	/** approved to consumed exactly once. A concurrent or repeated caller receives null. */
 	claim(id: string, now: number): Promise<NativeExchangeRecord | null>;
 }

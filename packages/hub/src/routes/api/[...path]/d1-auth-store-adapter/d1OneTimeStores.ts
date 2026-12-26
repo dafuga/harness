@@ -95,19 +95,17 @@ function exchanges(db: D1Like, records: AuthRecordValidator): ExchangeStore {
 			return row ? records.exchange(row) : null;
 		},
 		async approve(a) {
+			const callback = [a.callbackCodeHash ?? null, a.callbackExpiresAt ?? null];
 			const row = await db
 				.prepare(APPROVE_EXCHANGE)
-				.bind(
-					a.subject,
-					a.parentHash,
-					a.callbackCodeHash ?? null,
-					a.callbackExpiresAt ?? null,
-					a.id,
-					a.codeHash,
-					a.now
-				)
+				.bind(a.subject, a.parentHash, ...callback, a.id, a.codeHash, a.now)
 				.first<{ status: string }>();
 			return row?.status === 'approved';
+		},
+		async refuse(id, now) {
+			const update =
+				"UPDATE auth_native_exchanges SET status = 'consumed' WHERE id = ? AND status = 'pending' AND callback IS NULL AND expires_at > ? RETURNING status";
+			return Boolean(await db.prepare(update).bind(id, now).first());
 		},
 		async claim(id, now) {
 			const update =

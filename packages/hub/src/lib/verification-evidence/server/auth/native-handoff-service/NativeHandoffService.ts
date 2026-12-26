@@ -102,6 +102,25 @@ function codeRefusal(record: NativeExchangeRecord | null, now: number): AuthFail
 	return failed === 1 ? 'code-wrong-2' : 'code-wrong-1';
 }
 
+/** Verifier, nonce, resource, audience, action, environment and origin must all match. */
+async function matchesBindings(
+	options: NativeHandoffOptions,
+	record: NativeExchangeRecord,
+	input: NativeExchangeInput
+): Promise<boolean> {
+	const { secrets, environment, origin } = options;
+	const checks = [
+		safeEqual(record.challenge, await sha256Url(input.verifier)),
+		safeEqual(record.nonceHash, await secrets.hash('native-nonce', input.nonce)),
+		record.resource === input.resource,
+		record.audience === NATIVE_AUDIENCE,
+		record.action === NATIVE_ACTION,
+		record.environment === environment,
+		record.origin === origin
+	];
+	return checks.every(Boolean);
+}
+
 /** Binds the system-browser return or typed-code recovery to the initiating device's PKCE proof. */
 export class NativeHandoffService {
 	constructor(private readonly options: NativeHandoffOptions) {}
@@ -154,6 +173,22 @@ export class NativeHandoffService {
 		return record ? { approved: true, resource: record.resource } : authFail('handoff-invalid');
 	}
 
+	/** Cancels a pending typed-code request. It never approves and never undoes an approval. */
+	async refuse(handoffId: string): Promise<{ refused: true }> {
+		const refused = await this.options.store.refuse(handoffId, this.options.now());
+		return refused ? { refused: true } : authFail('handoff-invalid');
+	}
+
+	/** The name the asking device gave itself: a label to read, never proof of anything. */
+	async deviceName(handoffId: string): Promise<{ deviceName: string | null }> {
+		const record = await this.options.store.find(handoffId);
+		const open =
+			record?.status === 'pending' &&
+			record.callback === undefined &&
+			record.expiresAt > this.options.now();
+		return open ? { deviceName: record.deviceName ?? null } : authFail('handoff-invalid');
+	}
+
 	authorizeBrowser(session: SessionRecord, handoffId: string) {
 		return authorizeBrowser(this.options, session, handoffId);
 	}
@@ -179,7 +214,8 @@ export class NativeHandoffService {
 		if (!pending || !(await validReturn(this.options, pending, input.callbackCode)))
 			return authFail('handoff-invalid');
 		const record = await store.claim(input.handoffId, now());
-		if (!record || !(await this.bound(record, input))) return authFail('handoff-invalid');
+		if (!record || !(await matchesBindings(this.options, record, input)))
+			return authFail('handoff-invalid');
 		const parent = await approvingSession(sessions, record);
 		const grant = {
 			actor: parent.actor,
@@ -201,21 +237,6 @@ export class NativeHandoffService {
 			nonce: input.nonce,
 			expiresAt: new Date(issued.record.expiresAt).toISOString()
 		};
-	}
-
-	/** Verifier, nonce, resource, audience, action, environment and origin must all match. */
-	private async bound(record: NativeExchangeRecord, input: NativeExchangeInput): Promise<boolean> {
-		const { secrets, environment, origin } = this.options;
-		const checks = [
-			safeEqual(record.challenge, await sha256Url(input.verifier)),
-			safeEqual(record.nonceHash, await secrets.hash('native-nonce', input.nonce)),
-			record.resource === input.resource,
-			record.audience === NATIVE_AUDIENCE,
-			record.action === NATIVE_ACTION,
-			record.environment === environment,
-			record.origin === origin
-		];
-		return checks.every(Boolean);
 	}
 }
 
