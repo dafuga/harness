@@ -6,6 +6,7 @@
 	const host = workspaceHost();
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
+	import EmptyState from '$shared/explorer-ui/explorer-kit/EmptyState.svelte';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
 	import PageHeader from '../shared-primitives/PageHeader.svelte';
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
@@ -108,9 +109,11 @@
 				</hx-div>
 			</hx-div>
 		{:else if emptyWorkspace}
-			<hx-div class="empty" data-part="EmptyMessage">
-				<hx-h2 style="color:var(--ink)">No tasks yet</hx-h2>
-				<hx-p>Tell an agent what you need and it adds the task.</hx-p>
+			<hx-div data-part="EmptyMessage">
+				<EmptyState as="div" className="empty">
+					<hx-h2 style="color:var(--ink)">No tasks yet</hx-h2>
+					<hx-p>Tell an agent what you need and it adds the task.</hx-p>
+				</EmptyState>
 			</hx-div>
 		{:else}
 			<hx-div class="tasks-toolbar">

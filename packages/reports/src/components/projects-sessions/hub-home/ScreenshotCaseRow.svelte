@@ -131,14 +131,14 @@
 	.tbc-text :global(strong) {
 		font-size: var(--hx-type-size-setting);
 		font-weight: var(--hx-style-weight-semibold);
-		line-height: calc(var(--hx-space-22) + var(--hx-border-thin) / 2);
+		line-height: var(--hx-style-leading-normal);
 	}
 	.tbc-muted {
 		color: var(--hx-color-text-muted);
 		font-size: var(--hx-type-size-compact-plus);
 	}
 	.tbc-summary {
-		line-height: calc(var(--hx-space-22) + var(--hx-border-thin));
+		line-height: var(--hx-style-leading-normal);
 	}
 	.tbc-chevron {
 		flex: none;

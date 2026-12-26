@@ -162,3 +162,43 @@ test('PlanCard and AgentCard format lowercase project and agent slugs for displa
 	expect(vaultCss).not.toMatch(/#241905/i);
 	expect(vaultCss).toContain('var(--hx-color-primary-contrast)');
 });
+
+test('HomePage renders loading, unavailable, and empty states instead of Unavailable tiles', () => {
+	const loadingHtml = render(HomePage, {
+		props: { ...homeCallbacks, view: baseView, loading: true }
+	}).body;
+	expect(loadingHtml).toContain('Loading…');
+	expect(loadingHtml).toContain('oh-skel-card');
+	expect(loadingHtml).not.toContain('data-home-tile=');
+
+	const unavailableView = {
+		...baseView,
+		overview: { status: 'unavailable' },
+		trackerConnected: false,
+		reminders: null,
+		agents: [],
+		openAsks: []
+	} as unknown as HomeView;
+	const errorHtml = render(HomePage, {
+		props: { ...homeCallbacks, view: unavailableView, scope: 'both', retry: () => {} }
+	}).body;
+	expect(errorHtml).toContain('This page could not load');
+	expect(errorHtml).toContain('The main Mac is not answering. Your tasks are safe.');
+	expect(errorHtml).toContain('Try again');
+	expect(errorHtml).not.toContain('data-home-tile=');
+
+	const emptyView = {
+		...baseView,
+		overview: { status: 'ready', machines: [], projects: [], liveSessions: 0 },
+		trackerConnected: true,
+		reminders: [],
+		agents: [],
+		openAsks: []
+	} as unknown as HomeView;
+	const emptyHtml = render(HomePage, {
+		props: { ...homeCallbacks, view: emptyView, scope: 'work' }
+	}).body;
+	expect(emptyHtml).toContain('Nothing to do');
+	expect(emptyHtml).toContain('New tasks and reminders will show here.');
+	expect(emptyHtml).not.toContain('data-home-tile=');
+});

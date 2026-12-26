@@ -24,8 +24,8 @@
 /* The same frame while the person types straight into the page. */
 .pb-mine .pb-picture,
 .pb-mine .pb-picture:focus-visible {
-	outline: 3px solid var(--hx-color-primary);
-	outline-offset: -3px;
+	outline: var(--hx-border-heavy) solid var(--hx-color-primary);
+	outline-offset: calc(-1 * var(--hx-border-heavy));
 }
 .pb-picture img {
 	display: block;
@@ -41,8 +41,8 @@
 	align-items: center;
 	justify-content: center;
 	gap: var(--hx-space-10);
-	background: rgb(0 0 0 / 65%);
-	color: white;
+	background: var(--hx-color-scrim);
+	color: var(--hx-color-inverse);
 	font-weight: var(--hx-style-weight-semibold);
 }
 .pb .pb-wait {
@@ -67,8 +67,8 @@
 	height: 20px;
 	border: var(--hx-border-thick) solid currentColor;
 	border-right-color: transparent;
-	border-radius: 50%;
-	animation: pb-spin 1.1s linear infinite;
+	border-radius: var(--hx-radius-round);
+	animation: pb-spin var(--hx-motion-spin) var(--hx-motion-linear) infinite;
 }
 @keyframes pb-spin {
 	to {
@@ -77,13 +77,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.pb-spin {
-		animation-duration: 6s;
+		animation: none;
 	}
 }
 .pb-code {
 	font-family: var(--hx-font-family-code);
-	font-size: 34px;
-	letter-spacing: 3px;
+	font-size: var(--hx-type-size-3xl);
+	letter-spacing: var(--hx-style-tracking-code);
 }
 .pb .pb-toast {
 	position: absolute;

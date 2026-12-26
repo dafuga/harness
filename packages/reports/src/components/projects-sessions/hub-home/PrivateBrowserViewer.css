@@ -18,7 +18,7 @@
 .pb dt {
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-sm);
-	line-height: 1.5;
+	line-height: var(--hx-style-leading-normal);
 }
 .pb h2 {
 	font-size: var(--hx-type-size-base);
@@ -144,7 +144,8 @@
 	background: var(--hx-color-surface);
 	color: inherit;
 	/* Below 16px, an iPhone zooms the page in when the field gets the cursor. */
-	font: 16px var(--hx-font-family-body, sans-serif);
+	font-size: var(--hx-type-size-base);
+	font-family: var(--hx-font-family-body);
 }
 .pb-panel {
 	display: flex;
@@ -209,7 +210,7 @@
 	}
 }
 .pb-ask::backdrop {
-	background: rgb(0 0 0 / 60%);
+	background: var(--hx-color-scrim);
 }
 @container private-browser (max-width: 960px) {
 	.pb-body,
