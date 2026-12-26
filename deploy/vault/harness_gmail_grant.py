@@ -35,13 +35,11 @@ def ensure(condition):
     if not condition:
         raise GrantError('Gmail test grant refused')
 
-
 def parse(raw):
     ensure(len(raw) <= MAX_PACKET)
     data = json.loads(raw)
     ensure(isinstance(data, dict))
     return data
-
 
 def private_record(path):
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as handle:
@@ -109,17 +107,15 @@ def checked_access(reply, require_scopes):
     return token
 
 
-def exchange(policy, packet, run_request, now, *, pinned_reply=False):
+def _exchange(policy, packet, run_request, timing):
+    now, pinned_reply = timing
     ensure(pinned_reply == ('replyTo' in policy))
     validate_policy(policy)
     validate_callback(packet)
     reply = run_request(TOKEN, {
-        'grant_type': 'authorization_code',
-        'client_id': policy['clientId'],
-        'client_secret': packet['clientSecret'],
-        'code': packet['code'],
-        'code_verifier': packet['codeVerifier'],
-        'redirect_uri': packet['redirectUri'],
+        'grant_type': 'authorization_code', 'client_id': policy['clientId'],
+        'client_secret': packet['clientSecret'], 'code': packet['code'],
+        'code_verifier': packet['codeVerifier'], 'redirect_uri': packet['redirectUri'],
     })
     access = checked_access(reply, require_scopes=True)
     refresh_token = reply.get('refresh_token')
@@ -131,6 +127,13 @@ def exchange(policy, packet, run_request, now, *, pinned_reply=False):
         'policy': policy, 'clientSecret': packet['clientSecret'], 'refreshToken': refresh_token,
         'validUntil': now + min(lifetime, TEST_WINDOW),
     }
+
+
+def exchange(policy, packet, run_request, now):
+    return _exchange(policy, packet, run_request, (now, False))
+
+def exchange_reply(policy, packet, run_request, now):
+    return _exchange(policy, packet, run_request, (now, True))
 
 
 def check_thread(policy, access, run_request):
@@ -155,10 +158,8 @@ def refresh(policy, grant, run_request, now):
     ensure(matches(r'[A-Za-z0-9._~/-]{1,4096}', grant.get('refreshToken')))
     ensure(matches(r'[A-Za-z0-9._~/-]{1,4096}', grant.get('clientSecret')))
     reply = run_request(TOKEN, {
-        'grant_type': 'refresh_token',
-        'client_id': policy['clientId'],
-        'client_secret': grant['clientSecret'],
-        'refresh_token': grant['refreshToken'],
+        'grant_type': 'refresh_token', 'client_id': policy['clientId'],
+        'client_secret': grant['clientSecret'], 'refresh_token': grant['refreshToken'],
     })
     return checked_access(reply, require_scopes=False)
 
