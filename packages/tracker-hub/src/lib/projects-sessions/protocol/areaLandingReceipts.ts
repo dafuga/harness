@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import type { Landing, Receipt } from './areaLanding.types';
 
 export const receiptSchema = `
@@ -8,6 +9,7 @@ export const receiptSchema = `
  CREATE INDEX IF NOT EXISTS landing_lookup ON landing_checks(repo,base,tree);
 `;
 
+const confirmLanding = confirmReceipt({ outcomes: ['checked'] });
 const miss = { allowed: false, reason: 'No exact passing check receipt' };
 
 function save(sql: SqlStorage, r: Landing, now: number) {
@@ -72,8 +74,15 @@ export function receipt(sql: SqlStorage, r: Landing, now: number) {
 			r.tree,
 			r.head
 		);
-	const row = lookup(sql, r);
-	if (!row) return miss;
+	const result = confirmLanding(lookup(sql, r), {
+		parse: (value) => (value && typeof value === 'object' ? (value as Receipt) : undefined),
+		match: (row) =>
+			row.base === r.base && row.head === r.head && row.tree === r.tree && row.host === r.node
+				? 'checked'
+				: undefined
+	});
+	if (!result.confirmed) return miss;
+	const row = result.receipt;
 	return {
 		allowed: true,
 		reason: 'Passing check receipt',
