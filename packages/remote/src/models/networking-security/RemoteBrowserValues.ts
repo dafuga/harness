@@ -64,3 +64,5 @@ export const browserKeys = [
 	'PageUp',
 	'PageDown'
 ] as const;
+
+export const browserListStates = ['live', 'needs', 'paused'] as const;
