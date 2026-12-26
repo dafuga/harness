@@ -18,7 +18,8 @@ test.use({ viewport: { width: 390, height: 844 } });
 test('the iPhone loads straight from a reconnect into the Home board', async ({
 	page
 }, testInfo) => {
-	await remotePhoneFixture(page, 'connecting');
+	/** A computer never reached leaves nothing to open Home with, so the phone keeps asking. */
+	await remotePhoneFixture(page, 'connecting', null);
 	await page.goto('/');
 	await expect(page.locator('html')).toHaveAttribute('data-environment', 'capacitor');
 	const loading = page.getByRole('status').filter({ hasText: 'Loading Harness' });

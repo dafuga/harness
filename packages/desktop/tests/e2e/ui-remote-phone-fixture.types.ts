@@ -9,7 +9,8 @@ export interface PhoneOptions {
 	origin: string;
 	host: { id: string; name: string };
 	device: { id: string; name: string };
-	seenAt: string;
+	/** Null for a computer this phone has paired with but never reached. */
+	seenAt: string | null;
 	granted: { id: string; name: string }[];
 }
 

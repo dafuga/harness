@@ -49,12 +49,22 @@
 			? !phoneReady && (!phoneState || phoneState === 'connecting' || phoneState === 'online')
 			: native && !source?.settled
 	);
+	/**
+	 * Paired with a computer this phone has reached before, and which is away now. One it never
+	 * reached has nothing saved, and a copy still kept here would be another computer's.
+	 */
+	const away = $derived(phoneState === 'offline' && Boolean(remote.phone.status?.lastOnlineAt));
 	const connectionFailed = $derived(
-		phone && !phoneReady && (phoneState === 'offline' || (!phoneState && !!remote.phone.error))
+		phone &&
+			!phoneReady &&
+			!away &&
+			(phoneState === 'offline' || (!phoneState && !!remote.phone.error))
 	);
 
 	$effect(() => {
 		if (needsConnection) phoneReady = false;
+		/** Home and the Vault open without the computer, and stay open while it is asked again. */
+		if (phone && away) phoneReady = true;
 		if (!phone || phoneReady || phoneState !== 'online') return;
 		let active = true;
 		void tick()
