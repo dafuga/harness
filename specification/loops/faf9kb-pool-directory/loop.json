@@ -2,7 +2,7 @@
 	"name": "faf9kb-pool-directory",
 	"goal": "Allow a clean checkout to start the Hub browser pool before building selected previews.",
 	"createdAt": "2026-12-26T11:39:27.220Z",
-	"updatedAt": "2026-12-26T11:39:36.339Z",
+	"updatedAt": "2026-12-26T11:40:42.998Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:40:42.998Z",
+			"evidence": "The local channel case found no socket directory after Hub setup. Three other pool cases passed."
 		},
 		{
 			"id": "implement",

@@ -37,6 +37,8 @@ async function runHubStep(cwd: string, args: string[], label: string): Promise<v
 // The preview reads the generated config before the parallel Hub build can write it.
 export async function ensureHubConfig(root: string): Promise<void> {
 	const cwd = resolve(root, 'packages/hub');
+	// A deferred component preview starts its socket before Vite creates the cache.
+	mkdirSync(resolve(cwd, '.cache'), { recursive: true });
 	if (!existsSync(resolve(cwd, '.svelte-kit/tsconfig.json')))
 		await runHubStep(cwd, ['x', '--no-install', 'svelte-kit', 'sync'], 'Hub svelte-kit sync');
 }
