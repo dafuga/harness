@@ -115,6 +115,13 @@ export function overviewFixture(options: { owner?: string | null } = {}) {
 			const issued = await repository.issue({ kind: 'native', actor, resource, parentHash: null });
 			return issued.credential;
 		},
+		/** Issues a native session and returns both credential and record for revocation tests. */
+		issueNative(actor = OWNER, resource = 'projects', deviceName?: string) {
+			return repository.issue({ kind: 'native', actor, resource, parentHash: null, deviceName });
+		},
+		revoke: (record: Parameters<SessionRepository['revoke']>[0]) => repository.revoke(record),
+		removeDevice: (actorId: string, deviceId: string) =>
+			repository.removeDevice(actorId, deviceId, true),
 		/** Serves the request with the fixture owner, or with another owner set for this call only. */
 		handle(request: Request, call: { owner?: string | undefined } = {}): Promise<Response> {
 			const ownerId = 'owner' in call ? call.owner : owner;
