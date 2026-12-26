@@ -65,15 +65,7 @@
 }
 @media (max-width: 640px) {
 	.pvcm {
-		padding-inline: var(--hx-space-12);
-	}
-	.pvcm-row {
-		flex-wrap: wrap;
-		row-gap: var(--hx-space-4);
-		white-space: normal;
-	}
-	.pvcm-text {
-		flex: 1 1 100%;
-		white-space: nowrap;
+		gap: var(--hx-space-6);
+		padding: var(--hx-space-8) var(--hx-space-12) var(--hx-space-8);
 	}
 }

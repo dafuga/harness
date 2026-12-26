@@ -54,7 +54,7 @@ async function proveRecovery() {
 					item_id: itemId,
 					kind: 'missing',
 					recover: false,
-					reason: expect.stringContaining('Legacy automatic launch pause until')
+					reason: expect.stringContaining('Legacy automatic launch pause')
 				}),
 				expect.objectContaining({
 					item_id: queued,

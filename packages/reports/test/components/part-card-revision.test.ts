@@ -75,6 +75,6 @@ test('the prototype header names the Hub page instead of the raw part and revisi
 		props: { selection, read: vi.fn(), close: vi.fn() }
 	}).body;
 	expect(html).toContain('Every Hub page from one set of parts');
-	expect(html).toContain('aria-label="Hub page"');
+	expect(html).toContain('aria-label="Page: Home. Show all pages"');
 	expect(html).not.toContain('main · aaaaaaa · v001');
 });

@@ -1,3 +1,5 @@
+import type { Page } from '../../../../test/support/browserTest';
+
 export const searchWindowFixture = {
 	open: true,
 	text: '',
@@ -69,3 +71,57 @@ export const quotaMeterFixture = {
 		]
 	}))
 };
+
+export async function routePreviewReads(page: Page, platformData: Record<string, unknown>) {
+	await page.route(
+		/\/api\/hub-home\?page=(?:app|prototype|platforms)&operation=platforms&arg\.project=[\w-]+$/,
+		(r) =>
+			r.fulfill({
+				json: {
+					...platformData,
+					projectId: new URL(r.request().url()).searchParams.get('arg.project') ?? 'harness'
+				}
+			})
+	);
+	await page.route(/\/api\/hub-home\?page=app&operation=built&arg\.project=[\w-]+$/, (r) =>
+		r.fulfill({
+			json: sampleBuiltFixture(
+				new URL(r.request().url()).searchParams.get('arg.project') ?? 'harness'
+			)
+		})
+	);
+}
+
+export function sampleBuiltFixture(project: string) {
+	return {
+		project,
+		commit: '4be81d0',
+		branch: 'main',
+		totalParts: 10,
+		builtParts: 10,
+		connectedParts: 10,
+		notConnectedParts: 0,
+		percentBuilt: 100,
+		matchPercent: 98,
+		comparisonStatus: 'compared' as const,
+		comparisonNote: null,
+		parts: [
+			{
+				id: 'HomePage',
+				kind: 'page' as const,
+				group: 'hub-home',
+				status: 'built-matching' as const,
+				connected: true,
+				connectionNote: null,
+				build: null,
+				matchPercent: 98,
+				comparisonStatus: 'compared' as const,
+				comparisonNote: null,
+				percentBuilt: 100,
+				builtParts: 10,
+				totalParts: 10,
+				stillToBuild: []
+			}
+		]
+	};
+}

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { trackerScheduleHold } from '../../../src/utils/projects-sessions/trackerScheduleHold';
 
-test('a synced pause expires at the opt-out clock, independent of later notes', () => {
+test('a synced explicit pause stays active past 24 hours until cleared', () => {
 	const at = Date.parse('2026-11-28T10:00:00Z');
 	const stamp = String(at).padStart(15, '0') + '-000000-mac';
 	const row = {
@@ -13,9 +13,12 @@ test('a synced pause expires at the opt-out clock, independent of later notes', 
 	};
 	expect(trackerScheduleHold(row, at)).toEqual({
 		reason: row.schedule_hold_reason,
-		until: new Date(at + 86_400_000).toISOString()
+		until: null
 	});
-	expect(trackerScheduleHold(row, at + 86_400_000)).toBeNull();
+	expect(trackerScheduleHold(row, at + 86_400_000)).toEqual({
+		reason: row.schedule_hold_reason,
+		until: null
+	});
 	const optedOut = { ...row, schedule_never: '1' };
 	expect(trackerScheduleHold(optedOut, at + 86_400_000)).toEqual({
 		reason: 'Never auto-launch',
@@ -23,5 +26,6 @@ test('a synced pause expires at the opt-out clock, independent of later notes', 
 	});
 	expect(
 		trackerScheduleHold({ ...row, clocks: JSON.stringify({ schedule_off: stamp }) }, at)
-	).toMatchObject({ reason: 'Legacy automatic launch pause' });
+	).toEqual({ reason: 'Legacy automatic launch pause', until: null });
+	expect(trackerScheduleHold({ ...row, schedule_off: '0' }, at)).toBeNull();
 });

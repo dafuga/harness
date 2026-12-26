@@ -1,29 +1,58 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import EmptyMessage from './EmptyMessage.svelte';
 	import ListGroup from './ListGroup.svelte';
-	import type { VaultProjectedRow, VaultSavedLogin } from './VaultPage.types';
+	import type { VaultSavedCard, VaultSavedLogin } from './VaultPage.types';
 
 	let {
 		logins = [],
-		decisions = [],
-		onToggleLogin
+		cards = [],
+		query = '',
+		onToggleLogin,
+		onAddLogin,
+		onAddCard
 	}: {
 		logins?: readonly VaultSavedLogin[];
-		decisions?: readonly VaultProjectedRow[];
+		cards?: readonly VaultSavedCard[];
+		query?: string;
 		onToggleLogin?: (id: string, next: boolean) => void;
+		onAddLogin?: () => void;
+		onAddCard?: () => void;
 	} = $props();
+
+	const needle = $derived(query.trim().toLowerCase());
+	const filteredLogins = $derived(
+		needle
+			? logins.filter((item) =>
+					[item.title, item.site, item.description].join(' ').toLowerCase().includes(needle)
+				)
+			: logins
+	);
+	const filteredCards = $derived(
+		needle
+			? cards.filter((item) => [item.label, item.last4].join(' ').toLowerCase().includes(needle))
+			: cards
+	);
 </script>
 
-<hx-div class="oh-two">
-	{#if logins.length > 0}
-		<ListGroup title="Saved logins and cards">
-			{#each logins as login (login.id)}
+<hx-div class="vp-saved-stack">
+	<ListGroup title="Logins" label={onAddLogin ? '+ Add login' : undefined} open={onAddLogin}>
+		{#if filteredLogins.length === 0}
+			<EmptyMessage
+				kind="empty"
+				title={needle ? 'No matching logins' : 'No saved logins'}
+				text={needle
+					? 'Try another site or account name.'
+					: 'Add a login on your iPhone so agents can sign in without seeing the password.'}
+			/>
+		{:else}
+			{#each filteredLogins as login (login.id)}
 				<hx-div class="vp-decision-row">
 					<hx-span class="t">
 						<hx-strong>{login.title}</hx-strong>
 						<hx-span class="sub"
-							>{[login.description, login.lastUsed].filter(Boolean).join(' · ')}</hx-span
+							>{[login.site, login.description, login.lastUsed].filter(Boolean).join(' · ')}</hx-span
 						>
 					</hx-span>
 					<hx-button
@@ -39,29 +68,38 @@
 					</hx-button>
 				</hx-div>
 			{/each}
-			<hx-p class="vp-note">Agents can use what is switched on. They never see it.</hx-p>
-		</ListGroup>
-	{/if}
-	{#if decisions.length > 0}
-		<ListGroup title="Recent decisions">
-			{#each decisions as decision (decision.key)}
+		{/if}
+		<hx-p class="vp-note"
+			>Passwords stay hidden. Agents can sign in to logins you switch on, and never see a password.</hx-p
+		>
+	</ListGroup>
+
+	<ListGroup title="Cards" label={onAddCard ? '+ Add card' : undefined} open={onAddCard}>
+		{#if filteredCards.length === 0}
+			<EmptyMessage
+				kind="empty"
+				title={needle ? 'No matching cards' : 'No saved cards'}
+				text={needle
+					? 'Try another card name or last four digits.'
+					: 'Add a card on your iPhone to fill payment forms with Face ID.'}
+			/>
+		{:else}
+			{#each filteredCards as card (card.id)}
 				<hx-div class="vp-decision-row">
-					<hx-span
-						class={'dot ' +
-							(decision.status === 'Approved'
-								? 'ok'
-								: decision.status === 'Denied'
-									? 'vp-dot-err'
-									: '')}
-						aria-hidden="true"
-					></hx-span>
 					<hx-span class="t">
-						<hx-strong>{decision.task}</hx-strong>
-						{#if decision.time}<hx-span class="sub">{decision.time}</hx-span>{/if}
+						<hx-strong>{card.label}</hx-strong>
+						<hx-span class="sub"
+							>{[`•••• ${card.last4}`, card.usedFirst ? 'Used first' : '', 'Face ID']
+								.filter(Boolean)
+								.join(' · ')}</hx-span
+						>
 					</hx-span>
-					<hx-span class="vp-decision-label">{decision.status}</hx-span>
+					<hx-span class="vp-pill vp-pill-muted">On your iPhone</hx-span>
 				</hx-div>
 			{/each}
-		</ListGroup>
-	{/if}
+		{/if}
+		<hx-p class="vp-note"
+			>Full card numbers are never shown. Cards stay on your iPhone behind Face ID.</hx-p
+		>
+	</ListGroup>
 </hx-div>

@@ -6,6 +6,7 @@ struct RequestReviewView: View {
     let connection: BrokerConnection
     let request: BrokerRequest
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) var scheme
     @State var otp = ""
     @State var selection: UUID?
     @State private var showCommand = false
@@ -21,32 +22,45 @@ struct RequestReviewView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                summary
-                if missingEntry {
-                    missingItem
-                } else if releasesLogin {
-                    VaultAccountPickerSection(
-                        match: model.accounts(for: request), site: request.site ?? request.service,
-                        requestedAccount: request.account, selection: $selection
-                    )
+        VStack(spacing: 0) {
+            HStack {
+                Text("Vault request").font(.headline)
+                Spacer()
+                Button(action: { dismiss() }) {
+                    Image(systemName: "xmark")
+                        .frame(minWidth: 36, minHeight: 36)
                 }
-                commandDetails
-                if !missingEntry { approval }
+                .accessibilityLabel("Close")
             }
-            .navigationTitle("Review request")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            Divider()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    headerMeta
+                    summary
+                    if missingEntry {
+                        missingItem
+                    } else if releasesLogin {
+                        card {
+                            VaultAccountPickerSection(
+                                match: model.accounts(for: request), site: request.site ?? request.service,
+                                requestedAccount: request.account, selection: $selection
+                            )
+                        }
+                    }
+                    commandDetails
+                    if !missingEntry { approval }
                 }
+                .padding(16)
             }
-            .sheet(item: $adding) { entry in
-                EntryEditor(model: model, entry: entry, lockService: true, lockAccount: request.account != nil)
-            }
-            .interactiveDismissDisabled(model.workInProgress)
         }
+        .background(VaultTheme.canvas(scheme).ignoresSafeArea())
+        .tint(VaultTheme.accentText(scheme))
+        .sheet(item: $adding) { entry in
+            EntryEditor(model: model, entry: entry, lockService: true, lockAccount: request.account != nil)
+        }
+        .interactiveDismissDisabled(model.workInProgress)
         .task {
             while !Task.isCancelled {
                 clockTick = connection.releaseClock.now
@@ -56,20 +70,58 @@ struct RequestReviewView: View {
         .onDisappear { otp = "" }
     }
 
+    func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
+    }
+
+    private var headerMeta: some View {
+        let seconds = max(0, (request.expiresAt - max(clockTick, connection.releaseClock.now) + 999) / 1_000)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(connection.pollState.isOffline ? "Needs your Mac" : "Waiting")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(connection.pollState.isOffline ? Color.secondary : VaultTheme.accentText(scheme))
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(Capsule().fill(
+                        connection.pollState.isOffline
+                            ? Color.secondary.opacity(0.16)
+                            : VaultTheme.primary(scheme).opacity(scheme == .light ? 0.22 : 0.16)
+                    ))
+                Text(seconds > 0 ? "Open \(seconds)s" : "Expired")
+                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            }
+            Text(approvalOnly || request.codeOnly == true ? request.reason : request.service)
+                .font(.title2.bold())
+        }
+    }
+
     private var summary: some View {
-        Section("Request") {
-            LabeledContent("Broker", value: connection.machine.title)
-            if connection.pollState.isOffline { Text("Offline").foregroundStyle(.secondary) }
-            LabeledContent("Service", value: request.service)
-            LabeledContent("Action", value: request.action)
-            LabeledContent("Tracker item", value: request.itemId)
-                .accessibilityIdentifier("request-tracker-item")
-            LabeledContent("Session", value: request.session)
-            Text(request.reason)
-            modeNote
-            let seconds = max(0, (request.expiresAt - max(clockTick, connection.releaseClock.now) + 999) / 1_000)
-            LabeledContent("Time left", value: seconds > 0 ? "\(seconds)s" : "Expired")
-                .monospacedDigit()
+        card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Request details").font(.headline)
+                kvRow("Broker", connection.machine.title)
+                if connection.pollState.isOffline {
+                    Text("Offline · Needs your Mac").font(.caption).foregroundStyle(.secondary)
+                }
+                kvRow("Service", request.service)
+                kvRow("Action", request.action)
+                kvRow("Tracker item", request.itemId)
+                    .accessibilityIdentifier("request-tracker-item")
+                kvRow("Session", request.session)
+                Text(request.reason).font(.subheadline).foregroundStyle(.secondary)
+                modeNote.font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    func kvRow(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(label).font(.subheadline).foregroundStyle(.secondary).frame(width: 92, alignment: .leading)
+            Text(value).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -86,18 +138,26 @@ struct RequestReviewView: View {
     }
 
     private var commandDetails: some View {
-        Section("Session key fingerprint") {
-            Text(request.sessionKeyFingerprint.prefix(32) + "\n" + request.sessionKeyFingerprint.suffix(32))
-                .font(.footnote.monospaced())
-            DisclosureGroup("Command details", isExpanded: $showCommand) {
-                Text(request.command.executable).font(.footnote.monospaced())
-                ForEach(Array(request.command.args.enumerated()), id: \.offset) { _, argument in
-                    Text(argument).font(.footnote.monospaced())
+        card {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Session key fingerprint").font(.subheadline.weight(.semibold))
+                Text(request.sessionKeyFingerprint.prefix(32) + "\n" + request.sessionKeyFingerprint.suffix(32))
+                    .font(.footnote.monospaced())
+                    .foregroundStyle(.secondary)
+                DisclosureGroup("Command details", isExpanded: $showCommand) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(request.command.executable).font(.footnote.monospaced())
+                        ForEach(Array(request.command.args.enumerated()), id: \.offset) { _, argument in
+                            Text(argument).font(.footnote.monospaced())
+                        }
+                        kvRow("Directory", request.command.cwd)
+                        if let uid = request.clientUid {
+                            kvRow("Linux UID", String(uid))
+                        }
+                    }
+                    .padding(.top, 6)
                 }
-                LabeledContent("Directory", value: request.command.cwd)
-                if let uid = request.clientUid {
-                    LabeledContent("Linux UID", value: String(uid))
-                }
+                .font(.subheadline)
             }
         }
     }

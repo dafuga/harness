@@ -81,7 +81,7 @@ function assertPreservedBlocks(items: TrackerItemReadRepository) {
 	expect(items.get('compound01').blocked_reason).toBe(compoundReason);
 	for (const [id, holdText] of [
 		['paused0001', 'Never auto-launch'],
-		['held000001', 'Task added with --later until 2026-11-26T02:00:00.000Z']
+		['held000001', 'Task added with --later']
 	] as const) {
 		const notes = items
 			.get(id)

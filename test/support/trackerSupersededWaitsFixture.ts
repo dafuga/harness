@@ -62,6 +62,6 @@ export async function verifyAgedLaunchAlert(world: WaitWorld) {
 		(alert) => alert.item_id === 'ageditem1'
 	);
 	expect(aged).toHaveLength(1);
-	expect(aged[0].reason).toContain('Launch paused for the night');
-	expect(aged[0].reason).toContain('next checkpoint');
+	expect(aged[0].reason).toContain('Held: Launch paused for the night.');
+	expect(aged[0].reason).not.toContain('next checkpoint');
 }

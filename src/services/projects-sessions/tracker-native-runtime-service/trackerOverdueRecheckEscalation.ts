@@ -1,4 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
+import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
+import type { TrackerScheduleFields } from '../../../utils/projects-sessions/trackerScheduleHold.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerAlertAcknowledged } from './trackerCosAcknowledged';
 import { overdueRecheckMs, recordWatchdogAlert } from './trackerHostWatchdogAlerts';
@@ -50,7 +52,7 @@ function escalationSources(
 	now: number
 ): EscalationSource[] {
 	const acknowledged = trackerAlertAcknowledged(store, now);
-	const status = store.database.prepare('SELECT status FROM items WHERE id = ?');
+	const status = store.database.prepare('SELECT * FROM items WHERE id = ?');
 	// A stall report covers its overdue twin (same delivery rule as the CoS round), so the pair
 	// escalates once through the stall alert instead of twice.
 	const coveredByStall = new Set(
@@ -84,7 +86,10 @@ function escalationSource(
 	if (kind === 'overdue' && coveredByStall.has(`${itemId}:${reason}`)) return undefined;
 	const deadline = alert.at + overdueRecheckMs;
 	if (now < deadline || acknowledged(alert)) return undefined;
-	const row = status.get(itemId) as { status: string } | undefined;
+	const row = status.get(itemId) as
+		| (TrackerScheduleFields & { status: string; clocks?: string | null })
+		| undefined;
 	if (row?.status !== 'in_progress') return undefined;
+	if (trackerScheduleHold({ ...row, clocks: row.clocks ?? '{}' }, now) !== null) return undefined;
 	return { alert, deadline, key: `${itemId}:overdue-recheck-missed:${identity}` };
 }
