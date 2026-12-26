@@ -186,3 +186,56 @@ test('page operations use only registered routes for the browser session and pre
 		{ path: '/api/push', method: 'POST', body: '{"quiet":true}' }
 	]);
 });
+
+import { pageAccess, pageGateway } from '../../../engine/src/lib/development-tooling/pageAccess';
+import registry from '../../../../designs/page-operations.json';
+import rules from '../../../../designs/page-access.json';
+
+test('only the verified platform and account can grant a page operation', async () => {
+	const access = pageAccess(
+		{
+			...rules,
+			unlistedUsers: 'deny',
+			users: { alice: { settings: ['devices', 'changeDevices'] }, bob: { settings: ['devices'] } }
+		},
+		registry.sources,
+		registry.operations
+	);
+	const execution = {
+		...registry.execution,
+		platforms: { web: ['devices'], desktop: ['devices', 'changeDevices'] }
+	};
+	const gateway = pageGateway(execution, registry.operations, access);
+	const calls: string[] = [];
+	const send = (async (input: Request) => {
+		calls.push(input.method);
+		return Response.json({ ok: true });
+	}) as unknown as typeof fetch;
+	const run = (actor: string, platform: string, extra = '') =>
+		gateway.handle(
+			homeRequest('POST', {}, '?page=settings&operation=changeDevices' + extra, {}),
+			async () => ({ actor, owner: actor, platform }),
+			send
+		);
+	for (const [actor, platform] of [
+		['alice', 'web'],
+		['bob', 'desktop'],
+		['other', 'desktop'],
+		['alice', 'unknown']
+	] as const)
+		expect(await run(actor, platform)).toBeNull();
+	expect(await run('alice', 'web', '&platform=desktop')).toBeNull();
+	expect(calls).toEqual([]);
+	expect((await run('alice', 'desktop'))?.status).toBe(200);
+	expect(calls).toEqual(['POST']);
+	expect(() =>
+		pageGateway({ ...execution, platforms: { web: ['typo'] } }, registry.operations, access)
+	).toThrow();
+	expect(() =>
+		pageGateway(
+			{ ...execution, publicReads: { settings: ['changeDevices'] } },
+			registry.operations,
+			access
+		)
+	).toThrow();
+});
