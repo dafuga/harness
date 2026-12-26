@@ -41,10 +41,31 @@ async function createFakeHome(fixture: string) {
 	return { home, binDir, trackerDir };
 }
 
+async function assertFailedDownload(fixture: string, home: string, binDir: string) {
+	const marker = join(home, 'partial-install');
+	await writeFile(
+		join(binDir, 'curl'),
+		`#!/bin/sh
+printf '%s\\n' 'touch "$HOME/partial-install"'
+exit 23
+`,
+		{ mode: 0o700 }
+	);
+	for (const shell of ['sh', 'bash']) {
+		const result = spawnSync(shell, [scriptPath], {
+			cwd: fixture,
+			env: { HOME: home, PATH: binDir + ':/usr/bin:/bin' }
+		});
+		await expect(stat(marker)).rejects.toMatchObject({ code: 'ENOENT' });
+		expect(result.status).toBe(23);
+	}
+}
+
 test('cloud bootstrap installs bun if absent, links shims idempotently, preserves siblings, and leaks no secrets', () =>
 	withTempDir('harness-cloud-bootstrap-', async (fixture) => {
 		const root = await realpath(join(dirname(scriptPath), '..'));
 		const { home, binDir, trackerDir } = await createFakeHome(fixture);
+		await assertFailedDownload(fixture, home, binDir);
 		const bunLog = join(fixture, 'bun.log');
 		const installCount = join(fixture, 'install.count');
 		const bunStub = join(fixture, 'bun-stub.sh');
