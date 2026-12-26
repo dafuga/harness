@@ -2,6 +2,8 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-view overview -->
 <script lang="ts">
+	import { deliveryReviewKind } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
+	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import NumberTile from './NumberTile.svelte';
 	import TaskCard from './TaskCard.svelte';
 	import ListRow from './ListRow.svelte';
@@ -55,11 +57,16 @@
 	const runningAgentCount = $derived(
 		data.agentCount === null ? null : summarizeAgentCards(data.agentCards, view.agents).running
 	);
+	const live = $derived(
+		scope !== 'personal' && view.trackerConnected ? view.computers?.snapshot?.liveOverview : undefined
+	);
+	const maps = $derived(linkedMaps(live));
 	const models = $derived.by(() => {
 		const byItem = new Map<string, string>();
 		if (scope === 'personal') return byItem;
-		const live = view.trackerConnected && view.computers?.snapshot?.liveOverview;
 		if (live) {
+			for (const { row } of live.board?.cards ?? [])
+				if (row.model) byItem.set(row.itemId, row.model);
 			for (const project of live.projects)
 				for (const row of project.rows) if (row.model) byItem.set(row.itemId, row.model);
 		}
@@ -119,15 +126,21 @@
 		</hx-div>
 		<ListGroup title="Needs you" label="Open the board" open={tasks}>
 			{#each data.asks as ask (ask.itemId)}
+				{@const kind = deliveryReviewKind(ask.question)}
+				{@const review = ask.attachments?.some((file) =>
+					kind === 'design' ? file.kind === 'design' : kind === 'plan' && file.kind === 'doc'
+				)}
 				<TaskCard
 					layout="home"
 					id={ask.itemId}
 					title={ask.title}
 					project={formatProjectName(ask.agentName)}
-					status={formatModelName(models.get(ask.itemId)) ?? ''}
+					status={[formatModelName(models.get(ask.itemId)), 'needs you'].filter(Boolean).join(' · ')}
+					{review}
+					linkedMap={maps.get(ask.itemId)}
 					open={(event) => answer(event, ask.itemId)}
 					action={{
-						label: chat ? (ask.options.length ? 'Choose' : 'Answer') : 'Open board',
+						label: !chat ? 'Open board' : review ? 'Review' : ask.options.length ? 'Choose' : 'Answer',
 						run: (event) => answer(event, ask.itemId)
 					}}
 				/>

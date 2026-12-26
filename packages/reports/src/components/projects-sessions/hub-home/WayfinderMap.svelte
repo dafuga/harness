@@ -15,7 +15,7 @@
 		type PublishedMap,
 		type Decision
 	} from '$reports/lib/projects-sessions/hub-home/wayfinderClient';
-	let { map, plan }: { map?: MapSummary; plan?: { id: string; project: string } } = $props();
+	let { map, plan, compact = false }: { compact?: boolean; map?: MapSummary; plan?: { id: string; project: string } } = $props();
 	let detail = $state.raw<PublishedMap>();
 	let decision = $state<Decision>();
 	let receipt = $state<{ issue: number; url: string; closed: boolean }>();
@@ -92,14 +92,17 @@
 
 {#if map}
 	<hx-a
+		class:compact
 		href={map.url}
 		target="_blank"
 		rel="noopener noreferrer"
 		data-harness-component="wayfinder-map"
 		data-part="WayfinderMap"
 	>
-		<hx-span>Wayfinder map</hx-span>
-		<hx-strong>{map.title}</hx-strong>
+		{#if !compact}
+			<hx-span>Wayfinder map</hx-span>
+			<hx-strong>{map.title}</hx-strong>
+		{/if}
 		{#if valid && progress}
 			{#if segments.length}
 				<hx-span
@@ -113,7 +116,7 @@
 					{/each}
 				</hx-span>
 			{/if}
-			<hx-span>{countsText}</hx-span>
+			<hx-span>{compact ? 'Map · ' : ''}{countsText}</hx-span>
 			{#if progress.error || progress.failedAt}
 				<hx-span class="stale">{staleText}</hx-span>
 			{/if}
@@ -242,6 +245,12 @@
 		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
 		padding: var(--hx-space-12);
 		background: var(--oh-card, var(--hx-color-surface));
+	}
+	a.compact {
+		border: none;
+		background: transparent;
+		padding: var(--hx-space-6) 0 0;
+		gap: var(--hx-space-3);
 	}
 	a:hover {
 		border-color: var(--oh-warn, var(--hx-color-warning));
