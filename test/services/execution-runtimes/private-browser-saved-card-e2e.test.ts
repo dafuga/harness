@@ -42,13 +42,7 @@ function findChrome(): string | undefined {
 			);
 		}
 	}
-	const candidates = [
-		process.env.LIGHT_BROWSER,
-		...pwBins,
-		'/usr/bin/chromium',
-		'/usr/bin/chromium-browser',
-		'/usr/bin/google-chrome'
-	];
+	const candidates = [process.env.LIGHT_BROWSER, ...pwBins];
 	return candidates.find((p): p is string => Boolean(p && existsSync(p)));
 }
 
