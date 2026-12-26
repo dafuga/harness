@@ -16,6 +16,7 @@ import {
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import registry from '../designs/page-operations.json';
+import { viewCatalog } from '../packages/engine/src/lib/development-tooling/pageViews';
 import { pageAccess, pageGateway } from '../packages/engine/src/lib/development-tooling/pageAccess';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -635,7 +636,7 @@ export function configurePage(root: string, name: string, opts: Options) {
 	const policy = configFile(root, 'page-access');
 	const { pages, operations, sources } = routes.data;
 	const viewPath = join(root, viewFile);
-	const extra = existsSync(viewPath) ? read(viewPath).pages : {};
+	const extra = existsSync(viewPath) ? viewCatalog.parse(read(viewPath)).pages : {};
 	let id = Object.keys({ ...pages, ...extra }).find(
 		(k) => (pages[k] ?? extra[k]).name === name || k === name
 	);
@@ -733,13 +734,13 @@ export function configurePage(root: string, name: string, opts: Options) {
 			'Grant the new operation in the same plan'
 		);
 	const db = databasePlan(configFile(root, 'database').data);
-	const access = pageAccess(policy.data, sources, operations, db.fields);
+	const access = pageAccess(policy.data, sources, operations, db.fields, extra);
 	pageGateway(routes.data.execution, operations, access);
 	const result = role ? access.grantsFor(id, [role]) : grants;
 	return {
 		...save([routes, policy], opts.apply),
 		page: id,
-		...(pages[id] ?? { name: extra[id].name, entry: viewFile, scope: 'workspace' }),
+		...(pages[id] ?? { name: extra[id]!.name, entry: viewFile, scope: 'workspace' }),
 		grants: result,
 		available: { read: sources, operations, records: db.fields, execution: routes.data.execution },
 		roles: Object.keys(roles),

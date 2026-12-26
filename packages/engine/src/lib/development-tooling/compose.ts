@@ -1,4 +1,5 @@
 // Trusted component catalog, data-only recipes. No arbitrary Svelte expressions in bindings.
+import { viewPermission } from './pageViews';
 import type { Part, View } from './contracts';
 
 export function identifier(name: string) {
@@ -37,6 +38,10 @@ export function compose(parts: Record<string, Part>, views: View[]) {
 				')}\n' +
 				text +
 				'\n{/each}';
+		if (node.permission !== undefined) {
+			const rule = JSON.stringify(viewPermission.parse(node.permission));
+			text = '{#if vm.canView?.(' + rule + ')}\n' + text + '\n{/if}';
+		}
 		return text;
 	}
 	const body = sequence(emit, views, 'vm', 0);

@@ -1,5 +1,7 @@
 export type Part = { source: string; props: string[]; slots?: string[]; required?: string[] };
+export type ViewPermission = 'public' | 'signedIn' | string[];
 export type View = {
+	permission?: ViewPermission;
 	component: string;
 	props?: Record<string, string>;
 	slots?: Record<string, View[]>;

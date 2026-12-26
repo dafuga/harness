@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
+	import type { ViewPermission } from '../../../../engine/src/lib/development-tooling/contracts';
 	import { page } from '$app/state';
 	import { onMount, setContext, untrack } from 'svelte';
 	import { privateBrowserConnectKey } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer';
@@ -8,6 +9,7 @@
 	import generated from 'virtual:harness-views';
 	import { views, pageIO } from './HubRootPage.views';
 	import {
+		canView,
 		loadView,
 		pageActions
 	} from '../../../../engine/src/lib/development-tooling/pageActions';
@@ -27,17 +29,25 @@
 	$effect.pre(() => {
 		if (access !== 'offline') confirmed = access ? actor : undefined;
 	});
-	const granted = $derived(access === 'offline' ? !!actor && actor === confirmed : access);
+	const roles = $derived(
+		!actor ? null : page.data.viewer?.actor === actor ? page.data.viewer.roles : []
+	);
+	const permitted = $derived(canView(views.pages[id]!.permission, roles));
+	const granted = $derived(
+		permitted && (access === 'offline' ? !!actor && actor === confirmed : access)
+	);
 	const Generated = $derived(generated[id]);
 	const plan = $derived(views.pages[id]!);
 	const seed = $derived(page.data.view);
-	let values = $derived(granted && seed?.page === id && seed.actor === actor ? seed.data : null);
-	let local: typeof plan.local = $derived({ ...(granted && actor ? plan.local : {}) });
+	let values = $derived(
+		granted && seed?.page === id && seed.actor === (actor ?? null) ? seed.data : null
+	);
+	let local: typeof plan.local = $derived({ ...(granted ? plan.local : {}) });
 	const paused = $derived(!!plan.refresh && !!local[plan.refresh.pauseWhile]);
 	const visible = $derived(granted && (access !== 'offline' || paused));
 	let readFailed = $state(false);
 	const loading = $derived(
-		access === null || (access === true && plan.shell && !values && !readFailed)
+		permitted && (access === null || (access === true && plan.shell && !values && !readFailed))
 	);
 	let failure = $state(false);
 	let pending = $state(false);
@@ -49,7 +59,7 @@
 	// A tab opened inside the shell has no server seed. Keep its reads local to this mount.
 	$effect(() => {
 		const refresh = plan.refresh;
-		if (!ready || !actor || access !== true || !plan.shell || paused) return;
+		if (!ready || !actor || !permitted || access !== true || !plan.shell || paused) return;
 		let stopped = false;
 		let timer: ReturnType<typeof setTimeout>;
 		const read = async () => {
@@ -67,16 +77,16 @@
 	});
 
 	const events = $derived.by(() => {
-		if (!ready || !plan || !values) return {};
+		if (!ready || !granted || !plan || !values) return {};
 		const run = pageActions(id, plan, pageIO(api));
 		const current = seed;
 		return Object.fromEntries(
 			Object.keys(plan.actions).map((name) => [
 				name,
 				async (event: unknown) => {
-					if (pending || !values || seed !== current) return;
+					if (pending || !granted || !values || seed !== current) return;
 					const remote = !('local' in plan.actions[name]!);
-					if (remote && access !== true) return;
+					if (remote && (!actor || access !== true)) return;
 					if (remote) pending = true;
 					failure = false;
 					try {
@@ -102,7 +112,15 @@
 >
 	{#if !plan.shell}<hx-a href="/">Harness Hub</hx-a>{/if}
 	{#if Generated && visible && values}
-		<Generated vm={{ copy: plan.copy, data: values, local, actions: events }} />
+		<Generated
+			vm={{
+				copy: plan.copy,
+				data: values,
+				local,
+				actions: events,
+				canView: (rule: ViewPermission) => canView(rule, roles)
+			}}
+		/>
 		{#if failure}<EmptyMessage
 				kind="error"
 				text="Could not confirm this change. Reload to check."
