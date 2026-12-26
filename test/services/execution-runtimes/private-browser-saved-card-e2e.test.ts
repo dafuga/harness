@@ -27,13 +27,18 @@ const CHECKOUT_HTML = `<!doctype html><html><head><title>Synthetic Shop</title><
 </form></body></html>`;
 
 function findChrome(): string | undefined {
-	const pwCache = join(homedir(), 'Library/Caches/ms-playwright');
+	const caches = [
+		join(homedir(), 'Library/Caches/ms-playwright'),
+		join(homedir(), '.cache/ms-playwright')
+	];
 	const pwBins: string[] = [];
-	if (existsSync(pwCache)) {
+	for (const pwCache of caches) {
+		if (!existsSync(pwCache)) continue;
 		for (const entry of readdirSync(pwCache).filter((n) => n.startsWith('chromium-')).sort().reverse()) {
 			pwBins.push(
 				join(pwCache, entry, 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'),
-				join(pwCache, entry, 'chrome-mac/Chromium.app/Contents/MacOS/Chromium')
+				join(pwCache, entry, 'chrome-mac/Chromium.app/Contents/MacOS/Chromium'),
+				join(pwCache, entry, 'chrome-linux/chrome')
 			);
 		}
 	}
@@ -135,7 +140,9 @@ test.skipIf(!chromeBin || !existsSync(lightBrowserScript))(
 			[
 				lightBrowserScript, sockPath, `${origin}/checkout/pay?step=2#card`, chromeBin!,
 				'--headless=new', '--no-first-run', '--no-default-browser-check',
-				'--ignore-certificate-errors', `--user-data-dir=${join(dir, 'profile')}`
+				'--ignore-certificate-errors',
+				...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+				`--user-data-dir=${join(dir, 'profile')}`
 			],
 			{ stdio: 'ignore' }
 		);
