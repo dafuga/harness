@@ -187,4 +187,23 @@ test('an open question takes precedence over the model’s run state', () => {
 		undefined
 	]);
 	expect(tasks[2].stateLabel).toBe('Needs input');
+	const design = { kind: 'design' as const, id: 'a'.repeat(64), title: 'Design', bytes: 0 };
+	const plan = { ...design, kind: 'doc' as const };
+	const review = { ...ask, question: 'Review the design (abcdef123456)?' };
+	const rows = builtTasksDuetView({
+		openAsks: [
+			{ ...review, attachments: [design] },
+			{ ...review, itemId: 'wrong', attachments: [plan] },
+			{ ...ask, itemId: 'ordinary', attachments: [design] },
+			{ ...review, itemId: 'missing' },
+			{ ...ask, itemId: 'plan', question: 'Review the plan (abcdef123456)?', attachments: [plan] }
+		],
+		pastDue: [],
+		schedule: [],
+		now: Date.parse('2026-12-19T04:05:00Z')
+	});
+	expect(rows.filter((row) => row.actionLabel === 'Review').map((row) => row.id)).toEqual([
+		'first',
+		'plan'
+	]);
 });

@@ -29,7 +29,7 @@
 		context?: string;
 		summary?: string;
 		open: (event: MouseEvent) => void;
-		action?: { label: string; tone?: 'ok'; run: (event: MouseEvent) => void };
+		action?: { label: string; review?: boolean; tone?: 'ok'; run: (event: MouseEvent) => void };
 		map?: { state: 'on' | 'offer'; tk?: { s: string }[] };
 	} = $props();
 	const mapTickets = $derived.by(() => {
@@ -58,6 +58,7 @@
 </script>
 
 {#snippet cardDetails()}
+	{#if action?.review}<Pill variant="compact" tone="warn">Needs review</Pill>{/if}
 	{#if context}<hx-div class="mut">{context}</hx-div>{/if}
 	{#if summary}<hx-div class="mut">{summary}</hx-div>{/if}
 	{#if map?.state === 'offer'}
