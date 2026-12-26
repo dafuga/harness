@@ -1,4 +1,5 @@
 import type { Page } from '../../../../test/support/browserTest';
+import type { Review } from '../../../reports/src/lib/projects-sessions/hub-home/prototypeReview.types';
 
 // Approved Projects examples from harness-hub-final/projects, revision 1797919839-2e0c.
 export const projectExamples = {
@@ -152,5 +153,33 @@ export function sampleBuiltFixture(project: string) {
 				stillToBuild: []
 			}
 		]
+	};
+}
+
+// These are the published Home samples, independent of the comparison crops.
+export function canvasReview(state: string): Review {
+	const images = [
+		{
+			state: '2026-12-18-built',
+			viewport: 'desktop',
+			bytes: 38646,
+			sha256: 'f95192746542dd3a3b746eba9ccbc6473f3da8821bb46bc51c8671d8dfa776f9'
+		},
+		{
+			state: '2026-12-18-built',
+			viewport: 'phone',
+			bytes: 36413,
+			sha256: '374dcbf8376300c63f7e909a4808670eeb11b1dd4e9d21a994bcba22f4da4703'
+		}
+	];
+	return {
+		images: state === 'empty' ? [] : images,
+		messages: [],
+		consumers: [],
+		async image({ viewport }) {
+			if (state === 'loading') return new Promise<string>(() => {});
+			if (state === 'unavailable') throw Error('Home sample unavailable');
+			return 'https://example.com/' + viewport + '.png';
+		}
 	};
 }

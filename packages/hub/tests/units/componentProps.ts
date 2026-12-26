@@ -7,7 +7,7 @@ import {
 	catalogBuildProgressCard
 } from '../../../reports/tests/e2e/support/component-previews/commitBuildFixtures';
 import { createRawSnippet } from 'svelte';
-import { projectExamples, quotaMeterFixture, searchWindowFixture } from './componentFixtureData';
+import * as fixtures from './componentFixtureData';
 const title = 'Review the sample release';
 const item = {
 	id: 'demo',
@@ -50,7 +50,7 @@ const options: Record<string, object> = {
 		title: 'Good morning, Daniel',
 		summary: '8 tasks need you · 2 reminders due · 4 running'
 	},
-	SearchWindow: { ...searchWindowFixture, onClose: action },
+	SearchWindow: { ...fixtures.searchWindowFixture, onClose: action },
 	ScopeSwitch: { value: 'both', iconsOnly: true, onChange: action },
 	DetailPanel: { title, children, onClose: action },
 	ListRow: {
@@ -127,7 +127,7 @@ const options: Record<string, object> = {
 	MessageBubble: { from: 'user', author: 'Ada', text: title, time: '10:30' },
 	MessageBox: { label: 'Message', placeholder: 'Write a message', action: 'Send' },
 	NotificationList: { alerts: [] },
-	QuotaMeter: quotaMeterFixture,
+	QuotaMeter: fixtures.quotaMeterFixture,
 	AgentCard: {
 		agent: {
 			id: 'chief',
@@ -181,9 +181,8 @@ const options: Record<string, object> = {
 		open: action
 	},
 	PartCard: { part: { ...item, category: 'Pages', name: 'TasksPage' } },
-	PartContract: projectExamples.PartContract,
-	PageSpeed: projectExamples.PageSpeed,
-	PrototypeCanvas: { review, title },
+	PartContract: fixtures.projectExamples.PartContract,
+	PageSpeed: fixtures.projectExamples.PageSpeed,
 	CommentList: { review, draft: '' },
 	AppWindow: { environments: [], project: 'Atlas' },
 	BrowserBar: { project: 'Atlas', environments: [] },
@@ -252,11 +251,12 @@ const options: Record<string, object> = {
 	},
 	PlatformCard: { p: platform, rows: [] },
 	PlatformMatrix: { platforms: [platform], rows: [] },
-	PlatformBadges: { platforms: projectExamples.platforms, choose: action },
+	PlatformBadges: { platforms: fixtures.projectExamples.platforms, choose: action },
 	CommentBadge: { count: 3 },
 	SpotPicker: { projectId: 'atlas', partId: 'TasksPage', body: title }
 };
 export function propsFor(name: string, state: string) {
+	if (name === 'PrototypeCanvas') return { review: fixtures.canvasReview(state), title: 'Home' };
 	if (!options[name]) throw Error('Missing isolated fixture ' + name);
 	const props = options[name];
 	if (state.endsWith('-detail'))
