@@ -1,3 +1,4 @@
+import { capture } from './hosted-home';
 import { boardAnswer, boardClock, boardSample } from './hub-home-board-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
@@ -102,5 +103,6 @@ test('Tasks shows the model waiting for an answer on the matching card', async (
 		await page.setViewportSize({ width, height: 900 });
 		await expect(card).toContainText('Astra · needs you');
 		await expect(card.getByRole('button', { name: 'Choose' })).toBeVisible();
+		await capture(page, `tasks-model-${width}`);
 	}
 });
