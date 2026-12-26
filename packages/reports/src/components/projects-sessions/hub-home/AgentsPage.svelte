@@ -32,6 +32,17 @@
 	} = $props();
 	const maps = $derived(linkedMaps(overview ?? undefined));
 	const cards = $derived(visibleAgentCards(agents, live));
+	// A blocked ticket need not be a question. Only use the live ask for this item.
+	function hasQuestion(id: string, itemId: string) {
+		return live?.some(
+			(row) =>
+				row.id === id &&
+				row.itemId === itemId &&
+				'question' in row &&
+				typeof row.question === 'string' &&
+				row.question.trim().length > 0
+		);
+	}
 	const summary = $derived.by(() => {
 		if (loading || error || !cards.length) return '';
 		return summarizeAgentCards(cards, live).label;
@@ -61,8 +72,10 @@
 	{:else}
 		<hx-div class="cards">
 			{#each cards as { agent, source, actionable } (agent.id)}
+				{@const map = source?.itemId ? maps.get(source.itemId) : undefined}
 				<AgentCard
-					map={source?.itemId ? maps.get(source.itemId) : undefined}
+					{map}
+					hasQuestion={map && hasQuestion(agent.id, map.itemId)}
 					{agent}
 					{source}
 					open={actionable ? () => open(agent.id) : undefined}
@@ -94,10 +107,17 @@
 		display: grid;
 		gap: var(--hx-space-16);
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-		align-items: start;
 	}
-	section[data-part="AgentsPage"] .heading {
-		min-height: auto;
+	@media (min-width: 641px) {
+		:global(.hs-shell[data-page='agents'] .hs-content:has([data-part="AgentsPage"] .heading)) {
+			row-gap: var(--hx-space-4);
+		}
+		:global(
+			.hs-shell[data-page='agents'] .hs-content:has([data-part="AgentsPage"] [data-kind='empty'])
+		) {
+			/* Keep the prototype's summary line and the gap before the first block. */
+			row-gap: var(--hx-space-40);
+		}
 	}
 	section[data-part="AgentsPage"] :global(.oh-empty),
 	section[data-part="AgentsPage"] :global(.oh-empty[role="alert"]),
