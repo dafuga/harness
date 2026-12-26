@@ -1,7 +1,7 @@
 import { canView, type PageView, checkViewPermissions } from './pageViews';
 import { routeTarget, requestEncoder } from './routeParameters';
-import type { PageIdentity, PageSession } from './pageAccess.types';
-export type { PageIdentity, PageSession } from './pageAccess.types';
+import type { PageIdentity, PageSession, PageShares } from './pageAccess.types';
+export type { PageIdentity, PageSession, PageShares } from './pageAccess.types';
 import { z } from 'zod';
 
 const key = z
@@ -37,6 +37,14 @@ const schema = z.strictObject({
 	)
 });
 const request = z.strictObject({ page: pageId });
+const shareChange = z.strictObject({
+	action: z.enum(['grant', 'revoke']),
+	recipient: z
+		.string()
+		.min(1)
+		.max(255)
+		.regex(/^[^\s\u0000-\u001f\u007f]+$/)
+});
 
 export function projectFields<T extends object>(source: T, fields: readonly string[]) {
 	return Object.fromEntries(
@@ -94,6 +102,10 @@ export function pageAccess(
 	function grantsFor(id: string, assigned: readonly string[]) {
 		if (!Object.hasOwn(pages, id)) return null;
 		if (Object.hasOwn(views, id) && !canView(views[id]!.permission, assigned)) return null;
+		return roleGrants(id, assigned);
+	}
+	// A share can admit the page. It cannot increase the recipient's underlying data permissions.
+	function roleGrants(id: string, assigned: readonly string[]) {
 		const rule = pages[id]!;
 		const grants = new Set<string>();
 		let all = false;
@@ -142,7 +154,63 @@ export function pageAccess(
 			checkViewPermissions(view, roles, publicReads[id] ?? []);
 		}
 	}
-	return { authorize, query, isPageQuery, grantsFor, checkVisibility };
+	function shareable(id: string) {
+		return Object.hasOwn(pages, id) && Object.hasOwn(views, id) && views[id]!.sharing === 'view';
+	}
+	async function sharedWith(id: string, identity: PageIdentity, store?: PageShares) {
+		if (
+			!store ||
+			!shareable(id) ||
+			!identity.actor ||
+			identity.actor !== identity.owner ||
+			identity.actor === store.owner ||
+			canView(views[id]!.permission, identity.roles ?? [])
+		)
+			return false;
+		return store.has(id, identity.actor);
+	}
+	async function sharedQuery(
+		id: string,
+		operation: string,
+		identity: PageIdentity,
+		store?: PageShares
+	) {
+		if (
+			!shareable(id) ||
+			!Object.values(views[id]!.queries).some((q) => q.operation === operation) ||
+			!roleGrants(id, identity.roles ?? [])?.queries.includes(operation)
+		)
+			return false;
+		return sharedWith(id, identity, store);
+	}
+	async function changeShare(
+		id: string,
+		identity: PageIdentity,
+		body: unknown,
+		store?: PageShares
+	) {
+		if (
+			!store ||
+			!shareable(id) ||
+			identity.actor !== store.owner ||
+			!authorize({ page: id }, identity)
+		)
+			return false;
+		const parsed = shareChange.safeParse(body);
+		if (!parsed.success || parsed.data.recipient === identity.actor) return false;
+		await store.set(id, parsed.data.recipient, parsed.data.action === 'grant');
+		return true;
+	}
+	return {
+		authorize,
+		query,
+		isPageQuery,
+		grantsFor,
+		checkVisibility,
+		sharedWith,
+		sharedQuery,
+		changeShare
+	};
 }
 
 // Only fixed, host-registered routes can be expressed on the wire. No caller supplies a URL.
@@ -227,10 +295,17 @@ export function pageGateway(
 	const { endpoint, platforms, publicReads, requiredQuery } = executionSchema.parse(raw);
 	access.checkVisibility(publicReads);
 	const { decode, routes } = compileRoutes(operations);
+	if (Object.hasOwn(routes, 'sharePage')) throw Error('Reserved page operation sharePage');
+	const platformAllows = (platform: string, operation: string) => {
+		if (!Object.hasOwn(platforms, platform)) return false;
+		const allowed = platforms[platform]!;
+		return allowed === 'all' || allowed.includes(operation);
+	};
 	for (const names of Object.values(platforms)) {
 		if (names !== 'all')
 			for (const name of names)
-				if (!Object.hasOwn(routes, name)) throw Error('Unknown platform operation ' + name);
+				if (name !== 'sharePage' && !Object.hasOwn(routes, name))
+					throw Error('Unknown platform operation ' + name);
 	}
 	for (const [page, names] of Object.entries(publicReads))
 		for (const name of names)
@@ -244,17 +319,11 @@ export function pageGateway(
 	async function handle(
 		request: Request,
 		resolve: (request: Request) => Promise<PageSession | null>,
-		send: typeof fetch
+		send: typeof fetch,
+		shares?: PageShares
 	) {
 		const url = new URL(request.url);
 		if (url.pathname !== endpoint) return null;
-		const route = decode(url.searchParams, request.method);
-		if (!route) return null;
-		const { page, operation } = route;
-		const target = new URL(route.target, url.origin);
-		if (target.origin !== url.origin || target.pathname === endpoint) return null;
-		for (const [key, value] of Object.entries(requiredQuery[operation] ?? {}))
-			if (target.searchParams.get(key) !== value) return null;
 		const read = request.method === 'GET';
 		if (
 			!read &&
@@ -262,13 +331,40 @@ export function pageGateway(
 				request.headers.get('content-type')?.split(';')[0]?.trim() !== 'application/json')
 		)
 			return null;
+		if (url.searchParams.get('operation') === 'sharePage') {
+			const id = url.searchParams.get('page');
+			if (request.method !== 'POST' || !id || url.searchParams.size !== 2 || !shares) return null;
+			const session = await resolve(request);
+			if (
+				!session ||
+				session.actor !== shares.owner ||
+				!platformAllows(session.platform, 'sharePage')
+			)
+				return null;
+			const body = await request.text();
+			if (body.length > 1024 || !(await access.changeShare(id, session, JSON.parse(body), shares)))
+				return null;
+			return Response.json({ ok: true }, { headers: { 'Cache-Control': 'private, no-store' } });
+		}
+		const route = decode(url.searchParams, request.method);
+		if (!route) return null;
+		const { page, operation } = route;
+		const target = new URL(route.target, url.origin);
+		if (target.origin !== url.origin || target.pathname === endpoint) return null;
+		for (const [key, value] of Object.entries(requiredQuery[operation] ?? {}))
+			if (target.searchParams.get(key) !== value) return null;
 		if (!publicReads[page]?.includes(operation)) {
 			const session = await resolve(request);
-			if (!session || !Object.hasOwn(platforms, session.platform)) return null;
-			const allowed = platforms[session.platform]!;
-			if (allowed !== 'all' && !allowed.includes(operation)) return null;
+			if (!session || !platformAllows(session.platform, operation)) return null;
 			const grants = access.authorize({ page }, session);
-			if (!grants || !(read ? grants.queries : grants.write).includes(operation)) return null;
+			if (!grants || !(read ? grants.queries : grants.write).includes(operation)) {
+				if (
+					!read ||
+					url.searchParams.size !== 2 ||
+					!(await access.sharedQuery(page, operation, session, shares))
+				)
+					return null;
+			}
 		}
 		const response = await send(new Request(target, request), { redirect: 'manual' });
 		if (response.status >= 300 && response.status < 400) return null;

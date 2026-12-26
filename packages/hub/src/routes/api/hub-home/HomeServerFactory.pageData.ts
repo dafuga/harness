@@ -22,6 +22,8 @@ import { hubRecords } from '../../../lib/projects-sessions/SyncServerFactory.rec
 import database from '../../../../../../designs/database.json';
 import {
 	recordEndpoint,
+	pageShares,
+	d1Driver,
 	databasePlan
 } from '../../../../../engine/src/lib/development-tooling/recordEvents';
 const snapshotFields = registry.sources.filter(
@@ -37,6 +39,15 @@ export function identityFor(actor: string, deps: Pick<HomeDeps, 'ownerId'>) {
 	return { actor, owner: actor, roles };
 }
 
+// Hub serves one workspace per configured owner. Never take a scope or grantor from the URL.
+function workspaceShares(deps: Pick<HomeDeps, 'db' | 'ownerId'>) {
+	const owner = deps.ownerId?.trim();
+	return deps.db && owner ? pageShares(d1Driver(deps.db), 'hub', owner) : undefined;
+}
+export function hasPageShare(page: string, actor: string, deps: Pick<HomeDeps, 'db' | 'ownerId'>) {
+	return access.sharedWith(page, identityFor(actor, deps), workspaceShares(deps));
+}
+
 // Only browser sessions use the page endpoint. Native publishing has a separate scope.
 // The target factory still enforces membership, CSRF, input validation and replay checks.
 export async function pageOperation(request: Request, deps: HomeDeps) {
@@ -49,7 +60,8 @@ export async function pageOperation(request: Request, deps: HomeDeps) {
 			const actor = session.actor.id;
 			return { ...identityFor(actor, deps), platform: 'web' };
 		},
-		deps.localFetch
+		deps.localFetch,
+		workspaceShares(deps)
 	);
 }
 

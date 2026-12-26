@@ -52,6 +52,15 @@ export function pageActions(page: string, plan: PageBindings, io: PageIO) {
 		const a = plan.actions[name]!;
 		if ('local' in a) return { local: { [a.local]: scalar.parse(event) } };
 		const read = (source: string) => scalar.parse(valueAt({ event, data }, source));
+		if ('share' in a) {
+			if (!('sharing' in plan) || plan.sharing !== 'view') throw Error('Page sharing is disabled');
+			return {
+				reply: await io(
+					{ page, operation: 'sharePage' },
+					{ action: a.share, recipient: read(a.recipient) }
+				)
+			};
+		}
 		if ('record' in a) {
 			const changes = Object.fromEntries(Object.entries(a.changes).map(([k, v]) => [k, read(v)]));
 			const expected = revision.parse(data[a.record]?.$revision);
@@ -89,9 +98,20 @@ export async function renderViewData(
 	roles: readonly string[] | null,
 	granted: boolean,
 	publicReads: readonly string[],
-	io: PageIO
+	io: PageIO,
+	shared = false
 ) {
-	if (!canView(plan.permission, roles)) return null;
+	if (!canView(plan.permission, roles)) {
+		if (
+			!shared ||
+			!roles ||
+			plan.sharing !== 'view' ||
+			plan.shell ||
+			Object.keys(plan.records).length
+		)
+			return null;
+		return loadView(page, plan, io);
+	}
 	if (plan.permission !== 'public') return granted ? loadView(page, plan, io) : null;
 	return publicSourcesAllowed(plan, publicReads) ? loadView(page, plan, io) : null;
 }

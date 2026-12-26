@@ -113,6 +113,7 @@ function appliesTo(action: string, event: string) {
 
 function recordTables(pg: boolean) {
 	return [
+		'CREATE TABLE IF NOT EXISTS harness_page_shares (workspace TEXT NOT NULL, owner_id TEXT NOT NULL, page_id TEXT NOT NULL, recipient TEXT NOT NULL, PRIMARY KEY (workspace, owner_id, page_id, recipient))',
 		'CREATE TABLE IF NOT EXISTS ' +
 			recordTable +
 			' (id text PRIMARY KEY, revision bigint NOT NULL,payload ' +

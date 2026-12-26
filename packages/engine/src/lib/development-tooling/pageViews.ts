@@ -31,6 +31,7 @@ const record = z.strictObject({
 });
 const action = z.union([
 	z.strictObject({ local: identifier }),
+	z.strictObject({ share: z.enum(['grant', 'revoke']), recipient: path }),
 	z.strictObject({ record: identifier, changes: fields }),
 	z.strictObject({ operation: identifier, body: fields, refresh: identifier.optional() })
 ]);
@@ -59,6 +60,7 @@ const binding = z.strictObject({
 	actions: z.record(identifier, action)
 });
 const view = binding.extend({
+	sharing: z.literal('view').optional(),
 	permission: viewPermission.optional(),
 	prototype: z
 		.string()
@@ -123,6 +125,11 @@ export function checkBindings(
 			requireKey(plan.local, a.local);
 			continue;
 		}
+		if ('share' in a) {
+			if (!('sharing' in plan) || plan.sharing !== 'view') throw Error('Page sharing is disabled');
+			checkSource(plan, a.recipient, true);
+			continue;
+		}
 		if ('operation' in a) {
 			permit(grants.write, a.operation);
 			if (a.refresh) requireKey(plan.queries, a.refresh);
@@ -182,6 +189,11 @@ export function checkViewPermissions(
 			for (const children of Object.values(node.slots ?? {})) visit(children);
 		}
 	}
+	if (
+		plan.sharing &&
+		(!Array.isArray(plan.permission) || plan.shell || Object.keys(plan.records).length)
+	)
+		throw Error('Sharing requires a role-restricted standalone page without account records');
 	check(plan.permission);
 	visit(plan.layout);
 	if (plan.permission !== 'public') {
