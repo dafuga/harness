@@ -5,6 +5,7 @@ import { trackerHostCapacityHold } from './trackerHostAdmission';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type { TrackerLaunchRung } from '../../agents-providers/TrackerDispatcherService.types';
+import { trackerEmberModel } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { handLaunchNode, handLaunchSelection } from './trackerHandLaunchSelection';
 import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
 import {
@@ -156,12 +157,31 @@ function climbingRung(rung: TrackerLaunchRung, run: TrackerListedRun): TrackerLa
 	return { ...rung, climbFrom };
 }
 
+function validRecordedModel(model: string): boolean {
+	return /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(model) && model !== 'unknown';
+}
+
 function recordedRung(run: TrackerListedRun): TrackerLaunchRung | undefined {
-	if (run.cli !== 'codex' && run.cli !== 'claude') return undefined;
-	if (!/^[a-z0-9][a-z0-9._-]{1,79}$/i.test(run.model) || run.model === 'unknown') return undefined;
+	if (!validRecordedModel(run.model)) return undefined;
 	const { rung: id, cli, model, effort } = run;
 	// Keep the original pin, so a later failure of an unpinned attempt can still climb.
-	return { id, cli, model, effort, pinned: Boolean(run.pinned) };
+	const pinned = Boolean(run.pinned);
+	if (cli === 'codex' || cli === 'claude') return { id, cli, model, effort, pinned };
+	if (cli === 'muse' && model === trackerEmberModel) return { id, cli, model, effort, pinned };
+	return undefined;
+}
+
+/** Why the latest run's recorded model cannot be recovered, naming its provider and model. */
+export function recoveryRefusalReason(run: TrackerListedRun): string {
+	const { cli, model } = run;
+	const supported = cli === 'codex' || cli === 'claude' || cli === 'muse';
+	if (supported && !validRecordedModel(model))
+		return `The prior session has no verified model (provider "${cli}", model "${model}").`;
+	const emberNote =
+		cli === 'muse' && validRecordedModel(model)
+			? ` Only ${trackerEmberModel} is a supported Muse model.`
+			: '';
+	return `The prior session has an unsupported provider "${cli}" (model "${model}").${emberNote}`;
 }
 export function recoveryHold(
 	item: TrackerItem,
