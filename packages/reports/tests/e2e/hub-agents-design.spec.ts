@@ -12,6 +12,7 @@ const ARTIFACT_DIR = process.env.AGENTS_DESIGN_SHOTS_DIR ?? 'test-results/agents
 const REF_DIR = process.env.AGENTS_REF_DIR ?? '/private/tmp/2dc1pv-sheets/ref-8433/design-ref';
 const VIEWPORTS = [
 	{ id: 'desktop', width: 1440, height: 900 },
+	{ id: 'tablet', width: 834, height: 1194 },
 	{ id: 'phone', width: 390, height: 844 }
 ] as const;
 
@@ -97,6 +98,7 @@ function previewPlugin(): Plugin {
 			return `import { mount } from 'svelte';
 import Preview from '/tests/e2e/support/component-previews/AgentsDesignPreview.svelte';
 import '$reports/lib/styles/app-tokens.css';
+import '$reports/lib/styles/app-theme-light.css';
 import '$reports/lib/styles/home-scheme.css';
 import '$reports/lib/styles/hub-home/index.css';
 import '$reports/lib/styles/hub-home/opus-shell.css';
@@ -149,10 +151,53 @@ test.afterAll(async () => {
 	await server?.close();
 });
 
-async function overflow(page: Page) {
-	return page.evaluate(
-		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-	);
+async function capture(page: Page, name: string) {
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all(Array.from(document.images, (img) => img.decode()));
+		await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+	});
+	return page.screenshot({
+		path: join(ARTIFACT_DIR, name + '.png'),
+		animations: 'disabled',
+		fullPage: true
+	});
+}
+
+async function checkRows(page: Page) {
+	const heights = await page.locator('[data-part="AgentCard"]').evaluateAll((cards) => {
+		const rows = new Map<number, number[]>();
+		for (const card of cards) {
+			const { top, height } = card.getBoundingClientRect();
+			rows.set(top, [...(rows.get(top) ?? []), height]);
+		}
+		return [...rows.values()];
+	});
+	for (const row of heights) expect(new Set(row).size).toBe(1);
+	if (page.viewportSize()!.width >= 834) expect(heights[0].length).toBeGreaterThan(1);
+}
+
+async function checkMap(page: Page, limited: boolean) {
+	const card = page.locator('[data-part="AgentCard"]').filter({ hasText: 'Hub Designer' });
+	const map = card.locator('[data-part="WayfinderMap"]');
+	await expect(map).toContainText('Agree the shared parts for every Hub page');
+	await expect(map.getByRole('img', { name: '4 of 9 tickets done' })).toBeVisible();
+	await expect(map).toContainText('4 of 9 tickets done');
+	await expect(map.locator('[data-segment="done"]')).toHaveCount(4);
+	await expect(card.getByText('1 question for you', { exact: true })).toHaveCount(limited ? 0 : 1);
+}
+
+async function checkChat(page: Page, limited: boolean) {
+	const offline = page.getByRole('button', { name: 'Open chat with RNG Monitor' });
+	await expect(page.locator('[data-status="offline"]')).toBeVisible();
+	await expect(offline).toHaveCount(limited ? 0 : 1);
+	await page.getByRole('button', { name: 'Open chat with Hub Designer' }).click();
+	const target = page.getByLabel('Chat target');
+	await expect(target).toHaveText('des');
+	if (!limited) {
+		await offline.click();
+		await expect(target).toHaveText('rng');
+	}
 }
 
 for (const viewport of VIEWPORTS) {
@@ -163,16 +208,44 @@ for (const viewport of VIEWPORTS) {
 			if (msg.type() === 'error') errors.push(msg.text());
 		});
 		await page.setViewportSize({ width: viewport.width, height: viewport.height });
-		await page.goto(`${baseUrl}/__agents_design__`, { waitUntil: 'networkidle' });
-		await expect(page.getByText('4 running · 3 ready · 1 offline')).toBeVisible();
-		await expect(page.locator('[data-part="AgentCard"]')).toHaveCount(8);
-		await expect(page.locator('[data-part="WayfinderMap"]')).toBeVisible();
-		expect(await overflow(page), `overflow at ${viewport.id}`).toBeLessThanOrEqual(1);
-		const shot = await page.screenshot({
-			path: join(ARTIFACT_DIR, `AgentsPage-${viewport.id}.png`)
-		});
-		const match = scoreMatch(join(REF_DIR, `AgentsPage-${viewport.id}.png`), shot);
-		if (match !== null) console.log(`MATCH AgentsPage-${viewport.id}: ${match.toFixed(1)}%`);
+		for (const state of ['default', 'limited', 'empty']) {
+			await page.goto(`${baseUrl}/__agents_design__?state=${state}`, { waitUntil: 'networkidle' });
+			const limited = state === 'limited';
+			const empty = state === 'empty';
+			const content = page.locator(
+				empty ? '[data-kind="empty"]' : '[data-part="AgentsPage"] [role="status"]'
+			);
+			await expect(content).toBeVisible();
+			if (!empty) {
+				await expect(page.locator('[data-part="AgentCard"]')).toHaveCount(8);
+				if (limited)
+					await expect(page.locator('[data-status="Needs you"]')).toContainText('· needs you');
+				else await expect(content).toHaveText('4 running · 3 ready · 1 offline');
+				await checkMap(page, limited);
+			}
+			for (const theme of ['dark', 'light']) {
+				await page.evaluate((value) => {
+					document.documentElement.dataset.theme = value;
+				}, theme);
+				const name =
+					state === 'default' && theme === 'dark'
+						? 'AgentsPage-' + viewport.id
+						: [state, theme, viewport.id].join('-');
+				const shot = await capture(page, name);
+				const match = scoreMatch(join(REF_DIR, name + '.png'), shot);
+				if (match !== null) console.log(`MATCH ${name}: ${match.toFixed(1)}%`);
+				if (!empty) await checkRows(page);
+				if (viewport.width > 640) {
+					const title = await page.locator('.hs-page-head').boundingBox();
+					const gap = (await content.boundingBox())!.y - title!.y - title!.height;
+					expect(gap).toBeCloseTo(empty ? 40 : 4, 0);
+				}
+				expect(
+					await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+				).toBeLessThanOrEqual(1);
+			}
+			if (!empty) await checkChat(page, limited);
+		}
 		expect(errors).toEqual([]);
 	});
 }
@@ -182,18 +255,18 @@ test('agents page empty, loading, and error states render distinctly', async ({ 
 	await page.goto(`${baseUrl}/__agents_design__?state=empty`, { waitUntil: 'networkidle' });
 	await expect(page.locator('[data-part="EmptyMessage"][data-kind="empty"]')).toBeVisible();
 	await expect(page.getByText('No agents yet')).toBeVisible();
-	const emptyShot = await page.screenshot({ path: join(ARTIFACT_DIR, 'state-empty.png') });
+	const emptyShot = await capture(page, 'state-empty');
 
 	await page.goto(`${baseUrl}/__agents_design__?state=loading`, { waitUntil: 'networkidle' });
 	await expect(page.locator('[data-part="EmptyMessage"][data-kind="loading"]')).toBeVisible();
 	await expect(page.getByText('Loading agents')).toBeVisible();
-	const loadShot = await page.screenshot({ path: join(ARTIFACT_DIR, 'state-loading.png') });
+	const loadShot = await capture(page, 'state-loading');
 
 	await page.goto(`${baseUrl}/__agents_design__?state=error`, { waitUntil: 'networkidle' });
 	await expect(page.locator('[data-part="EmptyMessage"][data-kind="error"]')).toBeVisible();
 	await expect(page.getByText('Agents unavailable')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-	const errShot = await page.screenshot({ path: join(ARTIFACT_DIR, 'state-error.png') });
+	const errShot = await capture(page, 'state-error');
 
 	expect(emptyShot.equals(loadShot)).toBe(false);
 	expect(emptyShot.equals(errShot)).toBe(false);

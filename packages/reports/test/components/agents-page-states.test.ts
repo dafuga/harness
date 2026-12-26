@@ -97,6 +97,8 @@ test('AgentsPage uses summarizeAgentCards counts for running, ready, offline, an
 	});
 	const { body } = render(AgentsPage, { props: { agents, live, ...handlers } });
 	expect(body).toContain(summary.label);
+	expect(body).toContain('· needs you');
+	expect(body).not.toContain('· Needs you');
 });
 
 test('AgentsFactory contract succeeds for authorized sessions and respects chat permissions', () => {

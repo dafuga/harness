@@ -143,13 +143,19 @@ test('chat has a visible label and progress belongs to the matching item', () =>
 			failedAt: null
 		}
 	};
-	const { body } = render(AgentsPage, {
-		props: {
-			...props,
-			live: [{ ...props.live[0], itemId: map.itemId }],
-			overview: overviewWithMaps([map])
-		}
-	});
+	const source = { ...props.live[0], itemId: map.itemId };
+	function renderMap(itemId: string, question: string | null) {
+		const live = [{ ...source, itemId, question }];
+		const agents = [{ ...agent, directory: [{ agent, source }] }];
+		return render(AgentsPage, {
+			props: { ...props, agents, live, overview: overviewWithMaps([map]) }
+		}).body;
+	}
+	const body = renderMap(map.itemId, 'Which option?');
+	expect(body).toContain('1 question for you');
+	expect(body).not.toContain('Which option?');
+	expect(renderMap(map.itemId, null)).not.toContain('question for you');
+	expect(renderMap('other', 'Unrelated')).not.toContain('question for you');
 	const card = body
 		.split('data-harness-component="agent-card"')[1]
 		.split('</article>')[0]
@@ -186,7 +192,7 @@ test('AgentCard groups activity with metadata and uses shared tokens', () => {
 	});
 	const clean = body.replace(/<!--.*?-->/gs, '');
 	expect(clean).toMatch(/class="body[^"]*"[^>]*>.*Sorting decisions.*primary-mac/s);
-	expect(clean).toMatch(/data-status="Needs you"[^>]*>\s*Opus 5\.5 · Needs you\s*<\/span>/);
+	expect(clean).toMatch(/data-status="Needs you"[^>]*>\s*Opus 5\.5 · needs you\s*<\/span>/);
 	expect(clean).toMatch(/data-status="offline"[^>]*>\s*Gemini · offline\s*<\/span>/);
 	expect(clean).not.toContain('Add agent');
 	const dir = resolve(import.meta.dirname, '../../src/components/projects-sessions/hub-home');

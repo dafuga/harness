@@ -15,9 +15,26 @@
 	const noop = () => {};
 	const now = Date.parse('2026-12-21T08:30:00Z');
 
+	const limited = mode === 'limited';
+	const populated = limited || mode === 'default';
+	let selected = $state('');
+	const offline: DirectoryAgent = {
+		id: 'rng',
+		name: 'RNG Monitor',
+		activity: 'Offline. Starts again with the next alert',
+		area: 'work',
+		status: { tone: 'quiet', label: 'Idle' },
+		followsLabel: ''
+	};
 	const agents: DirectoryAgent[] = [
 		{
 			id: 'cos',
+			directory: [
+				{
+					agent: offline,
+					source: { state: 'offline', machine: 'Station C', model: 'Gemini Neon', itemId: null }
+				}
+			],
 			name: 'Chief of Staff',
 			activity: 'Sorting 4 decisions for you',
 			area: 'work',
@@ -59,9 +76,9 @@
 		{
 			id: 'har',
 			name: 'Harbor Coordinator',
-			activity: 'Waiting for your genesis choice',
+			activity: 'Waiting for your choice',
 			area: 'work',
-			status: { tone: 'quiet', label: 'Idle' },
+			status: limited ? { tone: 'needs', label: 'Needs you' } : { tone: 'quiet', label: 'Idle' },
 			followsLabel: ''
 		},
 		{
@@ -71,32 +88,24 @@
 			area: 'work',
 			status: { tone: 'quiet', label: 'Idle' },
 			followsLabel: ''
-		},
-		{
-			id: 'rng',
-			name: 'RNG Monitor',
-			activity: 'Offline. Starts again with the next alert',
-			area: 'work',
-			status: { tone: 'quiet', label: 'Idle' },
-			followsLabel: ''
 		}
 	];
 
-	const live: NonNullable<AgentSources> = [
-		{ id: 'cos', state: 'idle', machine: 'daniel-primary-mbp', model: 'Opus 5.5' },
+	const live: (NonNullable<AgentSources>[number] & { question?: string })[] = [
+		{ id: 'cos', state: 'idle', machine: 'Station A', model: 'Opus 5.5' },
 		{
 			id: 'des',
 			state: 'working',
-			machine: 'daniel-primary-mbp',
+			machine: 'Station A',
 			model: 'Opus 5.5',
-			itemId: 'wfmap'
+			itemId: 'wfmap',
+			question: limited ? undefined : 'Which shared parts should come first?'
 		},
-		{ id: 'arc', state: 'working', machine: 'daniel-primary-mbp', model: 'Astra' },
-		{ id: 'nud', state: 'working', machine: 'harbor-mbp-2', model: 'Opus 5.5' },
-		{ id: 'bfq', state: 'working', machine: 'harbor-mbp-2', model: 'Ember' },
-		{ id: 'har', state: 'idle', machine: 'greymass-nuc', model: 'Astra' },
-		{ id: 'boa', state: 'idle', machine: 'daniel-primary-mbp', model: 'Gemini Neon' },
-		{ id: 'rng', state: 'offline', machine: 'greymass-nuc', model: 'Gemini Neon' }
+		{ id: 'arc', state: 'working', machine: 'Station A', model: 'Astra' },
+		{ id: 'nud', state: 'working', machine: 'Station B', model: 'Opus 5.5' },
+		{ id: 'bfq', state: 'working', machine: 'Station B', model: 'Ember' },
+		{ id: 'har', state: 'idle', machine: 'Station C', model: 'Astra' },
+		{ id: 'boa', state: 'idle', machine: 'Station A', model: 'Gemini Neon' }
 	];
 
 	// Rows as a linked Mac reports them; the page reads each map with PlansFactory.
@@ -204,13 +213,15 @@
 	>
 		<AgentsPage
 			{overview}
-			agents={mode === 'default' ? agents : []}
-			live={mode === 'error' ? null : mode === 'default' ? live : []}
+			agents={populated ? agents : []}
+			live={mode === 'error' ? null : populated ? live : []}
 			loading={mode === 'loading'}
 			error={mode === 'error' ? 'Could not load agent sessions.' : ''}
 			retry={mode === 'error' ? noop : undefined}
 			open={noop}
-			chat={noop}
+			canChat={(id) => !limited && id === offline.id}
+			chat={(id) => (selected = id)}
 		/>
+		{#if selected}<output aria-label="Chat target">{selected}</output>{/if}
 	</AppShell>
 {/if}

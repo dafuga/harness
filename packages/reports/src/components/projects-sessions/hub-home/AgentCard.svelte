@@ -5,7 +5,8 @@
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import type { AgentCardProps } from './AgentCard.types';
 	import WayfinderMap from './WayfinderMap.svelte';
-	let { map, agent, source, open, chat }: AgentCardProps = $props();
+	let { map, agent, source, open, chat, hasQuestion }: AgentCardProps & { hasQuestion?: boolean } =
+		$props();
 	const activityId = $props.id();
 	let expanded = $state(false);
 	const preview = $derived.by(() => {
@@ -40,7 +41,9 @@
 			<hx-strong class="name">{displayName}</hx-strong>
 		{/if}
 		<hx-span class="badge" data-status={status}
-			>{modelLabel ? modelLabel + ' · ' : ''}{status}</hx-span
+			>{modelLabel ? modelLabel + ' · ' : ''}{status === 'Needs you'
+				? 'needs you'
+				: status}</hx-span
 		>
 	</hx-div>
 	{#if agent.activity || source?.machine || agent.followsLabel}
@@ -63,7 +66,12 @@
 			{/if}
 		</hx-div>
 	{/if}
-	{#if map}<WayfinderMap {map} />{/if}
+	{#if map}
+		<hx-div class="linked-map">
+			<WayfinderMap {map} />
+			{#if hasQuestion}<hx-span>1 question for you</hx-span>{/if}
+		</hx-div>
+	{/if}
 	{#if chat}
 		<hx-button
 			type="button"
@@ -221,7 +229,7 @@
 	.state-dot[data-tone='offline'] {
 		background: var(--oh-muted, var(--hx-color-text-muted));
 	}
-	article.oh-group :global(a[data-part="WayfinderMap"]) {
+	.linked-map {
 		display: grid;
 		gap: var(--hx-space-6);
 		padding: var(--hx-space-11) var(--hx-space-12);
@@ -230,6 +238,12 @@
 		border-radius: var(--hx-radius-large);
 		line-height: var(--hx-style-leading-normal);
 		font-size: var(--hx-type-size-compact);
+	}
+	.linked-map :global(a[data-part="WayfinderMap"]) {
+		gap: var(--hx-space-6);
+		padding: 0;
+		background: transparent;
+		border: none;
 	}
 	article.oh-group :global(a[data-part="WayfinderMap"] > strong) {
 		font-size: var(--hx-type-size-md);
