@@ -8,6 +8,7 @@ import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFac
 import { fixture, publishHome } from '../e2e/hub-catalog-fixture';
 import { enter, openPlatforms } from '../e2e/hub-catalog-flow';
 
+const homeSamples = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
 export async function prepare(
 	page: Page,
 	baseURL: string,
@@ -33,15 +34,14 @@ export async function prepare(
 		route.fulfill({ json: projection.data })
 	);
 	await routePreviewReads(page, projection.data);
-	const directory = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
 	// The sample Home picture exists for phone and desktop only.
 	const file = 'home-' + (viewport === 'phone' ? 'phone' : 'desktop') + '.png';
-	const body = readFileSync(join(directory, file));
+	const body = readFileSync(join(homeSamples, file));
 	await publishHome(
 		page,
 		{ file, viewport, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex') },
 		[],
-		directory
+		homeSamples
 	);
 	return state;
 }
@@ -75,13 +75,8 @@ export async function isolated(page: Page, name: string, state: string) {
 	const origin = 'https://127.0.0.1:48761';
 	await page.route('**/*', (route) => {
 		const url = new URL(route.request().url());
-		if (url.href === 'https://example.com/desktop.png')
-			return route.fulfill({
-				path: resolve(
-					import.meta.dirname,
-					'../../../../design-snapshots/2026-12-18-built/home-desktop.png'
-				)
-			});
+		const sample = /^https:\/\/example\.com\/(desktop|phone)\.png$/.exec(url.href);
+		if (sample) return route.fulfill({ path: join(homeSamples, 'home-' + sample[1] + '.png') });
 		if (url.origin !== origin) return route.abort();
 		if (url.search === '?visual-review')
 			return route.fulfill({ body: 'null', contentType: 'application/json' });
@@ -102,6 +97,10 @@ export async function isolated(page: Page, name: string, state: string) {
 	await page.clock.setFixedTime(new Date('2026-12-21T10:30:00Z'));
 	await page.goto(origin + '/?state=' + state + '#' + name);
 	await expect(page.locator('main[data-ready="' + name + '"]')).toBeAttached({ timeout: 2500 });
+	if (name === 'PrototypeCanvas' && state === 'default')
+		await expect(page.locator('[data-part="PrototypeCanvas"] img.pc-img')).toBeVisible();
+	if (name === 'PrototypeCanvas' && state === 'unavailable')
+		await expect(page.getByText('This image is unavailable.')).toBeVisible();
 	if (state !== 'default' && ['CommentBadge', 'StepList'].includes(name)) {
 		await expect(page.locator('main *:visible')).toHaveCount(0);
 		await page.locator('main').evaluate((node, part) => {
