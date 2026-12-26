@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { recordLastUsedEnvironment } from '../../src/lib/factories/AppsFactory';
+import { readProjectApps } from '../../../reports/src/lib/projects-sessions/hub-home/appViewerAdapter';
 import {
-	keepLastEnvironments,
-	loadLastEnvironments
+	loadLastEnvironments,
+	rememberEnvironment
 } from '../../src/lib/factories/AppsFactory.last';
 import {
 	readLastComparison,
@@ -23,17 +23,36 @@ function memory() {
 }
 const revision = { currentRevision: 'r1', expectedRevision: 'r1', authorized: true };
 
-it('keeps the recorded environment across a reload', () => {
+it('restores only a current, listed viewer selection across a reload', async () => {
 	const { saved, store } = memory();
-	const next = recordLastUsedEnvironment(
-		loadLastEnvironments(() => store),
-		{
-			...revision,
+	rememberEnvironment('p', 'staging', 'r1', () => store);
+	const read = (revision: string, names: string[], preferredEnvironment?: string) =>
+		readProjectApps({
 			projectId: 'p',
-			environmentId: 'staging'
-		}
-	).store;
-	expect(keepLastEnvironments(next, () => store)).toBe(true);
+			preferredEnvironment,
+			lastUsedStore: loadLastEnvironments(() => store),
+			fetcher: async () =>
+				Response.json({
+					projectId: 'p',
+					revision,
+					environmentsInOrder: names.map((environment, order) => ({
+						order,
+						environment,
+						address: null,
+						version: 'v1',
+						health: 'healthy',
+						live: true,
+						asleep: false,
+						secureBrowser: false
+					}))
+				})
+		});
+	const names = ['production', 'staging'];
+	const production = { ok: true, selectedEnvironmentId: 'production' };
+	expect(await read('r1', names)).toMatchObject({ ok: true, selectedEnvironmentId: 'staging' });
+	expect(await read('r2', names)).toMatchObject(production);
+	expect(await read('r1', ['production'])).toMatchObject(production);
+	expect(await read('r1', names, 'production')).toMatchObject(production);
 	expect(Object.keys(saved)).toEqual(['harness.hub.lastEnvironment']);
 	expect(loadLastEnvironments(() => store)).toEqual({
 		p: { environmentId: 'staging', revision: 'r1' }

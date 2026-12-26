@@ -1,3 +1,4 @@
+import { restoredEnvironment } from '../../../../../hub/src/lib/factories/AppsFactory.last';
 import { readAppViewer } from './appViewerRead';
 import { z } from 'zod';
 import {
@@ -91,7 +92,15 @@ function runAppsProjection(
 ): AppViewerLoadResult {
 	const projectId = options.projectId.trim();
 	const projectName = options.projectName?.trim() || projectId;
-	const chosen = options.preferredEnvironment?.trim() || payload.environmentsInOrder[0].environment;
+	const chosen =
+		options.preferredEnvironment?.trim() ||
+		restoredEnvironment(
+			options.lastUsedStore,
+			projectId,
+			payload.revision,
+			payload.environmentsInOrder
+		) ||
+		payload.environmentsInOrder[0].environment;
 	try {
 		const projection = projectAppsViewer({
 			project: {
