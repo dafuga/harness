@@ -2,7 +2,7 @@
 	"name": "faf9kb-rune-import",
 	"goal": "Refine SearchWindow without treating its rune module as editable Svelte markup.",
 	"createdAt": "2026-12-26T11:17:53.957Z",
-	"updatedAt": "2026-12-26T11:18:22.743Z",
+	"updatedAt": "2026-12-26T11:19:54.260Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:19:54.260Z",
+			"evidence": "154ec1ab5f failed on DemoCard.state.svelte in the style reader."
 		},
 		{
 			"id": "implement",
