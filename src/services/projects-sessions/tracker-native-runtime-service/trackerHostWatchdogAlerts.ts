@@ -145,7 +145,7 @@ export function recordOverdueAlert(
 	if (known || scheduleHeld(store, run.item_id, at)) return;
 	const stop = `tracker stop ${run.item_id.slice(0, 6)}`;
 	const deadline = new Date(at + overdueRecheckMs).toISOString();
-	const message = `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${deadline}. No retry is queued. Check the session, or end it with \`${stop}\`. Record a checkpoint (pending PRs, queue/approval dependency, next check) for a planned wait, or record a disposition (disposition: productive, disposition: expected wait, disposition: stop and recover) if the run is unexplained.`;
+	const message = `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${deadline}. No retry is queued. Check the session, or end it with \`${stop}\`.`;
 	recordWatchdogAlert(
 		store,
 		{ itemId: run.item_id, kind: 'overdue', reason: message, identity, session: run.tmux },
