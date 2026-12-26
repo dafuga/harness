@@ -161,7 +161,7 @@ function revision(root: string, ref: string) {
 	return result.status === 0 ? result.stdout.trim() : 'unknown';
 }
 
-function runLanding(args: string[], cwd: string, env: NodeJS.ProcessEnv) {
+function runLanding(args: string[], cwd: string, env: typeof process.env) {
 	return new Promise<{ status: number; output: string }>((resolve, reject) => {
 		const child = spawn('bun', args, { cwd, env, stdio: ['inherit', 'pipe', 'pipe'] });
 		let stdout = '',

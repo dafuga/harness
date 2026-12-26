@@ -1,3 +1,5 @@
+import { runTrackerCoordination } from '../../../src/commands/projects-sessions/tracker-command/runTrackerCoordination';
+import { setImmediate } from 'node:timers';
 import { DatabaseSync } from 'node:sqlite';
 import { stallRetroRuntime } from '../../support/trackerStallRetrosFixture';
 import { trackerCosRound } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
@@ -8,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { trackerLandingGit } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingGit';
 
 function git(cwd: string, ...args: string[]) {
@@ -112,11 +114,25 @@ test('trackerLandingGit names the exit code and stderr when a git landing comman
 	}
 });
 
+const legacy = 'Shared focused check entry point from tzd4cw is required before landing';
+
+test('only terminal landing prerequisites require intervention', () => {
+	expect(landingRefusal(legacy)).toBe('obsolete shared-check prerequisite');
+	expect(landingRefusal('Exact checks pending')).toBeUndefined();
+	expect(landingRefusal('read-change: CHANGE_UNREADABLE')).toBeUndefined();
+	expect(landingRefusal('read-change: CHANGE_NOT_LANDABLE')).toBe('preflight refused');
+	expect(landingRefusal('read-change: Exact checks pending')).toBeUndefined();
+	expect(landingRefusal('Unit receipt does not match the landing candidate')).toBe(
+		'invalid exact-check receipt'
+	);
+});
+
 test('run #873 reports each obsolete prerequisite once and leaves pending exact checks alone', async () => {
 	const db = new DatabaseSync(':memory:');
 	const controller = new AbortController();
 	try {
-		const now = () => Date.UTC(2026, 11, 26, 5, 26);
+		let at = Date.UTC(2026, 11, 26, 5, 26);
+		const now = () => at;
 		const { store } = stallRetroRuntime(db, now);
 		const itemId = '8vhv564hv7';
 		store.appendLocal({
@@ -138,13 +154,6 @@ test('run #873 reports each obsolete prerequisite once and leaves pending exact 
 			{ local, now }
 		);
 		await round.run(controller.signal, false);
-		const legacy = 'Shared focused check entry point from tzd4cw is required before landing';
-		expect(landingRefusal(legacy)).toBe('obsolete shared-check prerequisite');
-		expect(landingRefusal('Exact checks pending')).toBeUndefined();
-		expect(landingRefusal('read-change: Exact checks pending')).toBeUndefined();
-		expect(landingRefusal('Unit receipt does not match the landing candidate')).toBe(
-			'invalid exact-check receipt'
-		);
 		for (const pr of [3283, 3283, 3287]) {
 			store.appendLocal({ itemId, fields: { 'note+': `Tracker land #${pr} exited 1: ${legacy}` } });
 		}
@@ -159,8 +168,54 @@ test('run #873 reports each obsolete prerequisite once and leaves pending exact 
 		expect(local()).toHaveLength(2);
 		expect(round.acknowledge(cosReceiptReference(local()[0]))).toBe(true);
 		expect(round.alerts()).toHaveLength(1);
+		at += 1000;
+		store.appendLocal({ itemId, fields: { 'note+': 'Merged #3287 abcdef012345' } });
+		expect(round.alerts()).toHaveLength(0);
 	} finally {
 		controller.abort();
 		db.close();
+	}
+});
+
+test('tracker land keeps the exit code and forwards only the known refusal and local revisions', async () => {
+	const fx = failureFixture();
+	const config = {
+		version: 1,
+		role: 'hub',
+		node: 'fixture',
+		apiPort: 1,
+		syncPort: 2,
+		database: '',
+		legacyFenceFile: '',
+		syncSecretFile: ''
+	} as const;
+	const previous = process.env.PATH;
+	const send = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}));
+	try {
+		mkdirSync(join(fx.repo, 'src/cli'), { recursive: true });
+		writeFileSync(join(fx.repo, 'src/cli/index.ts'), '');
+		git(fx.repo, 'update-ref', 'refs/remotes/origin/main', fx.base);
+		// Only the initial root lookup needs a stand-in. Run rev-parse in the fixture checkout.
+		const realGit = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+		writeExecutable(join(fx.bin, 'git'), `#!/bin/sh\nexec "${realGit}" -C "${fx.repo}" "$@"\n`);
+		process.env.PATH = `${fx.bin}:${previous}`;
+		const refuse = (text: string) =>
+			writeExecutable(join(fx.bin, 'bun'), `#!/bin/sh\necho '${text}' >&2\nexit 1\n`);
+		refuse(
+			'Shared focused check entry point from tzd4cw is required before landing (diagnostic omitted)'
+		);
+		const args = ['land', '8vhv56', '3283'];
+		expect(await runTrackerCoordination(args, config)).toBe(1);
+		expect(send.mock.calls[0][0]).toContain('/items/8vhv56/note');
+		expect(JSON.parse(String(send.mock.calls[0][1]?.body)).text).toBe(
+			`Tracker land #3283 exited 1: obsolete shared-check prerequisite. Local base ${fx.base} head ${fx.head}`
+		);
+		refuse('Exact checks pending');
+		expect(await runTrackerCoordination(args, config)).toBe(1);
+		expect(send).toHaveBeenCalledTimes(1);
+	} finally {
+		send.mockRestore();
+		process.env.PATH = previous;
+		rmSync(fx.folder, { recursive: true, force: true });
 	}
 });

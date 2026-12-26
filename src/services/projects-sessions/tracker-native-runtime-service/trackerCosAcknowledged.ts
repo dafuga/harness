@@ -15,6 +15,7 @@ import { detachedCheckAlertKind } from './trackerDetachedChecks';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 import { conditionReceiptKey, cosReceiptReference } from './trackerHostCos';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
+import { landingBlockerKind } from './trackerStallEvents';
 import { slotAlertKinds } from './trackerSlotInvariants';
 import type { TrackerAcknowledgementRow } from './trackerCosAcknowledged.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
@@ -104,7 +105,7 @@ function supersedingActivity(store: TrackerPersistenceService, alert: TrackerWat
 	const { item_id: id, kind, reason, at } = alert;
 	if (trackerCosInboxKinds.has(kind) && !chiefReviewEmergency(kind, reason)) return undefined;
 	if (watchesRunRestart(alert) && startedNewRun(store, id, at)) return 'newer-run';
-	if (!isChiefReviewAlert(kind) && clearedInNotes(store, id, at)) return 'newer-note';
+	if (!isChiefReviewAlert(kind) && clearedInNotes(store, alert)) return 'newer-note';
 	return undefined;
 }
 
@@ -149,11 +150,17 @@ function startedNewRun(store: TrackerPersistenceService, id: string, at: number)
 	});
 }
 
-function clearedInNotes(store: TrackerPersistenceService, id: string, at: number) {
+function clearedInNotes(
+	store: TrackerPersistenceService,
+	{ item_id: id, at, identity, kind }: TrackerWatchdogAlert
+) {
 	const notes = store.database
 		.prepare('SELECT text FROM item_notes WHERE item_id = ? AND hlc >= ?')
 		.all(id, String(Math.floor(at) + 1).padStart(15, '0')) as { text: string }[];
-	return notes.some(({ text }) => clearingNote.test(text));
+	const pr = kind === landingBlockerKind ? /^pr-(\d+):/.exec(identity)?.[1] : undefined;
+	return notes.some(
+		({ text }) => clearingNote.test(text) || (pr && text.startsWith(`Merged #${pr} `))
+	);
 }
 
 function scheduledAlertDeadline(reason: string, raisedAt: number): number {
@@ -190,7 +197,19 @@ export function acknowledgeCosReceipt(
 	if (store.getMeta(key) !== null) return true;
 	const alert = alerts.find((entry) => cosReceiptReference(entry) === reference);
 	if (!alert) return false;
-	store.writeMeta({ [key]: '1', [conditionReceiptKey(alert)]: 'acknowledged' });
+	const persist = () =>
+		store.writeMeta({ [key]: '1', [conditionReceiptKey(alert)]: 'acknowledged' });
+	if (alert.kind === landingBlockerKind || alert.identity.endsWith(':recheck-missed')) {
+		const subject =
+			alert.kind === landingBlockerKind ? alert.reason.split('.')[0] : 'Missed overdue recheck';
+		store.appendLocal(
+			{
+				itemId: alert.item_id,
+				fields: { 'note+': `${subject} acknowledged by Chief of Staff (${reference}).` }
+			},
+			persist
+		);
+	} else persist();
 	return true;
 }
 
