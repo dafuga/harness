@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { atlas, hostedFixture, invitation } from './hosted-fixture';
 import { handoff } from './hosted-native';
 
@@ -92,4 +93,81 @@ for (const size of sizes) {
 		await narrowCard(page, field, approve);
 		await overflow(page);
 	});
+}
+
+async function captureGate(page: Page, state: string) {
+	const name =
+		state +
+		'-' +
+		(await page.locator('html').getAttribute('data-theme')) +
+		'-' +
+		page.viewportSize()!.width;
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all(Array.from(document.images, (image) => image.decode()));
+	});
+	await page.screenshot({
+		maskColor: 'gray',
+		path: test.info().outputPath(name + '.png'),
+		animations: 'disabled',
+		mask: state === 'emailwrong' ? [page.getByRole('textbox')] : []
+	});
+}
+
+async function signInCard(page: Page, theme: 'dark' | 'light', mark: number) {
+	const gate = page.getByRole('main', { name: 'Sign in to Harness' });
+	const dark = theme === 'dark';
+	await expect(gate).toHaveCSS('background-color', dark ? 'rgb(25, 25, 25)' : 'rgb(251, 250, 248)');
+	await expect(gate.locator('.card')).toHaveCSS(
+		'background-color',
+		dark ? 'rgb(33, 33, 33)' : 'rgb(241, 240, 237)'
+	);
+	await expect(gate.locator('.logo')).toHaveCSS('width', mark + 'px');
+	await expect(
+		gate.getByRole('heading', { name: mark === 60 ? 'Harness Hub' : 'Confirm your email address' })
+	).toBeVisible();
+	await overflow(page);
+}
+
+for (const size of sizes) {
+	for (const theme of ['dark', 'light'] as const) {
+		test(`sign-in entry and email at ${size.id} in ${theme}`, async ({
+			page,
+			browserErrors,
+			baseURL
+		}) => {
+			await page.setViewportSize(size);
+			await chooseTheme(page, theme);
+			const state = await hostedFixture(page, { signedIn: false });
+			await page.goto('/projects');
+			const google = page.getByRole('button', { name: 'Sign in with Google' });
+			await expect(google).toBeVisible();
+			await captureGate(page, 'signin');
+			await signInCard(page, theme, 60);
+			state.email.proof = { email: '••••••••', sent: false, expiresAt: null };
+			await page.reload();
+			const field = page.getByRole('textbox', { name: '8-digit code' });
+			await expect(field).toBeDisabled();
+			await expect(google).toHaveCount(0);
+			await captureGate(page, 'email');
+			await signInCard(page, theme, 44);
+			await monospaceField(field);
+			await page.getByRole('button', { name: 'Send code', exact: true }).click();
+			await expect(page.getByRole('status')).toContainText('A code was sent');
+			await expect(field).toBeEnabled();
+			await captureGate(page, 'emailsent');
+			await overflow(page);
+			browserErrors.expectError({
+				type: 'console',
+				message: 'Failed to load resource: the server responded with a status of 400 (Bad Request)',
+				source: new URL('/api/auth/email/verify', baseURL).href,
+				reason: 'The synthetic code is deliberately invalid.'
+			});
+			await field.fill('0'.repeat(8));
+			await page.getByRole('button', { name: 'Verify', exact: true }).click();
+			await expect(page.getByRole('alert')).toContainText(/not right or has expired/);
+			await captureGate(page, 'emailwrong');
+			await overflow(page);
+		});
+	}
 }
