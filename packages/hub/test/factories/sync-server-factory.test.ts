@@ -152,6 +152,13 @@ test('requires a matching trusted host receipt before completing sync', () => {
 		ok: false,
 		code: 'HOST_RECEIPT_MISSING'
 	});
+	for (const patch of [{ status: 200.5 }, { syncPath: 'other' }, { correlationId: 'different' }]) {
+		expect(confirmSyncReceipt(intent, { ...receipt, ...patch })).toMatchObject({
+			ok: false,
+			code: 'HOST_RECEIPT_MISSING'
+		});
+	}
+	expect(confirmSyncReceipt(intent, { ...receipt, status: 101 }).ok).toBe(true);
 	expect(confirmSyncReceipt(intent, receipt)).toEqual({
 		ok: true,
 		state: 'completed',
