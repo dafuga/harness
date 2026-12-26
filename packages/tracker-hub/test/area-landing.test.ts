@@ -7,6 +7,12 @@ async function result(response: Promise<Response>) {
 	expect(res.status).toBe(200);
 	return (await res.json()) as { allowed: boolean; generation: number; reason: string };
 }
+async function coordination(response: Promise<Response>) {
+	const { headers } = await response;
+	expect(headers.get('cache-control')).toBe('private, no-store');
+	expect(headers.get('x-content-type-options')).toBe('nosniff');
+	return result(response);
+}
 async function setup(job: string) {
 	const f = await areaLandingFixture({ mock: true });
 	try {
@@ -30,7 +36,7 @@ test('MOCK repository cannot be enabled in production', async () => {
 test('MOCK signed claims bind peer and attempt, normalize paths and release only owned paths', async () => {
 	const f = await setup('claims');
 	const claim = (peer: Peer, areas: string[], extra = {}) =>
-		result(
+		coordination(
 			f.send(peer, '/sync/area-claim', { id: peer, repo, token: 'manual:fixture', areas, ...extra })
 		);
 	try {
@@ -61,7 +67,7 @@ function landing(f: Fixture, node: Peer, pr: number) {
 	const ticket = '00000000-0000-4000-8000-00000000000' + pr;
 	const checked = f.git.check(node);
 	const request = (action: string, extra = {}, peer = node) =>
-		result(f.send(peer, '/sync/landing', { id: node, pr, repo, ticket, action, ...extra }));
+		coordination(f.send(peer, '/sync/landing', { id: node, pr, repo, ticket, action, ...extra }));
 	return {
 		request,
 		checked,
