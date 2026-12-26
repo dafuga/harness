@@ -46,7 +46,7 @@ function dateDirEndMs(parent: string, name: string): number | undefined {
 	return undefined;
 }
 
-async function shouldWalkDir(
+function shouldWalkDir(
 	entry: { isDirectory(): boolean; name: string },
 	depth: number,
 	root: string,
@@ -55,12 +55,11 @@ async function shouldWalkDir(
 	if (!entry.isDirectory() || depth >= 4) return false;
 	if (cutoff === undefined) return true;
 	const dateEnd = dateDirEndMs(root, entry.name);
-	if (dateEnd !== undefined) return dateEnd + dateDirMarginMs > cutoff;
-	const st = await statPath(join(root, entry.name)).catch(() => undefined);
-	return !st || st.mtimeMs > cutoff;
+	// Appending to an existing transcript leaves its parent directory mtime unchanged.
+	return dateEnd === undefined || dateEnd + dateDirMarginMs > cutoff;
 }
 
-async function freshFixedTranscript(path: string, cutoff?: number): Promise<string | undefined> {
+async function freshTranscript(path: string, cutoff?: number): Promise<string | undefined> {
 	const st = await statPath(path).catch(() => undefined);
 	return st?.isFile() && (cutoff === undefined || st.mtimeMs > cutoff) ? path : undefined;
 }
@@ -71,7 +70,7 @@ async function brainTranscriptFiles(root: string, signal?: AbortSignal, cutoff?:
 	for (const entry of entries) {
 		signal?.throwIfAborted();
 		if (!entry.isDirectory()) continue;
-		const fixed = await freshFixedTranscript(
+		const fixed = await freshTranscript(
 			join(root, entry.name, '.system_generated', 'logs', 'transcript.jsonl'),
 			cutoff
 		);
@@ -89,16 +88,17 @@ async function collectQuotaEntry(
 ) {
 	const path = join(ctx.root, entry.name);
 	if (entry.isDirectory() && entry.name === '.system_generated') {
-		const fixed = await freshFixedTranscript(join(path, 'logs', 'transcript.jsonl'), ctx.cutoff);
+		const fixed = await freshTranscript(join(path, 'logs', 'transcript.jsonl'), ctx.cutoff);
 		if (fixed) ctx.files.push(fixed);
 		return;
 	}
-	if (await shouldWalkDir(entry, ctx.depth, ctx.root, ctx.cutoff)) {
+	if (shouldWalkDir(entry, ctx.depth, ctx.root, ctx.cutoff)) {
 		for (const file of await quotaTranscriptFiles(path, ctx.depth + 1, ctx.signal, ctx.cutoff))
 			ctx.files.push(file);
 		return;
 	}
-	if (isQuotaJsonl(entry)) ctx.files.push(path);
+	if (!isQuotaJsonl(entry)) return;
+	if (ctx.cutoff === undefined || (await freshTranscript(path, ctx.cutoff))) ctx.files.push(path);
 }
 
 export async function quotaTranscriptFiles(
