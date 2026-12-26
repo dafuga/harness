@@ -88,12 +88,9 @@
 			];
 		switch (request) {
 			case 'reading':
-				return ['Connect this device', 'Reading the request…'];
+				return ['Harness Hub', 'Checking this device…'];
 			case 'unavailable':
-				return [
-					'Connect this device',
-					'Could not read the request. Reopen the link from your device to try again.'
-				];
+				return ['Sign-in could not load', 'Check your connection and try again.'];
 			case 'approved':
 				return ['Connected', 'This request was already approved. Nothing more is needed here.'];
 			case 'refused':
@@ -116,54 +113,90 @@
 		}
 	});
 	const asking = $derived(!framed && !done && request === 'pending');
-	const settled = $derived(!framed && request !== 'reading' && !asking);
+	const checking = $derived(!framed && request === 'reading');
+	const unavailable = $derived(!framed && request === 'unavailable');
+	const settled = $derived(!framed && !checking && !unavailable && !asking);
 </script>
 
-<SignInPage standalone title={card[0]} lede={card[1]} footnote="" logo={44}>
-	{#if asking}
-		{#if device}<hx-p class="note">The device gave itself this name.</hx-p>{/if}
-		<hx-form
-			class="approve"
-			onsubmit={(event) => {
-				event.preventDefault();
-				void approve();
-			}}
-		>
-			<hx-label
-				>Type the code it shows<hx-input
-					class="code"
-					placeholder="XXXX-XXXX"
-					bind:value={code}
-					required
-					autocomplete="one-time-code"
-					autocapitalize="characters"
-					spellcheck="false"
-				/></hx-label
+<hx-div class:checking role={checking ? 'status' : undefined} aria-busy={checking}>
+	<SignInPage
+		standalone
+		title={card[0]}
+		lede={card[1]}
+		footnote=""
+		logo={checking || unavailable ? 60 : 44}
+	>
+		{#if asking}
+			{#if device}<hx-p class="note">The device gave itself this name.</hx-p>{/if}
+			<hx-form
+				class="approve"
+				onsubmit={(event) => {
+					event.preventDefault();
+					void approve();
+				}}
 			>
-			{#if error}<hx-p class="note bad" role="alert">{error}</hx-p>{/if}
-			<hx-p class="note"
-				>Only approve a device that is in front of you. Never type a code that someone sent you.</hx-p
-			>
-			<hx-div class="row">
-				<hx-button class="go" type="submit" disabled={!ready}>Approve</hx-button>
-				<hx-button class="no" type="button" disabled={busy} onclick={() => void refuse()}
-					>Refuse</hx-button
+				<hx-label
+					>Type the code it shows<hx-input
+						class="code"
+						placeholder="XXXX-XXXX"
+						bind:value={code}
+						required
+						autocomplete="one-time-code"
+						autocapitalize="characters"
+						spellcheck="false"
+					/></hx-label
 				>
-			</hx-div>
-		</hx-form>
-		<hx-details>
-			<hx-summary>What this allows</hx-summary>
-			<hx-p class="note">
-				Your project role controls access: readers can view, commenters can also comment, and
-				writers can ask agents to make changes.
-			</hx-p>
-		</hx-details>
-	{:else if settled}
-		<hx-a class="go" href={resolve('/')}>Open Harness Hub</hx-a>
-	{/if}
-</SignInPage>
+				{#if error}<hx-p class="note bad" role="alert">{error}</hx-p>{/if}
+				<hx-p class="note"
+					>Only approve a device that is in front of you. Never type a code that someone sent you.</hx-p
+				>
+				<hx-div class="row">
+					<hx-button class="go" type="submit" disabled={!ready}>Approve</hx-button>
+					<hx-button class="no" type="button" disabled={busy} onclick={() => void refuse()}
+						>Refuse</hx-button
+					>
+				</hx-div>
+			</hx-form>
+			<hx-details>
+				<hx-summary>What this allows</hx-summary>
+				<hx-p class="note">
+					Your project role controls access: readers can view, commenters can also comment, and
+					writers can ask agents to make changes.
+				</hx-p>
+			</hx-details>
+		{:else if unavailable}
+			<hx-button type="button" class="go" onclick={() => location.reload()}>Try again</hx-button>
+		{:else if settled}
+			<hx-a class="go" href={resolve('/')}>Open Harness Hub</hx-a>
+		{/if}
+	</SignInPage>
+</hx-div>
 
 <style>
+	.checking :global(.lede) {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-8);
+		font-weight: var(--hx-style-weight-medium);
+	}
+	.checking :global(.lede)::before {
+		content: '';
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+		border: var(--hx-border-medium) solid var(--hx-color-border-strong);
+		border-top-color: var(--hx-color-hub-info);
+		border-radius: var(--hx-radius-round);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.checking :global(.lede)::before {
+			animation: turn var(--hx-motion-spin) var(--hx-motion-linear) infinite;
+		}
+	}
+	@keyframes turn {
+		to {
+			transform: rotate(1turn);
+		}
+	}
 	.approve {
 		margin: var(--hx-space-3) 0 0;
 		display: grid;

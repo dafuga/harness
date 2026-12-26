@@ -57,10 +57,43 @@ test('a request for one project names that project', async ({ page }) => {
 	await expect(page.getByRole('button', approve)).toBeDisabled();
 });
 
+test('checking and retrying a failed read never submit an approval', async ({ page }) => {
+	const state = await hostedFixture(page);
+	let release!: () => void;
+	const pending = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route(
+		'**/api/auth/native/poll',
+		async (route) => {
+			await pending;
+			await route.fulfill({ status: 200, body: 'unreadable' });
+		},
+		{ times: 1 }
+	);
+	try {
+		await page.goto(`/native/${handoff}`);
+		await expect(
+			page.getByRole('status').filter({ hasText: 'Checking this device' })
+		).toBeVisible();
+		await expect(page.getByRole('textbox')).toHaveCount(0);
+	} finally {
+		release();
+	}
+	await expect(page.getByRole('heading', { name: 'Sign-in could not load' })).toBeVisible();
+	await expect(page.getByRole('textbox')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Try again' }).click();
+	await expect(page.getByRole('heading', { name: 'Connect this device?' })).toBeVisible();
+	await expect(page.getByRole('textbox', field)).toHaveValue('');
+	expect(state.calls.some((call) => /native\/(approve|refuse)$/.test(call.path))).toBe(false);
+});
+
 test('an expired request offers nothing to approve', async ({ page }) => {
 	const state = await hostedFixture(page, { native: { status: 'expired', resource: 'projects' } });
 	await page.goto(`/native/${handoff}`);
 	await expect(page.getByText('The code has expired')).toBeVisible();
+	await expect(page.getByText(/A code works once, for 5 minutes/)).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Open Harness Hub' })).toHaveAttribute('href', '/');
 	await expect(page.getByRole('textbox')).toHaveCount(0);
 	expect(state.calls.filter((call) => call.path.endsWith('/native/approve'))).toEqual([]);
 });
