@@ -1,7 +1,8 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
+import { baselineJobs } from '../scripts/shared-checks/checkUnitBaseline';
 import { needsBaseline, regressionGate } from '../scripts/shared-checks/checkUnitGate';
 import type { Receipt, UnitJob } from '../scripts/shared-checks/checkUnitProtocol.types';
 import {
@@ -17,6 +18,25 @@ import { stopPool } from '../scripts/shared-checks/checkUnitSupervisor';
 const homes: string[] = [];
 afterEach(() => {
 	for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+});
+
+test('base comparisons follow the broker catalog even after the checkout changes', () => {
+	const root = mkdtempSync(join(tmpdir(), 'baseline-catalog-'));
+	homes.push(root);
+	const dir = join(root, 'scripts/shared-checks');
+	mkdirSync(dir, { recursive: true });
+	const shared = shot('Shared');
+	const added = shot('LabelOverlayToggle');
+	const ids = [shared.id, added.id];
+	const publish = (jobs: UnitJob[]) =>
+		writeFileSync(
+			join(dir, 'checkUnitJobs.ts'),
+			`export const unitJobs = () => ${JSON.stringify(jobs)};`
+		);
+	publish([shared, shot('Unrequested')]);
+	expect([...baselineJobs(root, ids).values()]).toEqual([shared]);
+	publish([shared, added]);
+	expect([...baselineJobs(root, ids).values()]).toEqual([shared, added]);
 });
 
 function shot(part: string, state = 'default'): UnitJob {
