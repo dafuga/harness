@@ -133,7 +133,7 @@ async function verifyEligibleRecovery(
 	expect(database.prepare('SELECT COUNT(*) AS total FROM runs').get()).toEqual({ total: 1 });
 	expect(items.getStored(id)).toMatchObject({
 		status: 'open',
-		schedule_hold: { reason: 'Automatic launch paused by operator', until: expect.any(String) }
+		schedule_hold: { reason: 'Automatic launch paused by operator', until: null }
 	});
 	runtime.store.appendLocal({
 		itemId: id,
