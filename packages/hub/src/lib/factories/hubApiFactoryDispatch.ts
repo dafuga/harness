@@ -5,7 +5,7 @@ import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
 import { handleRunControl } from './AgentsServerFactory.control';
 import { handleHome } from './HomeServerFactory';
-import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
+import { servePrototypes } from './PrototypesServerFactory.route';
 import { handleSchedules } from './SchedulesServerFactory';
 import { handleQuota } from './QuotaServerFactory';
 import { handleSearch } from '../../routes/api/search/handleSearch';

@@ -674,7 +674,6 @@
 		"packages/hub/src/routes/api/projects/[project]/comments/serveCommentsStore.ts",
 		"packages/hub/src/routes/api/projects/[project]/ownerProjectScope.ts",
 		"packages/hub/src/routes/api/projects/[project]/projectPreviewOrigin.ts",
-		"packages/hub/src/routes/api/prototypes/servePrototypes.ts",
 		"packages/hub/src/routes/api/push/handlePush.ts",
 		"packages/hub/src/routes/api/push/pushPayload.ts",
 		"packages/hub/src/routes/api/push/pushSenderProof.ts",
