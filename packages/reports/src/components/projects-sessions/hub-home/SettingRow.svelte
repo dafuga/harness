@@ -95,7 +95,7 @@
 		margin: var(--hx-space-3) 0 0;
 		color: var(--hx-color-text-muted);
 		font-size: var(--hx-type-size-compact);
-		line-height: var(--hx-style-leading-normal);
+		line-height: var(--hx-style-leading-setting);
 	}
 	.status {
 		color: var(--hx-color-text-muted);
