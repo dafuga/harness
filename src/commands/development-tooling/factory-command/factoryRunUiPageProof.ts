@@ -22,11 +22,7 @@ function text(value: unknown) {
 	return typeof value === 'string' ? value.trim() : '';
 }
 
-function requirements(name: string, props: Record<string, unknown>, width: number) {
-	if (name === 'HubTaskDetailPage')
-		return { heading: text(props.title), summary: '', cards: [], action: 'Open chat' };
-	if (!Object.hasOwn(lists, name)) return undefined;
-	const [title, key, field, label] = lists[name as keyof typeof lists];
+function rowsForKey(key: string, props: Record<string, unknown>): Record<string, unknown>[] {
 	const rows =
 		key === 'reminders'
 			? [props.work, props.personal].flatMap((group) => {
@@ -36,21 +32,38 @@ function requirements(name: string, props: Record<string, unknown>, width: numbe
 				})
 			: props[key];
 	if (!Array.isArray(rows)) throw new Error('Required page content lacks fixture rows');
-	const cards = rows.map((row: Record<string, unknown>) => {
-		const title = text(row[field]);
-		const identity = key === 'agents' && width === 390 ? (row.phoneName ?? row.name) : row.name;
-		const action = key === 'choices' ? title : label || text(row.actionLabel);
+	return rows as Record<string, unknown>[];
+}
+
+function buildCards(
+	rows: Record<string, unknown>[],
+	spec: { key: string; field: string; label: string },
+	width: number
+) {
+	return rows.map((row) => {
+		const title = text(row[spec.field]);
+		const identity =
+			spec.key === 'agents' && width === 390 ? (row.phoneName ?? row.name) : row.name;
+		const action = spec.key === 'choices' ? title : spec.label || text(row.actionLabel);
 		return { title, identity: text(identity), action };
 	});
+}
+
+const pageActions = new Map([
+	['tiles', 'Open inbox'],
+	['apps', 'Open project'],
+	['reminders', 'New reminder']
+]);
+
+function requirements(name: string, props: Record<string, unknown>, width: number) {
+	if (name === 'HubTaskDetailPage')
+		return { heading: text(props.title), summary: '', cards: [], action: 'Open chat' };
+	if (!Object.hasOwn(lists, name)) return undefined;
+	const [title, key, field, label] = lists[name as keyof typeof lists];
+	const cards = buildCards(rowsForKey(key, props), { key, field, label }, width);
 	const heading = title || text(props.question ?? props.name);
 	const summary = key === 'agents' ? text(props.summary) || 'Your team, ready when you are.' : '';
-	const action =
-		new Map([
-			['tiles', 'Open inbox'],
-			['apps', 'Open project'],
-			['reminders', 'New reminder']
-		]).get(key) ?? '';
-	return { heading, summary, cards, action };
+	return { heading, summary, cards, action: pageActions.get(key) ?? '' };
 }
 
 function invalid(part: string, width: number): never {
