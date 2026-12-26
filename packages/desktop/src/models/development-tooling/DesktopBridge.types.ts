@@ -1,31 +1,31 @@
 // @harness-uid u_7pcvf7nfhp
 import type { LiveActivity } from '../../../../../src/core/activityTypes';
-import type { ProjectContext } from '../projects-sessions/ProjectContext.types';
-import type { CacheStatus } from '../projects-sessions/ProjectContext.types';
-import type { NativeHostedStatus } from '../projects-sessions/ProjectContext.types';
-import type { HumanCommentResult } from '../projects-sessions/ProjectContext.types';
-import type { DesktopProject } from '../projects-sessions/ProjectContext.types';
-import type { ProjectCapabilities } from '../projects-sessions/ProjectContext.types';
-import type { HumanCommentDraft } from '../projects-sessions/ProjectContext.types';
-import type { ContractField } from './Desktop.types';
-import type { Category } from './Desktop.types';
-import type { Region } from './Desktop.types';
-import type { RunMode } from './Desktop.types';
-import type { ProviderId } from './Desktop.types';
-import type { HistoryEvent } from './Desktop.types';
-import type { ProjectSnapshot } from './Desktop.types';
-import type { EntityDetail } from './Desktop.types';
-import type { ThreadInfo } from './Desktop.types';
-import type { ThreadMessage } from './Desktop.types';
-import type { ApprovalInfo } from './Desktop.types';
-import type { ProviderState } from './Desktop.types';
-import type { DeploymentEnvironment } from './Deployment.types';
+import type {
+	CacheStatus,
+	DesktopProject,
+	HumanCommentDraft,
+	HumanCommentResult,
+	NativeHostedStatus,
+	ProjectCapabilities,
+	ProjectContext
+} from '../projects-sessions/ProjectContext.types';
+import type {
+	ApprovalInfo,
+	EntityDetail,
+	HistoryEvent,
+	ProjectSnapshot,
+	ProviderState,
+	ThreadInfo,
+	ThreadMessage
+} from './Desktop.types';
 import type { DeploymentBridge } from './Deployment.types';
 import type { GameDesktopBridge } from '../game-authoring/GameDesktopBridge.types';
-import type { EntityEvidenceQuery } from '../verification-evidence/DesktopEvidence.types';
-import type { EntityEvidenceResult } from '../verification-evidence/DesktopEvidence.types';
-import type { EvidenceArtifactQuery } from '../verification-evidence/DesktopEvidence.types';
-import type { EvidenceArtifactResult } from '../verification-evidence/DesktopEvidence.types';
+import type {
+	EntityEvidenceQuery,
+	EntityEvidenceResult,
+	EvidenceArtifactQuery,
+	EvidenceArtifactResult
+} from '../verification-evidence/DesktopEvidence.types';
 import type { ProjectTaskRequest } from '../projects-sessions/ProjectTask.types';
 import type { RunEvent } from './RunContext.types';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
@@ -41,125 +41,42 @@ import type {
 	DesignCanvasData,
 	DesignCanvasPage
 } from '$reports/utils/planning-collaboration/designCanvas.types';
+import type {
+	ApprovalDraft,
+	DesignCanvasRequest,
+	EntityQuery,
+	ImageQuery,
+	NativeProjectPreviewRequest,
+	NativePrototypeRequest,
+	PlanDraft,
+	ProjectRunRequest,
+	RevisionQuery,
+	RunRequest,
+	SourceFile,
+	SourceQuery,
+	ThreadDraft,
+	ThreadQuery
+} from './DesktopBridgeRequests.types';
 
 export type ChannelName = (typeof channels)[keyof typeof channels];
 
-export interface DesignCanvasRequest extends ProjectContext {
-	/** The canvas to read; the first one when null. */
-	canvas: string | null;
-}
-
-export interface RevisionQuery extends ProjectContext {
-	branch: string | null;
-	commit: string | null;
-}
-
-export interface EntityQuery extends ProjectContext {
-	entityId: string;
-	commit: string;
-}
-export interface SourceQuery extends EntityQuery {
-	path: string;
-}
-
-export interface SourceFile {
-	path: string;
-	text: string;
-}
-
-export interface ImageQuery extends EntityQuery {
-	version: string;
-	sha256: string;
-}
-
-/** What a new plan is proposed to take, give and refuse; states and viewports are not proposed. */
-export interface ProposedContract {
-	inputs: ContractField[];
-	outputs: ContractField[];
-	errors: string[];
-}
-
-export interface PlanDraft extends ProjectContext {
-	category: Category;
-	title: string;
-	goal: string;
-	/** A contract that was checked before it came here; without one the plan starts with none. */
-	contract?: ProposedContract;
-}
-
-export interface ThreadDraft extends ProjectContext {
-	entityId: string;
-	version: string | null;
-	imageSha256: string | null;
-	state: string | null;
-	viewport: string | null;
-	region: Region | null;
-	/** Checked against the option holding the image when given; derived from it otherwise. */
-	option?: string;
-}
-
-export interface ThreadQuery extends EntityQuery {
-	threadId: string;
-}
-
-/** An approval names the exact images and contract it binds; nothing is filled in for it. */
-export interface ApprovalDraft extends ProjectContext {
-	entityId: string;
-	version: string;
-	imageHashes: string[];
-	contractHash: string;
-	/** The one design option approved, required when the version has options. */
-	option?: string;
-}
-
-export interface RunRequest extends ProjectContext {
-	environment?: DeploymentEnvironment;
-	mode: RunMode;
-	provider: ProviderId;
-	/** An identifier the provider itself listed. It is never replaced by another. */
-	model: string;
-	effort: string | null;
-	entityId: string;
-	threadId: string;
-	text: string;
-	/** Change only: the approved design the code request implements, stated in full. */
-	approval: Omit<ApprovalDraft, 'entityId'> | null;
-	/** Plan only: separately generated design options of a visual unit, 1 to 10; 3 if left out. */
-	designOptions?: number;
-}
-
-/** A request for something new. The agent proposes what it is, and a plan is made of that. */
-export interface ProjectRunRequest extends ProjectContext {
-	intent: 'create';
-	/** Always stated: something new is never added to whichever project happens to be open. */
-	projectId: string;
-	/** The catalog the request was made in: a hint for the agent, never a decision. */
-	category: Category;
-	/** A Change implements the approved design of an entity that exists; this is a Plan. */
-	mode: 'plan';
-	provider: ProviderId;
-	/** An identifier the provider itself listed. It is never replaced by another. */
-	model: string;
-	effort: string | null;
-	text: string;
-	/** Separately generated design options when the plan is visual, 1 to 10; 3 if left out. */
-	designOptions?: number;
-}
-
-/** Shared request shape for imported prototype revisions. */
-export type NativePrototypeRequest = (input: {
-	method: 'GET' | 'POST';
-	project?: string;
-	revision?: string;
-	history?: boolean;
-	body?: string;
-}) => Promise<unknown>;
-/** Shared request shape for scoped project previews. */
-export type NativeProjectPreviewRequest = (input: {
-	method: 'GET' | 'POST';
-	path: string;
-	body?: string;
-}) => Promise<{ status: number; data: unknown }>;
+export type {
+	ApprovalDraft,
+	DesignCanvasRequest,
+	EntityQuery,
+	ImageQuery,
+	NativeProjectPreviewRequest,
+	NativePrototypeRequest,
+	PlanDraft,
+	ProjectRunRequest,
+	ProposedContract,
+	RevisionQuery,
+	RunRequest,
+	SourceFile,
+	SourceQuery,
+	ThreadDraft,
+	ThreadQuery
+} from './DesktopBridgeRequests.types';
 
 /** What the preload script exposes as `window.harness`. Without it a page is a preview. */
 export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
