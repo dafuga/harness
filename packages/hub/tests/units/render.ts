@@ -1,4 +1,5 @@
 import { plansSnapshot, planMap } from './componentStates';
+import { routePreviewReads } from './componentFixtureData';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -31,6 +32,7 @@ export async function prepare(
 	await page.route('**/api/projects/harness/platforms', (route) =>
 		route.fulfill({ json: projection.data })
 	);
+	await routePreviewReads(page, projection.data);
 	const directory = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
 	// The sample Home picture exists for phone and desktop only.
 	const file = 'home-' + (viewport === 'phone' ? 'phone' : 'desktop') + '.png';
