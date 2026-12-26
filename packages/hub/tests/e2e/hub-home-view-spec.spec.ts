@@ -81,6 +81,26 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	});
 }
 
+for (const kind of ['design', 'plan'] as const) {
+	test(`Tasks identifies the linked ${kind} review and opens its question`, async ({ page }) => {
+		await chatWithSpec(page, 'phone', kind);
+		const card = page.locator('[data-part="TaskCard"][data-task-id="item-notes"]');
+		const review = card.getByRole('button', { name: 'Review', exact: true });
+		for (const width of [390, 834, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			await expect(card.getByText('Needs review', { exact: true })).toBeVisible();
+			await expect(review).toBeInViewport();
+			await page.evaluate(async () => {
+				await document.fonts.ready;
+				await Promise.all(Array.from(document.images, (image) => image.decode()));
+			});
+			await shot(page, `task-review-${kind}-${width}`);
+		}
+		await review.click();
+		await expect(page.getByRole('button', { name: `Review ${kind}` })).toBeVisible();
+	});
+}
+
 test('the first board column opens a ready design and submits screen votes and a marked-up screenshot', async ({
 	page
 }) => {

@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-26T12:04:01.336Z","name":"2dc1pv-task-review","goal":"Tasks identifies matching design and plan reviews and opens the correct question. Ordinary choices remain unchanged.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-26T12:04:04.372Z","loop":"2dc1pv-task-review","step":"spec","evidence":"Row 16 of the approved Hub prototype. Verify linked work reviews on the board, preserve ordinary and mismatched choices and keep missing scores absent."}
