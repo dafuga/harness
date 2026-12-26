@@ -128,7 +128,7 @@
 		const current = push;
 		void runPush('Quiet hours were not saved. Try again.', async () => ({
 			...current,
-			settings: (await run('notificationChange', next, {})).reply as HubPushSettings
+			settings: (await run('changeNotifications', next, {})).reply as HubPushSettings
 		}));
 	}
 

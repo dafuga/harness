@@ -211,15 +211,20 @@ test('Quiet Hours binds one field and preserves a schedule edited on another dev
 		const data = await loadView('quiethours', plan, io);
 		const run = pageActions('quiethours', plan, io);
 		expect(await run('local.expanded', true, data)).toEqual({ local: { expanded: true } });
-		await expect(run('data.push.enabled', { enabled: false }, data)).rejects.toThrow();
+		await expect(run('data.notifications.enabled', { enabled: false }, data)).rejects.toThrow();
 		expect(posts).toEqual([]);
-		const first = await run('data.push.enabled', false, data);
-		expect(first.data?.push).toEqual({ enabled: false, start: '22:00', end: '08:00' });
+		const first = await run('data.notifications.enabled', false, data);
+		expect(first.data?.notifications).toEqual({ enabled: false, start: '22:00', end: '08:00' });
 		const quiet = { enabled: true, start: '21:03', end: '07:50' };
-		expect((await hub.serve(hub.browser('POST', '', owner, { body: { quiet } }))).status).toBe(200);
-		const change = await run('data.push.enabled', false, data);
-		expect(posts).toEqual([{ quiet: { enabled: false } }, { quiet: { enabled: false } }]);
-		expect(change.data?.push).toEqual({ ...quiet, enabled: false });
+		const settings = pageActions('settings', views.bindings.settings!, io);
+		await settings('changeNotifications', { quiet: { ...quiet, extra: true }, actor: 'wrong' }, {});
+		const change = await run('data.notifications.enabled', false, data);
+		expect(posts).toEqual([
+			{ quiet: { enabled: false } },
+			{ quiet },
+			{ quiet: { enabled: false } }
+		]);
+		expect(change.data?.notifications).toEqual({ ...quiet, enabled: false });
 		const query = { page: 'quiethours', operation: 'changeNotifications' };
 		for (const body of [
 			{ quiet },

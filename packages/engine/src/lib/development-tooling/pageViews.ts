@@ -39,7 +39,10 @@ const node: z.ZodType<View> = z.lazy(() =>
 	z.strictObject({
 		component: identifier,
 		bind: z
-			.record(identifier, z.union([path, z.strictObject({ field: path, event: identifier })]))
+			.union([
+				path,
+				z.record(identifier, z.union([path, z.strictObject({ field: path, event: identifier })]))
+			])
 			.optional(),
 		permission: viewPermission.optional(),
 		props: z.record(identifier, path).optional(),
@@ -54,14 +57,36 @@ const binding = z.strictObject({
 		.record(
 			identifier,
 			z.strictObject({
-				operation: identifier,
+				operation: identifier.optional(),
 				select: z.record(identifier, path),
 				write: z.record(identifier, identifier).optional()
 			})
 		)
+		.transform((queries) =>
+			Object.fromEntries(
+				Object.entries(queries).map(
+					([name, query]) => [name, { ...query, operation: query.operation ?? name }] as const
+				)
+			)
+		)
 		.default({}),
 	records: z.record(identifier, record).default({}),
-	actions: z.record(identifier, action).default({})
+	// A form declares the fields it emits. Never forward the whole event by default.
+	actions: z
+		.record(
+			identifier,
+			z.union([action, z.array(path).refine((names) => new Set(names).size === names.length)])
+		)
+		.transform((actions) => {
+			const result: Record<string, z.infer<typeof action>> = {};
+			for (const [name, spec] of Object.entries(actions)) {
+				result[name] = Array.isArray(spec)
+					? { operation: name, body: Object.fromEntries(spec.map((key) => [key, 'event.' + key])) }
+					: spec;
+			}
+			return result;
+		})
+		.default({})
 });
 const view = binding.extend({
 	sharing: z.literal('view').optional(),
@@ -109,7 +134,8 @@ function checkSource(plan: PageBindings, source: string, outbound = false) {
 // Bind a value prop to a scalar callback. Both ports must exist on the component.
 export function boundPorts(node: View) {
 	const used = new Set([...Object.keys(node.props ?? {}), ...Object.keys(node.slots ?? {})]);
-	return Object.entries(node.bind ?? {}).map(([prop, spec]) => {
+	const bindings = typeof node.bind === 'string' ? { value: node.bind } : node.bind;
+	return Object.entries(bindings ?? {}).map(([prop, spec]) => {
 		const { field, event } = typeof spec === 'string' ? { field: spec, event: 'changed' } : spec;
 		for (const name of [prop, event]) {
 			identifier.parse(name);

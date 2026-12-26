@@ -13,7 +13,7 @@
         "empty": "No browser is open. One appears here when an agent needs a website."
       },
       "queries": {
-        "sessions": { "operation": "browserSessions", "select": { "items": "browsers" } }
+        "browserSessions": { "select": { "items": "browsers" } }
       },
       "refresh": { "seconds": 20, "pauseWhile": "selected" },
       "local": { "selected": "", "state": "", "saved": null },
@@ -32,7 +32,7 @@
             "summary": "copy.summary",
             "none": "copy.none",
             "empty": "copy.empty",
-            "sessions": "data.sessions.items",
+            "sessions": "data.browserSessions.items",
             "select": "actions.open"
           }
         },
@@ -40,7 +40,7 @@
           "component": "BrowserSessionWindow",
           "when": "local.selected",
           "props": {
-            "sessions": "data.sessions.items",
+            "sessions": "data.browserSessions.items",
             "selected": "local.selected",
             "closed": "actions.close",
             "statechanged": "actions.stateChanged",
@@ -63,8 +63,7 @@
       },
       "local": { "expanded": false },
       "queries": {
-        "push": {
-          "operation": "notifications",
+        "notifications": {
           "select": { "enabled": "quiet.enabled", "start": "quiet.start", "end": "quiet.end" },
           "write": { "enabled": "changeNotifications" }
         }
@@ -78,22 +77,22 @@
               {
                 "component": "SettingRow",
                 "props": { "name": "copy.label", "help": "copy.help" },
-                "bind": { "value": "data.push.enabled" }
+                "bind": "data.notifications.enabled"
               },
               {
                 "component": "SettingRow",
                 "props": { "name": "copy.schedule", "help": "copy.hint" },
-                "bind": { "value": "local.expanded" }
+                "bind": "local.expanded"
               },
               {
                 "component": "SettingRow",
                 "when": "local.expanded",
-                "props": { "name": "copy.start", "help": "copy.blank", "value": "data.push.start" }
+                "props": { "name": "copy.start", "help": "copy.blank", "value": "data.notifications.start" }
               },
               {
                 "component": "SettingRow",
                 "when": "local.expanded",
-                "props": { "name": "copy.end", "help": "copy.blank", "value": "data.push.end" }
+                "props": { "name": "copy.end", "help": "copy.blank", "value": "data.notifications.end" }
               }
             ]
           }
@@ -104,14 +103,7 @@
   "bindings": {
     "settings": {
       "actions": {
-        "notificationChange": {
-          "operation": "changeNotifications",
-          "body": {
-            "quiet.enabled": "event.quiet.enabled",
-            "quiet.start": "event.quiet.start",
-            "quiet.end": "event.quiet.end"
-          }
-        }
+        "changeNotifications": ["quiet.enabled", "quiet.start", "quiet.end"]
       }
     }
   }

@@ -215,13 +215,14 @@ and reloads the saved schedule. The separate Settings form can still edit the fu
 {
   "component": "SettingRow",
   "props": { "name": "copy.label", "help": "copy.help" },
-  "bind": { "value": "data.push.enabled" }
+  "bind": "data.notifications.enabled"
 }
 ```
 
-The component receives the current value and calls `changed` with the next scalar.
+The query name defaults to the registered read. A string binding supplies the component's
+`value` and `changed` props. The component receives the current value and calls `changed` with the next scalar.
 For another callback use `"bind":{"checked":{"field":"data.task.done","event":"onCheck"}}`.
-The engine supplies both props. A local target such as `local.expanded` stays in memory.
+A local target such as `local.expanded` stays in memory.
 A query target needs `"write":{"enabled":"changeNotifications"}` on the query and
 `"writeFields":{"changeNotifications":["quiet.enabled"]}` alongside the page's write grant.
 The server accepts a single allowed field per request for that operation on this page.
@@ -232,8 +233,9 @@ The selected response path doubles as the write path. No page action is needed.
    components. The planner resolves the component inventory, including renames and merges.
 2. Grant the page explicit `read`, `queries` and `write` lists in `designs/page-access.json`.
    User overrides can narrow them. A query names a registered GET operation and maps
-   local output names to response paths. A POST action maps body paths to scalar event
-   fields or selected data. Local state cannot be named as an outbound source.
+   local output names to response paths. For a form, list the event fields to send, for example
+   `"actions":{"changeNotifications":["quiet.enabled","quiet.start","quiet.end"]}`.
+   An empty list sends no fields. Explicit mappings remain available for differently named fields. Local state cannot be named as an outbound source.
 3. For account records declare permissions and triggers in `designs/database.json` and
    grant `read.collection.field` and `write.collection.field` on the page. A source such as
    `"records":{"task":{"collection":"tasks","id":"one","fields":{"done":"done"}}}`

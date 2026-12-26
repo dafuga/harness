@@ -173,7 +173,7 @@ assert.throws(
 	() =>
 		viewComponents({
 			...sample,
-			layout: [{ component: 'SettingRow', props: { value: 'data.push.unknown' } }]
+			layout: [{ component: 'SettingRow', props: { value: 'data.notifications.unknown' } }]
 		}),
 	/Unknown/
 );
@@ -193,11 +193,11 @@ const run = pageActions('settings', views.bindings.settings!, async (query, body
 	sent.push({ query, body });
 });
 const quiet = { enabled: true, start: '21:30', end: '06:00' };
-await run('notificationChange', { quiet, digest: true, owner: 'wrong' }, {});
+await run('changeNotifications', { quiet, digest: true, owner: 'wrong' }, {});
 assert.deepEqual(sent, [
 	{ query: { page: 'settings', operation: 'changeNotifications' }, body: { quiet } }
 ]);
-await assert.rejects(run('notificationChange', { quiet: { enabled: { unexpected: true } } }, {}));
+await assert.rejects(run('changeNotifications', { quiet: { enabled: { unexpected: true } } }, {}));
 await assert.rejects(run('other', {}, {}));
 assert.equal(sent.length, 1);
 
