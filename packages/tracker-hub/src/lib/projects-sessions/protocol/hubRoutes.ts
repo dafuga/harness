@@ -1,5 +1,4 @@
 import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
-import { z } from 'zod';
 import type {
 	TrackerHubOperation,
 	TrackerHubStore
@@ -9,11 +8,14 @@ import { TrackerHubInputError } from './TrackerHubInputError';
 import type { TrackerHubPolls } from './TrackerHubPolls';
 
 const confirmPush = confirmReceipt({ outcomes: ['recorded'] });
-const journalReceipt = z.object({
-	applied: z.int().nonnegative(),
-	db_id: z.string().min(1),
-	last: z.int().nonnegative()
-});
+function journalReceipt(value: unknown) {
+	if (!isRecord(value)) return;
+	const { applied, db_id, last } = value;
+	if (typeof db_id !== 'string' || !db_id) return;
+	if (typeof applied !== 'number' || !Number.isSafeInteger(applied) || applied < 0) return;
+	if (typeof last !== 'number' || !Number.isSafeInteger(last) || last < applied) return;
+	return { applied, db_id, last };
+}
 
 export function receiveJournalPush(
 	store: Pick<TrackerHubStore, 'applyOps' | 'dbId' | 'maxSeq'>,
@@ -34,11 +36,9 @@ export function receiveJournalPush(
 	const result = confirmPush(
 		{ applied, db_id: store.dbId, last: store.maxSeq() },
 		{
-			parse: (value) => journalReceipt.safeParse(value).data,
+			parse: journalReceipt,
 			match: (row) =>
-				row.db_id === db_id && row.applied <= operations.length && row.applied <= row.last
-					? 'recorded'
-					: undefined
+				row.db_id === db_id && row.applied <= operations.length ? 'recorded' : undefined
 		}
 	);
 	return result.confirmed
