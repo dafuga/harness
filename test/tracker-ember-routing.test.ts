@@ -64,11 +64,15 @@ it('honors an explicit model for ordinary work', () => {
 		expect(redirectTrackerRung(item, ember, current)?.rung).toEqual(picked.rung);
 		expect(retryTrackerModel(item, { ...ember, rung: 'ember' }, current)).toEqual(picked.rung);
 	}
-	const model = 'gpt-6.2-sol:medium';
-	expect(
-		pickTrackerModel({ title: 'Update the README', model, explicit_model: model }, options).rung
-			.model
-	).toBe('gpt-6.2-sol');
+	const title = 'pay down audit:root baseline (320)';
+	const notes = 'Hotspots: test 27, other src 26, specification 24, scripts 11, deploy 3.';
+	for (const model of ['gpt-6.3-astra:medium', 'gemini-4-neon:medium', 'gpt-6.2-sol:medium']) {
+		const item = { title, notes, model, explicit_model: model };
+		const rung = { model: model.split(':')[0], effort: 'medium', pinned: true };
+		expect(pickTrackerModel(item, options)).toMatchObject({ rung, taskType: 'default' });
+		expect(redirectTrackerRung(item, opus, options)?.rung).toMatchObject(rung);
+		expect(retryTrackerModel(item, { ...opus, rung: 'opus' }, options)).toMatchObject(rung);
+	}
 });
 
 it('keeps launches and retries for a deploy on Opus despite an Ember pin or queued pick', () => {
@@ -90,7 +94,7 @@ it('keeps launches and retries for a deploy on Opus despite an Ember pin or queu
 });
 
 it('keeps Ember off a deploy when the active policy file is absent', () => {
-	const item = { title: 'Release notes', brief: '- Deploy to staging', model: 'ember' };
+	const item = { title: 'Release notes', brief: 'Check build 2, deploy 3 to staging', model: 'ember' };
 	expect(pickTrackerModel(item).rung).toMatchObject(opus);
 	expect(redirectTrackerRung({ ...item, model: undefined }, ember, {})?.rung).toMatchObject(opus);
 });
