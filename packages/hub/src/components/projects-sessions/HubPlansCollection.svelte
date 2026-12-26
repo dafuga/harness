@@ -18,6 +18,7 @@
 		plans,
 		agents,
 		overview,
+		reviewCounts,
 		openPlan,
 		refresh,
 		loading = false
@@ -26,6 +27,8 @@
 		plans: HomePlan[] | null;
 		agents: HomeAgent[] | null;
 		overview?: HomeLiveOverview | null;
+		/** Open build reviews by plan ID, when supplied by the reader's workspace. */
+		reviewCounts?: ReadonlyMap<string, number>;
 		openPlan: (id: string) => void;
 		refresh?: () => void;
 		loading?: boolean;
@@ -42,7 +45,12 @@
 	const result = $derived(
 		loading || !plans || !plansCollection.permits(reader)
 			? null
-			: planCards(visiblePlans(reader, plans), agents ?? [], linkedMaps(overview ?? undefined))
+			: planCards(
+					visiblePlans(reader, plans),
+					agents ?? [],
+					linkedMaps(overview ?? undefined),
+					reviewCounts
+				)
 	);
 	const count = $derived(result?.cards.length ?? 0);
 </script>

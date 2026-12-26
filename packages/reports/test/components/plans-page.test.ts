@@ -5,6 +5,7 @@ import { compile, preprocess } from 'svelte/compiler';
 import { atomicComponents } from '../../../../src/templates/development-tooling/atomicPreprocess.js';
 import { test, expect, vi } from 'vitest';
 import { overviewWithMaps, view } from './hub-personal-workspace.fixture';
+import { linkedMaps, planCards } from '../../src/lib/projects-sessions/hub-home/plansView';
 import PlansPage from '../../src/components/projects-sessions/hub-home/PlansPage.svelte';
 import type { HomeAgent, HomePlan } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
 const link = { kind: 'image' as const, label: 'Page', url: 'https://example.org/view.png' };
@@ -51,11 +52,24 @@ test('review count, progress and unique screenshots come from published plans', 
 		itemId: plan.id,
 		task: plan.title,
 		machine: null,
-		model: 'Opus',
+		model: 'claude-opus-5-5',
 		since: plan.updatedAt,
 		question: null
 	};
+	const maps = overviewWithMaps([{ itemId: plan.id, title: plan.title, url: 'https://github.com/example/hub/issues/42' }]);
+	const row = maps.projects[0].rows[0];
+	row.state = 'running';
+	row.model = 'Astra';
+	const linked = linkedMaps(maps);
+	const counts = new Map([[running.id, 2]]);
+	const { cards } = planCards([running, plan], [owner], linked, counts);
+	expect(cards.map((card) => card.reviewCount)).toEqual([2, undefined]);
+	expect(cards[1].model).toBe(owner.model);
+	expect(planCards([plan], [], linked).cards[0].model).toBe('Astra');
+	row.state = 'finished';
+	expect(planCards([plan], [], linkedMaps(maps)).cards[0].model).toBeUndefined();
 	const html = page([running, plan], [owner]);
+	expect(html).not.toContain('to review');
 	for (const value of '1 waiting for you|Opus|Publish updates|Harness|Build the Hub|needs you|1 of 3|1 screenshot'.split(
 		'|'
 	))
@@ -63,7 +77,7 @@ test('review count, progress and unique screenshots come from published plans', 
 	expect(html).not.toContain('example.org');
 	expect(html.indexOf('Publish updates')).toBeLessThan(html.indexOf('Build the Hub'));
 	const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-	expect(text).toContain('Harness Opus · needs you Build the Hub 1 of 3 steps 1 screenshot');
+	expect(text).toContain('Harness Opus 5.5 · needs you Build the Hub 1 of 3 steps 1 screenshot');
 	expect(text).toContain('running Publish updates');
 	expect(text).not.toContain('· running');
 	expect(page([plan])).not.toContain('Harness ·');

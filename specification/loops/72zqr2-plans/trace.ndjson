@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-26T15:37:47.549Z","name":"72zqr2-plans","goal":"Show supplied build reviews and linked run models while preserving missing Plans data.","template":"bug-fix","templateLineage":["bug-fix"]}
