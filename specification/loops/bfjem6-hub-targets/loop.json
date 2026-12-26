@@ -2,7 +2,7 @@
 	"name": "bfjem6-hub-targets",
 	"goal": "Resolve ItemCard, Meter and Picker in approved Hub plans before the first build without changing any picture.",
 	"createdAt": "2026-12-26T10:52:07.975Z",
-	"updatedAt": "2026-12-26T10:52:22.180Z",
+	"updatedAt": "2026-12-26T10:53:29.655Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T10:53:26.027Z",
+			"evidence": "Red 3d29f34364. Each new Hub renderer returned undefined. The existing adapter test passed."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T10:53:29.655Z",
+			"evidence": "Pin three Hub-only shared paths. writeReferencePlanDocument added one path per plan, with all source and crop hashes preserved."
 		},
 		{
 			"id": "green",

@@ -74,14 +74,19 @@ export function buildReferenceCropsManifest(
 	return { ...body, manifestSha256: computeManifestSha256(body) };
 }
 
-// These Hub adapters share their filename with the renderer they wrap.
-// Pin the renderer so a build never guesses between the two Svelte files.
+// Pin Hub renderers with same-named adapters or no source before the first build.
+const hubRenderers = new Set([
+	'AppShell',
+	'PageHeader',
+	'ScopeSwitch',
+	'TaskCard',
+	'ItemCard',
+	'Meter',
+	'Picker'
+]);
+
 export function prototypeRendererPath(artifact: string, name: string) {
-	if (
-		artifact !== 'Mkdmryjnj1QL6DHTYBZ91L' ||
-		!['AppShell', 'PageHeader', 'ScopeSwitch', 'TaskCard'].includes(name)
-	)
-		return undefined;
+	if (artifact !== 'Mkdmryjnj1QL6DHTYBZ91L' || !hubRenderers.has(name)) return undefined;
 	return `packages/reports/src/components/projects-sessions/hub-home/${name}.svelte`;
 }
 
