@@ -17,7 +17,11 @@ import type {
 	SpeechTranscribeResult
 } from './speech.types';
 import { readDailyUsage, readNonOwnerDailyUsage } from './speechUsageStore';
-import { holdSpeechQuota, refundSpeechQuota, SHARED_SPEECH_LIMIT_MESSAGE } from './speechQuotaHold';
+import {
+	holdSpeechQuota,
+	refundSpeechQuota,
+	SHARED_SPEECH_LIMIT_MESSAGE
+} from '../../../lib/factories/SpeechServerFactory.quotaHold';
 
 export const DEFAULT_SPEECH_MODEL = DEFAULT_OPENAI_MODEL;
 const SUPPORTED_LANGUAGES = ['en', 'fr', 'es'] as const;

@@ -1,6 +1,6 @@
-import type { SpeechServerFactory } from '../../../lib/factories/SpeechServerFactory';
-import { MAX_CLIP_SECONDS } from '../../../lib/factories/SpeechServerFactory';
-import type { AvailableOutcome, SpeechHoldOutcome } from './speechQuotaHold.types';
+import type { SpeechServerFactory } from './SpeechServerFactory';
+import { MAX_CLIP_SECONDS } from './SpeechServerFactory';
+import type { AvailableOutcome, SpeechHoldOutcome } from './SpeechServerFactory.quotaHold.types';
 import {
 	readDailyUsage,
 	readNonOwnerDailyUsage,
@@ -8,7 +8,7 @@ import {
 	refundNonOwnerDailyUsage,
 	reserveDailyUsage,
 	reserveNonOwnerDailyUsage
-} from './speechUsageStore';
+} from '../../routes/api/speech/speechUsageStore';
 
 export const SHARED_SPEECH_LIMIT_MESSAGE =
 	'Shared daily dictation limit reached. Try again tomorrow. No charge was made.';

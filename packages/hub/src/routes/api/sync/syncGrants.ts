@@ -3,7 +3,11 @@ import type { SyncCall } from './syncPolicy.types';
 import { fromBase64Url } from './syncBase64';
 import { isDeviceId, readSyncJson, syncJson, syncProblem } from './syncHttp';
 import { isScopeId } from './syncScope';
-import { holdNonOwnerSyncBytes, settleNonOwnerSyncHold, utf8Bytes } from './syncStorageLimit';
+import {
+	holdNonOwnerSyncBytes,
+	settleNonOwnerSyncHold,
+	utf8Bytes
+} from '../../../lib/factories/SyncServerFactory.storageLimit';
 
 const bodyBytes = 64 * 1024;
 const batchLimit = 32;

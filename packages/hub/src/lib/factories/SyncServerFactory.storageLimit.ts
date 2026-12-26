@@ -4,15 +4,15 @@ import {
 	nonOwnerSyncStorage,
 	resolveNonOwnerSyncLimit,
 	settleNonOwnerSyncReserve
-} from '../../../lib/factories/SyncServerFactory';
-import type { SyncCall } from './syncPolicy.types';
+} from './SyncServerFactory';
+import type { SyncCall } from '../../routes/api/sync/syncPolicy.types';
 import type {
 	SyncStorageHold,
 	SyncStorageQuotaResult,
 	SyncStorageRelease,
 	SyncStorageReservation
-} from './syncStorageLimit.types';
-import { syncProblem } from './syncHttp';
+} from './SyncServerFactory.storageLimit.types';
+import { syncProblem } from '../../routes/api/sync/syncHttp';
 
 const POOL_KEY = 'non-owner';
 const encoder = new TextEncoder();

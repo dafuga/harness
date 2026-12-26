@@ -4,7 +4,11 @@ import { pokeScope } from './syncAccount';
 import { queryNumber, readSyncJson, syncJson, syncProblem } from './syncHttp';
 import { recordHeader } from './syncEnvelope';
 import { isScopeId } from './syncScope';
-import { holdNonOwnerSyncBytes, settleNonOwnerSyncHold, utf8Bytes } from './syncStorageLimit';
+import {
+	holdNonOwnerSyncBytes,
+	settleNonOwnerSyncHold,
+	utf8Bytes
+} from '../../../lib/factories/SyncServerFactory.storageLimit';
 
 const bodyBytes = 1024 * 1024;
 const envelopeBytes = 256 * 1024;

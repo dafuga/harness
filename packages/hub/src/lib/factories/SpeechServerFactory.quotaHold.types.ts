@@ -1,4 +1,4 @@
-import type { SpeechQuotaResult } from './speechUsageStore.types';
+import type { SpeechQuotaResult } from '../../routes/api/speech/speechUsageStore.types';
 
 export type SpeechHoldOutcome =
 	| { ok: true; seconds: number; quota: SpeechQuotaResult }

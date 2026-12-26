@@ -2,7 +2,11 @@ import type { ChainRow } from './syncChain.types';
 import type { SyncCall } from './syncPolicy.types';
 import { chainHash } from './syncChainHash';
 import { queryNumber, readSyncJson, syncJson, syncProblem } from './syncHttp';
-import { holdNonOwnerSyncBytes, settleNonOwnerSyncHold, utf8Bytes } from './syncStorageLimit';
+import {
+	holdNonOwnerSyncBytes,
+	settleNonOwnerSyncHold,
+	utf8Bytes
+} from '../../../lib/factories/SyncServerFactory.storageLimit';
 
 const entryBytes = 16 * 1024;
 const pageSize = 200;

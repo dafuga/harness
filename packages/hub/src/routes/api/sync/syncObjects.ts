@@ -9,7 +9,7 @@ import {
 	holdNonOwnerSyncBytes,
 	releaseNonOwnerSyncDelta,
 	settleNonOwnerSyncHold
-} from './syncStorageLimit';
+} from '../../../lib/factories/SyncServerFactory.storageLimit';
 
 const objectBytes = 4 * 1024 * 1024;
 const inlineBytes = 32 * 1024;

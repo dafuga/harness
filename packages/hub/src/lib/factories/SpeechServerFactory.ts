@@ -30,21 +30,6 @@ export const nonOwnerClipSeconds = reserveLimit({
 	maxPerUse: MAX_CLIP_SECONDS
 });
 
-function resolveSpeechLimits(
-	actorId: string,
-	configuredLimit?: number,
-	options?: SpeechAuthorizeOptions
-): SpeechLimits | null {
-	const limit = clipSeconds.limit(configuredLimit);
-	if (limit === null) return null;
-	const ownerId = options?.ownerId?.trim() ?? '';
-	const isOwner = Boolean(ownerId && actorId === ownerId);
-	const nonOwnerLimit = isOwner
-		? null
-		: nonOwnerClipSeconds.limit(options?.nonOwnerDailyLimitSeconds);
-	return !isOwner && nonOwnerLimit === null ? null : { limit, isOwner, nonOwnerLimit };
-}
-
 function assertValidUsage(usedSeconds: number) {
 	if (!Number.isSafeInteger(usedSeconds) || usedSeconds < 0)
 		throw new Error('Invalid speech usage');
@@ -191,4 +176,19 @@ export class SpeechServerFactory {
 			...this.usage(intent.usedSeconds)
 		};
 	}
+}
+
+function resolveSpeechLimits(
+	actorId: string,
+	configuredLimit?: number,
+	options?: SpeechAuthorizeOptions
+): SpeechLimits | null {
+	const limit = clipSeconds.limit(configuredLimit);
+	if (limit === null) return null;
+	const ownerId = options?.ownerId?.trim() ?? '';
+	const isOwner = Boolean(ownerId && actorId === ownerId);
+	const nonOwnerLimit = isOwner
+		? null
+		: nonOwnerClipSeconds.limit(options?.nonOwnerDailyLimitSeconds);
+	return !isOwner && nonOwnerLimit === null ? null : { limit, isOwner, nonOwnerLimit };
 }

@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { reserveLimit } from '@dafuga01/factory-runtime/modules/reserveLimit';
 import type {
 	SyncChainLinkInput,
@@ -16,6 +17,11 @@ export const DEFAULT_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES = 50 * 1024 * 1024;
 export const MAX_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024;
 export const MAX_SYNC_WRITE_BYTES = 4 * 1024 * 1024;
 
+const syncAccess = checkAccess({
+	who: 'signed-in',
+	allow: [{ kind: 'browser' }, { kind: 'native' }]
+});
+
 export const nonOwnerSyncStorage = reserveLimit({
 	defaultLimit: DEFAULT_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES,
 	maxLimit: MAX_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES,
@@ -25,26 +31,6 @@ export const nonOwnerSyncStorage = reserveLimit({
 export function isSyncOwner(accountId: string, ownerId?: string): boolean {
 	const owner = ownerId?.trim() ?? '';
 	return Boolean(owner && accountId === owner);
-}
-
-export function resolveNonOwnerSyncLimit(configuredLimit?: number | null): number | null {
-	return nonOwnerSyncStorage.limit(configuredLimit);
-}
-
-export function checkNonOwnerSyncReserve(
-	bytes: number,
-	quota: { allowed: boolean; usedBytes: number },
-	limit: number
-): boolean {
-	return (
-		nonOwnerSyncStorage.amount(bytes) &&
-		nonOwnerSyncStorage.held({ allowed: quota.allowed, used: quota.usedBytes }, bytes, limit)
-	);
-}
-
-export function settleNonOwnerSyncReserve(held: number, actual: number) {
-	if (actual === 0) return { kind: 'settle' as const, spent: 0, unused: held };
-	return nonOwnerSyncStorage.settle(held, actual);
 }
 const ALLOWED_SCOPES = new Set(['projects', 'sync:account']);
 const ALLOWED_RESOURCES = new Set(['chain', 'grants', 'ops', 'objects', 'live', 'enroll']);
@@ -85,7 +71,8 @@ function hasValidScope(input: SyncRequestInput): boolean {
 	const actor = input.actor.trim();
 	const account = input.accountId.trim();
 	if (!actor || !account || actor !== account) return false;
-	return ALLOWED_SCOPES.has(input.authorizedScope.trim());
+	const decision = syncAccess({ kind: 'browser', actor: { id: actor } });
+	return decision.allowed && ALLOWED_SCOPES.has(input.authorizedScope.trim());
 }
 
 /**
@@ -191,4 +178,24 @@ export function confirmSyncReceipt(
 		state: 'completed',
 		value: { correlationId: receipt.correlationId, status: receipt.status }
 	};
+}
+
+export function resolveNonOwnerSyncLimit(configuredLimit?: number | null): number | null {
+	return nonOwnerSyncStorage.limit(configuredLimit);
+}
+
+export function checkNonOwnerSyncReserve(
+	bytes: number,
+	quota: { allowed: boolean; usedBytes: number },
+	limit: number
+): boolean {
+	return (
+		nonOwnerSyncStorage.amount(bytes) &&
+		nonOwnerSyncStorage.held({ allowed: quota.allowed, used: quota.usedBytes }, bytes, limit)
+	);
+}
+
+export function settleNonOwnerSyncReserve(held: number, actual: number) {
+	if (actual === 0) return { kind: 'settle' as const, spent: 0, unused: held };
+	return nonOwnerSyncStorage.settle(held, actual);
 }
