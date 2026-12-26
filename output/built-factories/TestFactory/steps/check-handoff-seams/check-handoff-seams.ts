@@ -97,12 +97,11 @@ if (isRecord(v)) { const rec = v as Record<string, unknown>; const t: any = rec[
 return false;
 }
 function isSchemaLikeObject(obj: Record<string, unknown>): boolean {
-if (hasAny(obj, ['properties', 'fields'])) return true;
-const t: any = obj['type'];
-if (typeof t === 'string' && isKnownTypeWord(t)) return true;
-const vals = Object.values(obj);
-if (vals.length === 0) return false;
-return vals.every((x: any) => isTypeDescriptorValue(x));
+	if (hasAny(obj, ['properties', 'fields'])) return true;
+	const type = obj.type;
+	if (typeof type === 'string' && isKnownTypeWord(type)) return true;
+	const values = Object.values(obj);
+	return values.length > 0 && values.every(isTypeDescriptorValue);
 }
 function declaredStepId(obj: Record<string, unknown>, fallback: string): string {
 const e = explicitStepId(obj);
@@ -128,19 +127,18 @@ declaredErrors = extractDeclaredErrors(obj);
 return { stepId: stepId, inputSchema: normalizeSchema(inputRaw), outputSchema: normalizeSchema(outputRaw), declaredErrors: declaredErrors };
 }
 function normalizeDeclared(raw: unknown): DeclaredEntry[] {
-if (Array.isArray(raw)) { const out: DeclaredEntry[] = []; raw.forEach((el: any, i: number) => { out.push(makeDeclaredEntry(el, 'step-' + String(i + 1))); }); return out; }
-if (isRecord(raw)) {
-const obj = raw as Record<string, unknown>;
-const containerKeys = ['steps', 'schemas', 'declaredSchemas', 'stepSchemas', 'entries'];
-for (const ck of containerKeys) { if (hasAny(obj, [ck])) { const inner: any = obj[ck]; if (Array.isArray(inner) || isRecord(inner)) return normalizeDeclared(inner); } }
-const hasDecl = hasAny(obj, ['inputSchema', 'outputSchema', 'input', 'output', 'inputs', 'outputs']);
-if (hasDecl || explicitStepId(obj)) return [makeDeclaredEntry(obj, 'step-1')];
-if (isSchemaLikeObject(obj)) return [makeDeclaredEntry(obj, 'step-1')];
-const out2: DeclaredEntry[] = [];
-for (const kk of Object.keys(obj)) out2.push(makeDeclaredEntry(obj[kk], kk));
-return out2;
-}
-return [];
+	const entries: DeclaredEntry[] = [];
+	if (Array.isArray(raw)) raw.forEach((item, i) => { entries.push(makeDeclaredEntry(item, 'step-' + String(i + 1))); });
+	if (!isRecord(raw)) return entries;
+	for (const key of ['steps', 'schemas', 'declaredSchemas', 'stepSchemas', 'entries']) {
+		if (!hasAny(raw, [key])) continue;
+		const inner = raw[key];
+		if (Array.isArray(inner) || isRecord(inner)) return normalizeDeclared(inner);
+	}
+	const single = hasAny(raw, ['inputSchema', 'outputSchema', 'input', 'output', 'inputs', 'outputs']);
+	if (single || explicitStepId(raw) || isSchemaLikeObject(raw)) return [makeDeclaredEntry(raw, 'step-1')];
+	for (const key of Object.keys(raw)) entries.push(makeDeclaredEntry(raw[key], key));
+	return entries;
 }
 function stripMetaOutput(obj: Record<string, unknown>): Record<string, unknown> {
 const meta = ['stepId', 'step_id', 'step', 'stepName', 'id', 'name', 'status', 'state', 'outcome', 'error', 'errors', 'failure', 'exception', 'errorInfo', 'timestamp', 'startedAt', 'finishedAt', 'durationMs'];
@@ -181,42 +179,46 @@ return out2;
 }
 return [];
 }
-function analyzeTarget(raw: unknown, stepIds: string[], schemaIds: string[], lastOutput: unknown): TargetInfo {
-void lastOutput;
-if (Array.isArray(raw)) {
-if (raw.length === 0) return { kind: 'empty' };
-let allStrings = true;
-for (const el of raw) if (typeof el !== 'string') allStrings = false;
-if (allStrings) return { kind: 'schema', schema: normalizeSchema(raw) };
-let allFieldDesc = true;
-for (const el of raw) { if (!isRecord(el)) { allFieldDesc = false; break; } const rec = el as Record<string, unknown>; const nm: any = pickField(rec, ['name', 'field', 'key', 'fieldName', 'property']); if (typeof nm !== 'string') { allFieldDesc = false; break; } if (hasAny(rec, ['output', 'result', 'data', 'value', 'stepId', 'step'])) { allFieldDesc = false; break; } if (!hasAny(rec, ['type', 'properties', 'items', 'fields'])) { allFieldDesc = false; break; } }
-if (allFieldDesc) return { kind: 'schema', schema: normalizeSchema(raw) };
-return { kind: 'entries', entries: normalizeStepList(raw) };
+function isFieldList(items: unknown[]): boolean {
+	let namesOnly = true;
+	for (const item of items) if (typeof item !== 'string') namesOnly = false;
+	if (namesOnly) return true;
+	for (const item of items) {
+		if (!isRecord(item) || typeof pickField(item, ['name', 'field', 'key', 'fieldName', 'property']) !== 'string') return false;
+		if (hasAny(item, ['output', 'result', 'data', 'value', 'stepId', 'step'])) return false;
+		if (!hasAny(item, ['type', 'properties', 'items', 'fields'])) return false;
+	}
+	return true;
 }
-if (isRecord(raw)) {
-const obj = raw as Record<string, unknown>;
-if (isSchemaLikeObject(obj)) return { kind: 'schema', schema: normalizeSchema(obj) };
-if (hasAny(obj, ['output', 'outputs', 'result', 'results', 'outputValue', 'resultData', 'outputData']) || explicitStepId(obj)) return { kind: 'entries', entries: [unwrapStepEntry(obj, 'target', undefined, 0)] };
-const keys = Object.keys(obj);
-if (keys.length === 0) return { kind: 'empty' };
-let intersects = false;
-for (const kk of keys) { if (stepIds.indexOf(kk) >= 0 || schemaIds.indexOf(kk) >= 0) intersects = true; }
-if (intersects) return { kind: 'entries', entries: normalizeStepList(obj) };
-let allStepLike = keys.length > 0;
-for (const kk of keys) { const low = kk.toLowerCase(); if (!(low.indexOf('step') >= 0 || low.indexOf('stage') >= 0 || low.indexOf('task') >= 0)) allStepLike = false; }
-if (allStepLike) { let allObjVals = true; for (const kk of keys) { const vv: any = obj[kk]; if (!(isRecord(vv) || Array.isArray(vv))) allObjVals = false; } if (allObjVals) return { kind: 'entries', entries: normalizeStepList(obj) }; }
-return { kind: 'value', value: raw };
+function isStepMap(obj: Record<string, unknown>, keys: string[], knownIds: Set<string>): boolean {
+	if (keys.some(key => knownIds.has(key))) return true;
+	if (!keys.every(key => /step|stage|task/.test(key.toLowerCase()))) return false;
+	let structured = true;
+	for (const key of keys) { const value = obj[key]; if (!isRecord(value) && !Array.isArray(value)) structured = false; }
+	return structured;
 }
-if (typeof raw === 'string' && isKnownTypeWord(raw)) return { kind: 'schema', schema: normalizeSchema(raw) };
-return { kind: 'value', value: raw };
+function analyzeTarget(raw: unknown, knownIds: Set<string>): TargetInfo {
+	if (Array.isArray(raw)) {
+		if (!raw.length) return { kind: 'empty' };
+		if (isFieldList(raw)) return { kind: 'schema', schema: normalizeSchema(raw) };
+		return { kind: 'entries', entries: normalizeStepList(raw) };
+	}
+	if (isRecord(raw)) {
+		if (isSchemaLikeObject(raw)) return { kind: 'schema', schema: normalizeSchema(raw) };
+		if (hasAny(raw, ['output', 'outputs', 'result', 'results', 'outputValue', 'resultData', 'outputData']) || explicitStepId(raw))
+			return { kind: 'entries', entries: [unwrapStepEntry(raw, 'target', undefined, 0)] };
+		const keys = Object.keys(raw);
+		if (!keys.length) return { kind: 'empty' };
+		if (isStepMap(raw, keys, knownIds)) return { kind: 'entries', entries: normalizeStepList(raw) };
+	}
+	if (typeof raw === 'string' && isKnownTypeWord(raw)) return { kind: 'schema', schema: normalizeSchema(raw) };
+	return { kind: 'value', value: raw };
 }
 export async function executeCheckHandoffSeams(input: Record<string, unknown>): Promise<Record<string, unknown>> {
 if (!isRecord(input)) throwCode('CONTRACT_VALIDATION_FAILED', 'input must be an object');
 const needed = ['stepResults', 'targetOutputs', 'declaredSchemas'];
 for (const k of needed) { if (!hasAny(input, [k]) || (input as any)[k] === undefined || (input as any)[k] === null) throwCode('CONTRACT_VALIDATION_FAILED', 'missing input: ' + k); }
-const stepRaw: any = (input as any)['stepResults'];
-const targetRaw: any = (input as any)['targetOutputs'];
-const declaredRaw: any = (input as any)['declaredSchemas'];
+const { stepResults: stepRaw, targetOutputs: targetRaw, declaredSchemas: declaredRaw } = input;
 if (!(Array.isArray(stepRaw) || isRecord(stepRaw))) throwCode('CONTRACT_VALIDATION_FAILED', 'stepResults must be an array or an object');
 if (!(Array.isArray(declaredRaw) || isRecord(declaredRaw))) throwCode('CONTRACT_VALIDATION_FAILED', 'declaredSchemas must be an array or an object');
 if (!(Array.isArray(targetRaw) || isRecord(targetRaw) || typeof targetRaw === 'string' || typeof targetRaw === 'number' || typeof targetRaw === 'boolean')) throwCode('TARGET_LOAD_FAILED', 'targetOutputs has an unsupported shape');
@@ -232,11 +234,9 @@ if (declared.length === 0) throwCode('CONTRACT_VALIDATION_FAILED', 'declaredSche
 const steps = normalizeStepList(stepRaw);
 if (steps.length === 0) throwCode('CONTRACT_VALIDATION_FAILED', 'stepResults must not be empty');
 const schemaById: Record<string, DeclaredEntry> = {};
-const schemaIds: string[] = [];
-for (const d of declared) { if (!schemaById[d.stepId]) schemaById[d.stepId] = d; if (schemaIds.indexOf(d.stepId) < 0) schemaIds.push(d.stepId); }
-const stepIds: string[] = [];
-for (const s of steps) if (stepIds.indexOf(s.stepId) < 0) stepIds.push(s.stepId);
-const targetInfo = analyzeTarget(targetRaw, stepIds, schemaIds, steps[steps.length - 1].output);
+for (const entry of declared) if (!schemaById[entry.stepId]) schemaById[entry.stepId] = entry;
+const knownIds = new Set([...steps, ...declared].map(entry => entry.stepId));
+const targetInfo = analyzeTarget(targetRaw, knownIds);
 if (targetInfo.kind === 'empty') throwCode('TARGET_LOAD_FAILED', 'targetOutputs must not be empty');
 function schemaForStep(step: StepEntry, idx: number): DeclaredEntry | undefined { if (schemaById[step.stepId]) return schemaById[step.stepId]; if (idx >= 0 && idx < declared.length) return declared[idx]; if (declared.length === 1) return declared[0]; return undefined; }
 const seamRecords: { fromStep: string; toStep: string; seam: string }[] = [];
