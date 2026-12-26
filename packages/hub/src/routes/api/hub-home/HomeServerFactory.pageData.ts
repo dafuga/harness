@@ -30,7 +30,14 @@ const snapshotFields = registry.sources.filter(
 	(key) => key !== 'projectList' && key !== 'projectSnapshot'
 );
 const model = databasePlan(database);
-const access = pageAccess(rules, registry.sources, registry.operations, model.fields, views.pages);
+const access = pageAccess(
+	rules,
+	registry.sources,
+	registry.operations,
+	model.fields,
+	views.pages,
+	model.resources
+);
 const gateway = pageGateway(registry.execution, registry.operations, access);
 
 // Only the server knows the workspace owner. Project membership is checked by each service.

@@ -3,6 +3,7 @@ export type ViewPermission = 'public' | 'signedIn' | string[];
 export type View = {
 	permission?: ViewPermission;
 	component: string;
+	bind?: string | Record<string, string | { field: string; event: string }>;
 	props?: Record<string, string>;
 	slots?: Record<string, View[]>;
 	when?: string;

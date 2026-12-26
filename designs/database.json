@@ -1,5 +1,13 @@
 {
   "version": 1,
   "fields": [],
+  "resources": {
+    "settings": {
+      "roles": ["owner"],
+      "read": "notifications",
+      "select": { "quietHours": "quiet.enabled", "start": "quiet.start", "end": "quiet.end" },
+      "write": { "quietHours": "changeNotifications" }
+    }
+  },
   "triggers": []
 }

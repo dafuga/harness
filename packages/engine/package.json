@@ -8,6 +8,7 @@
 	"private": true,
 	"exports": {
 		".": "./src/index.ts",
+		"./components": "./src/lib/development-tooling/componentEngine.ts",
 		"./database": "./src/lib/development-tooling/recordEvents.ts",
 		"./page-views": "./src/lib/development-tooling/pageActions.ts",
 		"./page-access": "./src/lib/development-tooling/pageAccess.ts",

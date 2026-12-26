@@ -13,7 +13,7 @@
         "empty": "No browser is open. One appears here when an agent needs a website."
       },
       "queries": {
-        "sessions": { "operation": "browserSessions", "select": { "items": "browsers" } }
+        "browserSessions": { "select": { "items": "browsers" } }
       },
       "refresh": { "seconds": 20, "pauseWhile": "selected" },
       "local": { "selected": "", "state": "", "saved": null },
@@ -32,7 +32,7 @@
             "summary": "copy.summary",
             "none": "copy.none",
             "empty": "copy.empty",
-            "sessions": "data.sessions.items",
+            "sessions": "data.browserSessions.items",
             "select": "actions.open"
           }
         },
@@ -40,7 +40,7 @@
           "component": "BrowserSessionWindow",
           "when": "local.selected",
           "props": {
-            "sessions": "data.sessions.items",
+            "sessions": "data.browserSessions.items",
             "selected": "local.selected",
             "closed": "actions.close",
             "statechanged": "actions.stateChanged",
@@ -62,20 +62,7 @@
         "blank": ""
       },
       "local": { "expanded": false },
-      "queries": {
-        "push": {
-          "operation": "notifications",
-          "select": { "enabled": "quiet.enabled", "start": "quiet.start", "end": "quiet.end" }
-        }
-      },
-      "actions": {
-        "expand": { "local": "expanded" },
-        "toggle": {
-          "operation": "changeNotifications",
-          "body": { "quiet.enabled": "event", "quiet.start": "data.push.start", "quiet.end": "data.push.end" },
-          "refresh": "push"
-        }
-      },
+      "use": ["settings"],
       "layout": [
         {
           "component": "ListGroup",
@@ -83,27 +70,23 @@
           "slots": {
             "children": [
               {
-                "component": "SettingRow",
-                "props": {
-                  "name": "copy.label",
-                  "help": "copy.help",
-                  "value": "data.push.enabled",
-                  "changed": "actions.toggle"
-                }
+                "component": "QuietHoursToggle",
+                "props": { "name": "copy.label", "help": "copy.help" }
               },
               {
                 "component": "SettingRow",
-                "props": { "name": "copy.schedule", "help": "copy.hint", "value": "local.expanded", "changed": "actions.expand" }
+                "props": { "name": "copy.schedule", "help": "copy.hint" },
+                "bind": "local.expanded"
               },
               {
                 "component": "SettingRow",
                 "when": "local.expanded",
-                "props": { "name": "copy.start", "help": "copy.blank", "value": "data.push.start" }
+                "props": { "name": "copy.start", "help": "copy.blank", "value": "data.settings.start" }
               },
               {
                 "component": "SettingRow",
                 "when": "local.expanded",
-                "props": { "name": "copy.end", "help": "copy.blank", "value": "data.push.end" }
+                "props": { "name": "copy.end", "help": "copy.blank", "value": "data.settings.end" }
               }
             ]
           }
@@ -114,14 +97,7 @@
   "bindings": {
     "settings": {
       "actions": {
-        "notificationChange": {
-          "operation": "changeNotifications",
-          "body": {
-            "quiet.enabled": "event.quiet.enabled",
-            "quiet.start": "event.quiet.start",
-            "quiet.end": "event.quiet.end"
-          }
-        }
+        "changeNotifications": ["quiet.enabled", "quiet.start", "quiet.end"]
       }
     }
   }

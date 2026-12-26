@@ -1,5 +1,5 @@
 // Trusted component catalog, data-only recipes. No arbitrary Svelte expressions in bindings.
-import { viewPermission } from './pageViews';
+import { boundPorts, viewPermission } from './pageViews';
 import type { Part, View } from './contracts';
 
 export function identifier(name: string) {
@@ -18,9 +18,15 @@ function path(base: string, field: string) {
 export function compose(parts: Record<string, Part>, views: View[]) {
 	const imports = new Map<string, string>();
 	function emit(node: View, scope: string, depth: number): string {
-		const { name, props, slots } = resolveComponent(parts, imports, node);
+		const { name, props, slots, bindings } = resolveComponent(parts, imports, node);
 		const row = node.each ? 'row' + depth : scope;
 		const attrs = Object.entries(props).map(([k, v]) => k + '={' + path(row, v) + '}');
+		for (const { prop, event, field } of bindings) {
+			attrs.push(
+				prop + '={' + path('vm', field) + '}',
+				event + '={vm.actions?.[' + JSON.stringify(field) + ']}'
+			);
+		}
 		const snippets = Object.entries(slots).map(([k, children]) => {
 			const body = sequence(emit, children, row, depth + 1);
 			return '{#snippet ' + k + '()}\n' + body + '\n{/snippet}';
@@ -86,12 +92,14 @@ function resolveComponent(parts: Record<string, Part>, imports: Map<string, stri
 	imports.set(name, 'import ' + name + ' from ' + JSON.stringify(part.source) + ';');
 	const props = node.props ?? {},
 		slots = node.slots ?? {};
-	checkPorts(Object.keys(props), part.props, []);
+	const bindings = boundPorts(node);
+	const inputs = [...Object.keys(props), ...bindings.flatMap((b) => [b.prop, b.event])];
+	checkPorts(inputs, part.props, []);
 	checkPorts(
-		[...Object.keys(props), ...Object.keys(slots)],
+		[...inputs, ...Object.keys(slots)],
 		[...part.props, ...(part.slots ?? [])],
 		part.required ?? []
 	);
 	checkPorts(Object.keys(slots), part.slots ?? [], []);
-	return { name, props, slots };
+	return { name, props, slots, bindings };
 }

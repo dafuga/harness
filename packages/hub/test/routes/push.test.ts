@@ -9,6 +9,17 @@ import {
 	vapidAuthorization
 } from '../../../../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
 import { webPushBrowser } from '../../../../test/support/webPushBrowser';
+import { componentEngine } from '@harness/engine/components';
+import rules from '../../../../designs/page-access.json';
+import {
+	checkBindings,
+	loadView,
+	pageActions,
+	type PageIO
+} from '../../../engine/src/lib/development-tooling/pageActions';
+import { views } from '../../src/components/projects-sessions/HubRootPage.views';
+import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
+import { homeRequest } from '../support/hubHomeFixture';
 import { ORIGIN } from '../support/authFixture';
 import { mac, pushHub } from '../support/pushFixture';
 import { NOW, OTHER } from '../support/trackerOverviewFixture';
@@ -167,6 +178,99 @@ test('the Tracker sender reaches a subscribed browser through the real Hub route
 		expect(JSON.stringify(stored.results)).not.toContain('Ship it?');
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
+		await hub.close();
+	}
+});
+
+test('Quiet Hours binds one field and preserves a schedule edited on another device', async () => {
+	const hub = await pushHub();
+	try {
+		const owner = await hub.sessions.browser();
+		const other = await hub.sessions.browser(OTHER);
+		const plan = views.pages.quiethours!;
+		expect(plan.actions).toEqual({});
+		checkBindings(plan, rules.pages.quiethours);
+		expect(() => checkBindings(plan, { ...rules.pages.quiethours, writeFields: {} })).toThrow(
+			/grant/
+		);
+		const posts: object[] = [];
+		let forwards = 0;
+		const request = (query: Record<string, string>, body?: object, cookie = owner) =>
+			serveHubHome(
+				homeRequest(body ? 'POST' : 'GET', { cookie }, '?' + new URLSearchParams(query), body),
+				{
+					...hub.sessions.homeDeps(),
+					db: hub.db,
+					localFetch: ((input: Request) => {
+						forwards++;
+						return hub.serve(input);
+					}) as unknown as typeof fetch
+				}
+			);
+		const io: PageIO = async (query, body) => {
+			if (body) posts.push(body);
+			const result = await request(query, body);
+			expect(result.status).toBe(200);
+			return result.json();
+		};
+		let data = await loadView('quiethours', plan, io);
+		let writable = true;
+		const engine = componentEngine(() => ({
+			page: 'quiethours',
+			plan,
+			data,
+			writable,
+			io,
+			commit(next) {
+				data = next;
+			}
+		}));
+		const record = engine.use('settings', 'me');
+		expect(record.quietHours).toBe(true);
+		expect(Object.keys(record)).toEqual(['quietHours', 'start', 'end']);
+		expect(() => engine.use('settings', OTHER.id)).toThrow();
+		await expect(engine.update('settings', 'me', { start: '15:00' })).rejects.toThrow();
+		await expect(engine.update('settings', 'me', { unknown: true })).rejects.toThrow();
+		writable = false;
+		await expect(engine.update('settings', 'me', { quietHours: false })).rejects.toThrow();
+		await expect(engine.run('changeNotifications')).rejects.toThrow();
+		writable = true;
+		const run = pageActions('quiethours', plan, io);
+		expect(await run('local.expanded', true, data)).toEqual({ local: { expanded: true } });
+		await expect(
+			engine.update('settings', 'me', { quietHours: { enabled: true } as unknown as boolean })
+		).rejects.toThrow();
+		expect(posts).toEqual([]);
+		await engine.update('settings', 'me', { quietHours: false });
+		expect(record.quietHours).toBe(false);
+		expect(data.settings).toEqual({ quietHours: false, start: '22:00', end: '08:00' });
+		const quiet = { enabled: true, start: '21:03', end: '07:50' };
+		const settings = pageActions('settings', views.bindings.settings!, io);
+		await settings('changeNotifications', { quiet: { ...quiet, extra: true }, actor: 'wrong' }, {});
+		await engine.update('settings', 'me', { quietHours: false });
+		expect(posts).toEqual([
+			{ quiet: { enabled: false } },
+			{ quiet },
+			{ quiet: { enabled: false } }
+		]);
+		expect(record).toEqual({ start: quiet.start, end: quiet.end, quietHours: false });
+		const before = forwards;
+		const query = { page: 'quiethours', operation: 'changeNotifications' };
+		for (const body of [
+			{ quiet },
+			{ 'quiet.enabled': true },
+			{ quiet: { start: '15:30' } },
+			{ quiet: { enabled: [true] } }
+		])
+			expect((await request(query, body)).status).toBe(404);
+		expect((await request(query, { quiet: { enabled: true } }, other)).status).toBe(404);
+		expect(
+			(await request({ page: 'quiethours', operation: 'notifications' }, undefined, other)).status
+		).toBe(404);
+		expect((await request(query, { quiet: { enabled: true } }, '')).status).toBe(404);
+		expect(forwards).toBe(before);
+		expect(await loadView('quiethours', plan, io)).toEqual(data);
+	} finally {
 		await hub.close();
 	}
 });

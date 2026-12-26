@@ -1,3 +1,4 @@
+import { path as fieldPath, type Resources } from './recordSchema';
 import { canView, type PageView, checkViewPermissions } from './pageViews';
 import { routeTarget, requestEncoder } from './routeParameters';
 import type { PageIdentity, PageSession, PageShares } from './pageAccess.types';
@@ -19,6 +20,7 @@ const page = z.strictObject({
 	read: columns,
 	queries: columns.default([]),
 	write: columns,
+	writeFields: z.record(key, z.array(fieldPath).min(1).refine(uniqueNames)).default({}),
 	records: z.array(recordGrant).refine(uniqueNames).default([])
 });
 const schema = z.strictObject({
@@ -60,10 +62,29 @@ export function pageAccess(
 	available: readonly string[],
 	operations: Record<string, { method: string }> = {},
 	database: readonly { collection: string; field: string }[] = [],
-	views: Record<string, PageView> = {}
+	views: Record<string, PageView> = {},
+	resources: Resources = {}
 ) {
 	const { pages, roles } = schema.parse(raw);
+	// Apply the same resource policy on every page that reaches one of its registered operations.
+	const restrictions = new Map<string, string[]>();
+	for (const source of Object.values(resources)) {
+		if (source.roles.some((role) => !Object.hasOwn(roles, role)))
+			throw Error('Unknown resource role');
+		for (const op of new Set([source.read, ...Object.values(source.write)])) {
+			if (
+				!Object.hasOwn(operations, op) ||
+				operations[op]!.method !== (op === source.read ? 'GET' : 'POST') ||
+				restrictions.has(op)
+			)
+				throw Error('Invalid or ambiguous resource operation ' + op);
+			restrictions.set(op, source.roles);
+		}
+	}
 	for (const rule of Object.values(pages)) {
+		for (const op of Object.keys(rule.writeFields)) {
+			if (!rule.write.includes(op)) throw Error('Missing field write grant ' + op);
+		}
 		for (const grant of rule.records)
 			if (
 				!database.some((f) => f.collection + '.' + f.field === grant.slice(grant.indexOf('.') + 1))
@@ -120,7 +141,12 @@ export function pageAccess(
 			else for (const item of permissions) grants.add(item);
 		}
 		if (!matched) return null;
-		const allowed = (set: string[]) => set.filter((item) => all || grants.has(item));
+		const allowed = (set: string[]) =>
+			set.filter(
+				(item) =>
+					(all || grants.has(item)) &&
+					(!restrictions.has(item) || restrictions.get(item)!.some((r) => assigned.includes(r)))
+			);
 		return {
 			page: id,
 			read: allowed(rule.read),
@@ -146,13 +172,37 @@ export function pageAccess(
 		return { access, data: row ? projectFields(row, access.read) : null };
 	}
 	function isPageQuery(id: string, operation: string) {
-		return Object.hasOwn(pages, id) && pages[id]!.queries.includes(operation);
+		return (
+			!restrictions.has(operation) &&
+			Object.hasOwn(pages, id) &&
+			pages[id]!.queries.includes(operation)
+		);
 	}
 	function checkVisibility(publicReads: Record<string, string[]>) {
 		for (const [id, view] of Object.entries(views)) {
 			if (!Object.hasOwn(pages, id)) throw Error('Missing page policy ' + id);
 			checkViewPermissions(view, roles, publicReads[id] ?? []);
 		}
+	}
+	// A field-bound operation accepts exactly one permitted scalar leaf.
+	async function allowsBody(id: string, operation: string, request: Request) {
+		const fields = pages[id]?.writeFields[operation];
+		if (!fields) return true;
+		const input: unknown = await request
+			.clone()
+			.json()
+			.catch(() => undefined);
+		let value = input;
+		const parts: string[] = [];
+		while (value !== null && typeof value === 'object') {
+			const entries = Object.entries(value);
+			if (Array.isArray(value) || entries.length !== 1 || parts.length >= 10) return false;
+			const [name, next] = entries[0]!;
+			if (name.includes('.')) return false;
+			parts.push(name);
+			value = next;
+		}
+		return value !== undefined && fields.includes(parts.join('.'));
 	}
 	function shareable(id: string) {
 		return Object.hasOwn(pages, id) && Object.hasOwn(views, id) && views[id]!.sharing === 'view';
@@ -202,6 +252,7 @@ export function pageAccess(
 		return true;
 	}
 	return {
+		allowsBody,
 		authorize,
 		query,
 		isPageQuery,
@@ -366,6 +417,7 @@ export function pageGateway(
 					return null;
 			}
 		}
+		if (!read && !(await access.allowsBody(page, operation, request))) return null;
 		const response = await send(new Request(target, request), { redirect: 'manual' });
 		if (response.status >= 300 && response.status < 400) return null;
 		const headers = new Headers(response.headers);

@@ -13,7 +13,10 @@ export const subscriptionInput = z.object({
 });
 export const removalInput = z.strictObject({ endpoint });
 export const quietInput = z.strictObject({
-	quiet: z.strictObject({ enabled: z.boolean(), start: clock, end: clock })
+	quiet: z.union([
+		z.strictObject({ enabled: z.boolean() }),
+		z.strictObject({ enabled: z.boolean(), start: clock, end: clock })
+	])
 });
 export const reportInput = z.strictObject({
 	delivered: z.array(endpoint).max(webPushContract.maxSubscriptions),

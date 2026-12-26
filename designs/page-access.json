@@ -169,7 +169,8 @@
     "quiethours": {
       "read": [],
       "queries": ["notifications"],
-      "write": ["changeNotifications"]
+      "write": ["changeNotifications"],
+      "writeFields": { "changeNotifications": ["quiet.enabled"] }
     },
     "settings": {
       "read": [

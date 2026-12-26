@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Candidate, Intent, Part, View } from './contracts';
+import { boundPorts } from './pageViews';
 import { checkPorts } from './compose';
 const words = (s: string) =>
 	s
@@ -23,7 +24,10 @@ export function design(items: Candidate[], brief: Intent[], prefix: string) {
 		return [...nodes]
 			.sort((a, b) => rank(a) - rank(b))
 			.flatMap(({ role, region, slots, ...node }) => {
-				const inputs = Object.keys(node.props ?? {}),
+				const inputs = [
+						...Object.keys(node.props ?? {}),
+						...boundPorts({ component: role, ...node }).flatMap((b) => [b.prop, b.event])
+					],
 					names = Object.keys(slots ?? {});
 				const { action, options, related } = matchComponents(items, role, inputs, names);
 				decisions.push({

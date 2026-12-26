@@ -205,23 +205,53 @@ A recipient signs in and opens the normal page URL. Both SSR and subsequent read
 
 ## Pages assembled from JSON
 
-See `designs/page-views.json` for QuietHoursPage. At `/?page=quiethours` the Hub resolves
-the signed-in owner, reads the permitted operation, and hands only the selected values to
-the generated Svelte view. The same template hydrates in the browser. A local switch shows
-the schedule. The other switch sends three scalar values through the shared endpoint and
-reloads the saved schedule. The existing Settings screen uses the same engine for its write.
+QuietHoursPage at `/?page=quiethours` declares `"use":["settings"]` and includes
+`QuietHoursToggle` in its layout. The toggle reuses the shared SettingRow switch.
+The page has no save action. The component reads the server-rendered snapshot and
+updates one field through the engine.
+
+```ts
+import { useEngine } from '@harness/engine/components';
+
+const engine = useEngine();
+const settings = engine.use('settings', 'me');
+
+async function toggle() {
+  await engine.update('settings', 'me', { quietHours: !settings.quietHours });
+}
+```
+
+Call `useEngine()` during component initialization. The host calls `provideEngine` once
+per page instance. Read properties directly from the returned object so changes remain
+reactive. The host disables writes on the server, during a pending request, and for
+anonymous, offline and shared sessions. The server checks the session independently.
+
+- `designs/database.json` maps the existing settings service to named fields and owner
+  access. The page also needs grants for the read and write in `designs/page-access.json`.
+  `writeFields` limits this page to a single `quiet.enabled` value. The separate Settings
+  form can still save the entire schedule. Both use the same D1 row.
+- `me` refers to the authenticated session. The request carries no account identity.
+  Ordinary account records use the declared source name and record ID. Their updates
+  include the revision, and the database enforces field permissions and triggers.
+- The engine reloads the saved data after an update. Visible standalone resource pages
+  also reload on focus, on return to the tab and every 30 seconds.
+- `engine.run(name, inputs)` sends scalar inputs to a registered POST operation through
+  the same page endpoint. A component cannot provide an arbitrary URL or server function.
+- For simple controls, `"bind":"local.expanded"` connects `value` and `changed` locally.
+  A named callback uses `"bind":{"checked":{"field":"data.task.done","event":"onCheck"}}`.
 
 1. Add a unique page key and name under `pages` in that file. Bind an existing component's
    props and slots to `copy`, `local`, `data` and `actions`. The layout is a tree of existing
    components. The planner resolves the component inventory, including renames and merges.
 2. Grant the page explicit `read`, `queries` and `write` lists in `designs/page-access.json`.
    User overrides can narrow them. A query names a registered GET operation and maps
-   local output names to response paths. A POST action maps body paths to scalar event
-   fields or selected data. Local state cannot be named as an outbound source.
+   local output names to response paths. For a form, list the event fields to send, for example
+   `"actions":{"changeNotifications":["quiet.enabled","quiet.start","quiet.end"]}`.
+   An empty list sends no fields. Explicit mappings remain available for differently named fields. Local state cannot be named as an outbound source.
 3. For account records declare permissions and triggers in `designs/database.json` and
    grant `read.collection.field` and `write.collection.field` on the page. A source such as
    `"records":{"task":{"collection":"tasks","id":"one","fields":{"done":"done"}}}`
-   accepts an action such as `"check":{"record":"task","changes":{"done":"event"}}`.
+   supports `"bind":{"value":"data.task.done"}` on a component with a `changed` callback.
    The engine reads the revision, rejects stale writes, runs registered database triggers
    and reloads the permitted fields. Apply the generated schema before using new fields.
 4. Declare browser expectations in `designs/hub-checks.json`. Commit the inputs, then run
