@@ -22,7 +22,13 @@ test('dispatch only to the exact trusted method and prevent shadowing the login 
 	expect(() => signInServerFactory(core, { 'POST /api/auth/google': route })).toThrow();
 	const handle = signInServerFactory(core, { 'GET /api/account/devices': route });
 	expect(await handle(new Request('https://example.test/api/outside'))).toBeNull();
-	expect((await handle(new Request('https://example.test/api/auth/google')))?.ok).toBe(false);
+	const wrongMethod = await handle(new Request('https://example.test/api/auth/google'));
+	expect(wrongMethod?.status).toBe(405);
+	expect(wrongMethod?.headers.get('cache-control')).toBe('private, no-store');
+	expect(await wrongMethod?.json()).toEqual({ error: 'method-not-allowed' });
+	const unknown = await handle(new Request('https://example.test/api/auth/unknown'));
+	expect(unknown?.status).toBe(404);
+	expect(await unknown?.json()).toEqual({ error: 'not-found' });
 	expect(route).not.toHaveBeenCalled();
 	expect((await handle(new Request('https://example.test/api/account/devices')))?.status).toBe(204);
 });
