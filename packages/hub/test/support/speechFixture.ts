@@ -8,6 +8,10 @@ import { NOW, overviewFixture } from './trackerOverviewFixture';
 import type { AudioPostFields, SpeechHubOptions } from './speechFixture.types';
 
 const migrationPath = new URL('../../db/migrations/0010-speech-usage.sql', import.meta.url);
+const limitsMigrationPath = new URL(
+	'../../db/migrations/0014-non-owner-limits.sql',
+	import.meta.url
+);
 
 function buildAudioRequest(cookie: string | undefined, fields: AudioPostFields = {}): Request {
 	const form = new FormData();
@@ -22,8 +26,15 @@ function buildAudioRequest(cookie: string | undefined, fields: AudioPostFields =
 	return new Request(`${ORIGIN}/api/speech`, { method: 'POST', headers, body: form });
 }
 
+const makeStatusRequest = (cookie?: string, origin = ORIGIN) =>
+	new Request(`${ORIGIN}/api/speech`, {
+		method: 'GET',
+		headers: cookie ? { cookie: `${SESSION_COOKIE}=${cookie}`, origin } : { origin }
+	});
+
 export async function speechHub(options: SpeechHubOptions = {}) {
-	const migration = readFileSync(migrationPath, 'utf8');
+	const migration =
+		readFileSync(migrationPath, 'utf8') + '\n' + readFileSync(limitsMigrationPath, 'utf8');
 	const { db, close } = await sheets(migration);
 	const sessions = overviewFixture();
 	let now = NOW;
@@ -33,35 +44,26 @@ export async function speechHub(options: SpeechHubOptions = {}) {
 	const serve = (request: Request, overrides: Partial<SpeechPolicyDeps> = {}) =>
 		serveSpeech(request, {
 			...sessions.homeDeps(),
+			...options,
 			origin: ORIGIN,
 			db,
 			now,
 			environment: options.environment ?? 'local',
 			mock: options.mock ?? true,
-			provider: options.provider,
-			sonioxApiKey: options.sonioxApiKey,
-			sonioxModel: options.sonioxModel,
-			groqApiKey: options.groqApiKey,
-			groqModel: options.groqModel,
-			apiKey: options.apiKey,
-			dailyLimitSeconds: options.dailyLimitSeconds,
 			log: (line: string) => logs.push(line),
 			createLiveProvider: (apiKey: string, model: string, provider) => {
 				liveFactoryCalls += 1;
 				return {
 					async transcribe() {
-						const text = `live:${provider}:${model}:${apiKey.length}`;
-						return { durationSeconds: 5, text, mock: false };
+						return {
+							durationSeconds: 5,
+							text: `live:${provider}:${model}:${apiKey.length}`,
+							mock: false
+						};
 					}
 				};
 			},
 			...overrides
-		});
-
-	const getStatus = (cookie?: string, origin = ORIGIN) =>
-		new Request(`${ORIGIN}/api/speech`, {
-			method: 'GET',
-			headers: cookie ? { cookie: `${SESSION_COOKIE}=${cookie}`, origin } : { origin }
 		});
 
 	return {
@@ -69,7 +71,7 @@ export async function speechHub(options: SpeechHubOptions = {}) {
 		close,
 		sessions,
 		serve,
-		getStatus,
+		getStatus: makeStatusRequest,
 		postAudio: buildAudioRequest,
 		logs,
 		liveFactoryCalls: () => liveFactoryCalls,

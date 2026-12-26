@@ -29,7 +29,9 @@ declare global {
 				HARNESS_SPEECH_OPENAI_API_KEY?: string;
 				HARNESS_SPEECH_OPENAI_MODEL?: string;
 				HARNESS_SPEECH_DAILY_LIMIT_SECONDS?: string;
+				HARNESS_SPEECH_NON_OWNER_DAILY_LIMIT_SECONDS?: string;
 				HARNESS_SPEECH_MOCK?: string;
+				HARNESS_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES?: string;
 				REMOTE_HOSTS?: DurableObjectNamespace;
 			};
 		}

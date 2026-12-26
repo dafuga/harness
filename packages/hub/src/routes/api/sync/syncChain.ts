@@ -2,6 +2,7 @@ import type { ChainRow } from './syncChain.types';
 import type { SyncCall } from './syncPolicy.types';
 import { chainHash } from './syncChainHash';
 import { queryNumber, readSyncJson, syncJson, syncProblem } from './syncHttp';
+import { holdNonOwnerSyncBytes, settleNonOwnerSyncHold, utf8Bytes } from './syncStorageLimit';
 
 const entryBytes = 16 * 1024;
 const pageSize = 200;
@@ -59,6 +60,9 @@ export async function appendChain(call: SyncCall): Promise<Response> {
 	if (seq === 0 && entry.prev !== '') return syncProblem(400, 'invalid-input');
 	if (seq > 0 && entry.prev === '') return syncProblem(400, 'invalid-input');
 	const hash = await chainHash(entry);
+	const serialized = JSON.stringify(entry);
+	const hold = await holdNonOwnerSyncBytes(call, utf8Bytes(serialized));
+	if (hold instanceof Response) return hold;
 	try {
 		const result = await call.deps.db
 			.prepare(
@@ -67,10 +71,14 @@ export async function appendChain(call: SyncCall): Promise<Response> {
 				 WHERE (?2 = 0 AND NOT EXISTS (SELECT 1 FROM sealed_chain WHERE account = ?1))
 				    OR EXISTS (SELECT 1 FROM sealed_chain WHERE account = ?1 AND seq = ?2 - 1 AND hash = ?6)`
 			)
-			.bind(call.account, seq, hash, JSON.stringify(entry), call.deps.now, entry.prev)
+			.bind(call.account, seq, hash, serialized, call.deps.now, entry.prev)
 			.run();
-		if (result.meta.changes !== 1) return syncProblem(409, 'chain-conflict');
+		if (result.meta.changes !== 1) {
+			await settleNonOwnerSyncHold(call, hold.held, 0);
+			return syncProblem(409, 'chain-conflict');
+		}
 	} catch {
+		await settleNonOwnerSyncHold(call, hold.held, 0);
 		return syncProblem(409, 'chain-conflict');
 	}
 	return syncJson({ seq, hash }, 201);

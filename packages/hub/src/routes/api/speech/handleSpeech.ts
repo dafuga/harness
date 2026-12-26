@@ -21,6 +21,10 @@ export function handleSpeech({
 		config.HARNESS_SPEECH_DAILY_LIMIT_SECONDS !== undefined
 			? Number(config.HARNESS_SPEECH_DAILY_LIMIT_SECONDS)
 			: undefined;
+	const parsedNonOwnerLimit =
+		config.HARNESS_SPEECH_NON_OWNER_DAILY_LIMIT_SECONDS !== undefined
+			? Number(config.HARNESS_SPEECH_NON_OWNER_DAILY_LIMIT_SECONDS)
+			: undefined;
 	return serveSpeech(request, {
 		environment: config.HARNESS_ENVIRONMENT,
 		mock: config.HARNESS_SPEECH_MOCK === '1',
@@ -32,6 +36,8 @@ export function handleSpeech({
 		apiKey: config.HARNESS_SPEECH_OPENAI_API_KEY,
 		model: config.HARNESS_SPEECH_OPENAI_MODEL,
 		dailyLimitSeconds: parsedLimit,
+		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
+		nonOwnerDailyLimitSeconds: parsedNonOwnerLimit,
 		origin: config.HARNESS_PUBLIC_ORIGIN,
 		sessions: overviewSessions(config),
 		db: config.DB,

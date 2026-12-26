@@ -137,3 +137,30 @@ test('startPaidSpeechFallback surfaces daily cap and mic permission errors clear
 	await new Promise((resolve) => setTimeout(resolve, 10));
 	expect(denied[0]).toContain('Allow microphone access');
 });
+
+test('startPaidSpeechFallback surfaces shared non-owner limit with no-charge copy', async () => {
+	const shared: Array<string | undefined> = [];
+	startPaidSpeechFallback(
+		{
+			started: () => {},
+			result: () => {},
+			ended: (msg) => shared.push(msg)
+		},
+		{
+			fetchImpl: async () =>
+				Response.json({
+					available: true,
+					mock: true,
+					dailyLimitSeconds: 300,
+					usedSeconds: 0,
+					remainingSeconds: 0,
+					sharedLimitReached: true,
+					maxClipSeconds: 120
+				}),
+			createRecorder: async () => createFakeRecorder(new Blob())
+		}
+	);
+	await new Promise((resolve) => setTimeout(resolve, 10));
+	expect(shared[0]).toContain('Shared daily dictation limit reached');
+	expect(shared[0]).toContain('No charge was made');
+});

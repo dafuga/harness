@@ -10,6 +10,8 @@ export interface CallExtra {
 export interface SyncStart {
 	entry?: string;
 	migrations?: string[];
+	ownerId?: string;
+	nonOwnerStorageLimitBytes?: number;
 }
 
 export interface SyncFixture {

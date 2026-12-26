@@ -8,6 +8,7 @@ export type SpeechErrorCode =
 	| 'session-required'
 	| 'invalid-input'
 	| 'daily-cap-reached'
+	| 'shared-limit-reached'
 	| 'no-speech'
 	| 'provider-auth-failed'
 	| 'provider-rate-limited'
@@ -52,6 +53,8 @@ export interface SpeechPolicyDeps {
 	apiKey?: string;
 	model?: string;
 	dailyLimitSeconds?: number;
+	ownerId?: string;
+	nonOwnerDailyLimitSeconds?: number;
 	origin?: string;
 	sessions: Pick<RequestSessionService, 'resolve'> | null;
 	db?: D1Database;

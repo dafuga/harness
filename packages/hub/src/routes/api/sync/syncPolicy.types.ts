@@ -8,6 +8,8 @@ export interface SyncDeps {
 	bucket: R2Bucket | undefined;
 	/** The account objects of the relay Worker, reached through this binding and no public route. */
 	accounts: DurableObjectNamespace | null;
+	ownerId?: string;
+	nonOwnerStorageLimitBytes?: number;
 	now: number;
 }
 

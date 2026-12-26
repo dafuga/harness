@@ -4,8 +4,13 @@ import type { SessionRecord } from '../../models/accounts-access/HubAuthStore.ty
 import type { SpeechTranscribeResult } from '../../routes/api/speech/speech.types';
 import type { SpeechQuotaResult } from '../../routes/api/speech/speechUsageStore.types';
 import { usageDayKey } from '../../routes/api/speech/speechUsageStore';
+import type { SpeechAuthorizeOptions, SpeechLimits } from './SpeechServerFactory.types';
+
+export type { SpeechAuthorizeOptions } from './SpeechServerFactory.types';
 
 export const DEFAULT_DAILY_LIMIT_SECONDS = 300;
+export const DEFAULT_NON_OWNER_DAILY_LIMIT_SECONDS = 1800;
+export const MAX_NON_OWNER_DAILY_LIMIT_SECONDS = 36000;
 export const MAX_CLIP_SECONDS = 120;
 
 const access = checkAccess({
@@ -19,23 +24,83 @@ export const clipSeconds = reserveLimit({
 	maxPerUse: MAX_CLIP_SECONDS
 });
 
+export const nonOwnerClipSeconds = reserveLimit({
+	defaultLimit: DEFAULT_NON_OWNER_DAILY_LIMIT_SECONDS,
+	maxLimit: MAX_NON_OWNER_DAILY_LIMIT_SECONDS,
+	maxPerUse: MAX_CLIP_SECONDS
+});
+
+function resolveSpeechLimits(
+	actorId: string,
+	configuredLimit?: number,
+	options?: SpeechAuthorizeOptions
+): SpeechLimits | null {
+	const limit = clipSeconds.limit(configuredLimit);
+	if (limit === null) return null;
+	const ownerId = options?.ownerId?.trim() ?? '';
+	const isOwner = Boolean(ownerId && actorId === ownerId);
+	const nonOwnerLimit = isOwner
+		? null
+		: nonOwnerClipSeconds.limit(options?.nonOwnerDailyLimitSeconds);
+	return !isOwner && nonOwnerLimit === null ? null : { limit, isOwner, nonOwnerLimit };
+}
+
+function assertValidUsage(usedSeconds: number) {
+	if (!Number.isSafeInteger(usedSeconds) || usedSeconds < 0)
+		throw new Error('Invalid speech usage');
+}
+
+function resetTimestamp(now: number) {
+	return usageDayKey(now + 86_400_000) + 'T00:00:00.000Z';
+}
+
+function buildUsage(limit: number, usedSeconds: number, now: number) {
+	assertValidUsage(usedSeconds);
+	return {
+		dailyLimitSeconds: limit,
+		usedSeconds,
+		remainingSeconds: Math.max(0, limit - usedSeconds),
+		resetAt: resetTimestamp(now)
+	};
+}
+
+function buildNonOwnerUsage(limit: number | null, usedSeconds: number, now: number) {
+	if (limit === null) return null;
+	assertValidUsage(usedSeconds);
+	return {
+		sharedDailyLimitSeconds: limit,
+		sharedUsedSeconds: usedSeconds,
+		sharedRemainingSeconds: Math.max(0, limit - usedSeconds),
+		resetAt: resetTimestamp(now)
+	};
+}
+
 /** Pure decisions for one resolved browser request. No recording or credential enters the factory. */
 export class SpeechServerFactory {
+	readonly limit: number;
+	readonly isOwner: boolean;
+	readonly nonOwnerLimit: number | null;
+
 	private constructor(
 		readonly actorId: string,
 		readonly now: number,
-		readonly limit: number
-	) {}
+		limits: SpeechLimits
+	) {
+		this.limit = limits.limit;
+		this.isOwner = limits.isOwner;
+		this.nonOwnerLimit = limits.nonOwnerLimit;
+	}
 
 	static authorize(
 		session: (Pick<SessionRecord, 'kind' | 'resource'> & { actor: { id: string } }) | null,
 		now: number,
-		configuredLimit?: number
+		configuredLimit?: number,
+		options?: SpeechAuthorizeOptions
 	) {
 		const decision = access(session);
 		if (!decision.allowed || !Number.isFinite(now)) return null;
-		const limit = clipSeconds.limit(configuredLimit);
-		return limit === null ? null : new SpeechServerFactory(decision.actorId, now, limit);
+		const limits = resolveSpeechLimits(decision.actorId, configuredLimit, options);
+		return limits ? new SpeechServerFactory(decision.actorId, now, limits) : null;
 	}
 
 	target() {
@@ -43,19 +108,35 @@ export class SpeechServerFactory {
 	}
 
 	usage(usedSeconds: number) {
-		if (!Number.isSafeInteger(usedSeconds) || usedSeconds < 0)
-			throw new Error('Invalid speech usage');
-		return {
-			dailyLimitSeconds: this.limit,
-			usedSeconds,
-			remainingSeconds: Math.max(0, this.limit - usedSeconds),
-			resetAt: usageDayKey(this.now + 86_400_000) + 'T00:00:00.000Z'
-		};
+		return buildUsage(this.limit, usedSeconds, this.now);
+	}
+
+	nonOwnerUsage(usedSeconds: number) {
+		return buildNonOwnerUsage(this.nonOwnerLimit, usedSeconds, this.now);
 	}
 
 	reservation(seconds: number) {
-		if (!clipSeconds.amount(seconds)) return null;
-		return { ...this.target(), seconds, limit: this.limit, now: this.now };
+		return clipSeconds.amount(seconds)
+			? { ...this.target(), seconds, limit: this.limit, now: this.now }
+			: null;
+	}
+
+	nonOwnerReservation(seconds: number) {
+		return !this.isOwner && this.nonOwnerLimit !== null && nonOwnerClipSeconds.amount(seconds)
+			? { usageDay: usageDayKey(this.now), seconds, limit: this.nonOwnerLimit, now: this.now }
+			: null;
+	}
+
+	nonOwnerHeld(quota: SpeechQuotaResult, seconds: number) {
+		return (
+			this.isOwner ||
+			this.nonOwnerLimit === null ||
+			nonOwnerClipSeconds.held(
+				{ allowed: quota.allowed, used: quota.usedSeconds },
+				seconds,
+				this.nonOwnerLimit
+			)
+		);
 	}
 
 	/** The host reserves first so simultaneous submissions cannot spend the same seconds. */

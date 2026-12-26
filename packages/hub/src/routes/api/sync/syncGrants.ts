@@ -3,6 +3,7 @@ import type { SyncCall } from './syncPolicy.types';
 import { fromBase64Url } from './syncBase64';
 import { isDeviceId, readSyncJson, syncJson, syncProblem } from './syncHttp';
 import { isScopeId } from './syncScope';
+import { holdNonOwnerSyncBytes, settleNonOwnerSyncHold, utf8Bytes } from './syncStorageLimit';
 
 const bodyBytes = 64 * 1024;
 const batchLimit = 32;
@@ -35,22 +36,41 @@ export async function putGrants(call: SyncCall): Promise<Response> {
 	const grants = list.map((item) => asGrant(item, call.account));
 	if (list.length > batchLimit || grants.some((grant) => grant === null))
 		return syncProblem(400, 'invalid-input');
+	const valid = grants as Grant[];
+	const encoded = valid.map((grant) => JSON.stringify(grant));
+	const sizes = encoded.map(utf8Bytes);
+	const hold = await holdNonOwnerSyncBytes(
+		call,
+		sizes.reduce((sum, size) => sum + size, 0)
+	);
+	if (hold instanceof Response) return hold;
 	const insert = call.deps.db.prepare(
 		`INSERT OR IGNORE INTO sealed_grants (account, scope, epoch, device, grant_body, created_at)
 		 VALUES (?, ?, ?, ?, ?, ?)`
 	);
-	const results = await call.deps.db.batch(
-		(grants as Grant[]).map((grant) =>
-			insert.bind(
-				call.account,
-				grant.scope,
-				grant.epoch,
-				grant.device,
-				JSON.stringify(grant),
-				call.deps.now
+	let results;
+	try {
+		results = await call.deps.db.batch(
+			valid.map((grant, index) =>
+				insert.bind(
+					call.account,
+					grant.scope,
+					grant.epoch,
+					grant.device,
+					encoded[index],
+					call.deps.now
+				)
 			)
-		)
+		);
+	} catch (error) {
+		await settleNonOwnerSyncHold(call, hold.held, 0);
+		throw error;
+	}
+	const actualBytes = results.reduce(
+		(sum, result, index) => sum + (result.meta.changes === 1 ? sizes[index] : 0),
+		0
 	);
+	await settleNonOwnerSyncHold(call, hold.held, actualBytes);
 	return syncJson({ stored: results.reduce((sum, result) => sum + result.meta.changes, 0) }, 201);
 }
 

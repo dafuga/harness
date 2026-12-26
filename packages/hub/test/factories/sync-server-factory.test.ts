@@ -1,9 +1,14 @@
 import { expect, test } from 'vitest';
 import {
+	checkNonOwnerSyncReserve,
 	checkSyncChainLink,
 	confirmSyncReceipt,
+	DEFAULT_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES,
 	hasDisallowedSyncPath,
+	isSyncOwner,
 	prepareSyncIntent,
+	resolveNonOwnerSyncLimit,
+	settleNonOwnerSyncReserve,
 	validateSyncRequest
 } from '../../src/lib/factories/SyncServerFactory';
 import { serveSync } from '../../src/routes/api/sync/syncPolicy';
@@ -188,4 +193,17 @@ test('serveSync rejects disallowed encoded paths before touching database and pr
 	expect(goodRes.status).toBe(200);
 	expect(seen).toEqual([OWNER.id]);
 	expect(seen).not.toContain(OTHER.id);
+});
+
+test('non-owner sync storage reserveLimit checks owner bypass, bounds, holds, and settlement', () => {
+	expect(isSyncOwner('acct-1', 'acct-1')).toBe(true);
+	expect(isSyncOwner('acct-2', 'acct-1')).toBe(false);
+	expect(isSyncOwner('acct-1', undefined)).toBe(false);
+	expect(resolveNonOwnerSyncLimit(undefined)).toBe(DEFAULT_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES);
+	expect(resolveNonOwnerSyncLimit(1024)).toBe(1024);
+	for (const bad of [null, 0, -5, 1.5, NaN]) expect(resolveNonOwnerSyncLimit(bad)).toBeNull();
+	expect(checkNonOwnerSyncReserve(512, { allowed: true, usedBytes: 512 }, 1024)).toBe(true);
+	expect(checkNonOwnerSyncReserve(512, { allowed: false, usedBytes: 1024 }, 1024)).toBe(false);
+	expect(settleNonOwnerSyncReserve(512, 0)).toEqual({ kind: 'settle', spent: 0, unused: 512 });
+	expect(settleNonOwnerSyncReserve(512, 200)).toEqual({ kind: 'settle', spent: 200, unused: 312 });
 });
