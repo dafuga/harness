@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { artifactHandoff } from '../../../utils/projects-sessions/trackerBlockedWait';
 import { randomUUID } from 'node:crypto';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
@@ -15,6 +16,7 @@ export const retroBrief = [
 	'Identify what stalled and determine the root cause from the parent item and run evidence.',
 	'Explain why Tracker monitoring and Chief of Staff did not catch or resolve the stall sooner.',
 	'Ship prevention through a PR, a rule in both Claude and Codex skills, or a follow-up Tracker item. Verify it and record the evidence.',
+	artifactHandoff,
 	'Unblock and relaunch the parent when safe. Check for an existing run, respect approvals and holds, and record the result or remaining blocker.'
 ].join('\n');
 

@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import { requiresArtifactReceipt } from '../../../utils/projects-sessions/trackerBlockedWait';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { trackerTimeZone } from '../../../utils/projects-sessions/normalizeTrackerDue';
@@ -167,6 +168,7 @@ function scheduleAndStateHold(item: TrackerItem, now: number, timeZone: string):
 
 function otherBlockerHold(item: TrackerItem, blockerId: string): string | null {
 	if (item.status !== 'blocked' || !item.blocked_reason) return null;
+	if (requiresArtifactReceipt(item.blocked_reason)) return 'waiting for artifact confirmation';
 	if (explicitHoldPattern.test(item.blocked_reason)) return `explicit hold: ${item.blocked_reason}`;
 	const ref = dependencyRefPattern.exec(item.blocked_reason)?.[1]?.toLowerCase();
 	if (ref && !blockerId.toLowerCase().startsWith(ref))

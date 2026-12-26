@@ -1,4 +1,8 @@
 // @harness-uid u_g7kdpz7bel
+import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
+import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
+import { dependencyWaitFor } from '../tracker-native-runtime-service/trackerDependencyWaits';
+import { readTrackerApproval } from '../tracker-native-runtime-service/trackerApprovalWaits';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { dispatchLaunchSource } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
@@ -211,6 +215,15 @@ export function itemMutationContext(
 		timeZone: options.timeZone,
 		launchNonce: randomUUID(),
 		candidates: items.candidates(now),
+		canResumeArtifactWait: (item, override) => {
+			const wait = dependencyWaitFor(store.database, item);
+			if (!wait?.upstreamId || wait.upstreamId === item.id) return false;
+			const history = runs ?? new TrackerRunReadRepository(store.database, store.node);
+			if (history.list({ itemId: item.id }).some((run) => liveLaunchRun(run, store.node, now)))
+				return false;
+			if (wait.approvalSince && !readTrackerApproval(store.database, wait)) return false;
+			return override || items.resolve(wait.upstreamId).status === 'done';
+		},
 		readJournalNotes: (id) => items.getStored(id).notes_log.map(({ text }) => text),
 		validateModel: options.validateModel,
 		planLaunch:

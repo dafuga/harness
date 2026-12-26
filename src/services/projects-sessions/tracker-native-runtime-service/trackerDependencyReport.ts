@@ -1,4 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
+import {
+	artifactHandoff,
+	requiresArtifactReceipt
+} from '../../../utils/projects-sessions/trackerBlockedWait';
 import { isTrackerBlockedOnDaniel } from '../../../utils/projects-sessions/isTrackerBlockedOnDaniel';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
@@ -181,4 +185,27 @@ export function persistDependencyExit(
 	store.appendLocal({ itemId, fields: { 'note+': text } }, () =>
 		store.writeMeta({ [seenRunKey(itemId)]: seen })
 	);
+}
+
+/** Upstream completion alone cannot satisfy an artifact checkpoint. */
+export function alertMissedArtifactWait(
+	store: TrackerPersistenceService,
+	item: TrackerDependencyWaitItem,
+	now: number
+): boolean {
+	const deadline = Date.parse(item.blocked_recheck_at ?? '');
+	if (!(deadline <= now) || !requiresArtifactReceipt(item.blocked_reason)) return false;
+	const ref = item.blocked_on ?? 'unspecified';
+	const owner = item.blocked_owner || item.owner || 'unassigned';
+	recordWatchdogAlert(
+		store,
+		{
+			itemId: item.id,
+			kind: dependencyWaitAlertKind,
+			identity: `artifact:${ref}:${deadline}`,
+			reason: `Artifact recheck missed at ${item.blocked_recheck_at}. Prerequisite: ${ref}. Owner: ${owner}. ${artifactHandoff}`
+		},
+		now
+	);
+	return true;
 }

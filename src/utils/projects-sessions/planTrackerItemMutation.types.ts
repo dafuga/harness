@@ -16,6 +16,10 @@ export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly remind_at?: string | null;
 	readonly occurrence?: string | null;
 	readonly ignored_prev_status?: string | null;
+	readonly blocked_reason?: string | null;
+	readonly schedule_off?: string | number | null;
+	readonly schedule_never?: string | null;
+	readonly parked_until?: string | null;
 	readonly blocked_on?: string | null;
 	readonly blocked_owner?: string | null;
 	readonly blocked_recheck_at?: string | null;
@@ -69,6 +73,7 @@ export type TrackerItemMutation<Receipt extends object = object> = {
 
 export interface TrackerItemMutationContext extends TrackerItemClock {
 	readonly candidates: readonly TrackerMatchRow[];
+	readonly canResumeArtifactWait?: (item: TrackerItemSnapshot, override: boolean) => boolean;
 	readonly readJournalNotes?: (itemId: string) => readonly string[];
 	/** Validate a named model against the integration's ladder and project policy. */
 	readonly validateModel?: (model: unknown, project: unknown) => void;

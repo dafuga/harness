@@ -1,4 +1,5 @@
 // @harness-uid u_46eur7qage
+import { requiresArtifactReceipt } from '../../../utils/projects-sessions/trackerBlockedWait';
 import { randomUUID } from 'node:crypto';
 import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
@@ -80,6 +81,7 @@ function acknowledgeHeldRelease(
 }
 
 function completedDependency(store: TrackerPersistenceService, item: TrackerDependencyBlock) {
+	if (requiresArtifactReceipt(item.blocked_reason)) return undefined;
 	// A structured blocked_on releases on its resolved upstream alone; a legacy free-text wait
 	// releases only for the standalone `waiting on <item-id>` reason, as before.
 	const structured = item.blocked_on?.trim().toLowerCase();

@@ -1,4 +1,5 @@
 // @harness-uid u_czg2fbhok3
+import { requiresArtifactReceipt } from '../../utils/projects-sessions/trackerBlockedWait';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { matchesInboundWatch } from '../../adapters/projects-sessions/MockInboundWatchAdapter';
@@ -169,8 +170,9 @@ export class TrackerWatchService {
 			});
 			if (!inserted)
 				return { result: { matched: true, duplicate: true, unblocked: false, summary, watch } };
+			const item = watch.unblockOnReply && this.items.get(watch.itemId);
 			const shouldUnblock =
-				watch.unblockOnReply && this.items.get(watch.itemId).status === 'blocked';
+				item && item.status === 'blocked' && !requiresArtifactReceipt(item.blocked_reason);
 			const fields: Record<string, string | null> = shouldUnblock
 				? { 'note+': summary, status: 'open', blocked_reason: null }
 				: { 'note+': summary };

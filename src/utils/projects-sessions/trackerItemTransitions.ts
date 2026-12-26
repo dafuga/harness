@@ -19,6 +19,7 @@ import { trackerItemValueOr } from './trackerItemValueOr';
 import { trackerAskTransitions } from './trackerAskTransitions';
 import {
 	clearedTrackerWait,
+	requiresArtifactReceipt,
 	trackerBlockedWaitFields,
 	trackerBlockedWaitReason
 } from './trackerBlockedWait';
@@ -68,14 +69,19 @@ export const trackerItemTransitions: Record<
 };
 /** A block records a dependency. Only `flag` asks Daniel, so blocking never does. */
 function blockItem(
-	_: TrackerItemSnapshot,
+	item: TrackerItemSnapshot,
 	body: TrackerItemInput,
 	context: TrackerItemMutationContext
 ): TrackerItemChange {
 	const wait = trackerBlockedWaitFields(body, context.now);
-	const reason =
-		String(trackerItemValueOr(body.reason, '')).trim() || trackerBlockedWaitReason(wait);
+	let reason = String(trackerItemValueOr(body.reason, '')).trim() || trackerBlockedWaitReason(wait);
 	if (!reason) throw trackerItemError('block reason required');
+	if (
+		item.status === 'blocked' &&
+		requiresArtifactReceipt(item.blocked_reason) &&
+		!requiresArtifactReceipt(reason)
+	)
+		reason = `Missing artifact: ${reason}`;
 	return {
 		fields: { status: 'blocked', blocked_reason: reason, ...wait },
 		appendNote: `blocked: ${reason}`
@@ -89,9 +95,12 @@ function unblockItem(item: TrackerItemSnapshot, body: TrackerItemInput): Tracker
 			409
 		);
 	}
+	const handoff = requiresArtifactReceipt(item.blocked_reason)
+		? `prerequisite ${item.blocked_on}, owner ${item.blocked_owner}, recheck ${item.blocked_recheck_at}. `
+		: '';
 	return {
 		fields: { ...start, ...clearedTrackerWait },
-		appendNote: body.note ? `unblocked: ${body.note}` : 'unblocked'
+		appendNote: body.note ? `unblocked: ${handoff}${body.note}` : 'unblocked'
 	};
 }
 

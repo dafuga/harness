@@ -1,4 +1,5 @@
 // @harness-uid u_ksy76trvsj
+import { requiresArtifactReceipt } from '../../../utils/projects-sessions/trackerBlockedWait';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { readTrackerCheckout } from '../../../utils/projects-sessions/trackerCheckout';
 import {
@@ -107,7 +108,8 @@ function answeredBlock(
 	const answer = clocks.answer ?? '';
 	const status = clocks.status ?? '';
 	if (!hasRecentAnswer(row, answer, clocks.question ?? '')) return false;
-	if (row.status === 'blocked') return answer > status;
+	if (row.status === 'blocked')
+		return answer > status && !requiresArtifactReceipt(row.blocked_reason);
 	if (
 		row.status !== 'in_progress' ||
 		(row.blocked_reason && answer <= (clocks.blocked_reason ?? ''))
