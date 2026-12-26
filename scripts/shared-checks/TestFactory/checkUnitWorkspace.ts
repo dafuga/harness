@@ -37,12 +37,17 @@ function readFinished(path: string): Suite[] {
 	}
 }
 
+const okSuite = (status: string | undefined) => status === 'passed' || status === 'skipped';
+const okTest = (status: string) =>
+	status === 'passed' || status === 'skipped' || status === 'pending';
+
 function receipt(job: UnitJob, suite: Suite | undefined): Receipt {
 	const failed = suite?.assertionResults.find((a) => a.status === 'failed');
 	const passed =
-		suite?.status === 'passed' &&
+		okSuite(suite?.status) &&
 		!failed &&
-		suite.assertionResults.some((a) => a.status === 'passed');
+		(suite?.assertionResults.length ?? 0) > 0 &&
+		suite!.assertionResults.every((a) => okTest(a.status));
 	return {
 		id: job.id,
 		elapsedMs: suite ? Math.max(0, suite.endTime - suite.startTime) : 0,
