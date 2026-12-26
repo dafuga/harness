@@ -3,7 +3,7 @@ import {
 	signalProcesses
 } from '../../src/utils/development-tooling/processDescendants';
 import { signalGroup } from '../../src/utils/reports-media/groupTeardown';
-
+import { ensureDiskTmpEnvironment } from './TestFactory/checkScratchEnv';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import type { Receipt } from './checkUnitProtocol.types';
@@ -13,6 +13,7 @@ export { nativeVitestArgs, nativeWorkerLimit } from './TestFactory/checkUnitWork
 export function unitThread(root: string) {
 	const process = spawn('node', ['scripts/shared-checks/checkUnitVitest.ts'], {
 		cwd: root,
+		env: ensureDiskTmpEnvironment(globalThis.process.env),
 		stdio: ['pipe', 'pipe', 'inherit']
 	});
 	const output = createInterface({ input: process.stdout })[Symbol.asyncIterator]();
@@ -28,9 +29,7 @@ export function unitThread(root: string) {
 		if (!value.ready) throw Error('Vitest failed to start');
 		ready = true;
 	});
-	void next.catch(() => {
-		ready = false;
-	});
+	void next.catch(() => (ready = false));
 	const run = (ids: string[]) => {
 		const request = next.then(async () => {
 			process.stdin.write(JSON.stringify(ids) + '\n');
@@ -66,7 +65,7 @@ export function runNativeBatch(
 	cwd: string,
 	args: string[],
 	timeoutMs: number,
-	env: Record<string, string> = {}
+	env: Record<string, string | undefined> = {}
 ) {
 	return new Promise<'timeout' | 'failed' | 'passed'>((resolve) => {
 		const grouped = process.platform === 'linux';

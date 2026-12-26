@@ -49,48 +49,54 @@ console.log(JSON.stringify({
 
 test('a packed consumer uses the history contracts without Git or the CLI', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'harness-history-api-'));
-	const tarball = join(root, 'harness.tgz');
-	await runCommand(['bun', 'pm', 'pack', '--ignore-scripts', '--filename', tarball], process.cwd());
-	const project = join(root, 'consumer');
-	await mkdir(project);
-	const manifest = {
-		name: 'consumer',
-		private: true,
-		type: 'module',
-		dependencies: { '@dafuga01/harness': `file:${tarball}` },
-		devDependencies: { typescript: '^5.8.3', '@types/node': '^22.15.3' }
-	};
-	const compilerOptions = {
-		target: 'ES2022',
-		module: 'ESNext',
-		moduleResolution: 'Bundler',
-		strict: true,
-		noEmit: true,
-		types: ['node']
-	};
-	await writeFile(join(project, 'package.json'), JSON.stringify(manifest));
-	await writeFile(
-		join(project, 'tsconfig.json'),
-		JSON.stringify({ compilerOptions, include: ['consumer.ts'] })
-	);
-	await writeFile(join(project, 'consumer.ts'), consumer);
-	await runCommand(['bun', 'install'], project);
-	const typecheck = await runCommand(['bun', 'x', 'tsc', '-p', '.'], project, false);
-	expect(typecheck.stdout + typecheck.stderr).toBe('');
-	const run = await runCommand(['bun', 'consumer.ts'], project);
-	expect(JSON.parse(run.stdout)).toEqual({
-		refs: [
-			'harness-evidence',
-			'refs/notes/harness',
-			`refs/harness/source/${'a'.repeat(40)}`,
-			'evidence',
-			'source'
-		],
-		merged: 1,
-		read: ['note line 2 is not a valid history entry'],
-		copied: 0,
-		pointer: { sha256: 'e'.repeat(64), bytes: 7 },
-		parsed: [true, true, 'verification']
-	});
-	await rm(root, { recursive: true, force: true });
+	try {
+		const tarball = join(root, 'harness.tgz');
+		await runCommand(
+			['bun', 'pm', 'pack', '--ignore-scripts', '--filename', tarball],
+			process.cwd()
+		);
+		const project = join(root, 'consumer');
+		await mkdir(project);
+		const manifest = {
+			name: 'consumer',
+			private: true,
+			type: 'module',
+			dependencies: { '@dafuga01/harness': `file:${tarball}` },
+			devDependencies: { typescript: '^5.8.3', '@types/node': '^22.15.3' }
+		};
+		const compilerOptions = {
+			target: 'ES2022',
+			module: 'ESNext',
+			moduleResolution: 'Bundler',
+			strict: true,
+			noEmit: true,
+			types: ['node']
+		};
+		await writeFile(join(project, 'package.json'), JSON.stringify(manifest));
+		await writeFile(
+			join(project, 'tsconfig.json'),
+			JSON.stringify({ compilerOptions, include: ['consumer.ts'] })
+		);
+		await writeFile(join(project, 'consumer.ts'), consumer);
+		await runCommand(['bun', 'install'], project);
+		const typecheck = await runCommand(['bun', 'x', 'tsc', '-p', '.'], project, false);
+		expect(typecheck.stdout + typecheck.stderr).toBe('');
+		const run = await runCommand(['bun', 'consumer.ts'], project);
+		expect(JSON.parse(run.stdout)).toEqual({
+			refs: [
+				'harness-evidence',
+				'refs/notes/harness',
+				`refs/harness/source/${'a'.repeat(40)}`,
+				'evidence',
+				'source'
+			],
+			merged: 1,
+			read: ['note line 2 is not a valid history entry'],
+			copied: 0,
+			pointer: { sha256: 'e'.repeat(64), bytes: 7 },
+			parsed: [true, true, 'verification']
+		});
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
 }, 240_000);

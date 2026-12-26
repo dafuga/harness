@@ -16,10 +16,16 @@ export function startUnitPool(env = process.env, home = homedir()) {
 function workerEnv(home: string) {
 	const paths = ['.bun/bin', '.local/bin'].map((dir) => join(home, dir));
 	const workers = join(home, '.local/state/harness/shared-checks/playwright-browsers');
+	const tmpBase = join(home, '.cache', 'harness-tmp');
 	return {
 		HOME: home,
 		PATH: [...paths, '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin'].join(':'),
 		LANG: 'en_US.UTF-8',
+		TMPDIR: tmpBase,
+		TMP: tmpBase,
+		TEMP: tmpBase,
+		NODE_COMPILE_CACHE: join(tmpBase, 'node-compile-cache'),
+		PWTEST_CACHE_DIR: join(tmpBase, 'playwright-transform-cache'),
 		...(existsSync(workers) ? { PLAYWRIGHT_BROWSERS_PATH: workers } : {})
 	};
 }
@@ -35,7 +41,11 @@ async function bootstrap(home: string) {
 	const pin = await git(repo, 'rev-parse', 'refs/remotes/origin/main^{commit}');
 	await git(repo, 'cat-file', '-e', pin + ':' + entry);
 	const state = join(home, '.local/state/harness/test-units');
-	await mkdir(state, { recursive: true, mode: 0o700 });
+	await Promise.all(
+		[state, env.TMPDIR, env.NODE_COMPILE_CACHE, env.PWTEST_CACHE_DIR].map((dir) =>
+			mkdir(dir, { recursive: true, mode: 0o700 })
+		)
+	);
 	const cwd = join(state, 'main');
 	if (!existsSync(cwd)) await git(repo, 'worktree', 'add', '--detach', cwd, pin);
 	const common = (dir: string) =>

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
+import { ensureDiskTmpEnvironment } from './TestFactory/checkScratchEnv';
 import { ensureHubConfig, uiTreeHash } from './checkUnitBuild';
 import { moveTo } from './TestFactory/warmPool';
 import {
@@ -24,8 +25,7 @@ export {
 
 export function poolIdleTimeoutMs(env: Record<string, string | undefined> = process.env): number {
 	const parsed = Number(env.HARNESS_UNIT_POOL_IDLE_MS);
-	if (Number.isFinite(parsed) && parsed >= 1000) return parsed;
-	return 20 * 60 * 1000;
+	return Number.isFinite(parsed) && parsed >= 1000 ? parsed : 20 * 60 * 1000;
 }
 
 export function createPoolState(
@@ -53,9 +53,7 @@ export function createPoolState(
 	return {
 		state,
 		idleMs: () => Date.now() - lastActivityAt,
-		onStop: (fn: () => void) => {
-			stopFn = fn;
-		}
+		onStop: (fn: () => void) => (stopFn = fn)
 	};
 }
 
@@ -117,9 +115,10 @@ export async function spawnDetachedPool(
 	if (opts.trial) args.push('--trial');
 	if (opts.dev) args.push('--dev', ...(opts.needPreview === false ? ['--later-preview'] : []));
 	const ephemeral = opts.ephemeral || process.env.HARNESS_UNIT_POOL_EPHEMERAL === '1';
+	const extra = ephemeral ? { HARNESS_UNIT_POOL_EPHEMERAL: '1' } : undefined;
 	const child = Bun.spawn(args, {
 		cwd: root,
-		env: { ...process.env, ...(ephemeral ? { HARNESS_UNIT_POOL_EPHEMERAL: '1' } : {}) },
+		env: ensureDiskTmpEnvironment(process.env, extra),
 		stdin: 'ignore',
 		stdout: 'ignore',
 		stderr: ephemeral ? 'inherit' : 'ignore',

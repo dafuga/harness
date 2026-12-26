@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { ensureDiskTmpEnvironment } from './TestFactory/checkScratchEnv';
 
 export function launchPoolRunner(
 	root: string,
@@ -8,8 +9,7 @@ export function launchPoolRunner(
 	address: string,
 	liveDev = false
 ) {
-	// Playwright tears down its detached webServer on SIGINT. Signal the runner
-	// directly so an intermediate package manager cannot exit ahead of teardown.
+	// Signal the Playwright runner directly so its detached webServer tears down on SIGINT.
 	const child = Bun.spawn(
 		[
 			'node',
@@ -24,7 +24,7 @@ export function launchPoolRunner(
 			stdout: 'inherit',
 			stderr: 'inherit',
 			env: {
-				...process.env,
+				...ensureDiskTmpEnvironment(process.env),
 				CI: '1',
 				HARNESS_VERIFY: liveDev ? '0' : '1',
 				HUB_TRIAL: trial ? '1' : '0',

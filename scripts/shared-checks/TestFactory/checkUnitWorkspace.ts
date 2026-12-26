@@ -1,6 +1,6 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { closeCheckScratch, openCheckScratch } from './checkScratchEnv';
 import { nativeVitestArgs, runNativeBatch } from '../checkUnitThread';
 import type { Receipt, UnitJob } from '../checkUnitProtocol.types';
 import type { Suite } from './checkUnitWorkspace.types';
@@ -57,9 +57,11 @@ async function runBatch(
 	options: { cap: number; limitMs: number }
 ) {
 	const watched = new Map(jobs.map((job) => [join(root, job.testFile!), job]));
-	const dir = mkdtempSync(join(tmpdir(), 'harness-readers-'));
+	const env: Record<string, string | undefined> = { ...process.env };
+	const dir = openCheckScratch(env);
 	const output = join(dir, 'results.json');
 	const finished = join(dir, 'finished.jsonl');
+	env.HARNESS_FINISHED_FILES = finished;
 	// Each file is readable as soon as it finishes; only the whole group confirms it.
 	const publish = () => {
 		for (const suite of readFinished(finished)) {
@@ -81,7 +83,6 @@ async function runBatch(
 			'--outputFile=' + output,
 			...files
 		];
-		const env = { HARNESS_FINISHED_FILES: finished };
 		const outcome = await runNativeBatch(join(root, workspace), args, options.limitMs, env);
 		const hung = outcome === 'timeout';
 		const suites = hung ? readFinished(finished) : readReport(output, outcome === 'passed');
@@ -90,7 +91,7 @@ async function runBatch(
 		return { hung, count, suites: new Map(suites.map((suite) => [suite.name, suite])) };
 	} finally {
 		clearInterval(watcher);
-		rmSync(dir, { recursive: true, force: true });
+		closeCheckScratch(dir);
 	}
 }
 

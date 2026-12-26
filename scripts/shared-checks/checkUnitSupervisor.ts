@@ -3,6 +3,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
+import { ensureDiskTmpEnvironment } from './checkScratchEnv';
 import { poolCall } from './checkUnitClient';
 import { socketPath } from './checkUnitBroker';
 
@@ -67,15 +68,17 @@ async function boot(pin: string) {
 	await prepareWorktree(process.cwd(), root, pin);
 	const socket = socketPath(root);
 	if (existsSync(socket) && !(await status())) unlinkSync(socket);
+	const env = ensureDiskTmpEnvironment(process.env);
 	const install = Bun.spawn(['bun', 'install', '--frozen-lockfile'], {
 		cwd: root,
+		env,
 		stdout: 'ignore',
 		stderr: 'ignore'
 	});
 	if (await install.exited) throw Error('Unit worker dependencies unavailable');
 	return Bun.spawn(['bun', 'src/cli/index.ts', 'test', 'units', '--serve'], {
 		cwd: root,
-		env: { ...process.env, HARNESS_SUPERVISED_POOL: '1' },
+		env: { ...env, HARNESS_SUPERVISED_POOL: '1' },
 		stdout: 'ignore',
 		stderr: 'ignore'
 	});
