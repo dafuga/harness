@@ -163,7 +163,13 @@ struct PrivateBrowserReviewView: View {
     private var detailsCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Request details").font(.headline)
-            detailRow("Website", offer.profileRequest ? "Google and Slack" : offer.website)
+            if offer.profileRequest {
+                detailRow("Website", "Google and Slack")
+            } else if offer.action == "fill-card" {
+                detailRow("Shop address", offer.shopAddress)
+            } else {
+                detailRow("Website", offer.website)
+            }
             detailRow("Broker", connection.machine.title)
             detailRow("Action", offer.action.replacingOccurrences(of: "-", with: " ").capitalized)
             if offer.action == "fill-card" {

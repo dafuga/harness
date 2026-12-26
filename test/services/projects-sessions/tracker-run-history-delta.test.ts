@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import { composeTrackerTelemetry } from '../../../src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerTelemetry';
-
-type Parts = Parameters<typeof composeTrackerTelemetry>;
+import type { Parts } from './tracker-run-history-delta.test.types';
 
 test('sends changed runs only, and all of them after an outage, a wiped hub or an hour', async () => {
 	let at = 0;

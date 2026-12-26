@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from 'vitest';
-import type { RemoteBrowserFrame } from '../../../packages/remote/src/models/networking-security/RemoteBrowser.types';
 import type { SecurePacket } from '../../../packages/remote/src/models/networking-security/RemoteSecure.types';
 import { remoteKeys } from '../../../packages/remote/src/utils/networking-security/remoteKeys';
 import { channelPair, sealed } from '../../../packages/remote/test/support/channelPair';
 import { expectNoPlaintext } from '../../../packages/remote/test/support/plaintextCanary';
 import { viewerSession } from '../../../src/services/execution-runtimes/private-browser-stream-service/viewerSession';
-import { type Answer, streamFixture } from '../../support/privateBrowserStream';
+import { streamFixture } from '../../support/privateBrowserStream';
+import type { Sealed } from './private-browser-stream-sealed.test.types';
 
 const page = 'a'.repeat(16);
 const secrets = {
@@ -14,13 +14,6 @@ const secrets = {
 	typed: 'synthetic-typed-password-canary',
 	address: 'canary.shop.example/account-page'
 };
-
-interface Sealed {
-	type: string;
-	id: string;
-	ok: boolean;
-	value: Answer & { frame: RemoteBrowserFrame | null; epoch: string; sequence: number };
-}
 
 /** A phone, the relay in the middle that keeps everything it can see, and the executor. */
 async function relayed(deviceId: string) {
