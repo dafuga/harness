@@ -1,33 +1,35 @@
-export async function executeConfirmHostReceipts(input: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const error = (code: string): Error => Object.assign(new Error(code), { code });
-  const validatedRequest = input.validatedRequest;
-  const typedIntents = input.typedIntents;
-  const writeReceipt = input.writeReceipt;
+const outputKeys = ["plans", "map", "tickets", "assignees"] as const;
 
+function error(code: string): Error {
+  return Object.assign(new Error(code), { code });
+}
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return value !== null && typeof value === "object" ? value as Record<string, unknown> : undefined;
+}
+
+function trustedReceipt(request: Record<string, unknown> | undefined, receipt: Record<string, unknown> | undefined): boolean {
+  if (!request || !receipt || request.correlationId === undefined) return false;
+  return receipt.correlationId === request.correlationId && receipt.trusted === true;
+}
+
+function collect(outputs: Record<string, unknown>, intent: unknown): void {
+  const body = asRecord(asRecord(intent)?.body);
+  if (!body) return;
+  for (const key of outputKeys) {
+    if (body[key] !== undefined) outputs[key] = body[key];
+  }
+}
+
+export async function executeConfirmHostReceipts(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const { validatedRequest, typedIntents, writeReceipt } = input;
   if (validatedRequest === undefined || typedIntents === undefined || writeReceipt === undefined) {
     throw error("MISSING_HOST_RECEIPT");
   }
-
-  const request = validatedRequest !== null && typeof validatedRequest === "object"
-    ? validatedRequest as Record<string, unknown>
-    : undefined;
-  const receipt = writeReceipt !== null && typeof writeReceipt === "object"
-    ? writeReceipt as Record<string, unknown>
-    : undefined;
-  if (!request || !receipt || request.correlationId === undefined || receipt.correlationId !== request.correlationId || receipt.trusted !== true) {
-    throw error("MISSING_HOST_RECEIPT");
-  }
+  if (!trustedReceipt(asRecord(validatedRequest), asRecord(writeReceipt))) throw error("MISSING_HOST_RECEIPT");
   if (!Array.isArray(typedIntents)) throw error("MISSING_HOST_RECEIPT");
 
   const outputs: Record<string, unknown> = { plans: [], map: null, tickets: [], assignees: [] };
-  for (const intent of typedIntents) {
-    if (intent === null || typeof intent !== "object") continue;
-    const body = (intent as Record<string, unknown>).body;
-    if (body === null || typeof body !== "object") continue;
-    for (const key of ["plans", "map", "tickets", "assignees"] as const) {
-      const value = (body as Record<string, unknown>)[key];
-      if (value !== undefined) outputs[key] = value;
-    }
-  }
+  for (const intent of typedIntents) collect(outputs, intent);
   return outputs;
 }

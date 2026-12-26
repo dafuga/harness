@@ -35,7 +35,8 @@
   "sections": [
     {
       "id": "ComputersPage",
-      "componentName": "ComputersPage",
+      "componentName": "HubComputersPage",
+      "path": "packages/hub/src/built/pages/HubComputersPage.svelte",
       "layout": "AppShell",
       "content": "Approved prototype page ComputersPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [

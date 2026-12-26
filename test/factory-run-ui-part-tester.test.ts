@@ -1,8 +1,13 @@
-import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { pinUiPartTestRepo, configureTestProfile, partFixture } from './support/uiPartTesterRepo';
+import {
+	pinUiPartTestRepo,
+	configureTestProfile,
+	partFixture,
+	digest,
+	partRequest as request
+} from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
 import { createTempDirectory } from './support/temporary';
 
@@ -25,18 +30,6 @@ vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromi
 }));
 
 const { target, header, footer, path, files, planSha256, markup } = partFixture;
-const digest = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
-function request(code = JSON.stringify({ files }, null, 2), prepared = [header, footer]) {
-	return {
-		part: header.part,
-		target,
-		planSha256,
-		'prepared-targets': prepared,
-		'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
-		'ui-part-code': code,
-		'module-test-result': { ok: true, passed: true, codeSha256: digest(code) }
-	};
-}
 
 let root: string, out: string, planCommit: string;
 const seen = { part: 'Header', visible: true, meaningful: true, fits: true };

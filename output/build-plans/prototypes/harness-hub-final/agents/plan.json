@@ -461,6 +461,7 @@
       ]
     },
     {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/ItemCard.svelte",
       "name": "ItemCard",
       "componentName": "ItemCard",
       "content": "Approved prototype component ItemCard from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",

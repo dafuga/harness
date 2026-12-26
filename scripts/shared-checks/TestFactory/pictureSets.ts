@@ -4,12 +4,12 @@ import { checkGit } from '../checkGit';
 import type { Manifest, Shot, UnitJob } from '../checkUnitProtocol.types';
 
 import { referencePath } from '../../../src/commands/development-tooling/factory-command/UIPlanFactory/pageParts';
+import type { PictureSets, Read, Crops } from './pictureSets.types';
+export type { PictureSets } from './pictureSets.types';
 export { referencePath };
 /** Which parts already use a newer approved picture set. `harness plan page` writes it. */
 export const pictureSetsPath = referencePath + '/picture-sets.json';
-export type PictureSets = Record<string, string>;
 export const pagePlanPath = (page: string) => `${referencePath}/pages/${page}.json`;
-type Read = (path: string) => string | undefined;
 
 const folder = /^output\/build-plans\/prototypes\/harness-hub-final\/[\w-]+$/;
 export const screenSizes = {
@@ -55,8 +55,6 @@ export const readPictureSets = (root: string) => parseSets(onDisk(root)(pictureS
 export function pictureFolder(root: string, shot: Pick<Shot, 'part' | 'state'>) {
 	return readPictureSets(root)[pictureKey(shot)] ?? referencePath;
 }
-
-type Crops = Manifest['crops'];
 /** @pure A part's pictures all come from one set, never from two. */
 export function joinCrops(base: Crops, sets: PictureSets, load: (dir: string) => Crops): Crops {
 	const rows = Object.entries(base).filter(([, crop]) => !sets[pictureKey(crop)]);

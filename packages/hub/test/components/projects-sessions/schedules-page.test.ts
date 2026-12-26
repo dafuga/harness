@@ -105,7 +105,9 @@ test('SchedulesPage omits New reminder button and guards dialog actions', () => 
 	expect(pageSource).not.toContain('<dialog ');
 	expect(pageSource).not.toContain('btn primary');
 	expect(pageSource).not.toContain('New reminder');
-	expect(pageSource).toContain('Repeating jobs unavailable');
+	expect(pageSource).toContain('prepareSchedule(');
+	const prepareSource = readFileSync('src/lib/factories/SchedulesFactory.prepare.ts', 'utf8');
+	expect(prepareSource).toContain('Repeating jobs unavailable');
 	expect(pageSource).toMatch(
 		/function choose[\s\S]*jobDisabled\?\.\(job\)[\s\S]*jobCommand\(job,\s*index/
 	);

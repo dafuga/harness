@@ -1,3 +1,5 @@
+import type { Proc } from './policy.types';
+export type { Proc, Owner, Lease } from './policy.types';
 /** Pure rules of the TestFactory guard-electron step. Sizes are MiB of memory footprint. */
 export const limits = {
 	electronMiB: 4096,
@@ -12,26 +14,6 @@ export const limits = {
 	lowMemoryMs: 120_000,
 	alertEveryMs: 3_600_000
 };
-
-export interface Proc {
-	pid: number;
-	ppid: number;
-	ageMs: number;
-	command: string;
-}
-export interface Owner {
-	pid: number;
-	name: string;
-}
-export interface Lease {
-	kind: 'test' | 'preview';
-	item: string;
-	owner: Owner | null;
-	relayPid: number;
-	supervisorPid: number | null;
-	electronPid: number | null;
-	startedAt: number;
-}
 
 const electronPath = /^(\/.*?\/node_modules\/electron\/dist\/(?:electron|Electron\.app\/Contents\/(?:MacOS\/Electron|Frameworks\/.*?\/MacOS\/Electron[^/]*?)))(?=\s+-|\s+\/|\s*$)/;
 

@@ -3,21 +3,14 @@ import { connect } from 'node:net';
 import { resolve } from 'node:path';
 import { expect } from 'vitest';
 import { ProtectedBrowserAdapter } from '../../src/adapters/execution-runtimes/ProtectedBrowserAdapter';
-import type { ProtectedBrowserConfig } from '../../src/adapters/execution-runtimes/ProtectedBrowserAdapter.types';
 import type { ContainerBrowserHost } from '../../src/adapters/execution-runtimes/ContainerBrowserAdapter.types';
 import { containerBrowserName } from '../../src/adapters/execution-runtimes/container-browser-adapter/containerBrowserArgs';
 import { dockerHost } from '../../src/adapters/execution-runtimes/container-browser-adapter/dockerHost';
 import { privateBrowserExecutorFixture } from './credential-vault/broker';
 import { chromeSessionFixture } from './protectedChromeRecovery';
 import { syntheticPhone } from './protectedChromeUnlock';
-
-export interface ProtectedContainerOptions extends Pick<ProtectedBrowserConfig, 'browser'> {
-	phone?: ReturnType<typeof syntheticPhone>;
-	profile?: string;
-	/** Asks the test phone for an approval that covers one switch. No product setting does this yet. */
-	reopen?: boolean;
-	reviewedRead?: () => Promise<string>;
-}
+import type { ProtectedContainerOptions } from './protectedContainer.types';
+export type { ProtectedContainerOptions } from './protectedContainer.types';
 
 function allowReopen(host: ContainerBrowserHost): ContainerBrowserHost {
 	const allow = (args: readonly string[]) =>

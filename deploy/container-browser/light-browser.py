@@ -17,7 +17,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from browser_view_server import (  # noqa: E402
     PICTURE_LIMIT, QUALITIES, WATCH_SECONDS, PageChanged, Request, Server, leave_page, require)
-from light_browser_input import FIELD, KEYS, key_events, safe_field, tap_events  # noqa: E402
+from light_browser_input import (  # noqa: E402
+    CARD_FORM, CLEAR_CARD_FIELDS, FIELD, KEYS, key_events, safe_card_fields, safe_field, tap_events)
 from protected_sign_in import GOOGLE_ACCOUNT_PAGE, classify_google  # noqa: E402
 
 PAGE = (1280, 800)
@@ -244,6 +245,29 @@ class Browser:
         except ValueError:
             return safe_field(None)
 
+    def ask_card_form(self):
+        """Reads top-frame card field descriptors and page identity. Never reads field values."""
+        with self.changed:
+            target, session = self.current()
+            page_url, page_token, failed = self.address[target], self.page, session in self.failed
+        require(not failed and page_url and page_token)
+        world = self.pipe.call('Page.createIsolatedWorld', dict(frameId=target, worldName='harness'), session, 2)
+        asked = dict(expression=CARD_FORM, returnByValue=True, contextId=world['executionContextId'])
+        fields = safe_card_fields(self.pipe.call('Runtime.evaluate', asked, session, 2))
+        return dict(pageUrl=page_url, pageToken=page_token, fields=fields)
+
+    def ask_clear_card_fields(self):
+        """Clears top-frame card inputs after a fill failure or post-fill page change."""
+        with self.changed:
+            target, session = self.current()
+            failed = session in self.failed
+        if failed:
+            return None
+        world = self.pipe.call('Page.createIsolatedWorld', dict(frameId=target, worldName='harness'), session, 2)
+        asked = dict(expression=CLEAR_CARD_FIELDS, returnByValue=True, contextId=world['executionContextId'])
+        self.pipe.call('Runtime.evaluate', asked, session, 2)
+        return None
+
     def ask_sign_in(self):
         """Whether the saved sign-in still works, seen in a page of its own. The caller cannot choose the page."""
         with self.typing:
@@ -376,7 +400,12 @@ class Browser:
 
 def main(address, start, *command):
     os.umask(0o077)
-    signal.pthread_sigmask(signal.SIG_BLOCK, (signal.SIGTERM, signal.SIGINT))
+    stopping = threading.Event()
+    if hasattr(signal, 'sigtimedwait'):
+        signal.pthread_sigmask(signal.SIG_BLOCK, (signal.SIGTERM, signal.SIGINT))
+    else:
+        signal.signal(signal.SIGTERM, lambda *_: stopping.set())
+        signal.signal(signal.SIGINT, lambda *_: stopping.set())
     size = '--window-size=%d,%d' % PAGE
     browser = Browser([*command, '--remote-debugging-pipe', size, start])
     server = Server(address, Request)
@@ -384,7 +413,8 @@ def main(address, start, *command):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     while browser.pipe.process.poll() is None:
         browser.tidy()
-        if signal.sigtimedwait((signal.SIGTERM, signal.SIGINT), 1):
+        stopped = signal.sigtimedwait((signal.SIGTERM, signal.SIGINT), 1) if hasattr(signal, 'sigtimedwait') else stopping.wait(1)
+        if stopped:
             browser.close(Path(address).with_name('last-page'))
     os.unlink(address)
     sys.exit(browser.pipe.process.wait())

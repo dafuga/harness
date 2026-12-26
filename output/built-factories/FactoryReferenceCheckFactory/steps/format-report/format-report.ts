@@ -4,35 +4,31 @@ interface Finding {
 	message?: string;
 }
 
+const requiredInputs = ['phase', 'checked-sources', 'checked-pages', 'checked-factories', 'errors', 'warnings', 'findings', 'valid'];
+
+function findings(value: unknown): Finding[] {
+	return Array.isArray(value) ? (value as Finding[]) : [];
+}
+
+function section(title: string, items: Finding[], fallback: string): string[] {
+	if (!items.length) return [];
+	return ['', title, ...items.map((item) => `- [${String(item.code ?? fallback)}] ${String(item.message ?? '')}`)];
+}
+
 export async function executeFormatReport(input: Record<string, unknown>): Promise<Record<string, unknown>> {
-	for (const name of ['phase', 'checked-sources', 'checked-pages', 'checked-factories', 'errors', 'warnings', 'findings', 'valid']) {
-		if (input[name] === undefined) {
-			throw Object.assign(new Error(`missing input ${name}`), { code: 'INVALID_SNAPSHOT' });
-		}
-	}
+	const missing = requiredInputs.find((name) => input[name] === undefined);
+	if (missing !== undefined) throw Object.assign(new Error(`missing input ${missing}`), { code: 'INVALID_SNAPSHOT' });
 	const phase = String(input.phase ?? 'cli');
 	const valid = Boolean(input.valid);
 	const checkedSources = Array.isArray(input['checked-sources']) ? input['checked-sources'].map(String) : [];
-	const errors = Array.isArray(input.errors) ? (input.errors as Finding[]) : [];
-	const warnings = Array.isArray(input.warnings) ? (input.warnings as Finding[]) : [];
+	const errors = findings(input.errors);
+	const warnings = findings(input.warnings);
 	const lines: string[] = [
-		`Factory reference check (${phase}): ${valid ? 'PASSED' : 'FAILED'} — ${errors.length} error(s), ${warnings.length} warning(s)`
+		`Factory reference check (${phase}): ${valid ? 'PASSED' : 'FAILED'} — ${errors.length} error(s), ${warnings.length} warning(s)`,
+		...(checkedSources.length ? [`Sources: ${checkedSources.join(', ')}`] : []),
+		...section('Errors:', errors, 'error'),
+		...section('Warnings:', warnings, 'warning')
 	];
-	if (checkedSources.length) {
-		lines.push(`Sources: ${checkedSources.join(', ')}`);
-	}
-	if (errors.length) {
-		lines.push('', 'Errors:');
-		for (const err of errors) {
-			lines.push(`- [${String(err.code ?? 'error')}] ${String(err.message ?? '')}`);
-		}
-	}
-	if (warnings.length) {
-		lines.push('', 'Warnings:');
-		for (const warn of warnings) {
-			lines.push(`- [${String(warn.code ?? 'warning')}] ${String(warn.message ?? '')}`);
-		}
-	}
 	const report = lines.join('\n');
 	return { valid, summary: report, report };
 }

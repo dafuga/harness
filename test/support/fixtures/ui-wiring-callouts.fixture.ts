@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
 import { dirname, join } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -119,5 +119,26 @@ export async function captureLegend(page: Page, width: number) {
 		});
 		await page.locator('[data-callout-legend]').first().scrollIntoViewIfNeeded();
 		await page.screenshot({ path: join(process.env.SCREENSHOT_DIR ?? '.', `legend-${width}.png`) });
+	}
+}
+
+export async function measureDesignBoxes(browser: Browser) {
+	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+	try {
+		await page.setContent(fluoraHtml, { waitUntil: 'load' });
+		return await page.locator(':root').evaluate((rootEl, selectors) => {
+			const doc = rootEl.ownerDocument;
+			const view = doc.defaultView!;
+			return Object.fromEntries(
+				selectors.map((sel) => {
+					const { left, top, width, height } = doc.querySelector(sel)!.getBoundingClientRect();
+					const x = Math.round(left + view.scrollX);
+					const y = Math.round(top + view.scrollY);
+					return [sel, { x, y, width: Math.round(width), height: Math.round(height) }];
+				})
+			);
+		}, fluoraSelectors);
+	} finally {
+		await page.close();
 	}
 }
