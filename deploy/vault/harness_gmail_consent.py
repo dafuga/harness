@@ -115,7 +115,8 @@ def main(args):
     secret = installed['client_secret']
     grant.ensure(grant.matches(r'[A-Za-z0-9._~/-]{1,4096}', secret))
     packet = receive_consent(policy, secret, lambda url: open_private_browser(private_browser, url))
-    grant.write_grant(destination, grant.exchange(policy, packet, grant.private_http, int(time.time()), pinned_reply=reply))
+    exchange_fn = grant.exchange_reply if reply else grant.exchange
+    grant.write_grant(destination, exchange_fn(policy, packet, grant.private_http, int(time.time())))
 
 
 if __name__ == '__main__':

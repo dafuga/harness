@@ -33,6 +33,32 @@ THREAD = {'messages': [{
 }]}
 
 
+def run_refresh_stream(stream):
+    with patch.object(gmail.sys, 'stdout', stream), patch.object(gmail, 'private_record', return_value=POLICY):
+        with patch.object(gmail, 'refresh', return_value='fixture'):
+            gmail.main(['refresh', 'policy', 'target'])
+
+
+def assert_blocked_streams(case):
+    with tempfile.TemporaryFile(mode='w') as file, socket.socket() as network:
+        for blocked in (file, network):
+            with case.assertRaises(gmail.GrantError):
+                run_refresh_stream(blocked)
+
+
+def check_private_grant_file(case, root, record):
+    gmail.write_grant(root, record)
+    path = Path(root) / 'gmail-self-test.json'
+    case.assertEqual(path.stat().st_mode & 0o777, 0o600)
+    case.assertEqual(json.loads(path.read_bytes()), record)
+    with case.assertRaises(gmail.GrantError):
+        gmail.write_grant(root, record)
+    case.assertEqual(gmail.private_record(path), record)
+    path.chmod(0o640)
+    with case.assertRaises(gmail.GrantError):
+        gmail.private_record(path)
+
+
 class GmailGrantTests(unittest.TestCase):
     def setUp(self):
         self.requests = []
@@ -104,7 +130,7 @@ class GmailGrantTests(unittest.TestCase):
         for recipient in ('', POLICY['account'], 'a@b.com,c@d.com', 'a@b.com\n'):
             with self.assertRaises(gmail.GrantError):
                 gmail.validate_policy({**policy, 'replyTo': recipient})
-        record = gmail.exchange(policy, PACKET, self.requester(thread=thread), 100, pinned_reply=True)
+        record = gmail.exchange_reply(policy, PACKET, self.requester(thread=thread), 100)
         with tempfile.TemporaryDirectory() as fixture:
             gmail.write_grant(os.path.realpath(fixture), record)
             self.assertTrue((Path(fixture) / 'gmail-reply.json').is_file())
@@ -120,34 +146,13 @@ class GmailGrantTests(unittest.TestCase):
     def test_store_is_private_and_exclusive(self):
         record = gmail.exchange(POLICY, PACKET, self.requester({**REPLY, 'refresh_token_expires_in': 900}), 100)
         with tempfile.TemporaryDirectory() as fixture:
-            root = os.path.realpath(fixture)
-            gmail.write_grant(root, record)
-            path = Path(root) / 'gmail-self-test.json'
-            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
-            self.assertEqual(json.loads(path.read_bytes()), record)
-            with self.assertRaises(gmail.GrantError):
-                gmail.write_grant(root, record)
-            self.assertEqual(gmail.private_record(path), record)
-            path.chmod(0o640)
-            with self.assertRaises(gmail.GrantError):
-                gmail.private_record(path)
+            check_private_grant_file(self, os.path.realpath(fixture), record)
 
     def test_refresh_only_writes_to_private_child_streams(self):
-        def run(stream):
-            with patch.object(gmail.sys, 'stdout', stream), patch.object(gmail, 'private_record', return_value=POLICY):
-                with patch.object(gmail, 'refresh', return_value='fixture'):
-                    gmail.main(['refresh', 'policy', 'target'])
-
-        with tempfile.TemporaryFile(mode='w') as file, socket.socket() as network:
-            for blocked in (file, network):
-                with self.assertRaises(gmail.GrantError):
-                    run(blocked)
+        assert_blocked_streams(self)
         reader, writer = socket.socketpair()
         with reader, writer, writer.makefile('w') as stream:
-            try:
-                run(stream)
-            except gmail.GrantError:
-                self.fail('Tracker private child stream refused')
+            run_refresh_stream(stream)
             stream.flush()
             reader.settimeout(1)
             self.assertEqual(json.loads(reader.recv(4096)), gmail.token_packet(POLICY, 'fixture'))
