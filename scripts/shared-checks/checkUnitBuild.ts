@@ -4,14 +4,9 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { checkGit } from './checkGit';
 
-const UI_TREE_PATHS = [
-	'packages/hub',
-	'packages/reports',
-	'packages/desktop',
-	'package.json',
-	'packages/hub/package.json',
-	'packages/reports/package.json'
-];
+const workspaces = ['packages/hub', 'packages/reports'];
+const manifests = workspaces.map((path) => path + '/package.json');
+const UI_TREE_PATHS = [...workspaces, 'packages/desktop', 'package.json', ...manifests];
 
 export function uiTreeHash(root: string, ref = 'HEAD'): string {
 	const parts = UI_TREE_PATHS.map((p) => {
@@ -34,9 +29,10 @@ async function runHubStep(cwd: string, args: string[], label: string): Promise<v
 	if (await worker.exited) throw Error(label + ' failed');
 }
 
-// The preview reads the generated config before the parallel Hub build can write it.
 export async function ensureHubConfig(root: string): Promise<void> {
 	const cwd = resolve(root, 'packages/hub');
+	// A deferred component preview starts its socket before Vite creates the cache.
+	mkdirSync(resolve(cwd, '.cache'), { recursive: true });
 	if (!existsSync(resolve(cwd, '.svelte-kit/tsconfig.json')))
 		await runHubStep(cwd, ['x', '--no-install', 'svelte-kit', 'sync'], 'Hub svelte-kit sync');
 }
@@ -46,23 +42,27 @@ export async function syncSharedHub(root: string): Promise<void> {
 	await runHubStep(resolve(root, 'packages/hub'), ['run', 'sync:shared'], 'Hub sync:shared');
 }
 
+function currentPreview(cwd: string, stamp: string, key: string) {
+	return (
+		existsSync(stamp) &&
+		readFileSync(stamp, 'utf8') === key &&
+		existsSync(resolve(cwd, '.cache/unit-preview/preview.js'))
+	);
+}
+
+function compilePreview(cwd: string) {
+	const args = ['x', '--no-install', 'vite', 'build', '--config', 'tests/units/preview.config.ts'];
+	return runHubStep(cwd, args, 'Hub preview build');
+}
+
 export async function buildPreview(root: string): Promise<void> {
 	const cwd = resolve(root, 'packages/hub');
 	const key = uiTreeHash(root);
 	const stamp = resolve(cwd, '.cache/unit-preview-build');
-	if (
-		existsSync(stamp) &&
-		readFileSync(stamp, 'utf8') === key &&
-		existsSync(resolve(cwd, '.cache/unit-preview/preview.js'))
-	)
-		return;
+	if (currentPreview(cwd, stamp, key)) return;
 	mkdirSync(resolve(cwd, '.cache'), { recursive: true });
 	writeFileSync(stamp, '');
-	await runHubStep(
-		cwd,
-		['x', '--no-install', 'vite', 'build', '--config', 'tests/units/preview.config.ts'],
-		'Hub preview build'
-	);
+	await compilePreview(cwd);
 	writeFileSync(stamp, key);
 }
 
@@ -72,25 +72,17 @@ export async function buildHub(root: string) {
 	const key = uiTreeHash(root, head);
 	const stamp = resolve(cwd, '.cache/unit-build');
 	if (
-		existsSync(stamp) &&
-		readFileSync(stamp, 'utf8') === key &&
+		currentPreview(cwd, stamp, key) &&
 		existsSync(resolve(cwd, '.svelte-kit/cloudflare/_worker.js')) &&
 		existsSync(resolve(cwd, '.svelte-kit/output/server/index.js')) &&
-		existsSync(resolve(cwd, '.svelte-kit/cloudflare-tmp/manifest.js')) &&
-		existsSync(resolve(cwd, '.cache/unit-preview/preview.js'))
+		existsSync(resolve(cwd, '.svelte-kit/cloudflare-tmp/manifest.js'))
 	)
 		return;
 	mkdirSync(resolve(cwd, '.cache'), { recursive: true });
 	writeFileSync(stamp, '');
 	await syncSharedHub(root);
-	await Promise.all([
-		runHubStep(cwd, ['x', '--no-install', 'vite', 'build'], 'Hub build'),
-		runHubStep(
-			cwd,
-			['x', '--no-install', 'vite', 'build', '--config', 'tests/units/preview.config.ts'],
-			'Hub preview build'
-		)
-	]);
+	const app = runHubStep(cwd, ['x', '--no-install', 'vite', 'build'], 'Hub build');
+	await Promise.all([app, compilePreview(cwd)]);
 	if (checkGit(root, ['rev-parse', 'HEAD']) !== head) throw Error('Commit changed while building');
 	writeFileSync(stamp, key);
 	writeFileSync(resolve(cwd, '.cache/unit-preview-build'), key);
