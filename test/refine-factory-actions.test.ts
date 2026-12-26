@@ -16,6 +16,7 @@ const tokenFile = 'packages/reports/src/lib/styles/app-tokens.css';
 const css = folder + 'demo.css';
 const source = `<script lang="ts">
 	import './demo.css';
+	import { state } from './DemoCard.state.svelte';
 	const label = '<b class="x">A</b>';
 </script>
 <b class="x">A</b>
@@ -38,6 +39,7 @@ beforeEach(() => {
 	root = realpathSync(mkdtempSync(join(tmpdir(), 'refine-files-')));
 	write(contract, JSON.stringify({ pages: {}, contracts: { a: { id: 'DemoCard' } } }));
 	write(card, source);
+	write(folder + 'DemoCard.state.svelte.ts', 'export const state = $state({});\n');
 	write(tokenFile, ':root { --hx-space-8: 8px; --hx-gold: red; }\n');
 	write(css, '.y { padding: 8px; }\n');
 	git('init', '-q');
