@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import type {
 	TrackerHubOperation,
 	TrackerHubStore
@@ -6,8 +7,18 @@ import { trackerHubResponse } from './hubHttp';
 import { TrackerHubInputError } from './TrackerHubInputError';
 import type { TrackerHubPolls } from './TrackerHubPolls';
 
+const confirmPush = confirmReceipt({ outcomes: ['recorded'] });
+function journalReceipt(value: unknown) {
+	if (!isRecord(value)) return;
+	const { applied, db_id, last } = value;
+	if (typeof db_id !== 'string' || !db_id) return;
+	if (typeof applied !== 'number' || !Number.isSafeInteger(applied) || applied < 0) return;
+	if (typeof last !== 'number' || !Number.isSafeInteger(last) || last < applied) return;
+	return { applied, db_id, last };
+}
+
 export function receiveJournalPush(
-	store: TrackerHubStore,
+	store: Pick<TrackerHubStore, 'applyOps' | 'dbId' | 'maxSeq'>,
 	body: string,
 	scopedNode?: string
 ): Response {
@@ -20,8 +31,19 @@ export function receiveJournalPush(
 	) {
 		return trackerHubResponse(403, { error: 'operation belongs to another node' });
 	}
+	const db_id = store.dbId;
 	const applied = store.applyOps(operations);
-	return trackerHubResponse(200, { ok: true, applied, db_id: store.dbId, last: store.maxSeq() });
+	const result = confirmPush(
+		{ applied, db_id: store.dbId, last: store.maxSeq() },
+		{
+			parse: journalReceipt,
+			match: (row) =>
+				row.db_id === db_id && row.applied <= operations.length ? 'recorded' : undefined
+		}
+	);
+	return result.confirmed
+		? trackerHubResponse(200, { ok: true, ...result.receipt })
+		: trackerHubResponse(503, { error: 'unconfirmed journal push' });
 }
 
 export async function readJournalPage(
