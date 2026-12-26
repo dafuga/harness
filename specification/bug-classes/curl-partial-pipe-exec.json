@@ -1,0 +1,155 @@
+{
+	"schemaVersion": 1,
+	"revision": "f7956326405433e0447612c2ebf157d95ea27215",
+	"bugClass": {
+		"id": "curl-partial-pipe-exec",
+		"title": "Partial downloads execute in shell installers",
+		"cause": "A download is piped directly into a shell, so the shell can execute partial output even when the downloader later exits with an error.",
+		"criteria": "A site exhibits this cause when an installer or bootstrap path streams remote content into a shell interpreter and does not first require a successful, complete download. Accept either curl or wget feeding sh, bash, or another shell; the downloader may report failure after emitting bytes.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "pipe",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "curl",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "wget",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "| sh",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "| bash",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "| /bin/sh",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "| /bin/bash",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "curl -fsSL",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "curl -sSL",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "wget -qO-",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "wget -O-",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "exec",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "execSync",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "curl",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "sh -c",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "bash -c",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"curl",
+			"wget",
+			"sh",
+			"bash",
+			"installer",
+			"bootstrap"
+		],
+		"pathHints": [
+			{
+				"contains": "src/commands/",
+				"weight": 5
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	}
+}
