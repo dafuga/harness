@@ -24,8 +24,8 @@ const reminders = [
 	.concat(
 		[
 			{ itemId: 'p-0', title: 'Water the sample plant', at: armed(-1), repeats: 'Weekly' },
-			{ itemId: 'p-1', title: 'Charge the sample camera', at: armed(5) },
-			{ itemId: 'p-2', title: 'Book a sample dentist visit', at: armed(50) }
+			{ itemId: 'p-1', title: 'Charge the sample camera', at: armed(5), repeats: null },
+			{ itemId: 'p-2', title: 'Book a sample dentist visit', at: armed(50), repeats: null }
 		].map((entry) => ({ ...base, ...entry, group: 'personal' as const, project: null }))
 	)
 	.sort((a, b) => a.at.localeCompare(b.at));
