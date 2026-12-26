@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import type { ProjectCommitBuild } from './commitBuild.types';
+	import type { ProjectCommitBuildContext } from './partCommitBuild.types';
 	import type {
 		ProjectCategory,
 		ProjectPart
@@ -22,7 +22,7 @@
 		category: ProjectCategory;
 		isCatalog: boolean;
 		autoOpen?: boolean;
-		commitBuild?: ProjectCommitBuild;
+		commitBuild?: ProjectCommitBuildContext;
 		selectedId?: string;
 		onOpen: (part: ProjectPart, trigger: HTMLElement) => void;
 	} = $props();
