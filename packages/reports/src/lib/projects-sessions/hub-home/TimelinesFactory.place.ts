@@ -4,6 +4,7 @@ import type { HubScopeStore } from './hubScope.types';
 
 const place = z.object({
 	scene: z.string().min(1).max(129),
+	path: z.array(z.string().min(1).max(129)).max(64).optional(),
 	time: z.number().nonnegative(),
 	speed: z.number().positive().max(4)
 });

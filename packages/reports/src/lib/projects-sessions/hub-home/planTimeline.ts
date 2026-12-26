@@ -1,3 +1,4 @@
+import { scopeTimeline } from './timelinesView';
 import { readHub } from '@dafuga01/factory-runtime/modules/readHub';
 import { z } from 'zod';
 import { timelineVersion, timelinePlayer, type TimelineScene } from './TimelinesFactory';
@@ -72,6 +73,8 @@ export async function readTimeline(
 		new Set(result.conversations.map((c) => c.id)).size !== result.conversations.length
 	)
 		throw Error('Timeline changed');
+	const project = new URLSearchParams(link.path.split('?')[1]).get('projectId');
+	if (project) scopeTimeline(result.conversations, project, result.revision);
 	return result.conversations;
 }
 function validScene(scene: unknown) {
