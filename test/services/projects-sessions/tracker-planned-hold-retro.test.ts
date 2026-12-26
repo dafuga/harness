@@ -1,9 +1,16 @@
 import { DatabaseSync } from 'node:sqlite';
-import { onTestFinished, test } from 'vitest';
+import { onTestFinished, test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
-import { stallAlertKind } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
+import {
+	trackerStallFields,
+	stallAlertKind
+} from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
 import { stallRetroRuntime } from '../../support/trackerStallRetrosFixture';
+import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import type { TrackerDispatchRunner } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
+import { fixturePolicy, primary } from '../../support/trackerDispatcherFixture';
+import { sweepIdleWork, trackerDueLaunchAction } from '../../support/trackerDueLaunchFixture';
 
 const now = Date.UTC(2026, 11, 21, 21, 45, 0);
 
@@ -90,4 +97,84 @@ test('an unplanned block without a future recheck still creates a retro', async 
 	await w.block('real000001', { reason: 'build failed with unhandled exception' });
 	expect(await w.retros('real000001')).toHaveLength(1);
 	expect(w.stallAlerts('real000001')).toHaveLength(1);
+});
+
+function feedbackRuntime() {
+	const db = new DatabaseSync(':memory:');
+	onTestFinished(() => db.close());
+	let clock = now;
+	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => ({
+		type: 'session',
+		session: { key, id: run.item_id, state: 'live', startedAt: clock }
+	}));
+	const runtime = new TrackerNativeRuntimeService(db, {
+		node: primary,
+		role: 'hub',
+		now: () => clock,
+		manualLaunch: true,
+		hostEffects: { watchdog: { chiefOfStaff: true, driver: '/usr/bin/false' } },
+		dispatch: {
+			policy: fixturePolicy(() => clock),
+			scheduleDue: true,
+			due: () => ({ enabled: true, paused: false, localDue: true }),
+			runner: { start, observe: async () => undefined }
+		}
+	});
+	return {
+		runtime,
+		start,
+		advanceTo: (at: number) => {
+			clock = at;
+		}
+	};
+}
+
+test('an expired park leaves overdue feedback work held until explicit resume', async () => {
+	const { runtime, start, advanceTo } = feedbackRuntime();
+	const id = 'feedback01';
+	const reason = 'Awaiting design feedback. Chief of Staff can resume after review.';
+	const hour = 60 * 60_000;
+	const due = new Date(now + 26 * hour).toISOString();
+	runtime.store.appendLocal({
+		itemId: id,
+		fields: {
+			title: 'Review draft',
+			kind: 'task',
+			status: 'open',
+			computer: primary,
+			project: 'harness',
+			due,
+			parked_until: new Date(now + 24 * hour).toISOString(),
+			schedule_off: 1,
+			schedule_hold_reason: reason
+		}
+	});
+	advanceTo(Date.parse(due) + 5 * 60_000);
+	const signal = new AbortController().signal;
+	await runtime.scheduler!.tick(signal);
+	expect(start).not.toHaveBeenCalled();
+	expect(await sweepIdleWork(runtime, id, signal)).toBeNull();
+	const read = async (path: string) =>
+		(
+			await runtime.items.handle(
+				new Request('http://tracker.fixture/items' + path, {
+					headers: { 'x-tracker-as': 'Chief of Staff' }
+				})
+			)
+		).json();
+	expect(await read('/' + id)).toMatchObject({ due, schedule_hold: { reason, until: null } });
+	runtime.store.appendLocal({
+		itemId: id,
+		fields: trackerStallFields('overdue', 'No active run', 'feedback-check')
+	});
+	expect(await read('?status=all&parent=' + id)).toEqual([]);
+	const alerts = Object.values(readWatchdogAlerts(runtime.store));
+	expect(alerts.filter((alert) => alert.item_id === id && alert.kind === stallAlertKind)).toEqual(
+		[]
+	);
+	await trackerDueLaunchAction(runtime, id, 'schedule-on');
+	await runtime.scheduler!.tick(signal);
+	expect(start.mock.calls.map(([{ run }]) => [run.item_id, run.launch_source])).toEqual([
+		[id, 'due']
+	]);
 });
