@@ -1,25 +1,15 @@
 import type { PrivateBrowserLockReason } from '../../src/services/execution-runtimes/PrivateBrowserUnlockService.types';
 import { vi } from 'vitest';
-import type {
-	RemoteBrowserFrame,
-	RemoteBrowserInputResult,
-	RemoteBrowserStatus
-} from '../../packages/remote/src/models/networking-security/RemoteBrowser.types';
+import type { RemoteBrowserFrame } from '../../packages/remote/src/models/networking-security/RemoteBrowser.types';
 import { PrivateBrowserGateService } from '../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserStreamService } from '../../src/services/execution-runtimes/PrivateBrowserStreamService';
 import { PrivateBrowserSwitchService } from '../../src/services/execution-runtimes/PrivateBrowserSwitchService';
-import type { PrivateBrowserView } from '../../src/services/execution-runtimes/PrivateBrowserStreamService.types';
 import { releasedHold } from './releasedHold';
+import type { Answer, StreamFixtureOptions } from './privateBrowserStream.types';
+export type { Answer, StreamFixtureOptions } from './privateBrowserStream.types';
 
 export const phoneSize = { width: 390, height: 700 };
 export const read = async () => 'reviewed result';
-
-/** Any answer of the stream, for reading what a test needs. */
-export interface Answer extends Omit<RemoteBrowserStatus, 'lease'>, RemoteBrowserInputResult {
-	status: RemoteBrowserStatus;
-	lease: NonNullable<RemoteBrowserStatus['lease']>;
-	frame: RemoteBrowserFrame;
-}
 
 /** A page that notes every size and input that reaches it. */
 function syntheticPage(page: string[], state: { sequence: number }) {
@@ -44,16 +34,6 @@ function syntheticPage(page: string[], state: { sequence: number }) {
 		})
 	};
 	return { open, view };
-}
-
-export interface StreamFixtureOptions {
-	reopens?: number;
-	silenceMs?: number;
-	held?: boolean;
-	/** Who may watch, instead of the two synthetic phones. */
-	approved?: (deviceId: string) => boolean;
-	/** A real page instead of the synthetic one. */
-	view?: PrivateBrowserView;
 }
 
 /** The real gate, switch and stream around a synthetic page that notes what reaches it. */

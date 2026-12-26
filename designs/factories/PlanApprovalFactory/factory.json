@@ -1,0 +1,472 @@
+{
+	"schemaVersion": 1,
+	"name": "PlanApprovalFactory",
+	"summary": "Deterministic zero-LLM factory triggered on plan approval: merges the plan's prototype changes into the main prototype first (stopping and filing a review item on conflict), records the new main prototype revision on the plan, dispatches implementation tickets via Harness plan/build factories, and publishes step progress for the Plan page.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"plan-approval-receipt",
+			"plan-prototype-bundle",
+			"main-prototype-bundle",
+			"plan-tickets"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 1,
+		"reserveBeforeCallUsd": 0
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "validate-approval-event",
+			"summary": "Validate authenticated owner scope, correlation id, verified plan approval receipt, and the plan's prototype source reference before reading or mutating any prototype or ticket state.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"project",
+				"planId",
+				"correlationId",
+				"approvalReceipt"
+			],
+			"outputs": [
+				"validatedApproval"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "load-prototype-revisions",
+			"summary": "Verify trusted host receipts for the plan's prototype bundle, its base revision, and the current main prototype bundle; handle plans with no prototype changes cleanly without inventing fallback data.",
+			"kind": "code",
+			"inputs": [
+				"validatedApproval",
+				"planPrototypeReceipt",
+				"mainPrototypeReceipt"
+			],
+			"outputs": [
+				"prototypeInputs"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"after": [
+				"validate-approval-event"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "merge-prototype-into-main",
+			"summary": "Deterministically merge the plan's prototype changes into the main prototype (fast-forward or 3-way page merge, no LLM). On any conflict, stop immediately without mutating main or dispatching tickets and emit a scoped intent to file a review item.",
+			"kind": "code",
+			"inputs": [
+				"validatedApproval",
+				"prototypeInputs"
+			],
+			"outputs": [
+				"mergeResult",
+				"conflictReviewIntent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"after": [
+				"load-prototype-revisions"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "record-main-prototype-version",
+			"summary": "When merge succeeds, emit scoped typed intents to import the merged main prototype revision and record the new mainPrototypeRevision on the plan; require matching trusted write receipts before continuing.",
+			"kind": "code",
+			"inputs": [
+				"validatedApproval",
+				"mergeResult",
+				"mainWriteReceipt"
+			],
+			"outputs": [
+				"recordedMainVersion",
+				"prototypeWriteIntents"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"after": [
+				"merge-prototype-into-main"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "dispatch-implementation-tickets",
+			"summary": "Once the new main prototype revision is recorded on the plan, emit deterministic scoped intents to dispatch the plan's implementation tickets through Harness plan/build factories pinned to that main prototype revision.",
+			"kind": "code",
+			"inputs": [
+				"validatedApproval",
+				"recordedMainVersion",
+				"planTickets",
+				"dispatchReceipt"
+			],
+			"outputs": [
+				"dispatchedTickets",
+				"dispatchIntents"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"after": [
+				"record-main-prototype-version"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "publish-plan-steps",
+			"summary": "Project the ordered post-approval steps (Merge prototype into main, Record main prototype version, Dispatch implementation), conflict review link, and revision metadata for display on the Hub Plan page.",
+			"kind": "code",
+			"inputs": [
+				"validatedApproval",
+				"mergeResult",
+				"recordedMainVersion",
+				"dispatchedTickets"
+			],
+			"outputs": [
+				"planSteps",
+				"typedIntents"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"after": [
+				"merge-prototype-into-main",
+				"record-main-prototype-version",
+				"dispatch-implementation-tickets"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Authenticated owner actor supplied by the calling Hub handler."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "Scope authorized for project plans and prototypes."
+			},
+			{
+				"name": "project",
+				"type": "string",
+				"description": "Project slug owning the plan and main prototype."
+			},
+			{
+				"name": "planId",
+				"type": "string",
+				"description": "Approved plan identifier."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id binding approval, merge, and dispatch receipts."
+			},
+			{
+				"name": "approvalReceipt",
+				"type": "object",
+				"description": "Verified plan approval receipt carrying revision, approver, and optional prototype branch/revision reference."
+			},
+			{
+				"name": "planPrototypeReceipt",
+				"type": "object",
+				"description": "Trusted host receipt with the plan's prototype bundle and base revision, or null when the plan has no prototype changes."
+			},
+			{
+				"name": "mainPrototypeReceipt",
+				"type": "object",
+				"description": "Trusted host receipt with the current main prototype bundle and revision."
+			},
+			{
+				"name": "mainWriteReceipt",
+				"type": "object",
+				"description": "Trusted host receipt confirming the new main prototype revision and plan metadata update."
+			},
+			{
+				"name": "planTickets",
+				"type": "array",
+				"description": "Implementation tickets linked to the approved plan for deterministic factory dispatch."
+			},
+			{
+				"name": "dispatchReceipt",
+				"type": "object",
+				"description": "Trusted host receipt confirming implementation ticket dispatch."
+			}
+		],
+		"outputs": [
+			{
+				"name": "recordedMainVersion",
+				"type": "string",
+				"description": "New main prototype revision recorded on the plan after merge (or unchanged main revision when no prototype changes exist)."
+			},
+			{
+				"name": "dispatchedTickets",
+				"type": "array",
+				"description": "Confirmed implementation ticket dispatch receipts pinned to recordedMainVersion."
+			},
+			{
+				"name": "planSteps",
+				"type": "array",
+				"description": "Ordered step list rendered on the Plan detail view showing merge, version record, and implementation dispatch progress."
+			},
+			{
+				"name": "typedIntents",
+				"type": "array",
+				"description": "Scoped typed intents executed by the calling Hub handler (prototype import, plan update, review item creation on conflict, or factory ticket dispatch)."
+			}
+		],
+		"errors": [
+			{
+				"code": "SCOPE_DENIED",
+				"when": "Actor lacks authorized owner scope for the project."
+			},
+			{
+				"code": "INVALID_APPROVAL_EVENT",
+				"when": "Approval receipt is missing, unverified, or does not match planId and project."
+			},
+			{
+				"code": "MISSING_HOST_RECEIPT",
+				"when": "A required prototype read, main write, or dispatch receipt is missing or mismatched."
+			},
+			{
+				"code": "PROTOTYPE_MERGE_CONFLICT",
+				"when": "Plan prototype changes conflict with main prototype; pipeline stops before recording main or dispatching tickets and files a review item."
+			},
+			{
+				"code": "REVISION_MISMATCH",
+				"when": "Main prototype advanced concurrently while recording the merged revision."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"dispatched",
+			"conflict-review-filed",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for a verified plan approval event."
+			},
+			{
+				"id": "validating",
+				"description": "Checking owner scope, correlation id, and verified approval receipt."
+			},
+			{
+				"id": "loading-prototypes",
+				"description": "Reading plan prototype revision, base revision, and current main prototype revision."
+			},
+			{
+				"id": "merging-prototype",
+				"description": "Running deterministic merge of plan prototype changes into main prototype."
+			},
+			{
+				"id": "recording-version",
+				"description": "Writing merged main prototype revision and recording it on the plan."
+			},
+			{
+				"id": "dispatching-implementation",
+				"description": "Dispatching implementation tickets via Harness plan/build factories pinned to the recorded main prototype revision."
+			},
+			{
+				"id": "dispatched",
+				"description": "Main prototype updated, version recorded on the plan, implementation tickets dispatched, and Plan page steps marked complete."
+			},
+			{
+				"id": "conflict-review-filed",
+				"description": "Prototype merge conflict detected; implementation dispatch halted and a review item filed for owner resolution."
+			},
+			{
+				"id": "failed",
+				"description": "Scope validation, receipt verification, or concurrent revision check failed."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "validating",
+				"on": "plan-approved"
+			},
+			{
+				"from": "validating",
+				"to": "loading-prototypes",
+				"on": "approval-validated"
+			},
+			{
+				"from": "validating",
+				"to": "failed",
+				"on": "validation-failed"
+			},
+			{
+				"from": "loading-prototypes",
+				"to": "merging-prototype",
+				"on": "prototype-revisions-loaded"
+			},
+			{
+				"from": "loading-prototypes",
+				"to": "failed",
+				"on": "missing-prototype-receipt"
+			},
+			{
+				"from": "merging-prototype",
+				"to": "recording-version",
+				"on": "merge-clean"
+			},
+			{
+				"from": "merging-prototype",
+				"to": "conflict-review-filed",
+				"on": "merge-conflict"
+			},
+			{
+				"from": "recording-version",
+				"to": "dispatching-implementation",
+				"on": "main-version-recorded"
+			},
+			{
+				"from": "recording-version",
+				"to": "failed",
+				"on": "write-receipt-mismatch"
+			},
+			{
+				"from": "dispatching-implementation",
+				"to": "dispatched",
+				"on": "implementation-dispatched"
+			},
+			{
+				"from": "dispatching-implementation",
+				"to": "failed",
+				"on": "dispatch-receipt-missing"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "clean-merge-and-dispatch",
+			"steps": [
+				"validate-approval-event",
+				"load-prototype-revisions",
+				"merge-prototype-into-main",
+				"record-main-prototype-version",
+				"dispatch-implementation-tickets",
+				"publish-plan-steps"
+			],
+			"description": "Plan approval merges prototype changes cleanly into main, records the new main prototype revision on the plan, dispatches implementation tickets via factories, and marks all steps complete."
+		},
+		{
+			"name": "conflict-stops-and-files-review",
+			"steps": [
+				"validate-approval-event",
+				"load-prototype-revisions",
+				"merge-prototype-into-main",
+				"publish-plan-steps"
+			],
+			"description": "When merging into main prototype hits a conflict, halt before writing main or dispatching tickets, emit a review item intent, and surface the conflict step on the Plan page."
+		},
+		{
+			"name": "no-prototype-changes-dispatch",
+			"steps": [
+				"validate-approval-event",
+				"load-prototype-revisions",
+				"record-main-prototype-version",
+				"dispatch-implementation-tickets",
+				"publish-plan-steps"
+			],
+			"description": "When an approved plan has no prototype changes, mark the merge step skipped cleanly, keep the current main prototype revision on the plan, and dispatch implementation tickets."
+		}
+	],
+	"failures": [
+		{
+			"action": "validate-approval-event",
+			"failure": "Actor lacks owner scope or approval receipt is unverified.",
+			"handling": "Stop before reading or mutating prototypes and return SCOPE_DENIED or INVALID_APPROVAL_EVENT."
+		},
+		{
+			"action": "load-prototype-revisions",
+			"failure": "Plan or main prototype host receipt is missing or stale.",
+			"handling": "Stop without fallback data and return MISSING_HOST_RECEIPT."
+		},
+		{
+			"action": "merge-prototype-into-main",
+			"failure": "Conflicting changes between the plan prototype and current main prototype.",
+			"handling": "Do not overwrite main and do not dispatch implementation tickets; emit a review item intent, publish the conflict step on the Plan page, and return PROTOTYPE_MERGE_CONFLICT."
+		},
+		{
+			"action": "record-main-prototype-version",
+			"failure": "Main prototype advanced concurrently or write receipt is missing.",
+			"handling": "Abort before dispatching implementation tickets and return REVISION_MISMATCH or MISSING_HOST_RECEIPT."
+		},
+		{
+			"action": "dispatch-implementation-tickets",
+			"failure": "Ticket dispatch host receipt is missing or incomplete.",
+			"handling": "Keep recorded main prototype version intact, mark dispatch step failed, and return MISSING_HOST_RECEIPT for safe retry."
+		}
+	],
+	"data": [
+		{
+			"name": "plan-approval-event",
+			"owner": "plans-server-factory",
+			"fields": [
+				"planId",
+				"project",
+				"approvalRevision",
+				"prototypeRevision",
+				"basePrototypeRevision"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "main-prototype",
+			"owner": "prototypes-server-factory",
+			"fields": [
+				"project",
+				"revision",
+				"previousRevision",
+				"updatedAt"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "plan-approval-steps",
+			"owner": "harness-hub",
+			"fields": [
+				"planId",
+				"steps",
+				"mainPrototypeRevision",
+				"conflictReviewItemId",
+				"dispatchedTicketIds"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "host-receipts",
+			"owner": "hub-handler",
+			"fields": [
+				"correlationId",
+				"intentType",
+				"status",
+				"recordedAt"
+			],
+			"persistence": "memory"
+		}
+	]
+}

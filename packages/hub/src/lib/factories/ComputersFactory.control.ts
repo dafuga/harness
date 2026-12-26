@@ -81,12 +81,19 @@ export function plainComputerError(
 	if (err?.status === 403) return 'Only the workspace owner can view computers.';
 	return (err?.code && ERROR_TEXT[err.code]) || 'Could not load computers right now.';
 }
+function listErrorCode(status: number, error: unknown): ComputerModeErrorCode {
+	if (status === 401 || status === 403) return 'UNAUTHORIZED';
+	if (error && typeof error === 'object' && 'code' in error && error.code === 'COMPUTER_OFFLINE')
+		return 'COMPUTER_OFFLINE';
+	return 'UNAUTHORIZED';
+}
+
 function toListResult(ok: boolean, status: number, body: unknown): ComputersListResult {
 	const rec = (body && typeof body === 'object' ? body : {}) as {
 		ok?: boolean;
 		computers?: ComputerProjectionRow[];
 		code?: ComputerModeErrorCode;
-		error?: string;
+		error?: unknown;
 	};
 	if (!ok || !rec.ok || !Array.isArray(rec.computers))
 		return {
@@ -94,8 +101,8 @@ function toListResult(ok: boolean, status: number, body: unknown): ComputersList
 			computers: [],
 			counts: countByStatus([]),
 			error: {
-				code: rec.code ?? 'UNAUTHORIZED',
-				message: rec.error ?? 'Could not load computers.',
+				code: rec.code ?? listErrorCode(status, rec.error),
+				message: typeof rec.error === 'string' ? rec.error : 'Could not load computers.',
 				status
 			}
 		};

@@ -113,9 +113,8 @@ export class PrivateBrowserAgentAdapter {
 					gate.permitsInput(receipt.requestId, deviceId)
 				)
 					return receipt;
-			} else {
-				const scope = nativeEntry.reviewedField();
-				if (scope && nativeEntry.delivery.offer(receipt.requestId, deviceId, scope)) return receipt;
+			} else if (await offerNativeEntry(nativeEntry, receipt.requestId, deviceId)) {
+				return receipt;
 			}
 		} catch {
 			// The reviewed field may have disappeared. Dispose of the private window before replying.
@@ -123,6 +122,18 @@ export class PrivateBrowserAgentAdapter {
 		await gate.cancel(receipt.requestId);
 		return undefined;
 	}
+}
+
+function offerNativeEntry(
+	nativeEntry: PrivateBrowserAgentAdapterConfig['nativeEntry'],
+	requestId: string,
+	deviceId: string
+) {
+	const scope = nativeEntry.reviewedField();
+	if (!scope) return undefined;
+	return scope.action === 'fill-card'
+		? nativeEntry.delivery.offerCard(requestId, deviceId, scope)
+		: nativeEntry.delivery.offer(requestId, deviceId, scope);
 }
 
 function send(response: ServerResponse, status: number, body: object): void {

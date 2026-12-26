@@ -1,3 +1,5 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { env } from '$env/dynamic/private';
 import { z } from 'zod';
 import { homeChatInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
@@ -72,8 +74,15 @@ async function queueId(save: NonNullable<ReturnType<typeof ChatServerFactory.pre
 	].join('-');
 }
 
-const headers = { 'cache-control': 'private, no-store' };
-const denied = () => Response.json({ error: 'not-found' }, { status: 404, headers });
+/** The owner's browser only. Every refusal looks like an unknown route. */
+const ownerBrowser = checkAccess({ who: 'owner', allow: [{ kind: 'browser' }] });
+const { json, refuse } = respond({
+	refusals: {
+		denied: [404, 'not-found'],
+		invalid: [400, 'invalid-input'],
+		unconfirmed: [502, 'unconfirmed']
+	}
+});
 
 function validPost(request: Request) {
 	const url = new URL(request.url);
@@ -83,17 +92,16 @@ function validPost(request: Request) {
 /** Retain the established Home policy for owner sessions, current run validation and queue writes. */
 export async function scopedChat(request: Request, deps: HomeDeps) {
 	try {
-		if (!validPost(request)) return denied();
+		if (!validPost(request)) return refuse('denied');
 		const session = await deps.sessions?.resolve(request);
-		if (!deps.ownerId || session?.kind !== 'browser' || session.actor.id !== deps.ownerId)
-			return denied();
+		const access = ownerBrowser(session, deps.ownerId);
+		if (!access.allowed) return refuse('denied');
 		const input: unknown = JSON.parse(await readOverviewText(request, 16384));
-		const save = ChatServerFactory.prepare(session.actor.id, input);
-		if (!save) return Response.json({ error: 'invalid-input' }, { status: 400, headers });
+		const save = ChatServerFactory.prepare(access.actorId, input);
+		if (!save) return refuse('invalid');
 		return await dispatch(request, deps, save);
 	} catch (error) {
-		if (error instanceof SyntaxError)
-			return Response.json({ error: 'invalid-input' }, { status: 400, headers });
+		if (error instanceof SyntaxError) return refuse('invalid');
 		return hubHttpFailure(error);
 	}
 }
@@ -124,19 +132,15 @@ async function dispatch(
 	);
 	if (!response.ok) return response;
 	const receipt = outcome.safeParse(await response.json());
-	if (!receipt.success || receipt.data.id !== id)
-		return Response.json({ error: 'unconfirmed' }, { status: 502, headers });
-	return Response.json(
-		{ ...receipt.data, id: save.message.id, scope: save.scope },
-		{ status: response.status, headers }
-	);
+	if (!receipt.success || receipt.data.id !== id) return refuse('unconfirmed');
+	return json({ ...receipt.data, id: save.message.id, scope: save.scope }, response.status);
 }
 
 export const serveChat: HubApiFactoryHandler = async (event) => {
-	if (new URL(event.request.url).pathname !== '/api/hub-home/chat') return denied();
+	if (new URL(event.request.url).pathname !== '/api/hub-home/chat') return refuse('denied');
 	if (!event.request.headers.has('x-hub-chat')) return handleHome(event);
 	if (!['scoped', 'receipt'].includes(event.request.headers.get('x-hub-chat') ?? ''))
-		return denied();
+		return refuse('denied');
 	const config = hubEnvConfig({ ...env, ...event.platform?.env });
 	return scopedChat(event.request, {
 		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,

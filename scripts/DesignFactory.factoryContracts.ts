@@ -1,11 +1,20 @@
 // @harness-uid u_kqvmfcicra
 // Trusted project bindings. The engine never imports a path or evaluates code from the test JSON.
 import { z } from 'zod';
-import { FactoryFailure, testFactories, type FactoryAdapter } from '../packages/engine/src/lib/development-tooling/testing';
-import { initial, primary, mockSession, interactive, install, baseFields } from './DesignFactory.event';
-import type { defaultPlan } from './UIBuildFactory.build';
-
-type Page = ReturnType<typeof defaultPlan>;
+import {
+	FactoryFailure,
+	testFactories,
+	type FactoryAdapter
+} from '../packages/engine/src/lib/development-tooling/testing';
+import {
+	initial,
+	primary,
+	mockSession,
+	interactive,
+	install,
+	baseFields
+} from './DesignFactory.event';
+import type { Page } from './DesignFactory.factoryContracts.types';
 const button = z.strictObject({
 	control: z.literal(primary),
 	server: z.boolean().optional(),
