@@ -139,15 +139,29 @@
 			</ListGroup>
 		{/if}
 		{#if !loading && !error && hasTabContent}
-			<hx-div class="vp-tabs" role="tablist" aria-label="Vault sections">
-				<hx-button type="button" role="tab" aria-selected={selectedTab === 'requests'} data-tab="requests"
-					onclick={() => (chosenTab = 'requests')}
-					>{pendingRows.length > 0 ? `Requests ${pendingRows.length}` : 'Requests'}</hx-button
-				>
-				<hx-button type="button" role="tab" aria-selected={selectedTab === 'saved'} data-tab="saved"
-					onclick={() => { chosenTab = 'saved'; chosenRequestKey = null; }}>Passwords and cards</hx-button>
-				<hx-button type="button" role="tab" aria-selected={selectedTab === 'history'} data-tab="history"
-					onclick={() => { chosenTab = 'history'; chosenRequestKey = null; }}>History</hx-button>
+			<hx-div class="vp-bar">
+				<hx-div class="vp-tabs" role="tablist" aria-label="Vault sections">
+					<hx-button type="button" role="tab" aria-selected={selectedTab === 'requests'} data-tab="requests"
+						onclick={() => (chosenTab = 'requests')}
+						>{pendingRows.length > 0 ? `Requests ${pendingRows.length}` : 'Requests'}</hx-button
+					>
+					<hx-button type="button" role="tab" aria-selected={selectedTab === 'saved'} data-tab="saved"
+						onclick={() => { chosenTab = 'saved'; chosenRequestKey = null; }}>Passwords and cards</hx-button>
+					<hx-button type="button" role="tab" aria-selected={selectedTab === 'history'} data-tab="history"
+						onclick={() => { chosenTab = 'history'; chosenRequestKey = null; }}>History</hx-button>
+				</hx-div>
+				{#if selectedTab === 'saved'}
+					<hx-div class="vp-search-wrap" role="search">
+						<hx-input
+							type="search"
+							class="vp-search"
+							value={savedQuery}
+							placeholder="Find a login or card"
+							aria-label="Find a login or card"
+							oninput={(event: Event) => (savedQuery = (event.currentTarget as HTMLInputElement).value)}
+						/>
+					</hx-div>
+				{/if}
 			</hx-div>
 			<hx-div role="tabpanel" aria-label={selectedTab === 'requests' ? 'Pending requests' : selectedTab === 'saved' ? 'Passwords and cards' : 'Request history'}>
 				{#if selectedTab === 'requests'}
@@ -155,7 +169,7 @@
 						onSelectRow={(row) => (chosenRequestKey = row.key)} onOpen={open} />
 				{:else if selectedTab === 'saved'}
 					<VaultPageSecondary logins={safeLogins} cards={safeCards} query={savedQuery}
-						onQueryChange={(next) => (savedQuery = next)} {onToggleLogin}
+						{onToggleLogin}
 						onAddLogin={onAddLogin ?? (canLaunch ? open : undefined)}
 						onAddCard={onAddCard ?? (canLaunch ? open : undefined)} />
 				{:else}

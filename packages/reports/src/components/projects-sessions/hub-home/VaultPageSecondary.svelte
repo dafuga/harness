@@ -9,7 +9,6 @@
 		logins = [],
 		cards = [],
 		query = '',
-		onQueryChange,
 		onToggleLogin,
 		onAddLogin,
 		onAddCard
@@ -17,7 +16,6 @@
 		logins?: readonly VaultSavedLogin[];
 		cards?: readonly VaultSavedCard[];
 		query?: string;
-		onQueryChange?: (next: string) => void;
 		onToggleLogin?: (id: string, next: boolean) => void;
 		onAddLogin?: () => void;
 		onAddCard?: () => void;
@@ -39,17 +37,6 @@
 </script>
 
 <hx-div class="vp-saved-stack">
-	<hx-div class="vp-search-wrap" role="search">
-		<hx-input
-			type="search"
-			class="vp-search"
-			value={query}
-			placeholder="Find a login or card"
-			aria-label="Find a login or card"
-			oninput={(event: Event) => onQueryChange?.((event.currentTarget as HTMLInputElement).value)}
-		/>
-	</hx-div>
-
 	<ListGroup title="Logins" label={onAddLogin ? '+ Add login' : undefined} open={onAddLogin}>
 		{#if filteredLogins.length === 0}
 			<EmptyMessage
