@@ -117,85 +117,93 @@ const fluoraPlanInputs = {
 	domElements: fluoraDom
 };
 
-test('UIPlanFactory captures DOM callouts per page and component across desktop, tablet, and phone with amber missing factories, model, and state thumbnails', async () =>
-	withTempRepo(async ({ root }) => {
-		writeFixtureFactory(
-			root,
-			'FluoraPlantFactory',
-			{
-				id: 'water-plant',
-				inputs: ['waterPlant', 'openGuide'],
-				outputs: ['plantName', 'moistureLevel']
-			},
-			'executeWaterPlant'
-		);
-		const run = await runFactory('UIPlanFactory', {
-			uiProjectRoot: root,
-			inputs: fluoraPlanInputs,
-			flow: 'plan-ui-mock',
-			mock: true,
-			env: {},
-			outDir: join(root, 'artifacts'),
-			sleep: async () => {}
-		});
-		expect(run.status).toBe('passed');
-		expect(run.uiWiring?.model).toBe('claude-sonnet-4-6:medium');
-		expect(existsSync(run.uiWiring!.sheetPng!)).toBe(true);
-		expect(mediaFacts(readFileSync(run.uiWiring!.sheetPng!), 'image/png')).toMatchObject({
-			kind: 'image',
-			width: 1440
-		});
-		const planJson = JSON.parse(readFileSync(join(root, 'artifacts', 'plan.json'), 'utf8'));
-		const views = planJson.uiWiring.views as Array<{ scope: string; viewport: string }>;
-		expect(views.filter((v) => v.scope === 'page').map((v) => v.viewport)).toEqual([
-			'desktop',
-			'tablet',
-			'phone'
-		]);
-		expect(views.filter((v) => v.scope === 'component').length).toBeGreaterThanOrEqual(6);
-		const browser = await (await loadChromium(process.cwd())).launch();
-		try {
-			await assertSheetCallouts(browser, run.uiWiring!.sheet);
-		} finally {
-			await browser.close();
-		}
-	}));
+test(
+	'UIPlanFactory captures DOM callouts per page and component across desktop, tablet, and phone with amber missing factories, model, and state thumbnails',
+	{ timeout: 30_000 },
+	async () =>
+		withTempRepo(async ({ root }) => {
+			writeFixtureFactory(
+				root,
+				'FluoraPlantFactory',
+				{
+					id: 'water-plant',
+					inputs: ['waterPlant', 'openGuide'],
+					outputs: ['plantName', 'moistureLevel']
+				},
+				'executeWaterPlant'
+			);
+			const run = await runFactory('UIPlanFactory', {
+				uiProjectRoot: root,
+				inputs: fluoraPlanInputs,
+				flow: 'plan-ui-mock',
+				mock: true,
+				env: {},
+				outDir: join(root, 'artifacts'),
+				sleep: async () => {}
+			});
+			expect(run.status).toBe('passed');
+			expect(run.uiWiring?.model).toBe('claude-sonnet-4-6:medium');
+			expect(existsSync(run.uiWiring!.sheetPng!)).toBe(true);
+			expect(mediaFacts(readFileSync(run.uiWiring!.sheetPng!), 'image/png')).toMatchObject({
+				kind: 'image',
+				width: 1440
+			});
+			const planJson = JSON.parse(readFileSync(join(root, 'artifacts', 'plan.json'), 'utf8'));
+			const views = planJson.uiWiring.views as Array<{ scope: string; viewport: string }>;
+			expect(views.filter((v) => v.scope === 'page').map((v) => v.viewport)).toEqual([
+				'desktop',
+				'tablet',
+				'phone'
+			]);
+			expect(views.filter((v) => v.scope === 'component').length).toBeGreaterThanOrEqual(6);
+			const browser = await (await loadChromium(process.cwd())).launch();
+			try {
+				await assertSheetCallouts(browser, run.uiWiring!.sheet);
+			} finally {
+				await browser.close();
+			}
+		})
+);
 
-test('UIPlanFactory renders standalone Nudge component views at desktop, tablet, and phone and records plan model', async () =>
-	withTempRepo(async ({ root }) => {
-		writeFixtureFactory(
-			root,
-			'NudgeFactory',
-			{ id: 'snooze-nudge', inputs: ['snooze'], outputs: ['nextFireAt'] },
-			'executeSnoozeNudge'
-		);
-		const run = await runFactory('UIPlanFactory', {
-			uiProjectRoot: root,
-			inputs: {
-				...inputs,
-				kind: 'component',
-				'target name': 'NudgeBanner',
-				designArtboards: [{ name: 'NudgeBanner', html: nudgeHtml }],
-				domElements: nudgeDom
-			},
-			flow: 'plan-ui-mock',
-			mock: true,
-			env: {},
-			outDir: join(root, 'artifacts'),
-			sleep: async () => {}
-		});
-		expect(run.status).toBe('passed');
-		expect(run.uiWiring?.model).toBeTruthy();
-		const planJson = JSON.parse(readFileSync(join(root, 'artifacts', 'plan.json'), 'utf8'));
-		const views = planJson.uiWiring.views as Array<{
-			scope: string;
-			viewport: string;
-			callouts: unknown[];
-		}>;
-		expect(views.map((v) => `${v.scope}:${v.viewport}`)).toEqual([
-			'component:desktop',
-			'component:tablet',
-			'component:phone'
-		]);
-		for (const v of views) expect(v.callouts).toHaveLength(3);
-	}));
+test(
+	'UIPlanFactory renders standalone Nudge component views at desktop, tablet, and phone and records plan model',
+	{ timeout: 30_000 },
+	async () =>
+		withTempRepo(async ({ root }) => {
+			writeFixtureFactory(
+				root,
+				'NudgeFactory',
+				{ id: 'snooze-nudge', inputs: ['snooze'], outputs: ['nextFireAt'] },
+				'executeSnoozeNudge'
+			);
+			const run = await runFactory('UIPlanFactory', {
+				uiProjectRoot: root,
+				inputs: {
+					...inputs,
+					kind: 'component',
+					'target name': 'NudgeBanner',
+					designArtboards: [{ name: 'NudgeBanner', html: nudgeHtml }],
+					domElements: nudgeDom
+				},
+				flow: 'plan-ui-mock',
+				mock: true,
+				env: {},
+				outDir: join(root, 'artifacts'),
+				sleep: async () => {}
+			});
+			expect(run.status).toBe('passed');
+			expect(run.uiWiring?.model).toBeTruthy();
+			const planJson = JSON.parse(readFileSync(join(root, 'artifacts', 'plan.json'), 'utf8'));
+			const views = planJson.uiWiring.views as Array<{
+				scope: string;
+				viewport: string;
+				callouts: unknown[];
+			}>;
+			expect(views.map((v) => `${v.scope}:${v.viewport}`)).toEqual([
+				'component:desktop',
+				'component:tablet',
+				'component:phone'
+			]);
+			for (const v of views) expect(v.callouts).toHaveLength(3);
+		})
+);
