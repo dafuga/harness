@@ -1,0 +1,67 @@
+{
+	"name": "faf9kb-refine-scope",
+	"goal": "Prevent a selected component refinement from editing a separately owned Svelte dependency.",
+	"createdAt": "2026-12-26T11:47:05.536Z",
+	"updatedAt": "2026-12-26T11:49:33.407Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:47:09.446Z",
+			"evidence": "Refining PageSpeed changed shared Notice at 6c037eab98. Offer only selected Svelte sources and their stylesheets."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:47:13.220Z",
+			"evidence": "The fixture had a CSS and a rune import but no child component. Add a styled child and check both selectors and declarations."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:48:18.160Z",
+			"evidence": "d154abeb3f returned the Child.svelte rule in the parent selector list."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:49:25.937Z",
+			"evidence": "Keep validating imports. Expose styles of selected components and their stylesheets only."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:49:33.407Z",
+			"evidence": "The unchanged test excludes child selectors and declarations while retaining component styles and CSS."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

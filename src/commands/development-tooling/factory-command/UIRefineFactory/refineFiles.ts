@@ -22,8 +22,7 @@ async function git(root: string, args: string[]) {
 	return stdout.trim();
 }
 
-function componentFiles(root: string, parts: readonly string[]) {
-	const tracked = checkGit(root, ['ls-files', '-z']).split('\0').filter(Boolean);
+function componentFiles(root: string, parts: readonly string[], tracked: string[]) {
 	const wanted = new Set(parts);
 	const units = hubUnits(root, tracked).filter((unit) => wanted.has(unit.name));
 	return new Map(
@@ -63,15 +62,21 @@ function designTokens(root: string) {
 export async function refineReadStyles(_root: string, request: FactoryJsonRecord) {
 	const root = z.string().min(1).parse(request.worktree);
 	const parts = z.array(z.string()).min(1).parse(request.parts);
-	const own = componentFiles(root, parts);
+	const tracked = checkGit(root, ['ls-files', '-z']).split('\0').filter(Boolean);
+	const own = componentFiles(root, parts, tracked);
+	const paths = new Set(tracked);
 	return {
 		tokens: designTokens(root),
 		parts: parts.map((part) => {
 			const targets = own.get(part)!;
-			const files = [...imports(root, targets)].filter((file) => editable.test(file));
+			const files = [...imports(root, targets)].filter((file) => {
+				// A .svelte import can resolve to a TypeScript rune module, which has no styles.
+				if (file.endsWith('.svelte') && !paths.has(file) && paths.has(file + '.ts')) return false;
+				return editable.test(file);
+			});
 			const sources = files.map((file) => [file, pinned(root, file)] as const);
 			const styled = sources.filter(
-				([file, text]) => file.endsWith('.css') || /<style\b/.test(text)
+				([file, text]) => file.endsWith('.css') || (targets.includes(file) && /<style\b/.test(text))
 			);
 			return {
 				part,
