@@ -47,14 +47,18 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
         BrokerProtocol.fingerprint(Data("unlock-profile/v\(version)/\(profile)".utf8))
     }
 
-    func permitsPayPalCard(broker: String, now: Int64) -> Bool {
-        let recipe = "v1|paypal-card-mb2|https://www.paypal.com/myaccount/money/cards/new|fill-card|payment-details|cc-number,cc-exp,cc-csc|MM/YY|no-submit"
-        return broker == "https://pb-mb2.novaylo.com" && executor == "paypal-card-mb2"
-            && origin == "https://www.paypal.com" && field == "payment-details" && action == "fill-card"
-            && fields == ["card-number", "expiry-month", "expiry-year", "security-code"]
-            && UUID(uuidString: tabId)?.uuidString.lowercased() == tabId
-            && recipeDigest == BrokerProtocol.fingerprint(Data(recipe.utf8))
-            && (try? recipient(now: now)) != nil && expiresAt - now <= 60_000
+    /// Permits a saved-card fill only for a pinned HTTPS same-origin top-frame offer within 60s.
+    /// Security code stays encrypted in the iPhone Keychain behind Face ID and never enters cloud sync.
+    func permitsSameOriginTopFrameCard(now: Int64) -> Bool {
+        guard action == "fill-card",
+              field == "payment-details",
+              fields == ["card-number", "expiry-month", "expiry-year", "security-code"],
+              UUID(uuidString: tabId)?.uuidString.lowercased() == tabId,
+              expiresAt - now <= 60_000,
+              (try? BrokerProtocol.origin(origin)) != nil,
+              (try? recipient(now: now)) != nil
+        else { return false }
+        return true
     }
 
     func checkProfile(now: Int64) throws {

@@ -163,9 +163,9 @@ struct VaultStore: VaultStorage {
 extension VaultStore {
     // Never accept a website or recipe supplied by the requesting agent as its own authorization.
     func permitsCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool {
-        #if HARNESS_PAYPAL_CARD_FILL
+        #if HARNESS_SAVED_CARD_FILL
         return connection.fixture == nil && connection.configuration.role == .approver
-            && offer.permitsPayPalCard(broker: connection.machine.origin, now: Int64(Date().timeIntervalSince1970 * 1_000))
+            && offer.permitsSameOriginTopFrameCard(now: Int64(Date().timeIntervalSince1970 * 1_000))
         #else
         return false
         #endif
