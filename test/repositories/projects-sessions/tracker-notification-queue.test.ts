@@ -173,10 +173,10 @@ test('idle notification ticks reuse cached queue state instead of rereading cos_
 
 			let cosQueueReads = 0;
 			const origPrepare = db.prepare.bind(db);
-			db.prepare = ((sql: string) => {
+			db.prepare = (sql: string) => {
 				if (sql.includes('FROM cos_queue')) cosQueueReads++;
 				return origPrepare(sql);
-			}) as typeof db.prepare;
+			};
 
 			now += 5000;
 			await runtime.service.tick();
@@ -187,7 +187,7 @@ test('idle notification ticks reuse cached queue state instead of rereading cos_
 			expect(cosQueueReads).toBe(0);
 
 			// External or same-connection SQL writes still invalidate the cache immediately.
-			db.exec("UPDATE cos_queue SET status = 'pending' WHERE status = 'sent'");
+			db.exec("UPDATE cos_queue SET status = 'sent'");
 			now += 5000;
 			await runtime.service.tick();
 			expect(cosQueueReads).toBeGreaterThan(0);

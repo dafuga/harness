@@ -15,7 +15,7 @@ export interface WatchdogSessionHost {
 }
 
 export interface WatchdogSessionScan {
-	readItems: () => readonly TrackerItem[];
+	readItems: (extraIds?: Iterable<string>) => readonly TrackerItem[];
 	now: () => number;
 	launch?: TrackerWatchdogLaunch;
 	/** Records the end of runs that stopped without closing their item. */

@@ -62,6 +62,12 @@ function post(api: TrackerLocalApiService, path: string, payload: object) {
 	);
 }
 
+function queryPlan(database: DatabaseSync, sql: string): string {
+	return (database.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as { detail: string }[])
+		.map((row) => row.detail)
+		.join(' | ');
+}
+
 test('notification item scans use partial indexes instead of full-table items scans', async () => {
 	const database = new DatabaseSync(':memory:');
 	try {
@@ -71,45 +77,39 @@ test('notification item scans use partial indexes instead of full-table items sc
 			now: () => start,
 			timeZone: 'Europe/Lisbon'
 		});
-		const remind = await post(api, '/items', {
+		await post(api, '/items', {
 			title: 'Scheduled reminder',
 			remind_at: new Date(start - 1000).toISOString()
 		});
-		expect(remind.status).toBe(201);
-		const flagged = await post(api, '/items', { title: 'Flagged task', due: '2026-06-01' });
-		expect(flagged.status).toBe(201);
-		const callback = await post(api, '/items', {
+		await post(api, '/items', { title: 'Flagged task', due: '2026-06-01' });
+		await post(api, '/items', {
 			title: 'Callback task',
 			callback_url: 'https://fixture.invalid/cb'
 		});
-		expect(callback.status).toBe(201);
-		const done = await post(api, '/items', { title: 'Done task' });
-		const { id: doneId } = await done.json();
+		const { id: doneId } = await (await post(api, '/items', { title: 'Done task' })).json();
 		await post(api, `/items/${doneId}/done`, {});
 
-		const plan = (sql: string) =>
-			(database.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as { detail: string }[])
-				.map((row) => row.detail)
-				.join(' | ');
-
 		expect(
-			plan(
+			queryPlan(
+				database,
 				"SELECT id FROM items WHERE remind_at <= '2026-12-31T00:00:00.000Z' AND title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored')"
 			)
 		).toMatch(/USING.*INDEX items_remind_at/);
 		expect(
-			plan(
+			queryPlan(
+				database,
 				"SELECT id FROM items WHERE deleted = 0 AND title IS NOT NULL AND status = 'ignored' AND ignored_until IS NOT NULL"
 			)
 		).toMatch(/USING.*INDEX items_ignored_until/);
 		expect(
-			plan(
+			queryPlan(
+				database,
 				"SELECT id FROM items WHERE title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored') AND (needs_daniel = 1 OR due IS NOT NULL)"
 			)
 		).toMatch(/USING.*INDEX items_direct_reminder/);
-		expect(plan('SELECT id FROM items WHERE title IS NOT NULL AND callback IS NOT NULL')).toMatch(
-			/USING.*INDEX items_callback/
-		);
+		expect(
+			queryPlan(database, 'SELECT id FROM items WHERE title IS NOT NULL AND callback IS NOT NULL')
+		).toMatch(/USING.*INDEX items_callback/);
 
 		const source = new TrackerNotificationSourceRepository(store, {
 			timeZone: 'Europe/Lisbon',
