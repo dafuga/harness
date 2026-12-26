@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { PlansServerFactory } from '../../src/lib/factories/PlansServerFactory';
 import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
 import { homeRequest } from '../support/hubHomeFixture';
-import { OTHER, overviewFixture } from '../support/trackerOverviewFixture';
+import { OTHER, OWNER, overviewFixture } from '../support/trackerOverviewFixture';
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -15,6 +15,7 @@ test('Home authenticates and scopes reads before invoking the plans factory', as
 	const get = (path: string, session: { cookie?: string; bearer?: string }) =>
 		serveHubHome(homeRequest('GET', session, path), hub.homeDeps());
 	const outsider = { cookie: await hub.browser(OTHER) };
+	const scoped = { bearer: await hub.native(OWNER, 'project:other') };
 	const native = { bearer: await hub.native() };
 	const browser = { cookie: await hub.browser() };
 	const doc = '/doc?id=' + 'a'.repeat(64);
@@ -22,13 +23,14 @@ test('Home authenticates and scopes reads before invoking the plans factory', as
 	for (const path of [doc, canvas]) {
 		expect((await get(path, {})).status).toBe(404);
 		expect((await get(path, outsider)).status).toBe(404);
+		expect((await get(path, scoped)).status).toBe(404);
 	}
-	expect((await get(doc, native)).status).toBe(404);
 	expect(document).not.toHaveBeenCalled();
 	expect(design).not.toHaveBeenCalled();
+	expect((await get(doc, native)).status).toBe(404);
 	expect((await get(doc, browser)).status).toBe(404);
 	expect((await get(canvas, native)).status).toBe(503);
-	expect(document).toHaveBeenCalledOnce();
+	expect(document).toHaveBeenCalledTimes(2);
 	expect(design).toHaveBeenCalledOnce();
 });
 

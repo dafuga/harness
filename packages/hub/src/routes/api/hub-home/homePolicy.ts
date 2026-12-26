@@ -1,9 +1,13 @@
-import { readPage, readProjects, pageOperation, recordOperation } from './HomeServerFactory.pageData';
+import {
+	readPage,
+	readProjects,
+	pageOperation,
+	recordOperation
+} from './HomeServerFactory.pageData';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { visualReview } from './homeVisualReview';
 import { matchesHome } from './HomeServerFactory.requests';
-import type { HomeChatInput } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { Actor } from 'collaboration';
 import { ZodError } from 'zod';
 import { reviewScreenshotMax } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
@@ -69,23 +73,25 @@ async function dispatchHome(
 	const native = owner.kind === 'native';
 	if (url.pathname === root && url.search === '?visual-review')
 		return visualReview(request, deps, actor, native);
-	if (url.pathname === designPath && request.method === 'GET') {
-		const found = await readPlanDesign(url, deps, owner.actor);
-		return json(found.body, found.status);
+	if (request.method === 'GET') {
+		const response = await readOwnerHome(url, deps, owner.actor);
+		if (response) return response;
 	}
 	if (native) return await nativeHome(request, url, deps, actor);
-	return browserHome(request, url, deps, owner.actor);
+	return browserHome(request, url, deps, actor);
 }
 
-async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Actor) {
-	if (url.pathname === root && request.method === 'GET')
-		return await browserSnapshot(url, deps, actor.id);
-	if (url.pathname === chat) return await browserChat(request, url, deps, actor.id);
-	if (url.pathname === documentPath && request.method === 'GET') {
-		const found = await readPlanDocument(url, deps, actor);
-		return json(found.body, found.status);
-	}
-	if (url.pathname === agentsPath) return await browserAgents(request, url, deps, actor.id);
+async function readOwnerHome(url: URL, deps: HomeDeps, actor: Actor): Promise<Response | null> {
+	if (url.pathname === root) return await browserSnapshot(url, deps, actor.id);
+	if (url.pathname !== documentPath && url.pathname !== designPath) return null;
+	const read = url.pathname === documentPath ? readPlanDocument : readPlanDesign;
+	const found = await read(url, deps, actor);
+	return json(found.body, found.status);
+}
+
+async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: string) {
+	if (url.pathname === chat) return await browserChat(request, url, deps, actor);
+	if (url.pathname === agentsPath) return await browserAgents(request, url, deps, actor);
 	return json({ error: 'not-found' }, 404);
 }
 
