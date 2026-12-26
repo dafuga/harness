@@ -130,6 +130,12 @@ test('reminders retain cancellation, reschedule and delivery retry across SQLite
 	fixture = createTimerFixture(Date.parse('2026-12-17T10:30:59.999Z'), path);
 	expect((await fixture.dispatcher.dispatch()).jobs.reminders.effects).toBe(0);
 	fixture.advance(1);
+	vi.spyOn(fixture.sinks.reminders, 'deliver').mockResolvedValueOnce({
+		ok: 'false' as unknown as boolean
+	});
+	const malformed = await fixture.dispatcher.dispatch();
+	expect(malformed.jobs.reminders).toMatchObject({ effects: 0, nextAt: fixture.now() + minuteMs });
+	fixture.advance(minuteMs);
 	fixture.sinks.setReminderOutcome({ ok: true });
 	const delivered = await fixture.dispatcher.dispatch();
 	expect(delivered.jobs.reminders.effects).toBe(1);
