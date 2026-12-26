@@ -10,6 +10,7 @@ import { atomicComponents } from '../../../../src/templates/development-tooling/
 const ARTIFACT_DIR = process.env.PROJECTS_DESIGN_SHOTS_DIR ?? 'test-results/projects-design';
 const VIEWPORTS = [
 	{ id: 'desktop', width: 1440, height: 900 },
+	{ id: 'tablet', width: 834, height: 1112 },
 	{ id: 'phone', width: 390, height: 844 }
 ] as const;
 
@@ -28,11 +29,12 @@ function previewPlugin(): Plugin {
 				return `import { mount } from 'svelte';
 import Preview from '/tests/e2e/support/component-previews/ProjectsDesignPreview.svelte';
 import '$reports/lib/styles/app-tokens.css';
+import '$reports/lib/styles/app-theme-light.css';
 import '$reports/lib/styles/home-scheme.css';
 import '$reports/lib/styles/hub-home/index.css';
 import '$reports/lib/styles/hub-home/opus-home.css';
 import '$reports/lib/styles/hub-home/page-contracts.css';
-document.body.style.cssText = 'margin:0;background:#191919;color:#f5f4f1;font-family:Inter,system-ui,sans-serif';
+document.body.style.cssText = 'margin:0;background:var(--hx-color-hub-background);color:var(--hx-color-hub-text);font-family:Inter,system-ui,sans-serif';
 mount(Preview, { target: document.getElementById('app') });`;
 			}
 			return null;
@@ -99,7 +101,68 @@ async function stubRoutes(page: Page) {
 	);
 }
 
+async function checkLayout(page: Page, width: number, section: string, theme: string) {
+	const projects = page.locator('[data-part="ProjectsPage"]');
+	const tabs = projects.getByRole('group', { name: 'Project sections' });
+	const tab = tabs.getByRole('button', { name: section, exact: true });
+	await tab.click();
+	await expect(tab).toHaveAttribute('aria-pressed', 'true');
+	const progress = projects.locator('.bp-card');
+	const fill = theme === 'dark' ? 'rgb(33, 33, 33)' : 'rgb(241, 240, 237)';
+	await expect(progress).toHaveCSS('background-color', fill);
+	if (section === 'Platforms') {
+		await expect(projects.locator('[data-part="PlatformCard"]').first()).toHaveCSS('background-color', fill);
+	}
+	const top = await tabs.evaluate((el) => el.getBoundingClientRect().top);
+	expect(await progress.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(top);
+	if (width === 390 && section !== 'Platforms') {
+		const search = projects.getByRole('searchbox');
+		const bottom = await tabs.evaluate((el) => el.getBoundingClientRect().bottom);
+		expect(await search.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(bottom);
+	}
+	if (width > 390) {
+		const [title, summary, action] = await page
+			.locator('.hs-page-title, .proj-summary, [data-action="open-app"]')
+			.evaluateAll((nodes) => nodes.map((node) => {
+				const rect = node.getBoundingClientRect();
+				return { left: rect.left, top: rect.top, bottom: rect.bottom, center: rect.top + rect.height / 2 };
+			}));
+		expect(summary.left).toBeCloseTo(title.left, 0);
+		expect(summary.top - title.bottom).toBeGreaterThanOrEqual(0);
+		expect(summary.top - title.bottom).toBeLessThanOrEqual(4);
+		expect(Math.abs(action.center - (title.top + summary.bottom) / 2)).toBeLessThan(2);
+	}
+	expect((await overflow(page)).diff).toBeLessThanOrEqual(1);
+}
+
 for (const viewport of VIEWPORTS) {
+	for (const theme of ['dark', 'light']) {
+		test(`project sections at ${viewport.width} in ${theme}`, async ({ page }) => {
+			await stubRoutes(page);
+			await page.route('**/api/projects/harness/platforms', (route) => route.fulfill({
+				json: {
+					projectId: 'harness', revision: 'sample',
+					platforms: [{
+						id: 'web', name: 'Web', description: 'Browser', path: 'web', status: 'Ready',
+						technology: 'Web', version: null, build: null, recordedAt: null, adapters: []
+					}]
+				}
+			}));
+			await page.setViewportSize({ width: viewport.width, height: viewport.height });
+			await page.goto(`${baseUrl}/__projects_design__`, { waitUntil: 'networkidle' });
+			await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
+			for (const section of ['Pages', 'Components', 'Platforms']) {
+				await checkLayout(page, viewport.width, section, theme);
+				await page.locator('.hs-page-title').scrollIntoViewIfNeeded();
+				await page.evaluate(async () => {
+					await document.fonts.ready;
+					await Promise.all(Array.from(document.images, (image) => image.decode()));
+				});
+				await page.screenshot({ path: join(ARTIFACT_DIR, `${section}-${theme}-${viewport.width}.png`) });
+			}
+		});
+	}
+
 	test(`projects page renders prototype layout at ${viewport.id}`, async ({ page }) => {
 		const errors: string[] = [];
 		page.on('pageerror', (err) => errors.push(err.message));

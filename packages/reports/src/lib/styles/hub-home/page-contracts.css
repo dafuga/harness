@@ -17,8 +17,30 @@
 	width: 100%;
 }
 
+/* Keep the shell title above the summary, with Open app centered beside both. */
+@media (min-width: 720px) {
+	.hs-content:has(> .hs-page-head .hs-page-title):has(> [data-part='ProjectsPage']):not(:has(> .hs-vault-error)) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		> .hs-page-head {
+			grid-area: 1 / 1;
+			place-self: start;
+			line-height: var(--hx-style-leading-title);
+		}
+		> [data-part='ProjectsPage'] {
+			grid-area: 1 / 1;
+		}
+		.proj-summary {
+			margin-block-start: calc(
+				var(--hx-type-size-2xl) * var(--hx-style-leading-title) + var(--hx-space-2)
+			);
+		}
+	}
+}
+
 /* Workspace contract browser. Keep the strip scrollable without shrinking the cards. */
 [data-harness-component='projects-page'] {
+	--oh-card: var(--hx-color-hub-surface);
 	gap: var(--hx-space-14);
 	.proj-head {
 		display: flex;
@@ -103,6 +125,7 @@
 		align-items: start;
 	}
 	.tabs {
+		box-sizing: border-box;
 		width: fit-content;
 		max-width: 100%;
 		gap: var(--hx-space-2);
@@ -164,7 +187,6 @@
 			flex: none;
 		}
 		.proj-find-wrap {
-			order: -1;
 			flex: 1 1 100%;
 			margin-inline-start: 0;
 		}
