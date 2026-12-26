@@ -104,7 +104,7 @@ struct PrivateBrowserReviewView: View {
             }
         }
         .background(VaultTheme.canvas(scheme).ignoresSafeArea())
-        .tint(VaultTheme.primary(scheme))
+        .tint(VaultTheme.accentText(scheme))
         .onDisappear {
             values = [:]
             submission?.cancel()
@@ -116,9 +116,9 @@ struct PrivateBrowserReviewView: View {
             HStack(spacing: 8) {
                 Text("Waiting")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(VaultTheme.primary(scheme))
+                    .foregroundStyle(VaultTheme.accentText(scheme))
                     .padding(.horizontal, 10).padding(.vertical, 4)
-                    .background(Capsule().fill(VaultTheme.primary(scheme).opacity(0.16)))
+                    .background(Capsule().fill(VaultTheme.primary(scheme).opacity(scheme == .light ? 0.22 : 0.16)))
                 let secs = max(0, (connection.remaining(offer) + 999) / 1_000)
                 Text(secs > 0 ? "Open \(secs) sec" : "Expired")
                     .font(.caption).foregroundStyle(.secondary).monospacedDigit()

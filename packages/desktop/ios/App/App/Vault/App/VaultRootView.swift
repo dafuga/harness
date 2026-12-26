@@ -24,8 +24,15 @@ enum VaultTheme {
         Color(red: 25 / 255, green: 25 / 255, blue: 25 / 255)
     }
 
+    static func accentText(_ scheme: ColorScheme) -> Color {
+        // Design --accent: #6E5510 dark gold on light surfaces, #F3C33B on dark.
+        scheme == .light
+            ? Color(red: 110 / 255, green: 85 / 255, blue: 16 / 255)
+            : primary(scheme)
+    }
+
     static func chipActiveText(_ scheme: ColorScheme) -> Color {
-        scheme == .light ? Color(red: 25 / 255, green: 25 / 255, blue: 25 / 255) : primary(scheme)
+        accentText(scheme)
     }
 
     static func border(_ scheme: ColorScheme) -> Color {
@@ -80,7 +87,7 @@ struct VaultRootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(VaultTheme.canvas(scheme).ignoresSafeArea())
-        .tint(VaultTheme.primary(scheme))
+        .tint(VaultTheme.accentText(scheme))
         .onAppear {
             if !didPickInitialTab {
                 didPickInitialTab = true

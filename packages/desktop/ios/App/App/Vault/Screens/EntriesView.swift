@@ -76,9 +76,18 @@ struct EntriesView: View {
             Label("Set up an offline recovery key", systemImage: "key.fill").font(.headline)
             Text("Protect your existing logins in case you lose this iPhone or reset Face ID.")
                 .font(.subheadline).foregroundStyle(.secondary)
-            Button("Set up recovery key") { showRecoverySetup = true }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("offer-recovery-key-setup")
+            Button {
+                showRecoverySetup = true
+            } label: {
+                Text("Set up recovery key")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(VaultTheme.primaryContrast(scheme))
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 40)
+                    .background(Capsule().fill(VaultTheme.primary(scheme)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("offer-recovery-key-setup")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)

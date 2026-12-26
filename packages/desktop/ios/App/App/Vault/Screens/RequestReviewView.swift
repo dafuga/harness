@@ -56,7 +56,7 @@ struct RequestReviewView: View {
             }
         }
         .background(VaultTheme.canvas(scheme).ignoresSafeArea())
-        .tint(VaultTheme.primary(scheme))
+        .tint(VaultTheme.accentText(scheme))
         .sheet(item: $adding) { entry in
             EntryEditor(model: model, entry: entry, lockService: true, lockAccount: request.account != nil)
         }
@@ -84,12 +84,12 @@ struct RequestReviewView: View {
             HStack(spacing: 8) {
                 Text(connection.pollState.isOffline ? "Needs your Mac" : "Waiting")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(connection.pollState.isOffline ? Color.secondary : VaultTheme.primary(scheme))
+                    .foregroundStyle(connection.pollState.isOffline ? Color.secondary : VaultTheme.accentText(scheme))
                     .padding(.horizontal, 10).padding(.vertical, 4)
                     .background(Capsule().fill(
                         connection.pollState.isOffline
                             ? Color.secondary.opacity(0.16)
-                            : VaultTheme.primary(scheme).opacity(0.16)
+                            : VaultTheme.primary(scheme).opacity(scheme == .light ? 0.22 : 0.16)
                     ))
                 Text(seconds > 0 ? "Open \(seconds)s" : "Expired")
                     .font(.caption).foregroundStyle(.secondary).monospacedDigit()
