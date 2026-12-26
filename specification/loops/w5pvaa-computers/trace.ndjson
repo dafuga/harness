@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-26T15:33:46.977Z","name":"w5pvaa-computers","goal":"Show available workloads, capacity and relative sightings without inventing missing computer telemetry.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-26T15:34:10.073Z","loop":"w5pvaa-computers","step":"spec","evidence":"Compare rows 25–27 with snapshot f7725e1f for full and partial readings."}
+{"event":"step.completed","timestamp":"2026-12-26T15:34:13.267Z","loop":"w5pvaa-computers","step":"coverage","evidence":"computers-factory.test.ts checked pass-through labels only. Exercise displayed rows, sighting times and incomplete telemetry."}

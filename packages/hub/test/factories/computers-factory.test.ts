@@ -15,6 +15,13 @@ import {
 	sendComputerModeIntent,
 	summarizeComputers
 } from '../../src/lib/factories/ComputersFactory';
+import {
+	cardSubtitle,
+	computerRunRows,
+	diskDetailLine,
+	formatLastSeen,
+	memoryDetailLine
+} from '../../src/built/pages/HubComputersPage.examples';
 import { makeWireMock, offlineRow, onlineRow } from './computers-factory.fixture';
 
 test('threshold is 85% and offline rows never expose stale load readings', () => {
@@ -86,6 +93,11 @@ test('assembleComputerCards passes through seen label and run-row detail/end lab
 			]
 		}
 	]);
+	expect(computerRunRows(card)).toMatchObject([
+		{ title: 'Hub Designer', sub: 'Prototype of every Hub page', end: 'Opus 5.5' },
+		{ title: '2 agents' },
+		{ title: 'Every Hub page, three sizes', sub: 'Owns Tasks, Projects, Task card', end: '6 min' }
+	]);
 	expect(card.seenLabel).toBe('Seen just now');
 	expect(card.workload.sessions[0]).toMatchObject({
 		detail: 'Prototype of every Hub page',
@@ -99,6 +111,38 @@ test('assembleComputerCards passes through seen label and run-row detail/end lab
 	expect(off.seenLabel).toBe('Last seen yesterday 22:14');
 	expect(off.load).toEqual({ cpu: null, memory: null, disk: null });
 	expect(off.loadDetails).toBeUndefined();
+});
+
+test('computer cards distinguish a sighting from a snapshot and purpose from project scope', () => {
+	const now = new Date(2026, 0, 1, 10).getTime();
+	expect(formatLastSeen(now, now)).toBe('Seen just now');
+	expect(formatLastSeen(now - 20000, now)).toBe('Seen 20 seconds ago');
+	expect(formatLastSeen(new Date(2025, 11, 31, 22, 14).getTime(), now)).toBe(
+		'Last seen yesterday 22:14'
+	);
+	expect(formatLastSeen(null, now)).toBe('Last seen not recorded');
+	const [card] = assembleComputerCards([
+		{ ...onlineRow, description: 'Builds', seenLabel: 'Seen just now' }
+	]);
+	expect(cardSubtitle(card)).toBe('Builds · Seen just now');
+	expect(cardSubtitle({ ...card, description: null })).toBe('Seen just now');
+	const [busy, offline] = fromHomeComputers(
+		[
+			{
+				name: 'A',
+				status: 'busy',
+				agentCount: 1,
+				testRunnerCount: 2,
+				resources: { ramAvailableMB: 1024, ramTotalMB: 4096, diskFreeGB: 0 }
+			},
+			{ name: 'B', status: 'offline' }
+		],
+		new Date(now).toISOString()
+	);
+	expect(computerRunRows(busy).map((row) => row.title)).toEqual(['1 agent', '2 tests']);
+	expect(memoryDetailLine(busy)).toBe('3 of 4 GB');
+	expect(diskDetailLine(busy)).toBe('0 GB free');
+	expect(offline.lastSeenAt).toBeNull();
 });
 
 test('prepareControlIntent validates project scope and state availability', () => {
