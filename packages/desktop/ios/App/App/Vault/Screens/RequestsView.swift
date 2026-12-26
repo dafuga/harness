@@ -4,6 +4,7 @@ import SwiftUI
 struct RequestsView: View {
     let model: VaultModel
     @Binding var notificationReview: InboxItem?
+    var onTakeOver: ((PrivateBrowserOffer) -> Void)? = nil
     var close: (() -> Void)?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) var scheme
@@ -33,7 +34,7 @@ struct RequestsView: View {
             case .release(let request):
                 RequestReviewView(model: model, connection: item.connection, request: request)
             case .privateBrowser(let offer):
-                PrivateBrowserReviewView(model: model, connection: item.connection, offer: offer)
+                PrivateBrowserReviewView(model: model, connection: item.connection, offer: offer, onTakeOver: onTakeOver)
             case .vaultAdd(let request):
                 VaultAddReviewView(model: model, connection: item.connection, request: request)
             case .passwordImport(let request):
@@ -57,6 +58,7 @@ struct PrivateBrowserReviewView: View {
     let model: VaultModel
     let connection: BrokerConnection
     let offer: PrivateBrowserOffer
+    var onTakeOver: ((PrivateBrowserOffer) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @State private var values: [String: String] = [:]
@@ -93,6 +95,7 @@ struct PrivateBrowserReviewView: View {
                             if offer.profileRequest { profileApproval }
                             else if offer.action == "fill-card" { cardApproval }
                             else { entry.onDisappear { values = [:] } }
+                            takeOverSection
                             refuseButton
                         } else {
                             Text("This private entry is no longer available.")
@@ -125,6 +128,35 @@ struct PrivateBrowserReviewView: View {
             }
             Text(offer.action == "fill-card" ? "Payment card" : offer.action.replacingOccurrences(of: "-", with: " ").capitalized)
                 .font(.title2.bold())
+        }
+    }
+
+    @ViewBuilder private var takeOverSection: some View {
+        if let onTakeOver {
+            let isDisabled = connection.pollState.isOffline || model.workInProgress || submission != nil
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    dismiss()
+                    onTakeOver(offer)
+                } label: {
+                    Label(
+                        connection.pollState.isOffline ? "Take over (Needs your Mac)" : "Take over",
+                        systemImage: "macwindow"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(isDisabled ? Color.secondary : Color.primary)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Capsule().fill(VaultTheme.card(scheme)))
+                    .overlay(Capsule().stroke(VaultTheme.border(scheme), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("takeover-private-browser")
+                .disabled(isDisabled)
+                Text(connection.pollState.isOffline
+                     ? "Needs your Mac to take over this secure browser."
+                     : "Open the live secure browser on this iPhone. The agent stays paused while you have control.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
         }
     }
 

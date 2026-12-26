@@ -88,6 +88,13 @@ final class PrivateBrowserNativeSession {
         }
     }
 
+    /// App backgrounding closes any active viewer session and notifies the page that it was lost.
+    func background() {
+        queue.async {
+            self.teardown(notifyLost: true)
+        }
+    }
+
     /// Sign-out or account change immediately ends any active viewer session.
     func endAccount() {
         queue.async {

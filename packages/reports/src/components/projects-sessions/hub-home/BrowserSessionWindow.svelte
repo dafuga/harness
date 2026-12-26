@@ -11,12 +11,20 @@
 	let {
 		sessions,
 		selected,
+		canUseSavedCard = false,
+		cardStatus = '',
+		onUseSavedCard,
+		onHandBack,
 		closed,
 		statechanged,
 		ended
 	}: {
 		sessions: (PrivateBrowserListItem & BrowserFacts)[];
 		selected: string;
+		canUseSavedCard?: boolean;
+		cardStatus?: string;
+		onUseSavedCard?: () => void;
+		onHandBack?: () => void;
 		closed: (value: '') => void;
 		statechanged: (state: PrivateBrowserViewerState) => void;
 		ended: (saved: boolean) => void;
@@ -40,6 +48,10 @@
 			computerName={item.computerName}
 			taskTitle={item.taskTitle}
 			agentName={item.agentName}
+			{canUseSavedCard}
+			{cardStatus}
+			{onUseSavedCard}
+			{onHandBack}
 			{closed}
 			{statechanged}
 			{ended}

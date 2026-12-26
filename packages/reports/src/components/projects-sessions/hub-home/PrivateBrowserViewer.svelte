@@ -145,7 +145,10 @@
 			<PrivateBrowserPanel
 				{view} {left} computerName={p.computerName} agentName={p.agentName}
 				reloadable={controlling && view.status?.reloadable === true && !reloaded}
-				onTake={take} onHandBack={() => session?.handBack()}
+				canUseSavedCard={p.canUseSavedCard === true}
+				cardStatus={p.cardStatus}
+				onTake={take} onHandBack={() => { session?.handBack(); p.onHandBack?.(); }}
+				onUseSavedCard={p.onUseSavedCard}
 				onReload={() => (ask = 'reload')} onEnd={() => (ask = 'end')}
 			/>
 		{/if}

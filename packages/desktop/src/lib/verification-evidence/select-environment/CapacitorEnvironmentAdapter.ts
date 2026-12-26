@@ -27,10 +27,37 @@ export const accountPluginName = 'HarnessAccount';
 export const vaultPluginName = 'HarnessVault';
 
 /** Offers the native Vault, only in a shell that ships it. */
-function offerVault(phone: RemoteMobileControl): void {
+function offerVault(phone: RemoteMobileControl, viewerAvailable: boolean): void {
 	if (!Capacitor.isPluginAvailable(vaultPluginName)) return;
-	const vault = registerPlugin<{ open(): Promise<void> }>(vaultPluginName);
-	phone.openVault = () => vault.open();
+	const vault = registerPlugin<{
+		open(options?: { requestId?: string; viewerAvailable?: boolean }): Promise<void>;
+		addListener(
+			event: 'takeOver',
+			listener: (wish: {
+				requestId: string;
+				executor: string;
+				origin: string;
+				tabId: string;
+				action?: string;
+			}) => void
+		): Promise<{ remove(): Promise<void> }>;
+	}>(vaultPluginName);
+	phone.openVault = (requestId?: string) =>
+		vault.open({ ...(requestId ? { requestId } : {}), viewerAvailable });
+	phone.onVaultTakeOver = (listener) => {
+		let cancelled = false;
+		let handle: { remove(): Promise<void> } | undefined;
+		void vault.addListener('takeOver', (wish) => {
+			if (!cancelled) listener(wish);
+		}).then((registered) => {
+			if (cancelled) void registered.remove();
+			else handle = registered;
+		});
+		return () => {
+			cancelled = true;
+			void handle?.remove();
+		};
+	};
 }
 
 function nativeAccount(): AccountNativePlugin | undefined {
@@ -82,10 +109,10 @@ export class CapacitorEnvironmentAdapter {
 			onStatus: (listener) => this.listen('status', (status) => listener(note(status)))
 		};
 		const mac = computer.connect();
-		if (this.account) offerAccountComputers(phone, plugin, note);
-		offerVault(phone);
-		const tracker = phoneTrackerTools(plugin);
 		const connectPrivateBrowser = nativePrivateBrowserConnect(plugin);
+		if (this.account) offerAccountComputers(phone, plugin, note);
+		offerVault(phone, Boolean(connectPrivateBrowser));
+		const tracker = phoneTrackerTools(plugin);
 		const local = {
 			kind: 'capacitor',
 			local: false,

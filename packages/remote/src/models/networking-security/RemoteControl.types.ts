@@ -134,5 +134,15 @@ export interface RemoteMobileControl {
 	disconnect(): Promise<RemoteMobileStatus>;
 	onStatus(listener: (status: RemoteMobileStatus) => void): () => void;
 	/** Shows the native Vault. Nothing about its requests or entries reaches the page. */
-	openVault?(): Promise<void>;
+	openVault?(requestId?: string): Promise<void>;
+	/** Non-secret wish from native Vault to open an existing secure browser takeover session. */
+	onVaultTakeOver?(
+		listener: (wish: {
+			requestId: string;
+			executor: string;
+			origin: string;
+			tabId: string;
+			action?: string;
+		}) => void
+	): () => void;
 }
