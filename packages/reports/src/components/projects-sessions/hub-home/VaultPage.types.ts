@@ -75,6 +75,7 @@ export interface VaultPageProps {
 	recentDecisions?: readonly VaultRowInput[];
 	pairingRows?: readonly unknown[];
 	initialTab?: VaultTab | 'pending';
+	initialSelectedKey?: string | null;
 	loading?: boolean;
 	error?: string;
 	now?: number;

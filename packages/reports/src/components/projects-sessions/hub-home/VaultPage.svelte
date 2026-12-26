@@ -24,7 +24,7 @@
 
 	let {
 		pending, open, paired, authorized, requests, savedLogins, savedCards, recentDecisions,
-		pairingRows, initialTab, loading = false, error = '', now = Date.now(), verifiedDevice = false,
+		pairingRows, initialTab, initialSelectedKey = null, loading = false, error = '', now = Date.now(), verifiedDevice = false,
 		activeRequest, secretRequirement, secretSaved = null, secureBrowser, onRetry, onApprove,
 		onDeny, onRefuseRequest, onDecision, onTakeOver, onSaveSecret, onScanCard, onHandBack,
 		onStopBrowser, onToggleLogin, onAddLogin, onAddCard
@@ -32,7 +32,8 @@
 
 	let chosenTab = $state<VaultTab | null>(null);
 	let savedQuery = $state('');
-	let selectedRequestKey = $state<string | null>(null);
+	let chosenRequestKey = $state<string | null | undefined>(undefined);
+	const selectedRequestKey = $derived(chosenRequestKey !== undefined ? chosenRequestKey : initialSelectedKey);
 	const isPaired = $derived(paired !== false);
 	const isOwnerAuthorized = $derived(authorized === true && isPaired);
 	const isVerifiedNative = $derived(isOwnerAuthorized && verifiedDevice === true);
@@ -144,14 +145,14 @@
 					>{pendingRows.length > 0 ? `Requests ${pendingRows.length}` : 'Requests'}</hx-button
 				>
 				<hx-button type="button" role="tab" aria-selected={selectedTab === 'saved'} data-tab="saved"
-					onclick={() => { chosenTab = 'saved'; selectedRequestKey = null; }}>Passwords and cards</hx-button>
+					onclick={() => { chosenTab = 'saved'; chosenRequestKey = null; }}>Passwords and cards</hx-button>
 				<hx-button type="button" role="tab" aria-selected={selectedTab === 'history'} data-tab="history"
-					onclick={() => { chosenTab = 'history'; selectedRequestKey = null; }}>History</hx-button>
+					onclick={() => { chosenTab = 'history'; chosenRequestKey = null; }}>History</hx-button>
 			</hx-div>
 			<hx-div role="tabpanel" aria-label={selectedTab === 'requests' ? 'Pending requests' : selectedTab === 'saved' ? 'Passwords and cards' : 'Request history'}>
 				{#if selectedTab === 'requests'}
 					<VaultPageRequests {pendingRows} selectedKey={selectedRequestKey} {canLaunch}
-						onSelectRow={(row) => (selectedRequestKey = row.key)} onOpen={open} />
+						onSelectRow={(row) => (chosenRequestKey = row.key)} onOpen={open} />
 				{:else if selectedTab === 'saved'}
 					<VaultPageSecondary logins={safeLogins} cards={safeCards} query={savedQuery}
 						onQueryChange={(next) => (savedQuery = next)} {onToggleLogin}
@@ -191,7 +192,7 @@
 		<VaultPageDetail
 			row={selectedRow}
 			{canLaunch}
-			onClose={() => (selectedRequestKey = null)}
+			onClose={() => (chosenRequestKey = null)}
 			onOpen={open}
 			onRefuse={onRefuseRequest}
 		/>
