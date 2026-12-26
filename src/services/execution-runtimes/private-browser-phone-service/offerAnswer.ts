@@ -24,6 +24,17 @@ export const fieldScope = {
 			(value) =>
 				value.startsWith('https://') && URL.canParse(value) && new URL(value).origin === value
 		),
+	path: z
+		.string()
+		.max(512)
+		.refine(
+			(value) =>
+				value.startsWith('/') &&
+				!value.includes('?') &&
+				!value.includes('#') &&
+				!/\s/u.test(value)
+		)
+		.optional(),
 	tabId: identifier,
 	field: identifier,
 	fields: z

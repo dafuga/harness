@@ -14,14 +14,10 @@ import {
 import { readLease } from './lease';
 import { limits, tree, type Proc } from './policy';
 import { largestGroups, lowMemoryDue, sweepElectron, type Stop } from './sweep';
+import type { Watch } from './watch.types';
+export type { Watch } from './watch.types';
 
 const item = 'jm0247';
-
-export interface Watch {
-	report?: boolean;
-	everyMs?: number;
-	alert?: (message: string) => void;
-}
 
 function trackerAlert(message: string): void {
 	const cli = join(userInfo().homedir, '.local/bin/tracker');

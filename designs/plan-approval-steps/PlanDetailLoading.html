@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="artboard-size" content="1440x900">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plan detail — merging prototype (Loading / In progress)</title>
+<style data-design-tokens>
+:root {
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-color-background: #f2f5fa;
+  --hx-color-surface: #ffffff;
+  --hx-color-surface-raised: #f8fafc;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-muted: #505c69;
+  --hx-color-border: #d5d9de;
+  --hx-color-info: #3a7fc0;
+  --hx-color-info-soft: #d7e7f8;
+  --hx-color-info-ink: #1b5a99;
+}
+:root[data-theme="dark"] {
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-info: #73b7ff;
+  --hx-color-info-soft: color-mix(in srgb, #73b7ff 16%, transparent);
+  --hx-color-info-ink: #73b7ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh;
+  background: var(--hx-color-background); color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body); font-size: 14px; line-height: 1.45;
+  display: flex; justify-content: flex-end;
+}
+.backdrop { flex: 1; padding: 28px 32px; color: var(--hx-color-text-muted); }
+.backdrop h2 { margin: 0 0 8px; font-size: 18px; color: var(--hx-color-text); }
+.drawer {
+  width: min(460px, 100vw); min-height: 100vh;
+  background: var(--hx-color-surface); border-left: 1px solid var(--hx-color-border);
+  display: flex; flex-direction: column;
+}
+.head {
+  padding: 18px 20px; border-bottom: 1px solid var(--hx-color-border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.head h1 { margin: 0; font-size: 17px; font-weight: 700; }
+.sub { margin: 4px 0 0; font-size: 13px; color: var(--hx-color-text-muted); }
+.close-btn { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--hx-color-text-muted); font-size: 18px; }
+.body { padding: 20px; display: grid; gap: 16px; }
+.card {
+  border: 1px solid var(--hx-color-border); border-radius: 14px;
+  background: var(--hx-color-surface-raised); padding: 16px; display: grid; gap: 12px;
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--hx-color-info-soft); color: var(--hx-color-info-ink); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.step { display: flex; align-items: flex-start; gap: 12px; }
+.mark {
+  width: 20px; height: 20px; flex: none; margin-top: 2px; border-radius: 999px;
+}
+.mark--run { border: 2px solid var(--hx-color-info); border-left-color: transparent; }
+.mark--wait { border: 1.5px solid var(--hx-color-border); }
+.step-title { font-weight: 600; color: var(--hx-color-text); }
+.step--wait .step-title { font-weight: 500; color: var(--hx-color-text-muted); }
+.step-detail { font-size: 13px; color: var(--hx-color-text-muted); margin-top: 2px; }
+.meta { font-size: 12px; color: var(--hx-color-text-muted); padding: 0 2px; }
+</style>
+</head>
+<body>
+  <div class="backdrop">
+    <h2>Plans</h2>
+    <p>Billing settings redesign · Running post-approval automation…</p>
+  </div>
+  <aside class="drawer" role="dialog" aria-label="Billing settings redesign">
+    <header class="head">
+      <div>
+        <h1>Billing settings redesign</h1>
+        <p class="sub">Harness Hub · Approved · Merging prototype…</p>
+      </div>
+      <button class="close-btn" aria-label="Close">×</button>
+    </header>
+    <div class="body">
+      <section class="card" aria-label="Plan approval steps" aria-busy="true">
+        <div class="card-head">
+          <h2>0 of 3 steps done</h2>
+          <span class="pill">Running</span>
+        </div>
+        <ol class="steps">
+          <li class="step" aria-current="step">
+            <span class="mark mark--run" aria-hidden="true"></span>
+            <div>
+              <div class="step-title">Merge prototype into main</div>
+              <div class="step-detail">Merging plan rev 8f3c1a into main prototype rev 7a2e0c…</div>
+            </div>
+          </li>
+          <li class="step step--wait">
+            <span class="mark mark--wait" aria-hidden="true"></span>
+            <div>
+              <div class="step-title">Record main prototype version</div>
+              <div class="step-detail">Waiting for clean merge</div>
+            </div>
+          </li>
+          <li class="step step--wait">
+            <span class="mark mark--wait" aria-hidden="true"></span>
+            <div>
+              <div class="step-title">Dispatch implementation</div>
+              <div class="step-detail">Starts after main prototype version is recorded</div>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <p class="meta">Running deterministic PlanApprovalFactory · no agent required</p>
+    </div>
+  </aside>
+</body>
+</html>

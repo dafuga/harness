@@ -2,8 +2,7 @@ import { Duplex } from 'node:stream';
 import { setImmediate } from 'node:timers';
 import { afterEach, expect, test, vi } from 'vitest';
 import { LightBrowserViewAdapter } from '../../../src/adapters/execution-runtimes/LightBrowserViewAdapter';
-
-type Question = Record<string, unknown> & { ask: string };
+import type { Question } from './light-browser-view.test.types';
 const page = '0123456789abcdef';
 const picture = { page, sequence: 5, width: 390, height: 700, data: 'c3ludGhldGlj' };
 

@@ -1,14 +1,6 @@
 import { electronRoots, limits, total, tree, type Lease, type Proc } from './policy';
-
-export interface Stop {
-	pid: number;
-	pids: number[];
-	item: string;
-	reason: string;
-}
-export interface SweepMemory {
-	unmanagedSince: Map<number, number>;
-}
+import type { Stop, SweepMemory, LowMemory } from './sweep.types';
+export type { Stop, SweepMemory, LowMemory } from './sweep.types';
 
 export function sweepElectron(input: {
 	processes: Proc[];
@@ -52,11 +44,6 @@ function verdict(input: {
 	if (mine.kind === 'preview' && ownerGone && now - mine.startedAt > limits.previewMs)
 		return 'preview open over 2 hours with no live owner session';
 	return null;
-}
-
-export interface LowMemory {
-	since: number | null;
-	alertedAt: number | null;
 }
 
 /** True once memory has stayed low for two minutes, then at most hourly. */

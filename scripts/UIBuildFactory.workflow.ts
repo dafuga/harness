@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, realpathSync, existsSync, readdirSync } fr
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { ExpectedCliError } from '../src/core/errors';
-import { pageData, type Origin, type View } from '../packages/engine/src/index';
+import { pageData, type Origin } from '../packages/engine/src/index';
 import { checkPage } from '../packages/engine/src/lib/development-tooling/pictures';
 import { comparePixels } from './shared-checks/checkUnitPixels';
 import { defaultPlan, buildPlan, digest, layoutFor, pageScenario } from './UIBuildFactory.build';
@@ -15,10 +15,10 @@ import { plan } from './UIPlanFactory.planner';
 import { componentSnapshot } from '../packages/engine/src/lib/development-tooling/design';
 import { componentRules } from './DesignFactory.component';
 import { plansData } from './UIPlanFactory.pageData';
+import type { Recipe } from './UIBuildFactory.workflow.types';
 
 const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 const save = (file: string, value: unknown) => writeFileSync(file, JSON.stringify(value, null, 2));
-type Recipe = { plans: View[]; detail: View[]; catalog: object };
 function localPlan(out: string, recipe: Recipe) {
 	const name: string = mockData(out).name;
 	const local = { local: 'Presentation' };
@@ -150,7 +150,9 @@ export async function composeWorkflow(
 			save(out + '/page-data.json', data);
 			const saved = defaultPlan();
 			save(file, saved);
-			execFileSync('bun', ['scripts/DesignFactory.designReview.ts', '--emit-only'], { stdio: 'pipe' });
+			execFileSync('bun', ['scripts/DesignFactory.designReview.ts', '--emit-only'], {
+				stdio: 'pipe'
+			});
 			Object.assign(result, {
 				query: data.query.operation,
 				endpoint: '/api/hub-home',

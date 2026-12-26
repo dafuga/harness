@@ -22,6 +22,12 @@ test('the exact head runs through units without a legacy full check matrix', () 
 		'harness-unit-results'
 	])
 		expect(workflow).toContain(text);
+	// Both small selections and distributed shards encode real video fixtures.
+	const [select, shard] = workflow.split('  cli_0: &shard');
+	expect(select.split('test units --commit')[0]).toContain(
+		'- &ffmpeg\n        if: *assigned\n        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg'
+	);
+	expect(shard.split('test units --commit')[0]).toContain('- *ffmpeg');
 	expect(workflow).not.toMatch(
 		/continue-on-error|matrix:|--part|bun run check|--release|secrets\.|allow[-_]failure/
 	);

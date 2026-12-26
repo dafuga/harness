@@ -9,13 +9,13 @@ import {
 	DevicePairingService,
 	randomId,
 	type DeviceCredentials,
-	shownViewerCode,
-	type RemoteKeyPair
+	shownViewerCode
 } from '../../packages/remote/src/index';
 import { PrivateBrowserRelayRepository } from '../../src/repositories/execution-runtimes/PrivateBrowserRelayRepository';
 import { viewerRelayFile } from '../../src/repositories/execution-runtimes/PrivateBrowserRelayRepository.types';
 import { PrivateBrowserRelayService } from '../../src/services/execution-runtimes/PrivateBrowserRelayService';
 import { type Answer, phoneSize, streamFixture } from './privateBrowserStream';
+import type { Keys } from './privateBrowserRelay.types';
 
 export const settle = { timeout: 15_000, interval: 25 };
 const owner = { id: 'google:synthetic-owner' };
@@ -88,8 +88,6 @@ async function listed(relay: RelayFixture, hostId: string) {
 	const reply = await relay.manage('summary', { owner, hostId });
 	return ((await reply.json()) as { facts?: object }).facts;
 }
-
-type Keys = RemoteKeyPair | undefined;
 
 /** A device's connection: approved, or still showing its code. */
 export async function watch(credentials: DeviceCredentials) {
