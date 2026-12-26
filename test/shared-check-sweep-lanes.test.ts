@@ -27,6 +27,7 @@ vi.mock('../scripts/shared-checks/TestFactory/checkUnitWorkspace', () => ({
 let root = '';
 afterEach(() => {
 	vi.restoreAllMocks();
+	busy.peaks.length = busy.files.length = 0;
 	rmSync(root, { recursive: true, force: true });
 });
 const job = (id: string) => ({ id, files: [], testFile: id + '.test.ts' }) as unknown as UnitJob;
@@ -68,4 +69,23 @@ createInterface({ input: process.stdin }).on('line', (line) => {
 	);
 	expect(JSON.parse(readFileSync(log, 'utf8')).ids).toEqual(['a.e2e', 'b.e2e']);
 	expect(queue.map((group) => group[0]!.id)).toEqual(['a.e2e', 'b.e2e', 'c']);
+});
+
+test('ordinary workspaces refill free slots without exceeding the caller limit', async () => {
+	root = mkdtempSync(join(tmpdir(), 'harness-lanes-'));
+	const jobs = ['a', 'b', 'c', 'd', 'e', 'f'].map((name) => job('packages/' + name + '/unit'));
+	const rows = await runVitestFiles(root, jobs, () => 3);
+	expect(busy.peaks).toEqual([1, 2, 3, 3, 3, 3]);
+	expect(rows.map((row) => row.id).sort()).toEqual(jobs.map((item) => item.id));
+});
+
+test('a second batch in one workspace waits while another workspace can start', async () => {
+	root = mkdtempSync(join(tmpdir(), 'harness-lanes-'));
+	const jobs = [
+		...Array.from({ length: 17 }, (_, i) => job('packages/a/' + i)),
+		job('packages/b/unit')
+	];
+	const rows = await runVitestFiles(root, jobs);
+	expect(busy.peaks).toEqual([6, 1, 2]);
+	expect(rows).toHaveLength(jobs.length);
 });
