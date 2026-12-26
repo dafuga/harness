@@ -1,18 +1,13 @@
-import { comparisonCss } from './prototypeComparisonMode';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import type { Browser, Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { bundleSchema } from './prototypeSchema';
 import { prototypeHtml } from './prototypeView';
 import { sha256Hex, readAndVerifyReferenceCrops } from './prototypeReferenceCropsSchema';
-import { waitForStableFrame } from './prototypeDriver';
-import {
-	captureBundleViewport,
-	captureHubViewport,
-	VIEWPORT_DIMENSIONS
-} from './prototypeCaptureFlows';
+import { captureBundleViewport, captureHubViewport } from './prototypeCaptureFlows';
+import { FIXED_TIME, openPrototypePage } from './prototypeCropPage';
+export { openPrototypePage };
 import {
 	mergeLayout,
 	buildReferenceCropsManifest,
@@ -21,21 +16,10 @@ import {
 import type {
 	CaptureCollector,
 	CropViewport,
-	LoadedPrototypeSource,
 	LoadedWithBundle,
 	PrototypeCropOptions,
 	ReferenceCropsManifest
 } from './prototypeReferenceCrops.types';
-
-const FIXED_TIME = '2026-12-21T10:30:00Z';
-const MIME: Record<string, string> = {
-	'.png': 'image/png',
-	'.jpg': 'image/jpeg',
-	'.jpeg': 'image/jpeg',
-	'.svg': 'image/svg+xml',
-	'.css': 'text/css; charset=utf-8',
-	'.js': 'text/javascript; charset=utf-8'
-};
 
 function resolveSourceFile(rawPath: string): string {
 	if (!statSync(rawPath).isDirectory()) return rawPath;
@@ -73,47 +57,6 @@ export function loadPrototypeSource(options: PrototypeCropOptions): LoadedWithBu
 		version,
 		sha256
 	};
-}
-
-function mimeType(path: string): string {
-	const hit = Object.entries(MIME).find(([ext]) => path.endsWith(ext));
-	return hit ? hit[1] : 'application/octet-stream';
-}
-
-export async function openPrototypePage(
-	browser: Browser,
-	source: LoadedPrototypeSource,
-	viewport: CropViewport
-): Promise<Page> {
-	const origin = 'https://prototype.local';
-	const dim = VIEWPORT_DIMENSIONS[viewport];
-	const context = await browser.newContext({
-		viewport: { width: dim.width, height: dim.height },
-		deviceScaleFactor: 1,
-		timezoneId: 'UTC',
-		locale: 'en-US',
-		reducedMotion: 'reduce',
-		colorScheme: 'dark',
-		serviceWorkers: 'block'
-	});
-	const page = await context.newPage();
-	await page.clock.setFixedTime(new Date(FIXED_TIME));
-	await page.route('**/*', (route) => {
-		const url = new URL(route.request().url());
-		if (url.origin !== origin) return route.abort();
-		if (url.pathname === '/' || url.pathname === '/index.html') {
-			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: source.html });
-		}
-		const rel = url.pathname.replace(/^\/+/, '');
-		if (!rel || rel.includes('..')) return route.abort();
-		const target = resolve(source.assetDir, rel);
-		if (!target.startsWith(source.assetDir) || !existsSync(target)) return route.abort();
-		return route.fulfill({ contentType: mimeType(target), body: readFileSync(target) });
-	});
-	await page.goto(origin + '/', { waitUntil: 'load', timeout: 30_000 });
-	await page.addStyleTag({ content: comparisonCss });
-	await waitForStableFrame(page);
-	return page;
 }
 
 /**

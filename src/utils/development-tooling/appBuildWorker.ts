@@ -153,3 +153,5 @@ export function receiveAppShot(row: Receipt & { proposal?: string }) {
 		throw Error('Missing or mismatched worker capture: ' + row.id);
 	return receipt;
 }
+
+export const appBuildWorker = { appSlots, pageJobs };

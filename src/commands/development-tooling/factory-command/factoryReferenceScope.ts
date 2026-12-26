@@ -1,8 +1,7 @@
 import { runFactoryReferenceCheck } from './factoryReferenceCli';
 import type { FactoryRefFinding, FactoryReferenceCheckResult } from './factoryReferenceCli';
 import { ExpectedCliError } from '../../../core/errors';
-
-type FactoryPhase = 'plan' | 'build-start' | 'build-end';
+import type { FactoryPhase } from './factoryReferenceScope.types';
 
 /** @pure True when a finding blocks planning or building the named factory in this phase. */
 function blocksFactory(finding: FactoryRefFinding, name: string, phase: FactoryPhase): boolean {

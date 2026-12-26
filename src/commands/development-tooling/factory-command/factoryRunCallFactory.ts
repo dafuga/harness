@@ -12,8 +12,8 @@ import type {
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { uiTestChild } from './factoryRunUiModuleTests';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
-import { collectDesignSourcesSnapshot, collectRepoSnapshot } from './factoryReferenceSnapshot';
 import { refCheckFailure } from './factoryReferencePages';
+import { buildSubFactoryInputs, referenceCheckInputs } from './factoryRunCallFactoryInputs';
 import type { runFactory } from './factoryRunRunner';
 import {
 	finishFactoryCalls,
@@ -29,63 +29,6 @@ function coded(code: string, message: string): Error {
 function subFactoryExists(root: string, name: string): boolean {
 	const design = join(root, 'designs', 'factories', name, 'factory.json');
 	return existsSync(design) && existsSync(join(root, 'output', 'built-factories', name, 'steps'));
-}
-
-function pickString(...values: unknown[]): string | undefined {
-	return values.find((v): v is string => typeof v === 'string');
-}
-
-function collectSourceNames(ds: Record<string, unknown>): string[] {
-	const list = (key: string) =>
-		Array.isArray(ds[key])
-			? (ds[key] as Array<{ source?: string }>).map((f) => f.source ?? '')
-			: [];
-	const hub = ds.hubContracts as { source?: string } | undefined;
-	return [...list('prototypeFiles'), ...(hub?.source ? [hub.source] : []), ...list('designSheets')];
-}
-
-function referenceCheckInputs(
-	cfg: FactoryRunConfig,
-	options: FactoryRunOptions,
-	request: FactoryCallFactoryRequest
-): Record<string, unknown> {
-	const projectRoot = options.uiProjectRoot ?? cfg.root;
-	const prototypePath = pickString(request.inputs.prototype, request.inputs.prototypePath);
-	const manifestPath = pickString(request.inputs.manifestPath, request.inputs.manifest);
-	const designSources = (request.inputs['design-sources'] ??
-		collectDesignSourcesSnapshot({ root: projectRoot, prototypePath, manifestPath })) as Record<
-		string,
-		unknown
-	>;
-	const target =
-		pickString(request.inputs.target, request.inputs['target name'], request.inputs.name) ?? '';
-	return {
-		'design-sources': designSources,
-		'repo-snapshot': request.inputs['repo-snapshot'] ?? collectRepoSnapshot(projectRoot),
-		target,
-		phase: pickString(request.inputs.phase) ?? 'cli',
-		'checked-sources': collectSourceNames(designSources)
-	};
-}
-
-function buildSubFactoryInputs(
-	mode: 'mock' | 'live',
-	parentName: string,
-	request: FactoryCallFactoryRequest
-): Record<string, unknown> {
-	if (request.factory !== 'TestFactory') return { ...request.inputs, mode };
-	const sampleInput =
-		request.inputs.sampleInput && typeof request.inputs.sampleInput === 'object'
-			? { content: 'ok', ...(request.inputs.sampleInput as Record<string, unknown>) }
-			: { content: 'ok', item: parentName, environment: mode };
-	return {
-		...request.inputs,
-		targetType: request.inputs.targetType ?? 'factory',
-		targetPath: request.inputs.targetPath ?? `designs/factories/${parentName}/factory.json`,
-		sampleInput,
-		mode,
-		budgetUsd: mode === 'live' ? (request.budgetUsd ?? 0.5) : 0
-	};
 }
 
 function childTarget(

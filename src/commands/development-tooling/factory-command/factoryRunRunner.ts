@@ -127,6 +127,17 @@ async function runFlowStep(
 	return result;
 }
 
+function stepRunner(cfg: FactoryRunConfig, ctx: FactoryRunContext, options: FactoryRunOptions) {
+	return (id: string) => {
+		const run = () => runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === id)!, options);
+		if (cfg.spec.name !== 'UIBuildFactory') return phase('step', run, id);
+		if (['run-module-unit-tests', 'run-test-factory'].includes(id)) return phase('units', run, id);
+		if (id === 'land-wave') return phase('edits', run, id);
+		if (id === 'prepare-targets-and-judge') return phase('prototype', run, id);
+		return phase('step', run, id);
+	};
+}
+
 /** Run one factory flow's built steps in order and write `<out>/run-receipt.json`. */
 export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
@@ -140,14 +151,7 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	)
 		await ensureInitialLiveBuildReceipt(options.uiProjectRoot, String(ctx.bag.name), ctx.bag);
 	let stoppedAt: string | undefined;
-	const runStep = (id: string) => {
-		const run = () => runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === id)!, options);
-		if (cfg.spec.name !== 'UIBuildFactory') return phase('step', run, id);
-		if (['run-module-unit-tests', 'run-test-factory'].includes(id)) return phase('units', run, id);
-		if (id === 'land-wave') return phase('edits', run, id);
-		if (id === 'prepare-targets-and-judge') return phase('prototype', run, id);
-		return phase('step', run, id);
-	};
+	const runStep = stepRunner(cfg, ctx, options);
 	const rerunCodePart = (lockedRung?: FactoryAiLadderRung) =>
 		runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === 'code-part')!, {
 			...options,

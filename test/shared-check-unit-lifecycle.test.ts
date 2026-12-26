@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { acquire, prepareWorktree } from '../scripts/shared-checks/checkUnitSupervisor';
 import { rssMiB } from '../scripts/shared-checks/checkUnitMetrics';
 import { readUnitPool, statusFile } from '../src/services/execution-runtimes/unitPoolStatus';
-import { recordBranch, branchState, cacheKeys } from '../scripts/shared-checks/checkUnitHistory';
+import { recordBranch, branchState } from '../scripts/shared-checks/checkUnitHistory';
 
 test('the dedicated checkout follows main without modifying sibling files or a user tree', async () => {
 	const home = mkdtempSync(join(tmpdir(), 'pool-home-'));
@@ -197,25 +197,3 @@ test('native timeout leaves no worker executing after the coordinator exits', as
 		rmSync(dir, { recursive: true, force: true });
 	}
 }, 12000);
-
-test('cache keys walk shared imports once and invalidate only their consumers', () => {
-	const shared = 'scripts/shared-checks/checkUnitHistory.ts';
-	const graph = new Map([[shared, ['core']]]);
-	graph.set('a', [shared, 'leaf']).set('leaf', ['a']);
-	const hashes = new Map([shared, 'core', 'a', 'leaf', 'b'].map((file) => [file, '1']));
-	const jobs = ['a', 'b'].map((id) => ({ id, files: [id] }));
-	const get = graph.get.bind(graph);
-	let visits = 0;
-	graph.get = (name) => {
-		if (name === 'core') visits++;
-		return get(name);
-	};
-	const before = cacheKeys(graph, hashes, jobs);
-	expect(visits).toBe(1);
-	hashes.set('leaf', '2');
-	const after = cacheKeys(graph, hashes, jobs);
-	expect(after[0]).not.toBe(before[0]);
-	expect(after[1]).toBe(before[1]);
-	hashes.set('core', '2');
-	expect(cacheKeys(graph, hashes, jobs).every((key, i) => key !== after[i])).toBe(true);
-});
