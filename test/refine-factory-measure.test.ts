@@ -5,12 +5,12 @@ import {
 	runDesignUnits
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineMeasure';
 import { unitJobs } from '../scripts/shared-checks/checkUnitJobs';
+import type { Rows } from './refine-factory-measure.test.types';
 
 const commit = 'a'.repeat(40);
 const ids = unitJobs(process.cwd()).flatMap((job) =>
 	job.shot?.part === 'PlansPage' ? [job.id] : []
 );
-type Rows = Awaited<ReturnType<typeof runDesignUnits>>['rows'];
 
 function measure(rows: Rows, head = commit, parts = ['PlansPage'], reused: Rows = []) {
 	const calls: unknown[][] = [];

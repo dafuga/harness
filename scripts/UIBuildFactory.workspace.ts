@@ -25,6 +25,7 @@ import pageRules from '../designs/page-access.json';
 import { collection } from '../packages/engine/src/lib/development-tooling/collection';
 import { ExpectedCliError } from '../src/core/errors';
 import { engineParts } from '../src/commands/development-tooling/factory-command/UIPlanFactory/pageParts';
+import type { Options } from './UIBuildFactory.workspace.types';
 
 const manifest = 'designs/engine-pages/plans.json';
 
@@ -527,23 +528,6 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 	writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + '\n');
 	return receipt;
 }
-type Options = {
-	read?: string;
-	queries?: string;
-	records?: string;
-	write?: string;
-	entry?: string;
-	scope?: string;
-	role?: string;
-	bind?: string;
-	route?: string;
-	method?: string;
-	params?: string;
-	apply?: boolean;
-	on?: string;
-	factory?: string;
-	remove?: boolean;
-};
 function check(ok: unknown, message: string): asserts ok {
 	if (!ok) throw new ExpectedCliError(message);
 }
