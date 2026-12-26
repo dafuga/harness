@@ -8,4 +8,10 @@ export interface LightBrowserViewConfig {
 }
 
 /** The driver's whole list of requests. There is no way to send a browser command of one's own. */
-export type LightBrowserAsk = 'frame' | 'status' | 'size' | 'input';
+export type LightBrowserAsk =
+	| 'frame'
+	| 'status'
+	| 'size'
+	| 'input'
+	| 'card_form'
+	| 'clear_card_fields';
