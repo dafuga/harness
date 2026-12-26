@@ -1,5 +1,5 @@
 import type {
-	ComputerModeDecision,
+	ComputerModeSuccess,
 	ComputerOperatingMode,
 	ComputerProjectionRow,
 	ComputerStatusLabel,
@@ -13,27 +13,20 @@ import type {
 
 const DEFAULT_OFFLINE_MS = 60_000;
 
-export function readModeReceipt(
-	sql: SqlStorage,
-	requestId: string,
-	payloadKey: string
-): ComputerModeDecision | null {
+export function readModeReceipt(sql: SqlStorage, requestId: string) {
 	const row = sql
 		.exec<ReceiptRow>(
 			'SELECT payload_hash, decision_json FROM computer_mode_receipts WHERE request_id = ?',
 			requestId
 		)
 		.toArray()[0];
-	if (!row) return null;
-	if (row.payload_hash !== payloadKey) {
-		return {
-			ok: false,
-			status: 409,
-			code: 'IDEMPOTENCY_CONFLICT',
-			error: 'Request id was already used with different parameters'
-		};
-	}
-	return { ...(JSON.parse(row.decision_json) as ComputerModeDecision), idempotentReplay: true };
+	if (!row) return undefined;
+	return {
+		hash: row.payload_hash,
+		get answer(): ComputerModeSuccess {
+			return { ...JSON.parse(row.decision_json), idempotentReplay: true };
+		}
+	};
 }
 
 export function parseComputerSample(raw: string): Record<string, unknown> {

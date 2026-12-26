@@ -1,6 +1,8 @@
+import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import type {
 	ComputerModeDecision,
 	ComputerModeRequest,
+	ComputerModeSuccess,
 	ComputerOperatingMode,
 	ComputerProjectionRow,
 	ComputerWorkAdmission,
@@ -15,6 +17,7 @@ import {
 	resolveNextComputerMode
 } from './computerModeSample';
 
+const applyMode = applyChangeOnce({ revision: 'required', journalPrefix: '', fence: false });
 const MODE_COLUMNS =
 	'computer_id, project, mode, revision, active_agents, active_tests, updated_at, updated_by';
 
@@ -34,108 +37,108 @@ export function applyComputerModeChange(
 	return storage.transactionSync(() => {
 		const { sql } = storage;
 		ensureComputerModeSchema(sql);
-		const payloadKey = JSON.stringify([req.computerId, req.project, req.mode, req.revision]);
-		const replayed = readModeReceipt(sql, req.requestId, payloadKey);
-		if (replayed) return replayed;
-		const machine = sql
-			.exec<MachineSampleRow>(
-				'SELECT node, sample, updated_at FROM machines WHERE node = ?',
-				req.computerId
-			)
-			.toArray()[0];
-		if (!machine)
-			return { ok: false, status: 404, code: 'UNKNOWN_COMPUTER', error: 'Unknown computer' };
-		return commitModeChange(sql, { req, meta, machine, payloadKey });
+		const hash = JSON.stringify([req.computerId, req.project, req.mode, req.revision]);
+		let snapshot: ReturnType<typeof readMode> | undefined;
+		const result = applyMode(
+			{ id: req.requestId, hash, expectedRevision: req.revision, payload: req },
+			{
+				find: (key) => readModeReceipt(sql, key),
+				read() {
+					snapshot = readMode(sql, req.computerId);
+					return { state: snapshot, revision: snapshot.current?.revision ?? 0 };
+				},
+				write: ({ answer, state }) => persistDecision(sql, answer, state.workload, meta, hash)
+			},
+			planMode
+		);
+		if (result.applied || result.reason === 'duplicate') return result.answer;
+		if (result.reason === 'unconfirmed') throw result.cause;
+		if (result.reason === 'id-reused')
+			return {
+				ok: false,
+				status: 409,
+				code: 'IDEMPOTENCY_CONFLICT',
+				error: 'Request id was already used with different parameters'
+			};
+		return modeRefusal(snapshot?.machine, snapshot?.current, req.project);
 	});
 }
 
-function commitModeChange(
-	sql: SqlStorage,
-	ctx: {
-		req: ComputerModeRequest;
-		meta: { actor: string; now: number };
-		machine: MachineSampleRow;
-		payloadKey: string;
-	}
-): ComputerModeDecision {
-	const { req, meta, machine, payloadKey } = ctx;
-	const existing = sql
-		.exec<StoredModeSummary>(
-			`SELECT ${MODE_COLUMNS} FROM computer_modes WHERE computer_id = ?`,
-			req.computerId
-		)
+function readMode(sql: SqlStorage, id: string) {
+	const machine = sql
+		.exec<MachineSampleRow>('SELECT node, sample, updated_at FROM machines WHERE node = ?', id)
 		.toArray()[0];
-	if (existing && existing.project !== req.project)
+	const current = sql
+		.exec<StoredModeSummary>(`SELECT ${MODE_COLUMNS} FROM computer_modes WHERE computer_id = ?`, id)
+		.toArray()[0];
+	const workload = readComputerWorkload(parseComputerSample(machine?.sample ?? ''));
+	return { machine, current, workload };
+}
+
+function planMode(state: ReturnType<typeof readMode>, input: ComputerModeRequest) {
+	const { machine, current, workload } = state;
+	if (!machine || (current && current.project !== input.project))
+		return { ok: false, why: 'unavailable' } as const;
+	const mode = resolveNextComputerMode(input.mode, workload.activeAgents, workload.activeTests);
+	const answer: ComputerModeSuccess = {
+		computerId: input.computerId,
+		project: input.project,
+		requestId: input.requestId,
+		mode,
+		previousMode: current?.mode ?? 'active',
+		revision: input.revision + 1,
+		ok: true,
+		idempotentReplay: false,
+		acceptedForDelivery: true
+	};
+	return { ok: true, state, answer } as const;
+}
+
+function modeRefusal(
+	machine: MachineSampleRow | undefined,
+	current: StoredModeSummary | undefined,
+	project: string
+): ComputerModeDecision {
+	if (!machine)
+		return { ok: false, status: 404, code: 'UNKNOWN_COMPUTER', error: 'Unknown computer' };
+	if (current && current.project !== project)
 		return { ok: false, status: 403, code: 'UNAUTHORIZED', error: 'Project scope mismatch' };
-	const currentMode: ComputerOperatingMode = existing?.mode ?? 'active';
-	const currentRevision = existing?.revision ?? 0;
-	if (req.revision !== currentRevision) {
-		const error = 'Write revision does not match current revision';
-		return {
-			ok: false,
-			status: 409,
-			code: 'REVISION_CONFLICT',
-			error,
-			mode: currentMode,
-			revision: currentRevision
-		};
-	}
-	const workload = readComputerWorkload(parseComputerSample(machine.sample));
-	const nextMode = resolveNextComputerMode(req.mode, workload.activeAgents, workload.activeTests);
-	return persistDecision(sql, {
-		req,
-		meta,
-		payloadKey,
-		currentMode,
-		nextMode,
-		revision: currentRevision + 1,
-		...workload
-	});
+	return {
+		ok: false,
+		status: 409,
+		code: 'REVISION_CONFLICT',
+		error: 'Write revision does not match current revision',
+		mode: current?.mode ?? 'active',
+		revision: current?.revision ?? 0
+	};
 }
 
 function persistDecision(
 	sql: SqlStorage,
-	p: {
-		req: ComputerModeRequest;
-		meta: { actor: string; now: number };
-		payloadKey: string;
-		currentMode: ComputerOperatingMode;
-		nextMode: ComputerOperatingMode;
-		revision: number;
-		activeAgents: number;
-		activeTests: number;
-	}
-): ComputerModeDecision {
+	answer: ComputerModeSuccess,
+	state: ReturnType<typeof readComputerWorkload>,
+	meta: { actor: string; now: number },
+	hash: string
+) {
 	sql.exec(
 		`INSERT OR REPLACE INTO computer_modes(${MODE_COLUMNS}) VALUES (?,?,?,?,?,?,?,?)`,
-		p.req.computerId,
-		p.req.project,
-		p.nextMode,
-		p.revision,
-		p.activeAgents,
-		p.activeTests,
-		p.meta.now,
-		p.meta.actor
+		answer.computerId,
+		answer.project,
+		answer.mode,
+		answer.revision,
+		state.activeAgents,
+		state.activeTests,
+		meta.now,
+		meta.actor
 	);
-	const decision: ComputerModeDecision = {
-		ok: true,
-		computerId: p.req.computerId,
-		project: p.req.project,
-		mode: p.nextMode,
-		previousMode: p.currentMode,
-		revision: p.revision,
-		idempotentReplay: false,
-		acceptedForDelivery: true,
-		requestId: p.req.requestId
-	};
 	sql.exec(
 		'INSERT INTO computer_mode_receipts(request_id,payload_hash,decision_json,recorded_at) VALUES (?,?,?,?)',
-		p.req.requestId,
-		p.payloadKey,
-		JSON.stringify(decision),
-		p.meta.now
+		answer.requestId,
+		hash,
+		JSON.stringify(answer),
+		meta.now
 	);
-	return decision;
+	return { revision: answer.revision };
 }
 
 const MODE_EXISTS_SQL = "SELECT 1 FROM sqlite_master WHERE type='table' AND name='computer_modes'";
