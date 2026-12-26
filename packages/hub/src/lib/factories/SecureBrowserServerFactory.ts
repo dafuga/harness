@@ -1,6 +1,14 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { z } from 'zod';
 import type { SessionRecord } from '../../models/accounts-access/HubAuthStore.types';
 import { fromBase64Url } from '../../routes/api/sync/syncBase64';
+
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'native', resource: 'projects' }]
+});
+const confirmBrowserReceipt = confirmReceipt({ outcomes: ['matched'] });
 
 const binary = (length: number) =>
 	z.string().refine((value) => fromBase64Url(value)?.length === length);
@@ -67,10 +75,8 @@ const allowedPaths = new Set([
 /** The broker verifies the signature and consumes the path-bound nonce. Hub never issues a browser grant. */
 export function SecureBrowserServerFactory(session: SessionRecord, owner: unknown) {
 	if (
-		session.kind !== 'native' ||
-		session.resource !== 'projects' ||
-		!session.actor.id ||
-		session.actor.id !== owner ||
+		typeof owner !== 'string' ||
+		!access(session, owner).allowed ||
 		session.revokedAt !== null ||
 		!Number.isSafeInteger(session.expiresAt) ||
 		session.expiresAt <= Date.now()
@@ -88,6 +94,16 @@ export function SecureBrowserServerFactory(session: SessionRecord, owner: unknow
 		},
 		receipt(path: string) {
 			return receipts.get(path);
+		},
+		confirm(path: string, value: unknown) {
+			const schema = receipts.get(path);
+			return confirmBrowserReceipt(value, {
+				parse: (raw) => {
+					const parsed = schema?.safeParse(raw);
+					return parsed?.success ? parsed.data : undefined;
+				},
+				match: () => 'matched'
+			});
 		}
 	};
 }

@@ -1,10 +1,17 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import {
 	authFailure,
 	authPath,
 	type AuthRoute,
 	type AuthRoutes
 } from '../../utils/verification-evidence/authHttp';
-import { authFail } from '../../utils/accounts-access/authFail';
+
+const { refuse } = respond({
+	refusals: {
+		'method-not-allowed': [405, 'method-not-allowed'],
+		'not-found': [404, 'not-found']
+	}
+});
 
 /** Keep Google, linked-device and email verification in their existing trusted handlers. */
 export function signInServerFactory(
@@ -33,7 +40,7 @@ export function signInServerFactory(
 			const route = handlers.get(request.method + ' ' + path);
 			if (route) return await route(request);
 			const known = [...handlers.keys()].some((key) => key.endsWith(' ' + path));
-			return authFail(known ? 'method-not-allowed' : 'not-found');
+			return refuse(known ? 'method-not-allowed' : 'not-found');
 		} catch (error) {
 			return authFailure(error);
 		}

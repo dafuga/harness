@@ -1,11 +1,19 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import type { GrantEnv } from '../../routes/api/cloud-grants/cloudGrant.types';
 import { fromBase64Url } from '../../routes/api/sync/syncBase64';
-import { syncJson, syncProblem } from '../../routes/api/sync/syncHttp';
 import { VaultFactory, projectRequests } from './VaultFactory';
 const encoder = new TextEncoder();
-const refused = () => syncProblem(403, 'refused');
+const { json, refuse } = respond({
+	refusals: {
+		refused: [403, 'refused'],
+		'invalid-input': [400, 'invalid-input']
+	}
+});
+const confirmWrite = confirmReceipt({ outcomes: ['recorded', 'revoked'] });
+const refused = () => refuse('refused');
 const uuid = z.uuid();
 
 async function signed(key: string, signature: unknown, fields: unknown[]) {
@@ -50,7 +58,7 @@ async function list(db: D1Database, body: Record<string, unknown>, key: string, 
 		)
 		.bind(now, now)
 		.all();
-	return syncJson({ requests: projectRequests(results, Date.now()) });
+	return json({ requests: projectRequests(results, Date.now()) });
 }
 
 function hasDistinctKeys(
@@ -74,9 +82,9 @@ async function applyDecision(
 	key: string
 ) {
 	if (typeof body.id !== 'string' || !uuid.safeParse(body.id).success)
-		return syncProblem(400, 'invalid-input');
+		return refuse('invalid-input');
 	if (action === 'revoke') return revoke(db, key, body.id, body.signature);
-	if (action !== 'approve' && action !== 'deny') return syncProblem(400, 'invalid-input');
+	if (action !== 'approve' && action !== 'deny') return refuse('invalid-input');
 	const intent = VaultFactory(action, body, Date.now());
 	if (!intent) return refused();
 	const { id, code, expiresAt } = intent;
@@ -92,7 +100,7 @@ export async function VaultServerFactory(
 	env: Pick<GrantEnv, 'HARNESS_CLOUD_PHONE_KEY' | 'HARNESS_CLOUD_DEVICE_KEY'>
 ) {
 	if (!hasDistinctKeys(env)) return refused();
-	if (!isObjectBody(body)) return syncProblem(400, 'invalid-input');
+	if (!isObjectBody(body)) return refuse('invalid-input');
 	if (action === 'list') return list(db, body, env.HARNESS_CLOUD_DEVICE_KEY, Date.now());
 	return applyDecision(db, action, body, env.HARNESS_CLOUD_PHONE_KEY);
 }
@@ -113,16 +121,22 @@ async function recordDecision(
 		.bind(now, id, code, expiresAt, now, now)
 		.first<{ id: string; expires_at: number; pair_until: number; recorded: number }>();
 	const completed = Date.now();
-	if (
-		row?.id !== id ||
-		row.recorded !== now ||
-		row.expires_at !== expiresAt ||
-		!Number.isSafeInteger(row.pair_until) ||
-		row.pair_until <= completed ||
-		expiresAt <= completed
-	)
-		return refused();
-	return syncJson({ ok: true });
+	const verified = confirmWrite(row, {
+		parse: (value) =>
+			value && typeof value === 'object'
+				? (value as { id: string; expires_at: number; pair_until: number; recorded: number })
+				: undefined,
+		match: (item) =>
+			item.id === id &&
+			item.recorded === now &&
+			item.expires_at === expiresAt &&
+			Number.isSafeInteger(item.pair_until) &&
+			item.pair_until > completed &&
+			expiresAt > completed
+				? 'recorded'
+				: undefined
+	});
+	return verified.confirmed ? json({ ok: true }) : refused();
 }
 async function revoke(db: D1Database, key: string, id: string, signature: unknown) {
 	const action = 'revoke';
@@ -133,5 +147,9 @@ async function revoke(db: D1Database, key: string, id: string, signature: unknow
 		)
 		.bind(Date.now(), id)
 		.first<{ id: string }>();
-	return result?.id === id ? syncJson({ ok: true }) : refused();
+	const verified = confirmWrite(result, {
+		parse: (value) => (value && typeof value === 'object' ? (value as { id: string }) : undefined),
+		match: (item) => (item.id === id ? 'revoked' : undefined)
+	});
+	return verified.confirmed ? json({ ok: true }) : refused();
 }

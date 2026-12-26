@@ -1,82 +1,32 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
+import { sendCommand } from '@dafuga01/factory-runtime/modules/sendCommand';
 import { servePrototypeImports } from './PrototypesServerFactory.imports';
-import { hostedCapabilities } from '../../../../desktop/src/utils/networking-security/hostedCapabilities';
-import type { Actor } from 'collaboration';
-import type { z } from 'zod';
+import {
+	agentBody,
+	commentTarget,
+	read,
+	type Change,
+	type Context
+} from './PrototypesServerFactory.versions';
 import { HubAgentController } from '../../routes/api/[...path]/hub-api-controller/HubAgentController';
 import { hubHttpFailure } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
-import { hubFail, hubHash } from '../../utils/development-tooling/hubJson';
-import { hubHttp, hubBody } from '../../utils/networking-security/hub-http/hubHttp';
+import { hubFail } from '../../utils/development-tooling/hubJson';
+import { hubBody } from '../../utils/networking-security/hub-http/hubHttp';
 import type { HubApiRuntime } from '../../utils/networking-security/hubRuntime';
 import { PrototypesFactory as App } from './PrototypesFactory';
 
-type Context = ReturnType<HubApiRuntime['connect']> & {
-	actor: Actor;
-	part: string;
-	scope: z.infer<typeof App.scope>;
-};
-type Change = z.infer<typeof App.action>;
+// The session's kind is not read here: either kind may act, so long as the actor has an id.
+const access = checkAccess({ who: 'signed-in', allow: [{ kind: 'browser' }, { kind: 'native' }] });
+const wake = sendCommand({ rejected: [400, 403, 404, 409], accepted: [200, 202] });
+const started = confirmReceipt({ outcomes: ['started'] });
+const { json } = respond({ refusals: {} });
 
-async function affected({ actor, part, projection, scope: { projectId, commit } }: Context) {
-	const registry = await projection.registry(actor, projectId, commit);
-	const unit = registry.units.find((u) => u.id === part);
-	if (
-		registry.commit !== commit ||
-		!unit ||
-		unit.status !== 'active' ||
-		!['component', 'page', 'layout', 'shell'].includes(unit.kind)
-	)
-		return hubFail('revision-mismatch');
-	return App.consumers(part, registry.units);
-}
-
-async function read(c: Context) {
-	const { actor, part, scope, projection, api } = c;
-	const { projectId, branch, commit, version } = scope;
-	const query = { entityId: part, branch, commit };
-	const detail = await projection.entity(actor, projectId, query);
-	const design = detail.versions.find((d) => d.version === version);
-	if (!design) return hubFail('revision-mismatch');
-	const consumers = await affected(c);
-	const canComment = hostedCapabilities(await api.getProject(actor, projectId), projectId).comments;
-	const threads = App.threads(
-		await api.listThreads(actor, { projectId, entityId: part, commit }),
-		part,
-		scope,
-		design.images
-	);
-	const { revision } = await projection.snapshot(actor, projectId, { branch, commit });
-	const current =
-		revision.atTip &&
-		revision.branch === branch &&
-		revision.commit === commit &&
-		revision.tip === commit &&
-		detail.versions.at(-1)?.version === version;
-	const preview = await hubHash(
-		JSON.stringify([
-			actor.id,
-			part,
-			projectId,
-			branch,
-			commit,
-			version,
-			design.approval,
-			design.images,
-			consumers,
-			threads
-		])
-	);
-	return { part, ...scope, design, consumers, threads, current, canComment, preview };
-}
-
-function commentTarget(
-	view: Awaited<ReturnType<typeof read>>,
-	action: Extract<Change, { action: 'comment' }>
-) {
-	const original = view.threads.find((t) => t.id === action.threadId);
-	if (original && action.target) return hubFail('anchor-conflict');
-	const target = original?.target ?? action.target ?? null;
-	if (target && !App.published(view.design.images, target)) return hubFail('revision-mismatch');
-	return target;
+function reply(body: unknown, status = 200): Response {
+	const response = json(body, status);
+	response.headers.set('Referrer-Policy', 'no-referrer');
+	return response;
 }
 
 async function comment(
@@ -115,47 +65,10 @@ async function comment(
 		)
 	)
 		return hubFail('unavailable');
-	return hubHttp(
+	return reply(
 		{ thread, requestId: action.requestId, collaborationCommit: result.collaborationCommit },
 		201
 	);
-}
-
-function agentBody(
-	view: Awaited<ReturnType<typeof read>>,
-	action: Extract<Change, { action: 'apply' }>
-) {
-	const { design, part, consumers, threads, branch, commit, version } = view;
-	const approval = design.approval;
-	if (!approval?.current || approval.version !== version) return hubFail('conflict');
-	const thread = threads.find((t) => t.id === action.threadId);
-	if (!thread?.messages.length) return hubFail('conflict');
-	if (thread.target && !approval.imageHashes.includes(thread.target.imageSha256))
-		return hubFail('conflict');
-	const { requestId, provider, model, threadId } = action;
-	const text = JSON.stringify({
-		part,
-		version,
-		consumers,
-		target: thread.target,
-		feedback: thread.messages.map((m) => m.text)
-	});
-	const input = {
-		mode: 'change',
-		provider,
-		model,
-		effort: null,
-		entityId: part,
-		threadId,
-		text,
-		approval: {
-			version,
-			imageHashes: approval.imageHashes,
-			contractHash: approval.contractHash,
-			option: approval.option
-		}
-	};
-	return JSON.stringify({ method: 'startRun', requestId, revision: { branch, commit }, input });
 }
 
 export class PrototypesServerFactory {
@@ -164,16 +77,16 @@ export class PrototypesServerFactory {
 	async serve(request: Request, plan?: string) {
 		try {
 			const actor = await this.runtime.auth.actor(request);
-			if (!actor) return hubHttp({ error: 'session-required' }, 401);
-			if (!['GET', 'POST'].includes(request.method))
-				return hubHttp({ error: 'method-denied' }, 405);
+			if (!actor || !access({ actor, kind: 'browser' }).allowed)
+				return reply({ error: 'session-required' }, 401);
+			if (!['GET', 'POST'].includes(request.method)) return reply({ error: 'method-denied' }, 405);
 			const url = new URL(request.url);
 			const part = App.part.safeParse(plan).data;
 			if (!part) return hubFail('invalid-input');
 			if (request.method === 'GET') {
 				const scope = App.scope.safeParse(Object.fromEntries(url.searchParams)).data;
 				if (!scope) return hubFail('invalid-input');
-				return hubHttp(await read({ ...this.runtime.connect(), part, actor, scope }));
+				return reply(await read({ ...this.runtime.connect(), part, actor, scope }));
 			}
 			if (request.headers.get('origin') !== url.origin) return hubFail('origin-denied');
 			const action = App.action.safeParse(await hubBody(request)).data;
@@ -198,19 +111,41 @@ export class PrototypesServerFactory {
 			headers: { origin: url.origin, 'content-type': 'application/json' },
 			body
 		});
-		const result = await new HubAgentController({
+		const agent = new HubAgentController({
 			...c,
 			projectId: c.scope.projectId,
 			executor: this.runtime.agent,
 			request
-		}).handle();
-		return launchReceipt(result, view);
+		});
+		return wakeAgent(() => agent.handle(), view);
 	}
 }
 
-async function launchReceipt(result: Response, view: Awaited<ReturnType<typeof read>>) {
-	if (!result.ok) return result;
-	const receipt = (await result.json()) as { runId?: unknown };
-	if (typeof receipt?.runId !== 'string' || !receipt.runId.trim()) return hubFail('unavailable');
-	return hubHttp({ runId: receipt.runId, version: view.version, part: view.part }, 202);
+/**
+ * Sends the start once. A refusal or an unclear answer goes back as the agent gave it; a run is
+ * reported as started only with its run id.
+ */
+async function wakeAgent(send: () => Promise<Response>, view: Awaited<ReturnType<typeof read>>) {
+	let answer: Response | undefined;
+	let failure: unknown;
+	const sent = await wake(async () => {
+		try {
+			const given = await send();
+			// Two responses over one read body: send-command may cancel the one it is handed.
+			const body = await given.text();
+			answer = new Response(body, given);
+			return new Response(body, given);
+		} catch (error) {
+			failure = error;
+			throw error;
+		}
+	});
+	if (!answer) throw failure;
+	if (sent.kind !== 'reply') return answer.ok ? hubFail('unavailable') : answer;
+	const proof = started(sent.data, {
+		parse: (value) => (value ?? undefined) as { runId?: unknown } | undefined,
+		match: ({ runId }) => (typeof runId === 'string' && runId.trim() ? 'started' : undefined)
+	});
+	if (!proof.confirmed) return hubFail('unavailable');
+	return reply({ runId: proof.receipt.runId, version: view.version, part: view.part }, 202);
 }

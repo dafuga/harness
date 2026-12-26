@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import type {
 	AnswerHostReceipt,
 	GatewayErrorCode,
@@ -16,6 +17,8 @@ import type {
 
 const ALLOWED_METHODS = new Set<string>(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 const API_PREFIX = '/api/';
+const confirmRateLimit = confirmReceipt({ outcomes: ['verified'] });
+const confirmAnswer = confirmReceipt({ outcomes: ['answered'] });
 
 function refuse<T>(
 	state: GatewayState,
@@ -128,14 +131,21 @@ export function confirmRateLimitReceipt(
 	intent: Pick<RateLimitIntent, 'table' | 'actor' | 'authorizedScope' | 'correlationId'>,
 	receipt: RateLimitHostReceipt | null | undefined
 ): GatewayResult<{ rateLimitConfirmed: true }> {
-	const ok =
-		receipt?.trusted === true &&
-		receipt.confirmed === true &&
-		receipt.table === intent.table &&
-		receipt.actor === intent.actor &&
-		receipt.authorizedScope === intent.authorizedScope &&
-		receipt.correlationId === intent.correlationId;
-	if (!ok) return refuse('refused', 'HOST_RECEIPT_MISSING', 'Rate-limit host receipt is missing.');
+	const result = confirmRateLimit(receipt, {
+		parse: (value) =>
+			value && typeof value === 'object' ? (value as RateLimitHostReceipt) : undefined,
+		match: (item) =>
+			item.trusted === true &&
+			item.confirmed === true &&
+			item.table === intent.table &&
+			item.actor === intent.actor &&
+			item.authorizedScope === intent.authorizedScope &&
+			item.correlationId === intent.correlationId
+				? 'verified'
+				: undefined
+	});
+	if (!result.confirmed)
+		return refuse('refused', 'HOST_RECEIPT_MISSING', 'Rate-limit host receipt is missing.');
 	return { ok: true, state: 'checkingRateLimit', value: { rateLimitConfirmed: true } };
 }
 
@@ -187,18 +197,21 @@ export function confirmAnswerReceipt(
 	intent: RoutedRequestIntent,
 	receipt: AnswerHostReceipt | null | undefined
 ): GatewayResult<{ correlationId: string; target: GatewayTarget; status: number }> {
-	const ok =
-		receipt?.trusted === true &&
-		receipt.correlationId === intent.correlationId &&
-		receipt.target === intent.target &&
-		receipt.authorizedScope === intent.authorizedScope &&
-		isValidStatus(receipt.status);
-	if (!ok) {
+	const result = confirmAnswer(receipt, {
+		parse: (value) =>
+			value && typeof value === 'object' ? (value as AnswerHostReceipt) : undefined,
+		match: (item) =>
+			item.trusted === true &&
+			item.correlationId === intent.correlationId &&
+			item.target === intent.target &&
+			item.authorizedScope === intent.authorizedScope &&
+			isValidStatus(item.status)
+				? 'answered'
+				: undefined
+	});
+	if (!result.confirmed) {
 		return refuse('refused', 'HOST_RECEIPT_MISSING', 'Downstream answer host receipt is missing.');
 	}
-	return {
-		ok: true,
-		state: 'answered',
-		value: { correlationId: receipt.correlationId, target: receipt.target, status: receipt.status }
-	};
+	const { correlationId, target, status } = result.receipt;
+	return { ok: true, state: 'answered', value: { correlationId, target, status } };
 }
