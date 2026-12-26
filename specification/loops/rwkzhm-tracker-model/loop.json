@@ -2,7 +2,7 @@
 	"name": "rwkzhm-tracker-model",
 	"goal": "Keep audit path counts from overriding explicit Tracker models on new, queued and retried launches while retaining real deployment routing.",
 	"createdAt": "2026-12-26T12:14:03.684Z",
-	"updatedAt": "2026-12-26T12:14:26.647Z",
+	"updatedAt": "2026-12-26T12:19:50.070Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T12:16:02.643Z",
+			"evidence": "ac77c2aedf failed heavy bun x vitest run test/tracker-ember-routing.test.ts with claude-opus-5-5 and deploy instead of pinned Astra and default."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T12:17:09.545Z",
+			"evidence": "5f5755599e keeps numeric deploy entries next to preceding counts while preserving numbered deployment instructions with targets."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T12:19:50.070Z",
+			"evidence": "At 5f5755599e the unchanged heavy bun x vitest run test/tracker-ember-routing.test.ts passed. Pinned heavy bun run check selected only this test and passed 1/1 uncached. Read-only replay preserved all five historical pins."
 		},
 		{
 			"id": "siblings",
