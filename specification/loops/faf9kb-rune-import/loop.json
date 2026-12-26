@@ -2,7 +2,7 @@
 	"name": "faf9kb-rune-import",
 	"goal": "Refine SearchWindow without treating its rune module as editable Svelte markup.",
 	"createdAt": "2026-12-26T11:17:53.957Z",
-	"updatedAt": "2026-12-26T11:19:54.260Z",
+	"updatedAt": "2026-12-26T11:25:44.996Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:20:47.900Z",
+			"evidence": "ee049c5d53 uses tracked paths to distinguish rune modules from editable Svelte files. Real AppShell read returned 119 selectors."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:25:44.996Z",
+			"evidence": "Matched isolated runs failed at 154ec1ab5f and passed at ee049c5d53. Five action cases used the same environment."
 		},
 		{
 			"id": "siblings",
