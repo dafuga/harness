@@ -57,7 +57,7 @@ export async function runLandingCheck(
 	options?: LandingOptions
 ): Promise<CheckedReceipt> {
 	await requireSharedChecks(runner.tryCommand, head);
-	assertSharedCheckScript(await runner.command('git', ['show', head + ':package.json']));
+	assertSharedCheckScript(await runner.command('git', ['show', head + ':package.json']), head);
 	if (!(await runner.tryCommand('git', ['merge-base', '--is-ancestor', base, head])).ok)
 		throw new CandidateBehindBaseError();
 	const tree = await runner.command('git', ['rev-parse', head + '^{tree}']);
