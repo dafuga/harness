@@ -8,6 +8,7 @@ import {
 	host,
 	itemId,
 	minute,
+	seedFinishedRun,
 	start
 } from '../../support/trackerHandSessionLivenessFixture';
 
@@ -23,18 +24,7 @@ const started = `Session started by hand on ${host}.`;
 const alerts = (fixture: ReturnType<typeof handFixture>) =>
 	Object.keys(JSON.parse(fixture.store.getMeta('watchdog_alerts') ?? '{}'));
 
-/** A finished, failed managed run on this computer. */
-function seedRun(
-	fixture: ReturnType<typeof handFixture>,
-	{ model = 'claude-sonnet-5-6', begun = start, ended = start + minute } = {}
-) {
-	fixture.database
-		.prepare(
-			`INSERT INTO runs (item_id, tmux, cli, rung, model, effort, state, outcome, queued_at, started_at, ended_at, auto_token, attempt)
-			VALUES (?, 'auto-abc123-r1', 'claude', 'sonnet', ?, 'medium', 'finished', 'failed', ?, ?, ?, 'old', 1)`
-		)
-		.run(itemId, model, begun, begun, ended);
-}
+const seedRun = seedFinishedRun;
 
 test('an ordinary note about a manual launch never revives a stopped session', async () => {
 	const fixture = fixtureFor();
@@ -158,8 +148,12 @@ test('a recovery notice for started work does not defer its next check to the du
 	seedRun(fixture, { model: 'unknown' });
 	fixture.at(60);
 	await fixture.tick();
+	expect(fixture.launch).not.toHaveBeenCalled();
 	const stored = fixture.store.getMeta('watchdog_alerts') ?? '';
 	expect(stored).toContain('no verified model');
+	expect(stored).not.toContain('unsupported provider');
+	expect(stored).toContain('Chief of Staff should inspect');
+	expect(stored).toContain('unblock the item');
 	expect(stored).toContain('Next eligible check: on the next watchdog pass');
 });
 

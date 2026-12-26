@@ -18,43 +18,74 @@ import type { QuotaJsonRow } from './quotaTranscriptFields.types';
 import type {
 	QuotaAttemptOwner,
 	QuotaProvider as Provider,
+	QuotaTranscriptCache,
+	QuotaTranscriptCacheEntry,
 	QuotaTranscriptRoots
 } from './readQuotaTranscriptUsage.types';
 
 const providers = ['claude', 'codex', 'gemini'] as const;
 const day = 86_400_000;
 
+export function createQuotaTranscriptCache(): QuotaTranscriptCache {
+	return { files: new Map() };
+}
+
+type QuotaScanOptions = AbortSignal | { signal?: AbortSignal; cache?: QuotaTranscriptCache };
+
+function resolveScanOptions(options?: QuotaScanOptions) {
+	if (!options) return {};
+	return options instanceof AbortSignal ? { signal: options } : options;
+}
+
 /** Parse local transcripts into counts only. Raw transcript fields never leave this adapter. */
 export async function readQuotaTranscriptUsage(
 	roots: QuotaTranscriptRoots,
 	owners: ReadonlyMap<string, QuotaAttemptOwner>,
 	at: number,
-	signal?: AbortSignal
+	options?: QuotaScanOptions
 ): Promise<QuotaUsageReading> {
+	const { signal, cache } = resolveScanOptions(options);
 	const events: QuotaUsageEvent[] = [];
 	const sources: Provider[] = [];
+	const seen = new Set<string>();
 	for (const provider of providers) {
 		const read = await scanProvider(provider, roots[provider], owners, {
 			cutoff: at - day,
 			signal,
-			events
+			events,
+			cache,
+			seen
 		});
 		if (read) sources.push(provider);
 	}
 	signal?.throwIfAborted();
+	pruneMissingCacheEntries(cache, seen);
 	return { at, sources, ...trackerQuotaUsage(events, at) };
+}
+
+function pruneMissingCacheEntries(cache: QuotaTranscriptCache | undefined, seen: Set<string>) {
+	if (!cache) return;
+	for (const key of cache.files.keys()) {
+		if (!seen.has(key)) cache.files.delete(key);
+	}
 }
 
 async function scanProvider(
 	provider: Provider,
 	roots: readonly string[],
 	owners: ReadonlyMap<string, QuotaAttemptOwner>,
-	scan: { cutoff: number; events: QuotaUsageEvent[]; signal?: AbortSignal }
+	scan: {
+		cutoff: number;
+		events: QuotaUsageEvent[];
+		signal?: AbortSignal;
+		cache?: QuotaTranscriptCache;
+		seen: Set<string>;
+	}
 ) {
 	let read = false;
 	let failed = false;
 	for (const root of new Set(roots)) {
-		const paths = await quotaTranscriptFiles(root, 0, scan.signal).catch((error) => {
+		const paths = await quotaTranscriptFiles(root, 0, scan.signal, scan.cutoff).catch((error) => {
 			scan.signal?.throwIfAborted();
 			if (!missingQuotaPath(error)) failed = true;
 			return undefined;
@@ -62,12 +93,8 @@ async function scanProvider(
 		if (!paths) continue;
 		read = true;
 		for (const path of paths) {
-			await readQuotaTranscript(
-				path,
-				scan.cutoff,
-				transcriptReader({ provider, path }, owners, scan),
-				scan.signal
-			).catch((error) => {
+			scan.seen.add(path);
+			await scanFile(provider, path, owners, scan).catch((error) => {
 				scan.signal?.throwIfAborted();
 				if (!missingQuotaPath(error)) failed = true;
 			});
@@ -76,15 +103,74 @@ async function scanProvider(
 	return read && !failed;
 }
 
+function mergeEvents(
+	cutoff: number,
+	nextEvents: QuotaUsageEvent[],
+	cached?: QuotaTranscriptCacheEntry,
+	reset = true
+) {
+	if (reset || !cached) return nextEvents;
+	return [...cached.events.filter((event) => event.at > cutoff), ...nextEvents];
+}
+
+async function scanFile(
+	provider: Provider,
+	path: string,
+	owners: ReadonlyMap<string, QuotaAttemptOwner>,
+	scan: {
+		cutoff: number;
+		events: QuotaUsageEvent[];
+		signal?: AbortSignal;
+		cache?: QuotaTranscriptCache;
+	}
+) {
+	const cached = scan.cache?.files.get(path);
+	const nextEvents: QuotaUsageEvent[] = [];
+	const reader = transcriptReader({ provider, path }, owners, {
+		cutoff: scan.cutoff,
+		events: nextEvents,
+		cached
+	});
+	const result = await readQuotaTranscript(
+		path,
+		{ cutoff: scan.cutoff, cached, signal: scan.signal },
+		reader.receive
+	);
+	if (result.status === 'stale') {
+		scan.cache?.files.delete(path);
+		return;
+	}
+	if (result.status === 'unchanged' && cached) {
+		cached.events = cached.events.filter((event) => event.at > scan.cutoff);
+		scan.events.push(...cached.events);
+		return;
+	}
+	if (result.status !== 'read') return;
+	const merged = mergeEvents(scan.cutoff, nextEvents, cached, result.reset);
+	scan.events.push(...merged);
+	scan.cache?.files.set(path, {
+		stamp: result.stamp,
+		offset: result.offset,
+		partial: result.partial,
+		owner: reader.owner(),
+		codex: provider === 'codex' ? reader.codexState() : undefined,
+		events: merged
+	});
+}
+
 function transcriptReader(
 	{ provider, path }: { provider: Provider; path: string },
 	owners: ReadonlyMap<string, QuotaAttemptOwner>,
-	{ cutoff, events }: { cutoff: number; events: QuotaUsageEvent[] }
+	{
+		cutoff,
+		events,
+		cached
+	}: { cutoff: number; events: QuotaUsageEvent[]; cached?: QuotaTranscriptCacheEntry }
 ) {
 	const session = quotaSession(provider, transcriptId(provider, path));
-	let owner = owners.get(quotaAttempt(path) ?? '');
-	const codex = codexQuotaEvents(session, owner?.model);
-	return (line: string) => {
+	let owner = cached?.owner ?? owners.get(quotaAttempt(path) ?? '');
+	const codex = codexQuotaEvents(session, owner?.model, cached?.codex);
+	const receive = (line: string) => {
 		if (!relevantLine(provider, line)) return;
 		const row = quotaLine(line);
 		owner ??= transcriptOwner(row, owners);
@@ -95,6 +181,7 @@ function transcriptReader(
 		const event = readEvent(provider, row, session, codex);
 		if (event && event.at > cutoff) events.push({ ...event, itemId: owner?.itemId });
 	};
+	return { receive, owner: () => owner, codexState: () => codex.state() };
 }
 
 function transcriptOwner(row: QuotaJsonRow, owners: ReadonlyMap<string, QuotaAttemptOwner>) {

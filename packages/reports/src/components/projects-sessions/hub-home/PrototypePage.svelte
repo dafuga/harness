@@ -35,6 +35,7 @@
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import PrototypeHistory from './PrototypeHistory.svelte';
 	import { platformEffectiveScreenSize, screenSizeForWidth } from './previewPlatform';
+	import { loadPreviewBuilt, type PreviewBuiltSummary } from './previewBuiltRead';
 	import { loadPreviewPlatforms } from './previewPageReads';
 	import type { PreviewHeaderProps, PreviewPlatformOption, PreviewPlatformScreenSize } from './previewHeader.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
@@ -53,7 +54,7 @@
 
 	let {
 		selection, read, close, prototypeSlug, nativeRequest, allowedHosts,
-		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress,
+		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress, test,
 		pageName, pageFactory, urlHost, endpoints, commitLine, buildLine,
 		onPlatformChange, onPartTap, onCloseInspector, onOpenPartHistory, onGoToPartPage, onComparePage,
 		livePages
@@ -66,15 +67,19 @@
 	const bridges = usePreview();
 	const browserRead = pageFetch('prototype');
 	const prototypes = new PrototypesFactory(browserRead);
+	let loadedBuilt = $state<PreviewBuiltSummary | null>(null);
 	let loadedPlatforms = $state<readonly PreviewPlatformOption[]>([]);
 	const resolvedPlatforms = $derived(platforms?.length ? platforms : loadedPlatforms);
 	$effect(() => {
-		if (platforms?.length) return;
 		const slug = prototypeSlug ?? selection.projectId.toLowerCase();
 		const access = bridges() ? comparisonAccess(bridges(), slug, slug, nativeRequest) : { fetcher: browserRead };
-		if (!access.fetcher) return;
 		let active = true;
-		void loadPreviewPlatforms(slug, access.fetcher).then((items) => { if (active) loadedPlatforms = items; });
+		if (!platforms?.length && access.fetcher) {
+			void loadPreviewPlatforms(slug, access.fetcher).then((items) => { if (active) loadedPlatforms = items; });
+		}
+		if ((!commit || !buildProgress || !test) && browserRead) {
+			void loadPreviewBuilt(slug, pageName || selection.part, browserRead).then((summary) => { if (active) loadedBuilt = summary; });
+		}
 		return () => { active = false; };
 	});
 	const viewer = new PrototypePageReview(async () =>
@@ -142,7 +147,7 @@
 					{/if}
 				{/snippet}
 			</PreviewTopBar>
-			{#if viewer.review}<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} {commit} {commitState} {build} {buildProgress} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />{/if}
+			{#if viewer.review}<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} commit={commit ?? loadedBuilt?.commit} commitState={commitState ?? loadedBuilt?.commitState} build={build ?? loadedBuilt?.build} buildProgress={buildProgress ?? loadedBuilt?.buildProgress} test={test ?? loadedBuilt?.test} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />{/if}
 		</hx-div>
 		<hx-section class="proto-body">
 			{#if viewer.notice}<hx-p role="status">{viewer.notice}</hx-p>{/if}

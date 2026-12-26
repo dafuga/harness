@@ -5,12 +5,14 @@
 	import BuildBadge from './BuildBadge.svelte';
 	import BuildProgress from './BuildProgress.svelte';
 	import CommitBadge from './CommitBadge.svelte';
+	import TestStatusBadge from './TestStatusBadge.svelte';
 	import type {
 		BuildBadgeData,
 		BuildProgressData,
 		CommitStateInfo,
 		CommitSummary
 	} from './commitBuild.types';
+	import type { TestStatusData } from './testRun.types';
 	import './PreviewMetaStrip.css';
 
 	let {
@@ -20,6 +22,7 @@
 		commitState,
 		build,
 		buildProgress,
+		test,
 		commitLine,
 		buildLine,
 		showCompare = false,
@@ -31,6 +34,7 @@
 		commitState?: CommitStateInfo | null;
 		build?: BuildBadgeData | null;
 		buildProgress?: BuildProgressData | null;
+		test?: TestStatusData | null;
 		commitLine?: Snippet;
 		buildLine?: Snippet;
 		showCompare?: boolean;
@@ -50,14 +54,17 @@
 	);
 </script>
 
-{#if commitLine || buildLine || commit || build || buildProgress}
+{#if commitLine || buildLine || commit || build || buildProgress || test}
 	<hx-div class="pvcm" data-part="PreviewHeaderMeta">
 		{#if commitLine}
 			{@render commitLine()}
-		{:else if commit}
+		{:else if commit || test}
 			<hx-div class="pvcm-row">
-				<CommitBadge variant="mini" {commit} stateInfo={resolvedState} />
-				<hx-span class="pvcm-text">{commit.message}{commit.time ? ` · ${commit.time}` : ''}</hx-span>
+				{#if commit}
+					<CommitBadge variant="mini" {commit} stateInfo={resolvedState} />
+					<hx-span class="pvcm-text">{commit.message}{commit.time ? ` · ${commit.time}` : ''}</hx-span>
+				{/if}
+				{#if test}<TestStatusBadge variant="pill" data={test} />{/if}
 			</hx-div>
 		{/if}
 		{#if buildLine}

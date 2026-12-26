@@ -230,6 +230,7 @@
       "queries": [
         "apps",
         "builds",
+        "built",
         "comments",
         "imports",
         "platforms"
@@ -248,6 +249,7 @@
       "queries": [
         "apps",
         "builds",
+        "built",
         "comments",
         "imports",
         "platforms",

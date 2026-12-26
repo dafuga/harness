@@ -231,3 +231,19 @@ describe('AppPage responsive screen size and title fallback', () => {
 		expect(blankPage).not.toContain('class="pvb-sub"');
 	});
 });
+
+describe('AppPage test status pill in PreviewMetaStrip', () => {
+	test('renders TestStatusBadge in the commit row when test status is provided', () => {
+		const html = render(AppPage, {
+			props: {
+				...HEADER_PROPS,
+				test: { status: 'not-tested', visual: true, currentSha: '4be81d0' }
+			}
+		}).body;
+		expect(html).toContain('data-part="TestStatusBadge"');
+		expect(html).toContain('Not tested');
+
+		const withoutTest = render(AppPage, { props: HEADER_PROPS }).body;
+		expect(withoutTest).not.toContain('data-part="TestStatusBadge"');
+	});
+});
