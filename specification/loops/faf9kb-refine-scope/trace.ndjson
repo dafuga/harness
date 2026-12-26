@@ -2,3 +2,5 @@
 {"event":"step.completed","timestamp":"2026-12-26T11:47:09.446Z","loop":"faf9kb-refine-scope","step":"spec","evidence":"Refining PageSpeed changed shared Notice at 6c037eab98. Offer only selected Svelte sources and their stylesheets."}
 {"event":"step.completed","timestamp":"2026-12-26T11:47:13.220Z","loop":"faf9kb-refine-scope","step":"coverage","evidence":"The fixture had a CSS and a rune import but no child component. Add a styled child and check both selectors and declarations."}
 {"event":"step.completed","timestamp":"2026-12-26T11:48:18.160Z","loop":"faf9kb-refine-scope","step":"red","evidence":"d154abeb3f returned the Child.svelte rule in the parent selector list."}
+{"event":"step.completed","timestamp":"2026-12-26T11:49:25.937Z","loop":"faf9kb-refine-scope","step":"implement","evidence":"Keep validating imports. Expose styles of selected components and their stylesheets only."}
+{"event":"step.completed","timestamp":"2026-12-26T11:49:33.407Z","loop":"faf9kb-refine-scope","step":"green","evidence":"The unchanged test excludes child selectors and declarations while retaining component styles and CSS."}

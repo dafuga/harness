@@ -2,7 +2,7 @@
 	"name": "faf9kb-refine-scope",
 	"goal": "Prevent a selected component refinement from editing a separately owned Svelte dependency.",
 	"createdAt": "2026-12-26T11:47:05.536Z",
-	"updatedAt": "2026-12-26T11:48:18.160Z",
+	"updatedAt": "2026-12-26T11:49:33.407Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:49:25.937Z",
+			"evidence": "Keep validating imports. Expose styles of selected components and their stylesheets only."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:49:33.407Z",
+			"evidence": "The unchanged test excludes child selectors and declarations while retaining component styles and CSS."
 		},
 		{
 			"id": "siblings",
