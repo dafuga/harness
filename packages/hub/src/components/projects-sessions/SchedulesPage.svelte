@@ -146,17 +146,7 @@
 				</hx-div>
 			</hx-div>
 		{:else}
-			<hx-div class="compact-head">
-				<hx-h1 class="compact-title">Schedules</hx-h1>
-				<hx-div class="compact-nav" role="group" aria-label="Schedule view">
-					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[1])}
-						>Repeating jobs</hx-button
-					>
-					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[2])}
-						>Calendar</hx-button
-					>
-				</hx-div>
-			</hx-div>
+			<hx-h1 class="compact-title">Schedules</hx-h1>
 		{/if}
 		{#if tab === tabs[2]}
 			<SchedulesCalendar
@@ -173,46 +163,25 @@
 			/>
 		{:else if tab === tabs[1]}
 			<SchedulesJobs view={view.jobs} interactive={!!jobTapped} {jobDisabled} onChoose={choose} />
-		{:else if view.list === 'compact-loading'}
-			<hx-p class="sub compact-loading" role="status">Loading…</hx-p>
-			<hx-div class={view.scope === 'both' ? 'two' : ''}>
-				{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section
-						class="card skeleton compact-skeleton"
-						aria-hidden="true"
+		{:else if view.list === 'compact-loading' || view.list === 'loading'}
+			<hx-p class="sub" role="status">Loading…</hx-p>
+			<hx-div class="loading-grid" aria-busy="true">
+				{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section class="compact-skeleton" aria-hidden="true"
 					></hx-section>{/each}
 			</hx-div>
-		{:else if view.list === 'compact-unavailable'}
-			<hx-section class="card compact-unavailable"
-				><hx-h2>This page could not load</hx-h2><hx-p class="sub">Live reminders unavailable.</hx-p
-				><hx-button type="button" class="btn compact-retry" onclick={() => location.reload()}
+		{:else if view.list === 'compact-unavailable' || view.list === 'unavailable'}
+			<hx-section class="card compact-unavailable">
+				<hx-h2>This page could not load</hx-h2>
+				<hx-p class="sub">Couldn’t reach your reminders. Check your connection and try again.</hx-p>
+				<hx-button type="button" class="btn compact-retry" onclick={() => location.reload()}
 					>Try again</hx-button
-				></hx-section
-			>
-		{:else if view.list === 'compact-empty'}
-			<hx-section class="card center compact-empty"
-				><hx-h2>Nothing scheduled</hx-h2><hx-p class="sub"
-					>Ask an agent to remind you, or to do something every day.</hx-p
-				></hx-section
-			>
-		{:else if view.list === 'loading'}
-			<hx-p class="sub" role="status">Loading…</hx-p>
-			<hx-div class={view.scope === 'both' ? 'two' : ''}>
-				{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section class="card skeleton" aria-hidden="true"
-						><hx-div class="skel-line"></hx-div><hx-div class="skel-line short"
-						></hx-div></hx-section
-					>{/each}
-			</hx-div>
-		{:else if view.list === 'unavailable'}
-			<hx-section class="card center"
-				><hx-h2>This page could not load</hx-h2><hx-p class="sub">Live reminders unavailable.</hx-p
-				><hx-button type="button" class="btn" onclick={() => location.reload()}>Try again</hx-button
-				></hx-section
-			>
-		{:else if view.list === 'empty'}
-			<hx-section class="card center"
-				><hx-h2>No reminders</hx-h2><hx-p class="sub">Keep a date or a repeating task here.</hx-p
-				></hx-section
-			>
+				>
+			</hx-section>
+		{:else if view.list === 'compact-empty' || view.list === 'empty'}
+			<hx-section class="card center compact-empty">
+				<hx-h2>Nothing scheduled</hx-h2>
+				<hx-p class="sub">Ask an agent to remind you, or to do something every day.</hx-p>
+			</hx-section>
 		{:else}
 			<hx-div class={view.scope === 'both' ? 'two' : ''}>
 				{#each view.areas as area (area.title)}
@@ -282,43 +251,37 @@
 	.center {
 		text-align: center;
 	}
-	.schedules .compact-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		min-height: 20px;
+	.schedules .controls > .seg {
+		width: fit-content;
+		flex: none;
 	}
-	.schedules .compact-title {
-		display: none;
-		margin: 0;
+	.schedules .loading-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--hx-space-14);
 	}
-	@media (min-width: 641px) {
-		.schedules .compact-head {
-			min-height: 30px;
-			padding-bottom: var(--hx-space-20);
+	@container app (max-width: 960px) {
+		.schedules .loading-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.schedules .two {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@container app (max-width: 640px) {
+		.schedules .loading-grid {
+			grid-template-columns: minmax(0, 1fr);
 		}
 		.schedules .compact-title {
-			display: block;
+			position: absolute;
+			clip-path: inset(50%);
 		}
-	}
-	.schedules .compact-nav {
-		display: flex;
-		gap: var(--hx-space-16);
-		margin: 0;
-	}
-	.schedules .compact-link {
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: var(--ink);
-		font-size: var(--hx-type-size-compact);
-	}
-	.schedules .compact-empty,
-	.schedules .compact-unavailable {
-		margin-top: 0;
-	}
-	.schedules .compact-loading {
-		margin-top: var(--hx-space-20);
+		.schedules .controls > .seg {
+			width: 100%;
+		}
+		.schedules .controls > .seg button {
+			flex: 1 0 auto;
+		}
 	}
 	.schedules .compact-empty {
 		padding: var(--hx-space-24) var(--hx-space-16);
@@ -328,7 +291,7 @@
 	.schedules .compact-unavailable {
 		text-align: left;
 	}
-	.schedules .compact-unavailable hx-h2 {
+	.schedules .compact-unavailable h2 {
 		font-size: var(--hx-type-size-base);
 	}
 	.schedules .compact-unavailable .sub {
@@ -346,18 +309,8 @@
 	}
 	.schedules .compact-skeleton {
 		height: 120px;
-	}
-	.skeleton {
-		display: grid;
-		gap: var(--hx-space-12);
-	}
-	.skel-line {
-		height: 14px;
-		border-radius: var(--hx-radius-compact);
-		background: color-mix(in srgb, var(--ink) 12%, transparent);
-	}
-	.skel-line.short {
-		width: 55%;
+		border-radius: var(--hx-radius-sheet);
+		background: color-mix(in srgb, var(--ink) 18%, transparent);
 	}
 	dialog {
 		width: min(390px, 90vw);
@@ -376,9 +329,6 @@
 		justify-content: flex-end;
 	}
 	@media (max-width: 640px) {
-		.schedules .compact-head {
-			justify-content: space-between;
-		}
 		.schedules :global(.card) {
 			padding: var(--hx-space-16);
 		}
