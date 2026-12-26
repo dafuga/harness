@@ -2,12 +2,12 @@ import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
 import HomePage from '../../src/components/projects-sessions/hub-home/HomePage.svelte';
 import { homePageData } from '../../src/components/projects-sessions/hub-home/homePageData';
+import type * as AgentsFactory from '../../src/lib/projects-sessions/hub-home/AgentsFactory';
 import { summarizeAgentCards } from '../../src/lib/projects-sessions/hub-home/AgentsFactory';
 import { personal, view } from './hub-personal-workspace.fixture';
 
 vi.mock('$reports/lib/projects-sessions/hub-home/AgentsFactory', async (actual) => {
-	const real =
-		await actual<typeof import('../../src/lib/projects-sessions/hub-home/AgentsFactory')>();
+	const real = await actual<typeof AgentsFactory>();
 	return { ...real, summarizeAgentCards: vi.fn(real.summarizeAgentCards) };
 });
 
