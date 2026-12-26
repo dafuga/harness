@@ -86,7 +86,9 @@ function explorerPart(
 ): ProjectPart {
 	const category = partCategory('kind' in row ? row.kind : 'factory');
 	const raw =
-		'screenshots' in row ? (row.screenshots?.desktop ?? row.screenshots?.phone) : undefined;
+		'screenshots' in row
+			? (row.screenshots?.desktop ?? row.screenshots?.phone ?? row.screenshots?.tablet)
+			: undefined;
 	const image = raw && /^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/.test(raw) ? raw : undefined;
 	return {
 		id: row.name,

@@ -14,6 +14,7 @@ import {
 import { measureWorkload } from '../../support/measureWorkload';
 import { withTempDir } from '../../support/temporary';
 import { startStubCdpServer } from '../../support/trackerHygieneCdpStub';
+import { findHygieneTmux, hygieneFixture } from '../../support/trackerHygieneFixture';
 
 function startCliHolder(ledger: string) {
 	return async (args: string[], input?: string): Promise<number> => {
@@ -160,3 +161,42 @@ test('hygiene CLI documents --persistent and rejects invalid flags on tab and wi
 	);
 	expect(duplicate.status).toBe(1);
 });
+
+const hygieneTmux = findHygieneTmux();
+
+test.skipIf(!hygieneTmux).each(['exit', 'stop'] as const)(
+	'managed worker %s reaps unregistered detached child processes while preserving unrelated ones',
+	{ timeout: 30_000 },
+	(reason) =>
+		withTempDir('harness-hygiene-unreg-', async (root) => {
+			const fixture = hygieneFixture(root, hygieneTmux!);
+			const unrelated = spawn('/bin/sleep', ['90']);
+			let unregisteredPid: number | undefined;
+			try {
+				fixture.start();
+				await expect
+					.poll(
+						() => existsSync(join(root, 'owned-pid')) && existsSync(join(root, 'unregistered-pid')),
+						{ timeout: 15_000 }
+					)
+					.toBe(true);
+				const ownedPid = Number(readFileSync(join(root, 'owned-pid'), 'utf8'));
+				unregisteredPid = Number(readFileSync(join(root, 'unregistered-pid'), 'utf8'));
+				expect(fixture.processAlive(ownedPid)).toBe(true);
+				expect(fixture.processAlive(unregisteredPid)).toBe(true);
+				if (reason === 'exit') mkdirSync(join(root, 'release'));
+				if (reason === 'stop') fixture.stop();
+				await expect.poll(fixture.report, { timeout: 15_000 }).toEqual({ remaining: [] });
+				expect(fixture.processAlive(ownedPid)).toBe(false);
+				expect(fixture.processAlive(unregisteredPid)).toBe(false);
+				await expect.poll(fixture.hasSession).toBe(false);
+				expect(fixture.processAlive(unrelated.pid!)).toBe(true);
+			} finally {
+				if (fixture.hasSession()) fixture.stop();
+				await fixture.waitForCleanup();
+				if (unregisteredPid && fixture.processAlive(unregisteredPid))
+					process.kill(unregisteredPid, 'SIGKILL');
+				unrelated.kill();
+			}
+		})
+);

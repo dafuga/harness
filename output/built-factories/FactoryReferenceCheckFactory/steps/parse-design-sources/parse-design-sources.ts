@@ -117,50 +117,56 @@ function safeJson(text: string): unknown {
 		return undefined;
 	}
 }
-function parseEntry(entry: unknown, groupLabel: string, ctx: { source: string; page?: string }): DeclaredFactoryRef[] {
-	if (isRecord(entry)) {
-		const rawName = typeof entry.name === 'string' ? entry.name : entry.factory;
-		if (typeof rawName !== 'string' || !/Factory$/.test(rawName.trim())) return [];
-		const gl =
-			typeof entry.platform === 'string'
-				? entry.platform
-				: typeof entry.side === 'string'
-					? entry.side
-					: groupLabel;
-		const c = classifyGroup(gl);
-		const note = [entry.note, entry.reason, entry.description, entry.summary]
-			.filter((v): v is string => typeof v === 'string')
-			.join(' ');
-		const pr = detectPlanned(note, entry.planned, entry.status);
-		return [
-			{
-				name: rawName.trim(),
-				side: c.side,
-				group: c.group,
-				...(c.platform ? { platform: c.platform } : {}),
-				planned: Boolean(pr),
-				...(pr ? { plannedReason: pr } : {}),
-				source: ctx.source,
-				...(ctx.page ? { page: ctx.page } : {}),
-				...(Array.isArray(entry.inputs) ? { inputs: toStringList(entry.inputs) } : {}),
-				...(Array.isArray(entry.outputs) ? { outputs: toStringList(entry.outputs) } : {}),
-				...(Array.isArray(entry.modules) ? { modules: toStringList(entry.modules) } : {})
-			}
-		];
-	}
-	if (typeof entry !== 'string') return [];
-	const c = classifyGroup(groupLabel);
-	const pr = detectPlanned(entry);
-	return extractFactoryNames(entry).map((name) => ({
+interface RefSource {
+	source: string;
+	page?: string;
+}
+type GroupClass = ReturnType<typeof classifyGroup>;
+function records(v: unknown): Rec[] {
+	return Array.isArray(v) ? v.filter(isRecord) : [];
+}
+function plannedFields(pr: string | undefined): { planned: boolean; plannedReason?: string } {
+	return { planned: Boolean(pr), ...(pr ? { plannedReason: pr } : {}) };
+}
+function baseRef(name: string, c: GroupClass, pr: string | undefined, ctx: RefSource): DeclaredFactoryRef {
+	return {
 		name,
 		side: c.side,
 		group: c.group,
 		...(c.platform ? { platform: c.platform } : {}),
-		planned: Boolean(pr),
-		...(pr ? { plannedReason: pr } : {}),
+		...plannedFields(pr),
 		source: ctx.source,
 		...(ctx.page ? { page: ctx.page } : {})
-	}));
+	};
+}
+function entryGroupLabel(entry: Rec, groupLabel: string): string {
+	if (typeof entry.platform === 'string') return entry.platform;
+	return typeof entry.side === 'string' ? entry.side : groupLabel;
+}
+function portLists(entry: Rec): Pick<DeclaredFactoryRef, 'inputs' | 'outputs' | 'modules'> {
+	return {
+		...(Array.isArray(entry.inputs) ? { inputs: toStringList(entry.inputs) } : {}),
+		...(Array.isArray(entry.outputs) ? { outputs: toStringList(entry.outputs) } : {}),
+		...(Array.isArray(entry.modules) ? { modules: toStringList(entry.modules) } : {})
+	};
+}
+function joinStrings(values: unknown[]): string {
+	return values.filter((v): v is string => typeof v === 'string').join(' ');
+}
+function parseRecordEntry(entry: Rec, groupLabel: string, ctx: RefSource): DeclaredFactoryRef[] {
+	const rawName = typeof entry.name === 'string' ? entry.name : entry.factory;
+	if (typeof rawName !== 'string' || !/Factory$/.test(rawName.trim())) return [];
+	const c = classifyGroup(entryGroupLabel(entry, groupLabel));
+	const note = joinStrings([entry.note, entry.reason, entry.description, entry.summary]);
+	const pr = detectPlanned(note, entry.planned, entry.status);
+	return [{ ...baseRef(rawName.trim(), c, pr, ctx), ...portLists(entry) }];
+}
+function parseEntry(entry: unknown, groupLabel: string, ctx: RefSource): DeclaredFactoryRef[] {
+	if (isRecord(entry)) return parseRecordEntry(entry, groupLabel, ctx);
+	if (typeof entry !== 'string') return [];
+	const c = classifyGroup(groupLabel);
+	const pr = detectPlanned(entry);
+	return extractFactoryNames(entry).map((name) => baseRef(name, c, pr, ctx));
 }
 function parseGrouped(raw: unknown, ctx: { source: string; page?: string }, def = 'shared'): DeclaredFactoryRef[] {
 	if (Array.isArray(raw)) return raw.flatMap((e) => parseEntry(e, def, ctx));
@@ -238,187 +244,198 @@ function parseSheetComponents(items: unknown): DeclaredComponentInfo[] {
 		dataParts: toStringList(comp.dataParts)
 	}));
 }
+function groupedFactories(val: Rec, ctx: RefSource): DeclaredFactoryRef[] {
+	return parseGrouped(val.factoriesUsed ?? val['Factories used'] ?? val.factories, ctx);
+}
+function jsonScriptPages(payload: Rec, source: string): PageDesignDeclaration[] {
+	if (!isRecord(payload.pages)) return [];
+	const pages: PageDesignDeclaration[] = [];
+	for (const [key, val] of Object.entries(payload.pages)) {
+		if (!isRecord(val)) continue;
+		const page = normalizePageKey(key);
+		pages.push({ page, source, factories: groupedFactories(val, { source, page }), components: parseSheetComponents(val.components), dataParts: toStringList(val.dataParts) });
+	}
+	return pages;
+}
+function jsonScriptProps(payload: Rec, componentProps: Record<string, string[]>): void {
+	if (!isRecord(payload.components)) return;
+	for (const [n, v] of Object.entries(payload.components)) {
+		if (isRecord(v)) componentProps[n] = toStringList(v.props);
+	}
+}
+function textPage(html: string, source: string, page?: string): PageDesignDeclaration | undefined {
+	const factories = parseFactoriesUsedText(html, source, page);
+	const components = parseHtmlComponents(html);
+	if (!factories.length && !components.length) return undefined;
+	return { page: page ?? 'prototype', source, factories, components, dataParts: collectDataParts(html) };
+}
 function parseHtml(html: string, source: string) {
 	const pages: PageDesignDeclaration[] = [];
 	const componentProps: Record<string, string[]> = {};
 	for (const script of html.matchAll(JSON_SCRIPT_RE)) {
 		const payload = safeJson(script[1]);
 		if (!isRecord(payload)) continue;
-		if (isRecord(payload.pages)) {
-			for (const [key, val] of Object.entries(payload.pages)) {
-				if (!isRecord(val)) continue;
-				const page = normalizePageKey(key);
-				pages.push({
-					page,
-					source,
-					factories: parseGrouped(val.factoriesUsed ?? val['Factories used'] ?? val.factories, { source, page }),
-					components: parseSheetComponents(val.components),
-					dataParts: toStringList(val.dataParts)
-				});
-			}
-		}
-		if (isRecord(payload.components)) {
-			for (const [n, v] of Object.entries(payload.components)) {
-				if (isRecord(v)) componentProps[n] = toStringList(v.props);
-			}
-		}
+		pages.push(...jsonScriptPages(payload, source));
+		jsonScriptProps(payload, componentProps);
 	}
 	for (const b of html.matchAll(PAGE_BLOCK_RE)) {
-		const page = normalizePageKey(b[1]);
-		const factories = parseFactoriesUsedText(b[2], source, page);
-		const components = parseHtmlComponents(b[2]);
-		if (factories.length || components.length) {
-			pages.push({ page, source, factories, components, dataParts: collectDataParts(b[2]) });
-		}
+		const block = textPage(b[2], source, normalizePageKey(b[1]));
+		if (block) pages.push(block);
 	}
-	if (!pages.length) {
-		const factories = parseFactoriesUsedText(html, source);
-		const components = parseHtmlComponents(html);
-		if (factories.length || components.length) {
-			pages.push({ page: 'prototype', source, factories, components, dataParts: collectDataParts(html) });
-		}
-	}
+	const whole = pages.length ? undefined : textPage(html, source);
+	if (whole) pages.push(whole);
 	return { pages, componentProps };
+}
+function bundlePart(item: unknown, side: 'client' | 'server', page: string, source: string): DeclaredFactoryRef | undefined {
+	if (!isRecord(item) || typeof item.name !== 'string') return undefined;
+	const text = joinStrings([item.responsibility, item.recommendation, item.inputs, item.outputs]);
+	const pr = detectPlanned(text, item.planned, item.status);
+	return { name: item.name.trim(), side, group: side === 'server' ? 'server' : 'shared', ...plannedFields(pr), source, page };
+}
+function bundleParts(list: unknown, side: 'client' | 'server', page: string, source: string): DeclaredFactoryRef[] {
+	return (Array.isArray(list) ? list : []).flatMap((i) => {
+		const r = bundlePart(i, side, page, source);
+		return r ? [r] : [];
+	});
+}
+function bundleComponents(list: unknown): DeclaredComponentInfo[] {
+	return records(list).map((comp) => ({
+		name: String(comp.name ?? ''),
+		props: toStringList(comp.props),
+		factoryRefs: extractFactoryNames(joinStrings([comp.inputs, comp.outputs, comp.reads, comp.writes, ...toStringList(comp.sources)])),
+		dataParts: []
+	}));
 }
 function parseBundle(raw: unknown, source: string): PageDesignDeclaration[] {
 	if (!isRecord(raw) || !isRecord(raw.plans)) return [];
 	const pages: PageDesignDeclaration[] = [];
-	const makePart = (item: unknown, side: 'client' | 'server', page: string): DeclaredFactoryRef | undefined => {
-		if (!isRecord(item) || typeof item.name !== 'string') return undefined;
-		const text = [item.responsibility, item.recommendation, item.inputs, item.outputs]
-			.filter((v): v is string => typeof v === 'string')
-			.join(' ');
-		const pr = detectPlanned(text, item.planned, item.status);
-		return {
-			name: item.name.trim(),
-			side,
-			group: side === 'server' ? 'server' : 'shared',
-			planned: Boolean(pr),
-			...(pr ? { plannedReason: pr } : {}),
-			source,
-			page
-		};
-	};
 	for (const [pageId, planObj] of Object.entries(raw.plans)) {
 		if (!isRecord(planObj)) continue;
 		const page = normalizePageKey(pageId);
-		const app = (Array.isArray(planObj.app) ? planObj.app : []).flatMap((i) => {
-			const r = makePart(i, 'client', page);
-			return r ? [r] : [];
-		});
-		const server = (Array.isArray(planObj.server) ? planObj.server : []).flatMap((i) => {
-			const r = makePart(i, 'server', page);
-			return r ? [r] : [];
-		});
-		const comps: DeclaredComponentInfo[] = (Array.isArray(planObj.components) ? planObj.components : [])
-			.filter(isRecord)
-			.map((comp) => ({
-				name: String(comp.name ?? ''),
-				props: toStringList(comp.props),
-				factoryRefs: extractFactoryNames(
-					[comp.inputs, comp.outputs, comp.reads, comp.writes, ...toStringList(comp.sources)]
-						.filter((v): v is string => typeof v === 'string')
-						.join(' ')
-				),
-				dataParts: []
-			}));
-		pages.push({ page, source, factories: [...app, ...server], components: comps, dataParts: [] });
+		const factories = [...bundleParts(planObj.app, 'client', page, source), ...bundleParts(planObj.server, 'server', page, source)];
+		pages.push({ page, source, factories, components: bundleComponents(planObj.components), dataParts: [] });
 	}
 	return pages;
+}
+const HUB_KINDS = [
+	['a', 'client', 'shared'],
+	['s', 'server', 'server']
+] as const;
+function contractPlanned(contracts: Rec, name: string): string | undefined {
+	const c = contracts[name];
+	if (!isRecord(c)) return undefined;
+	return detectPlanned(typeof c.description === 'string' ? c.description : '', c.planned, c.status);
+}
+interface HubPageContext {
+	page: string;
+	source: string;
+	contracts: Rec;
+	used: Set<string>;
+}
+function hubBucketRefs(bucket: Rec, viaShell: boolean, ctx: HubPageContext): DeclaredFactoryRef[] {
+	const refs: DeclaredFactoryRef[] = [];
+	for (const [k, side, group] of HUB_KINDS) {
+		for (const name of toStringList(bucket[k])) {
+			ctx.used.add(name);
+			const pr = contractPlanned(ctx.contracts, name);
+			refs.push({ name, side, group, ...plannedFields(pr), source: ctx.source, page: ctx.page, ...(viaShell ? { viaShell: true } : {}) });
+		}
+	}
+	return refs;
+}
+function hubPageRefs(pageObj: Rec, ctx: HubPageContext): DeclaredFactoryRef[] {
+	const refs: DeclaredFactoryRef[] = [];
+	for (const section of ['own', 'all', 'via'] as const) {
+		const bucket = pageObj[section];
+		if (isRecord(bucket)) refs.push(...hubBucketRefs(bucket, section !== 'own', ctx));
+	}
+	return refs;
+}
+const HOST_FACTORY_RE = /^(?:(?:Factory|UI)?(?:Build|Plan)|(?:UI)?Design|Test|Prototype|FactoryReferenceCheck)Factory$/;
+function standaloneSide(name: string): FactorySide {
+	if (name.endsWith('ServerFactory')) return 'server';
+	return HOST_FACTORY_RE.test(name) ? 'host' : 'client';
+}
+function standaloneRefs(contracts: Rec, used: Set<string>, source: string): DeclaredFactoryRef[] {
+	const refs: DeclaredFactoryRef[] = [];
+	for (const name of Object.keys(contracts)) {
+		if (!name.endsWith('Factory') || used.has(name)) continue;
+		const side = standaloneSide(name);
+		refs.push({ name, side, group: side === 'server' ? 'server' : 'shared', ...plannedFields(contractPlanned(contracts, name)), source });
+	}
+	return refs;
 }
 function parseHubContracts(raw: unknown, source: string) {
 	if (!isRecord(raw) || !isRecord(raw.pages)) return { pages: [] as PageDesignDeclaration[], standaloneFactories: [] as DeclaredFactoryRef[] };
 	const contracts = isRecord(raw.contracts) ? raw.contracts : {};
-	const plannedFor = (name: string): string | undefined => {
-		const c = contracts[name];
-		if (!isRecord(c)) return undefined;
-		return detectPlanned(typeof c.description === 'string' ? c.description : '', c.planned, c.status);
-	};
 	const pages: PageDesignDeclaration[] = [];
 	const used = new Set<string>();
 	for (const [route, pageObj] of Object.entries(raw.pages)) {
 		if (!isRecord(pageObj)) continue;
 		const page = normalizePageKey(route);
-		const factories: DeclaredFactoryRef[] = [];
-		for (const section of ['own', 'all', 'via'] as const) {
-			const bucket = pageObj[section];
-			if (!isRecord(bucket)) continue;
-			for (const [k, side, group] of [
-				['a', 'client', 'shared'],
-				['s', 'server', 'server']
-			] as const) {
-				for (const name of toStringList(bucket[k])) {
-					used.add(name);
-					const pr = plannedFor(name);
-					factories.push({
-						name,
-						side,
-						group,
-						planned: Boolean(pr),
-						...(pr ? { plannedReason: pr } : {}),
-						source,
-						page,
-						...(section !== 'own' ? { viaShell: true } : {})
-					});
-				}
-			}
-		}
-		pages.push({ page, source, factories, components: [], dataParts: [] });
+		pages.push({ page, source, factories: hubPageRefs(pageObj, { page, source, contracts, used }), components: [], dataParts: [] });
 	}
-	const standaloneFactories: DeclaredFactoryRef[] = [];
-	for (const name of Object.keys(contracts)) {
-		if (!name.endsWith('Factory') || used.has(name)) continue;
-		const pr = plannedFor(name);
-		const side: FactorySide = name.endsWith('ServerFactory')
-			? 'server'
-			: /^(?:(?:Factory|UI)?(?:Build|Plan)|(?:UI)?Design|Test|Prototype|FactoryReferenceCheck)Factory$/.test(name)
-				? 'host'
-				: 'client';
-		standaloneFactories.push({
-			name,
-			side,
-			group: side === 'server' ? 'server' : 'shared',
-			planned: Boolean(pr),
-			...(pr ? { plannedReason: pr } : {}),
-			source
-		});
-	}
-	return { pages, standaloneFactories };
+	return { pages, standaloneFactories: standaloneRefs(contracts, used, source) };
 }
-function parseSheet(raw: unknown, source: string) {
-	const componentProps: Record<string, string[]> = {};
-	if (!isRecord(raw)) return { pages: [] as PageDesignDeclaration[], componentProps };
-	if (isRecord(raw.pages) && isRecord(raw.contracts)) {
-		return { pages: parseHubContracts(raw, source).pages, componentProps };
-	}
-	if (isRecord(raw.plans) && isRecord(raw.design)) {
-		return { pages: parseBundle(raw, source), componentProps };
-	}
-	const rawName = typeof raw.name === 'string' ? raw.name : typeof raw.id === 'string' ? raw.id : source;
-	const page = normalizePageKey(rawName);
-	const factories = parseGrouped(raw.factoriesUsed ?? raw['Factories used'] ?? raw.factories, { source, page });
+function sheetName(raw: Rec, source: string): string {
+	if (typeof raw.name === 'string') return raw.name;
+	return typeof raw.id === 'string' ? raw.id : source;
+}
+function isComponentSheet(raw: Rec, source: string): boolean {
 	const rawKind = typeof raw.kind === 'string' ? raw.kind.toLowerCase() : '';
-	if (rawKind === 'component' || source.includes('/components/')) {
-		const props = toStringList(raw.props);
-		componentProps[rawName] = props;
-		return {
-			pages: [
-				{
-					page,
-					source,
-					factories: [],
-					components: [{ name: rawName, props, factoryRefs: factories.map((f) => f.name), dataParts: [] }],
-					dataParts: []
-				}
-			],
-			componentProps
-		};
-	}
+	return rawKind === 'component' || source.includes('/components/');
+}
+function componentSheet(raw: Rec, rawName: string, at: Required<RefSource>, factories: DeclaredFactoryRef[]) {
+	const props = toStringList(raw.props);
+	const componentProps: Record<string, string[]> = {};
+	componentProps[rawName] = props;
+	const components = [{ name: rawName, props, factoryRefs: factories.map((f) => f.name), dataParts: [] }];
+	return { pages: [{ page: at.page, source: at.source, factories: [], components, dataParts: [] }], componentProps };
+}
+function parseSheet(raw: unknown, source: string): { pages: PageDesignDeclaration[]; componentProps: Record<string, string[]> } {
+	const componentProps: Record<string, string[]> = {};
+	if (!isRecord(raw)) return { pages: [], componentProps };
+	if (isRecord(raw.pages) && isRecord(raw.contracts)) return { pages: parseHubContracts(raw, source).pages, componentProps };
+	if (isRecord(raw.plans) && isRecord(raw.design)) return { pages: parseBundle(raw, source), componentProps };
+	const rawName = sheetName(raw, source);
+	const page = normalizePageKey(rawName);
+	const factories = groupedFactories(raw, { source, page });
+	if (isComponentSheet(raw, source)) return componentSheet(raw, rawName, { source, page }, factories);
 	const components = parseSheetComponents(raw.components);
-	return {
-		pages: factories.length || components.length ? [{ page, source, factories, components, dataParts: [] }] : [],
-		componentProps
-	};
+	return { pages: factories.length || components.length ? [{ page, source, factories, components, dataParts: [] }] : [], componentProps };
+}
+interface ParsedSpec {
+	sources: string[];
+	pages: PageDesignDeclaration[];
+	standaloneFactories: DeclaredFactoryRef[];
+	componentProps: Record<string, string[]>;
+}
+function addSource(spec: ParsedSpec, src: string, pages: PageDesignDeclaration[], props?: Record<string, string[]>): void {
+	spec.sources.push(src);
+	spec.pages.push(...pages);
+	if (props) Object.assign(spec.componentProps, props);
+}
+function parsePrototypeFile(f: Rec): { pages: PageDesignDeclaration[]; componentProps?: Record<string, string[]> } {
+	const src = String(f.source ?? '');
+	const content = String(f.content ?? '');
+	if (f.kind !== 'json') return parseHtml(content, src);
+	const raw = safeJson(content);
+	const bundle = parseBundle(raw, src);
+	return bundle.length ? { pages: bundle } : parseSheet(raw, src);
+}
+function addHubContracts(spec: ParsedSpec, hc: unknown): void {
+	if (!isRecord(hc)) return;
+	const source = String(hc.source ?? '');
+	const parsed = parseHubContracts(safeJson(String(hc.content ?? '')), source);
+	spec.standaloneFactories.push(...parsed.standaloneFactories);
+	addSource(spec, source, parsed.pages);
+}
+function addDesignSheets(spec: ParsedSpec, list: unknown): void {
+	for (const f of records(list)) {
+		const source = String(f.source ?? '');
+		const s = parseSheet(safeJson(String(f.content ?? '')), source);
+		if (s.pages.length || Object.keys(s.componentProps).length) addSource(spec, source, s.pages, s.componentProps);
+	}
 }
 
 export async function executeParseDesignSources(input: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -426,39 +443,12 @@ export async function executeParseDesignSources(input: Record<string, unknown>):
 		throw Object.assign(new Error('missing input design-sources'), { code: 'INVALID_SNAPSHOT' });
 	}
 	const ds = isRecord(input['design-sources']) ? input['design-sources'] : {};
-	const sources: string[] = [];
-	const pages: PageDesignDeclaration[] = [];
-	const standaloneFactories: DeclaredFactoryRef[] = [];
-	const componentProps: Record<string, string[]> = {};
-	const push = (src: string, p: PageDesignDeclaration[], props?: Record<string, string[]>) => {
-		sources.push(src);
-		pages.push(...p);
-		if (props) Object.assign(componentProps, props);
-	};
-	for (const f of Array.isArray(ds.prototypeFiles) ? ds.prototypeFiles.filter(isRecord) : []) {
-		const src = String(f.source ?? '');
-		const content = String(f.content ?? '');
-		if (f.kind === 'json') {
-			const raw = safeJson(content);
-			const b = parseBundle(raw, src);
-			if (b.length) push(src, b);
-			else {
-				const s = parseSheet(raw, src);
-				push(src, s.pages, s.componentProps);
-			}
-		} else {
-			const h = parseHtml(content, src);
-			push(src, h.pages, h.componentProps);
-		}
+	const spec: ParsedSpec = { sources: [], pages: [], standaloneFactories: [], componentProps: {} };
+	for (const f of records(ds.prototypeFiles)) {
+		const parsed = parsePrototypeFile(f);
+		addSource(spec, String(f.source ?? ''), parsed.pages, parsed.componentProps);
 	}
-	if (isRecord(ds.hubContracts)) {
-		const hc = parseHubContracts(safeJson(String(ds.hubContracts.content ?? '')), String(ds.hubContracts.source ?? ''));
-		standaloneFactories.push(...hc.standaloneFactories);
-		push(String(ds.hubContracts.source ?? ''), hc.pages);
-	}
-	for (const f of Array.isArray(ds.designSheets) ? ds.designSheets.filter(isRecord) : []) {
-		const s = parseSheet(safeJson(String(f.content ?? '')), String(f.source ?? ''));
-		if (s.pages.length || Object.keys(s.componentProps).length) push(String(f.source ?? ''), s.pages, s.componentProps);
-	}
-	return { 'parsed-spec': { sources, pages, standaloneFactories, componentProps } };
+	addHubContracts(spec, ds.hubContracts);
+	addDesignSheets(spec, ds.designSheets);
+	return { 'parsed-spec': spec };
 }

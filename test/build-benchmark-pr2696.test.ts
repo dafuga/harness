@@ -9,7 +9,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/buildBenchmarkHistory';
 import { e2eHistoryRowV1Schema } from '../src/commands/development-tooling/factory-command/buildBenchmarkSchema';
 import { runUiBenchmark } from '../src/commands/development-tooling/factory-command/factoryRunUiBenchmark';
-import { FULL_MOD, FULL_PAGE, historyRow } from './support/buildBenchmarkFixtures';
+import { FULL_MOD, FULL_PAGE, pr2696Row, rawPr2696Row } from './support/buildBenchmarkFixtures';
 import { createTempDirectory, withTempRepo } from './support/temporary';
 
 const dirs: string[] = [];
@@ -38,22 +38,6 @@ function writeSuiteConfig(root: string) {
 	};
 	writeFileSync(join(root, 'harness.tester.json'), JSON.stringify({ version: 1, suites }));
 }
-
-const pr2696Row = (commit: string, pageId: string, over: Record<string, unknown> = {}) => {
-	const { callMs: _c, ...fields } = over;
-	void _c;
-	return historyRow({
-		commit,
-		pageId,
-		calls: [{ kind: 'api', name: 'api/projects/:id/plans', durationMs: 18 }],
-		...fields
-	});
-};
-
-const rawPr2696Row = (commit: string, pageId: string) => {
-	const { loadMs: _l, renderMs: _r, bundleBytes: _b, ...rest } = pr2696Row(commit, pageId);
-	return (void [_l, _r, _b], rest);
-};
 
 test('parses actual PR #2696 pageId/call formats and matches page & module IDs without cross-app leaks', () => {
 	expect(pageHistoryDirectory('/tmp/u')).toBe('/tmp/u/.local/state/harness/page-speed');

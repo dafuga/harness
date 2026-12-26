@@ -46,3 +46,70 @@ def key_events(key):
 def tap_events(x, y):
     button = dict(x=x, y=y, button='left', clickCount=1)
     return [dict(type='mouseMoved', x=x, y=y), dict(button, type='mousePressed', buttons=1), dict(button, type='mouseReleased')]
+
+
+CARD_FORM = '''(() => {
+  const roles = {
+    'cc-number': 'card-number',
+    'cc-exp-month': 'expiry-month',
+    'cc-exp-year': 'expiry-year',
+    'cc-csc': 'security-code'
+  };
+  const getAttr = (el, attr) => (Element.prototype.getAttribute.call(el, attr) || '').trim();
+  const scan = (doc, inIframe, frameOrigin) => {
+    const out = [];
+    for (const el of Document.prototype.querySelectorAll.call(doc, 'input')) {
+      const tokens = getAttr(el, 'autocomplete').toLowerCase().split(/\\s+/);
+      const token = tokens.find((t) => roles[t]);
+      if (!token) continue;
+      out.push({
+        role: roles[token],
+        name: getAttr(el, 'name') || getAttr(el, 'id') || token,
+        inIframe,
+        frameOrigin
+      });
+    }
+    return out;
+  };
+  const found = scan(document, false, location.origin);
+  for (const frame of Document.prototype.querySelectorAll.call(document, 'iframe')) {
+    try {
+      const doc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'contentDocument').get.call(frame);
+      if (doc) found.push(...scan(doc, true, doc.location.origin));
+    } catch (_) {}
+  }
+  return found;
+})()'''
+
+CLEAR_CARD_FIELDS = '''(() => {
+  const tokens = new Set(['cc-number', 'cc-exp-month', 'cc-exp-year', 'cc-csc']);
+  const setVal = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  for (const el of Document.prototype.querySelectorAll.call(document, 'input')) {
+    const ac = (Element.prototype.getAttribute.call(el, 'autocomplete') || '').toLowerCase().split(/\\s+/);
+    if (!ac.some((t) => tokens.has(t))) continue;
+    setVal.call(el, '');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  return true;
+})()'''
+
+
+def safe_card_fields(answer):
+    result = answer.get('result') if isinstance(answer, dict) and 'exceptionDetails' not in answer else None
+    value = result.get('value') if isinstance(result, dict) else None
+    if not isinstance(value, list):
+        return []
+    valid_roles = {'card-number', 'expiry-month', 'expiry-year', 'security-code'}
+    out = []
+    for item in value:
+        if (
+            isinstance(item, dict)
+            and item.get('role') in valid_roles
+            and isinstance(item.get('name'), str)
+            and item['name']
+            and type(item.get('inIframe')) is bool
+            and isinstance(item.get('frameOrigin'), str)
+        ):
+            out.append(dict(role=item['role'], name=item['name'][:128], inIframe=item['inIframe'], frameOrigin=item['frameOrigin'][:2048]))
+    return out

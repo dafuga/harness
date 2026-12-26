@@ -7,7 +7,7 @@ import {
 } from '../../src/lib/explorer/readFactoryMetadata';
 
 for (const [name, route, source] of [
-	['BackupServerFactory', '/admin/backup/verify', 'backup/backupRoutes'],
+	['BackupServerFactory', '/admin/backup/verify', 'backup/BackupServerFactory'],
 	['MergesServerFactory', '/sync/landing', 'protocol/areaLandingRoutes'],
 	['ModelsServerFactory', '/sync/model-status/route', 'model-status/modelStatusRoutes']
 ] as const) {

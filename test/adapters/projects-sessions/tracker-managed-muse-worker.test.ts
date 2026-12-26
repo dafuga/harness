@@ -1,9 +1,11 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { trackerManagedWorkerScript } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerScript';
 import { withTempDir } from '../../support/temporary';
+import { processAlive } from '../../support/trackerFinishedRunFixture';
 
 test('trackerManagedWorkerScript unsets inherited META_API_KEY for Muse runs', () =>
 	withTempDir('hnt-muse-env-', (root) => {
@@ -64,4 +66,45 @@ test('trackerManagedWorkerScript isolates per-run TMPDIR on disk and deletes it 
 		expect(existsSync(seen.tmpdir)).toBe(false);
 		expect(existsSync(seen.nodeCache)).toBe(true);
 		expect(existsSync(seen.pwCache)).toBe(true);
+	}));
+
+test('trackerManagedWorkerScript stops surviving child processes in its process group on exit', () =>
+	withTempDir('hnt-worker-pgid-', async (root) => {
+		const runDir = join(root, 'run');
+		mkdirSync(runDir, { mode: 0o700 });
+		const [script, harness, probe, pidFile] = ['launch.sh', 'harness', 'probe', 'child.pid'].map(
+			(name) => join(runDir, name)
+		);
+		writeFileSync(script, trackerManagedWorkerScript, { mode: 0o700 });
+		writeFileSync(harness, '#!/bin/sh\nexit 0\n', { mode: 0o700 });
+		writeFileSync(
+			probe,
+			`#!${process.execPath}
+const { spawn } = require('node:child_process');
+const child = spawn(process.execPath, ['-e', 'setTimeout(() => process.exit(0), 25000)'], { stdio: 'ignore' });
+child.unref();
+require('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(child.pid));
+`,
+			{ mode: 0o700 }
+		);
+		// detached: true mirrors tmux new-session making launch.sh a process group leader.
+		const worker = spawn('/bin/sh', [script, runDir, 'tok789', probe], {
+			detached: true,
+			stdio: 'ignore',
+			env: {
+				PATH: '/usr/bin:/bin',
+				HOME: root,
+				HARNESS_EXECUTABLE: harness,
+				HARNESS_TRACKER_MAX_RUN_MINUTES: '5'
+			}
+		});
+		let childPid: number | undefined;
+		try {
+			const [code] = await once(worker, 'exit', { signal: AbortSignal.timeout(5_000) });
+			expect(code).toBe(0);
+			childPid = Number(readFileSync(pidFile, 'utf8').trim());
+			await expect.poll(() => processAlive(childPid!), { timeout: 2_000 }).toBe(false);
+		} finally {
+			if (childPid && processAlive(childPid)) process.kill(childPid, 'SIGKILL');
+		}
 	}));

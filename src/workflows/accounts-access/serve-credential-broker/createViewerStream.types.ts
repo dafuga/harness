@@ -2,6 +2,7 @@ import type { PrivateBrowserAgentAdapterConfig } from '../../../adapters/executi
 import type { PrivateBrowserFallbackConfig } from '../../../services/execution-runtimes/PrivateBrowserFallbackService.types';
 import type { PrivateBrowserGateService } from '../../../services/execution-runtimes/PrivateBrowserGateService';
 import type { PrivateBrowserUnlockService } from '../../../services/execution-runtimes/PrivateBrowserUnlockService';
+import type { CardFormGuardHooks } from '../../../utils/execution-runtimes/savedCardFormGuard.types';
 import type { PrivateBrowserViewers } from '../serveCredentialBroker.types';
 
 export interface ViewerStreamParts {
@@ -28,6 +29,8 @@ export interface ViewerStream {
 	/** The iPhone opened the profile. */
 	opened(): void;
 	agent: NonNullable<PrivateBrowserAgentAdapterConfig['viewers']>;
+	/** Light-browser reader for top-frame card forms and post-fill cleanup. */
+	cardFormGuard: CardFormGuardHooks;
 	/** Ends every viewer's connection. */
 	close(): Promise<void>;
 	/** Ends the connections to the browser itself, once it is locked. */
