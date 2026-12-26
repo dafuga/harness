@@ -33,6 +33,12 @@
 	<hx-span class="heading">
 		{#if project}<hx-span class="metadata" data-field="project">{project}</hx-span>{/if}
 		<StatusLabel state={card.status} {label} />
+		{#if card.reviewCount}
+			<StatusLabel
+				state="in-review"
+				label={`${card.reviewCount} ${card.reviewCount === 1 ? 'build' : 'builds'} to review`}
+			/>
+		{/if}
 	</hx-span>
 	<hx-strong class="title">{plan.title}</hx-strong>
 	{#if progress.kind === 'map'}

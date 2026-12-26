@@ -83,13 +83,9 @@ export function buildMapSegments(counts: {
 	);
 	const blockedSlots = allocateSlots(openSlots, blockedCount, size, total);
 	const youSlots = allocateSlots(openSlots - blockedSlots, youCount, size, total);
-	const workingSlots = allocateSlots(
-		openSlots - blockedSlots - youSlots,
-		workingCount,
-		size,
-		total
-	);
-	const openSlotsLeft = size - doneSlots - blockedSlots - youSlots - workingSlots;
+	const remaining = openSlots - blockedSlots - youSlots;
+	const workingSlots = allocateSlots(remaining, workingCount, size, total);
+	const openSlotsLeft = remaining - workingSlots;
 	return [
 		...Array<MapSegmentState>(doneSlots).fill('done'),
 		...Array<MapSegmentState>(workingSlots).fill('working'),
@@ -143,7 +139,12 @@ export function planProgress(plan: HomePlan, map?: MapSummary) {
 	};
 }
 
-export function planCard(plan: HomePlan, agents: readonly HomeAgent[], map?: MapSummary) {
+export function planCard(
+	plan: HomePlan,
+	agents: readonly HomeAgent[],
+	map?: MapSummary,
+	reviewCount = 0
+) {
 	const owner = planOwner(plan, agents);
 	const waiting =
 		plan.state === 'in-review' || (plan.state !== 'done' && owner?.state === 'needs-you');
@@ -162,7 +163,8 @@ export function planCard(plan: HomePlan, agents: readonly HomeAgent[], map?: Map
 		progress: planProgress(plan, map),
 		waiting,
 		status,
-		model: owner?.model,
+		model: owner?.model ?? map?.runningModel,
+		reviewCount: reviewCount > 0 && Number.isSafeInteger(reviewCount) ? reviewCount : undefined,
 		images: planPictures(plan).length,
 		prototypeReady: Boolean(plan.prototypeReady),
 		comments: typeof plan.commentCount === 'number' && plan.commentCount > 0 ? plan.commentCount : 0
@@ -172,9 +174,12 @@ export function planCard(plan: HomePlan, agents: readonly HomeAgent[], map?: Map
 export function planCards(
 	plans: readonly HomePlan[],
 	agents: readonly HomeAgent[],
-	maps?: ReadonlyMap<string, MapSummary>
+	maps?: ReadonlyMap<string, MapSummary>,
+	reviewCounts?: ReadonlyMap<string, number>
 ) {
-	const cards = plans.map((plan) => planCard(plan, agents, maps?.get(plan.id)));
+	const cards = plans.map((plan) =>
+		planCard(plan, agents, maps?.get(plan.id), reviewCounts?.get(plan.id))
+	);
 	return { cards, waiting: cards.filter((card) => card.waiting).length };
 }
 
@@ -183,16 +188,19 @@ export type MapSummary = {
 	title: string;
 	url: string;
 	progress?: HomeWorkRow['mapProgress'];
+	runningModel?: string;
 };
-type MapRow = Pick<HomeWorkRow, 'map' | 'mapProgress' | 'title' | 'itemId'>;
+type MapRow = Pick<HomeWorkRow, 'map' | 'mapProgress' | 'title' | 'itemId'> &
+	Partial<Pick<HomeWorkRow, 'state' | 'model'>>;
 export function collectMaps(rows: readonly MapRow[]) {
 	const maps = new Map<string, MapSummary>();
-	for (const { map, itemId, title, mapProgress } of rows) {
+	for (const { map, itemId, title, mapProgress, state, model } of rows) {
 		if (!map || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/[1-9]\d*$/.test(map)) continue;
 		const previous = maps.get(itemId);
 		if (previous && (previous.progress?.checkedAt ?? '') >= (mapProgress?.checkedAt ?? ''))
 			continue;
-		maps.set(itemId, { itemId, title, url: map, progress: mapProgress });
+		const runningModel = state === 'running' ? model ?? undefined : undefined;
+		maps.set(itemId, { itemId, title, url: map, progress: mapProgress, runningModel });
 	}
 	return maps;
 }
@@ -202,6 +210,8 @@ export function linkedMaps(overview?: HomeLiveOverview) {
 		overview?.board?.cards.map(({ row, map, mapProgress }) => ({
 			itemId: row.itemId,
 			title: row.title,
+			state: row.state,
+			model: row.model,
 			map: map ?? row.map,
 			mapProgress: mapProgress ?? row.mapProgress
 		})) ?? [];
