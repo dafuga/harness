@@ -27,7 +27,7 @@
 
 	let p: AppPageProps = $props();
 	const controls = new AppPageControls();
-	const account = getContext<(() => string | undefined) | undefined>('harness:comment-account');
+	const account = getContext<(() => string | undefined) | undefined>('harness:workspace-account');
 	let stored = $state.raw<CompareLastUsedStore>({});
 	let comparing = $state(false);
 	let comparison = $state<{ note: string; version: string; page: string }>();

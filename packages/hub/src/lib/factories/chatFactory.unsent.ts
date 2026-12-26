@@ -35,3 +35,38 @@ export function readUnsentMessage(
 	const state = kept.state === 'editing' ? 'editing' : 'failed';
 	return { scope, id: kept.id, text: kept.text, state };
 }
+
+/** Only an editing message belongs in the composer. Never replace a pending delivery. */
+export function openMessageEditor(
+	accountId: string,
+	agent: { id: string; itemId: string | null; runId?: string | null },
+	open: () => DeviceStore | null
+) {
+	const instanceId = agent.id === 'cos' ? 'cos' : agent.runId;
+	const itemId = agent.id === 'cos' ? 'cos' : agent.itemId;
+	if (!accountId.trim() || !itemId || !instanceId) return null;
+	const scope: ChatScope = { accountId, instanceId, itemId, agentId: agent.id, target: 'agent' };
+	const saved = readUnsentMessage(scope, open);
+	if (saved && saved.state !== 'editing') return null;
+	let previous = saved?.text ?? '';
+	let id = saved?.id;
+	return {
+		text: previous,
+		edit(text: string) {
+			const current = readUnsentMessage(scope, open);
+			if (
+				current &&
+				(current.state !== 'editing' || current.id !== id || current.text !== previous)
+			)
+				return;
+			if (!text) {
+				if (current) clearUnsentMessage(scope, open);
+				id = undefined;
+			} else {
+				id ??= crypto.randomUUID();
+				keepUnsentMessage({ scope, id, text, state: 'editing' }, open);
+			}
+			previous = text;
+		}
+	};
+}

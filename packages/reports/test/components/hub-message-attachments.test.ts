@@ -95,7 +95,17 @@ test('a failed replacement blocks sending until removal or a successful retry', 
 	expect(photo.data).toBe(reviewScreenshot);
 });
 
-test('reopening restores the exact run and late completion cannot clear a different run', () => {
+test('reopening restores the exact run and late completion cannot clear a different run', ({
+	onTestFinished
+}) => {
+	const values = new Map<string, string>();
+	vi.stubGlobal('localStorage', {
+		getItem: (key: string) => values.get(key) ?? null,
+		setItem: (key: string, value: string) => values.set(key, value)
+	});
+	onTestFinished(() => {
+		vi.unstubAllGlobals();
+	});
 	const workspace = {};
 	const agent = { id: 'agent', itemId: 'wh13p3', runId: 'mac#15' };
 	const original = runDraft(workspace, agent);
@@ -107,4 +117,16 @@ test('reopening restores the exact run and late completion cannot clear a differ
 	expect(runDraft({}, agent).text).toBe('');
 	original.text = '';
 	expect(next.text).toBe('Same text');
+	expect(values.size).toBe(0);
+	const signed = runDraft(workspace, agent, 'owner');
+	signed.text = 'First';
+	expect(runDraft({}, agent, 'other').text).toBe('');
+	expect(runDraft({}, { ...agent, runId: 'mac#16' }, 'owner').text).toBe('');
+	const reopened = runDraft({}, agent, 'owner');
+	expect(reopened.text).toBe('First');
+	reopened.text = 'Newer';
+	signed.text = '';
+	expect(runDraft({}, agent, 'owner').text).toBe('Newer');
+	reopened.text = '';
+	expect(runDraft({}, agent, 'owner').text).toBe('');
 });
