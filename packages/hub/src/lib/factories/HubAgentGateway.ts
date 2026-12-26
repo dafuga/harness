@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { sendCommand } from '@dafuga01/factory-runtime/modules/sendCommand';
 import { z } from 'zod';
@@ -25,6 +26,7 @@ const unavailable = () => hubHttp({ error: 'executor-offline' }, 503);
 const unconfirmed = () => hubHttp({ error: 'unconfirmed' }, 502);
 const denied = () => hubHttp({ error: 'forbidden' }, 403);
 /** 202: the tracker holds the command and the computer has not answered yet. */
+const ownerAccess = checkAccess({ who: 'owner', allow: [{ resource: 'projects' }] });
 const send = sendCommand({ accepted: [200, 202], rejected: [403, 409] });
 const confirm = confirmReceipt({ outcomes: ['pending', 'applied', 'failed'] });
 const receiptFields = z.record(z.string(), z.unknown());
@@ -84,7 +86,12 @@ export function hubAgentGateway(
 			throw new Error('control-only');
 		},
 		async control(input, requestId) {
-			if (input.actor.id !== owner || !(await available(input.project))) return denied();
+			const guard = ownerAccess(
+				{ actor: input.actor, kind: 'browser', resource: 'projects' },
+				owner
+			);
+			if (!guard.allowed || input.actor.id !== owner || !(await available(input.project)))
+				return denied();
 			const { runId, position: expected } = input.payload as { runId: string; position?: number };
 			const target = resolveTarget(runId, config.host, projectId);
 			if (!target) return denied();
