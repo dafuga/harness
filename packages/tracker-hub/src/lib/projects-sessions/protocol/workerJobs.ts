@@ -6,7 +6,7 @@ import type {
 	TrackerHubPayload
 } from '../../../models/projects-sessions/TrackerHub.types';
 import type { JobStore } from '../store/jobFence.types';
-import { routeAdminBackup } from '../backup/backupRoutes';
+import { routeAdminBackup } from '../backup/BackupServerFactory';
 import { modelPolicyReceiptPath } from '../model-status/modelPolicyReceipt';
 import { ModelPolicyReceiptStore } from '../model-status/ModelPolicyReceiptStore';
 import { ModelStatusSqlStore } from '../model-status/ModelStatusSqlStore';
