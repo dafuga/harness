@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import type { TrackerRunReceipt } from '../../../src/services/agents-providers/TrackerDispatcherService.types';
@@ -7,6 +8,7 @@ import {
 } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { escalateMissedOverdueRechecks } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerOverdueRecheckEscalation';
+import { withTempDir } from '../../support/temporary';
 import { stallRetroRuntime } from '../../support/trackerStallRetrosFixture';
 
 type Runtime = ReturnType<typeof stallRetroRuntime>;
@@ -67,8 +69,8 @@ function notes(runtime: Runtime, itemId: string) {
 	).map(({ text }) => text);
 }
 
-function withRuntime(clock: { now: number }, run: (runtime: Runtime) => void) {
-	const database = new DatabaseSync(':memory:');
+function withRuntime(clock: { now: number }, run: (runtime: Runtime) => void, path = ':memory:') {
+	const database = new DatabaseSync(path);
 	try {
 		run(stallRetroRuntime(database, () => clock.now));
 	} finally {
@@ -128,5 +130,46 @@ test('paused items stay silent for both overdue notices and missed-recheck escal
 		});
 		sweep(runtime, t0 + overdueRecheckMs + hour);
 		expect(escalations(runtime, 'live841gg7')).toEqual([]);
+	});
+});
+
+test('run 5317 keeps one deadline and one missed recheck after reopening the store', async () => {
+	const itemId = 'e28tspesek';
+	const run = receipt(itemId, 5317);
+	const first = Date.parse('2026-12-26T06:38:13.708Z');
+	const second = Date.parse('2026-12-26T08:01:10.675Z');
+	const clock = { now: first };
+	await withTempDir('tracker-5317-', (root) => {
+		const path = join(root, 'tracker.db');
+		withRuntime(
+			clock,
+			(runtime) => {
+				seedLive(runtime, itemId);
+				recordOverdueAlert(runtime.store, run, { reason: stallReason, at: first });
+				clock.now = Date.parse('2026-12-26T07:08:20.372Z');
+				sweep(runtime, clock.now);
+				expect(escalations(runtime, itemId)).toHaveLength(1);
+				clock.now = Date.parse('2026-12-26T07:15:54.628Z');
+				runtime.store.appendLocal({ itemId, fields: { 'note+': 'Fixed regressions' } });
+			},
+			path
+		);
+		clock.now = second;
+		withRuntime(
+			clock,
+			(runtime) => {
+				recordOverdueAlert(runtime.store, run, { reason: stallReason, at: second });
+				clock.now = Date.parse('2026-12-26T08:16:18.829Z');
+				runtime.store.appendLocal({ itemId, fields: { 'note+': 'Signed build' } });
+				clock.now = Date.parse('2026-12-26T08:31:42.458Z');
+				sweep(runtime, clock.now);
+				expect(overdueAlerts(runtime, itemId).map((alert) => alert.at)).toEqual([first]);
+				expect(escalations(runtime, itemId)).toHaveLength(1);
+				expect(
+					notes(runtime, itemId).filter((text) => text.startsWith('watchdog overdue: Run'))
+				).toHaveLength(1);
+			},
+			path
+		);
 	});
 });
