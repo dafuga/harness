@@ -199,6 +199,7 @@ test('an open question takes precedence over the model’s run state', () => {
 			{ ...ask, itemId: 'plan', question: 'Review the plan (abcdef123456)?', attachments: [plan] }
 		],
 		pastDue: [],
+		schedule: [],
 		now: Date.parse('2026-12-19T04:05:00Z')
 	});
 	expect(rows.filter((row) => row.actionLabel === 'Review').map((row) => row.id)).toEqual([
