@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Guest-only admission smoke. No home mounts, outbound network, real keys or Docker access.
 set -euo pipefail
-[[ $EUID == 0 && $(uname -s) == Linux ]]
+[[ "$EUID" == 0 && $(uname -s) == Linux ]]
 [[ $(readlink /proc/self/ns/mnt) != "$(readlink /proc/1/ns/mnt)" ]]
 [[ $(readlink /proc/self/ns/net) != "$(readlink /proc/1/ns/net)" ]]
 mount --make-rprivate /
@@ -35,7 +35,7 @@ setpriv --reuid="$executor" --regid=harness-browser-api --init-groups --no-new-p
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
 for _ in {1..100}; do
-    [[ ! -S $socket ]] || break
+    [[ ! -S "$socket" ]] || break
     sleep 0.05
 done
 agent_request() {
@@ -51,5 +51,5 @@ curl -sS -o /dev/null http://127.0.0.1:18441/
 kill -TERM "$pid"
 wait "$pid"
 trap - EXIT
-[[ ! -S $socket ]]
+[[ ! -S "$socket" ]]
 echo 'MOCK operator. Agent locked. Foreign UID, unenrolled phone and unpaired viewer refused. Shutdown drained.'

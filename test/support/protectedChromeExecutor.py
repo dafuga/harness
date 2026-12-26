@@ -48,8 +48,10 @@ def verify_relay(relay):
         raise AssertionError('Unexpected profile volume admitted')
     relay.__globals__['output'] = lambda _: b'volume harness-browser-google-slack-profile'
     command = relay(home, socket)
-    assert command[-7:] == ['exec', '-i', 'harness-browser-google-slack', 'socat', '-T8',
-                           'STDIO', 'UNIX-CONNECT:/tmp/protected/phone.sock']
+    assert command[-7:] == [
+        'exec', '-i', 'harness-browser-google-slack', 'socat', '-T8',
+        'STDIO', 'UNIX-CONNECT:/tmp/protected/phone.sock'
+    ]
 
 
 executor = run_path(sys.argv[1])

@@ -45,9 +45,14 @@ class Recovery(unittest.TestCase):
         self.assertEqual((target / 'fixture').read_text(), 'MOCK browser state')
 
     def test_wrong_digest_truncated_and_over_limit(self):
-        for data, digest in [(self.data, '0' * 64), (self.data[:-1], sha256(self.data[:-1]).hexdigest()),
-                             (self.data, 'bad')]:
-            with self.assertRaises(ValueError):
+        truncated = self.data[:-1]
+        cases = [
+            ('wrong digest', self.data, '0' * 64),
+            ('truncated archive', truncated, sha256(truncated).hexdigest()),
+            ('malformed digest', self.data, 'bad'),
+        ]
+        for reason, data, digest in cases:
+            with self.subTest(reason=reason), self.assertRaises(ValueError):
                 restore(self.store, BytesIO(data), digest)
             self.assertEqual(list(self.store.iterdir()), [])
         with patch.dict(restore.__globals__, LIMIT=1), self.assertRaises(ValueError):

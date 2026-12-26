@@ -20,6 +20,15 @@ def tunnel(run, port, add):
     resources['route']('/cfd_tunnel/' + target['id'] + '/configurations', entry, add)
 
 
+def finish(run, port):
+    try:
+        query(hub, 'DELETE FROM protected_test_sessions WHERE run=?', run)
+        query(cloud, 'DELETE FROM cloud_grants WHERE EXISTS(SELECT 1 FROM profile_lease WHERE run=?)', run)
+        query(cloud, 'DELETE FROM profile_lease WHERE run=?', run)
+    finally:
+        tunnel(run, port, False)
+
+
 def change(action, run, port, data):
     assert re.fullmatch('[a-f0-9]{32}', run)
     now = int(time.time()*1000)
@@ -42,12 +51,7 @@ def change(action, run, port, data):
         if not rows:
             raise RuntimeError('Missing lease')
     elif action == 'finish':
-        try:
-            query(hub, 'DELETE FROM protected_test_sessions WHERE run=?', run)
-            query(cloud, 'DELETE FROM cloud_grants WHERE EXISTS(SELECT 1 FROM profile_lease WHERE run=?)', run)
-            query(cloud, 'DELETE FROM profile_lease WHERE run=?', run)
-        finally:
-            tunnel(run, port, False)
+        finish(run, port)
 
 
 if __name__ == '__main__':
