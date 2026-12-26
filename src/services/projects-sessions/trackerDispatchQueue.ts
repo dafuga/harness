@@ -25,7 +25,6 @@ import type { TrackerDispatchSchedulerOptions } from './TrackerDispatchScheduler
 export class TrackerDispatchQueue {
 	/** Refusals are kept apart: during a hub outage only due work can take a local fleet slot. */
 	private readonly refusedSlots = new Set<'due' | 'other'>();
-
 	constructor(
 		private readonly repository: TrackerDispatchRepository,
 		private readonly dispatcher: TrackerDispatcherService,

@@ -90,6 +90,7 @@ async function reassign(mac: ReturnType<typeof host>, nuc: ReturnType<typeof hos
 }
 
 export async function proveQueuedHandoff() {
+	await proveBusyHandoff();
 	const mac = host(primary);
 	const nuc = host(target);
 	const sync = () => nuc.runs.importRemote(primary, mac.runs.exportLocal());
@@ -122,6 +123,50 @@ export async function proveQueuedHandoff() {
 			model: 'gemini-4-neon',
 			effort: 'medium'
 		});
+	} finally {
+		mac.database.close();
+		nuc.database.close();
+	}
+}
+
+async function proveBusyHandoff() {
+	const mac = host(primary);
+	const nuc = host(target);
+	try {
+		await reassign(mac, nuc);
+		mac.store.appendLocal({
+			itemId: 'competing',
+			fields: {
+				title: 'Competing manual launch',
+				status: 'open',
+				kind: 'task',
+				auto: 'competing',
+				computer: primary,
+				'note+': 'auto-launch requested on daniel-primary-mbp'
+			}
+		});
+		await mac.scheduler.tick(signal);
+		expect(mac.start.mock.calls.map(([{ run }]) => run.item_id)).toEqual(['competing']);
+		expect(mac.repo.readSnapshot(itemId).runs.at(-1)).toMatchObject({
+			id: 5315,
+			state: 'finished',
+			startup_phase: 'cancelled'
+		});
+		mac.database.prepare("UPDATE runs SET state='finished', ended_at=? WHERE id=5316").run(now());
+		nuc.runs.importRemote(primary, mac.runs.exportLocal());
+		nuc.store.appendLocal({ itemId, fields: { needs_daniel: 1, question: 'Approve handoff?' } });
+		await nuc.scheduler.tick(signal);
+		expect(nuc.start).not.toHaveBeenCalled();
+		expect(nuc.scheduler.status(0).stuck).toContainEqual(
+			expect.objectContaining({
+				id: itemId,
+				reason: 'waiting on Daniel (flagged)'
+			})
+		);
+		nuc.store.appendLocal({ itemId, fields: { needs_daniel: 0, question: null } });
+		await Promise.all([nuc.scheduler.tick(signal), nuc.scheduler.tick(signal)]);
+		expect(nuc.start).toHaveBeenCalledTimes(1);
+		expect(nuc.start.mock.calls[0][0].run.auto_token).toBe('replacement');
 	} finally {
 		mac.database.close();
 		nuc.database.close();
