@@ -2,7 +2,8 @@ export type SyncErrorCode =
 	| 'MISSING_CHANGE_IN_CHAIN'
 	| 'SCOPE_CHECK_FAILED'
 	| 'HOST_RECEIPT_MISSING'
-	| 'DISALLOWED_PATH';
+	| 'DISALLOWED_PATH'
+	| 'STORAGE_LIMIT_REACHED';
 
 export type SyncState =
 	| 'waiting'

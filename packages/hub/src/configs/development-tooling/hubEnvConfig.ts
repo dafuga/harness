@@ -27,7 +27,9 @@ const names = [
 	'HARNESS_SPEECH_OPENAI_API_KEY',
 	'HARNESS_SPEECH_OPENAI_MODEL',
 	'HARNESS_SPEECH_DAILY_LIMIT_SECONDS',
-	'HARNESS_SPEECH_MOCK'
+	'HARNESS_SPEECH_NON_OWNER_DAILY_LIMIT_SECONDS',
+	'HARNESS_SPEECH_MOCK',
+	'HARNESS_SYNC_NON_OWNER_STORAGE_LIMIT_BYTES'
 ] as const;
 /** Only product-dedicated settings are accepted; unrelated host credentials never enter runtime. */
 export function hubEnvConfig(input: Record<string, unknown>): HubEnv {
