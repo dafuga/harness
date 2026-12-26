@@ -93,18 +93,18 @@ export class TrackerSupervisorService {
 
 	private workers() {
 		const { scheduler, notifications, recurring, telemetry, watchdog, backups } = this.runtime;
-		const spokeTelemetry =
-			telemetry &&
-			(this.options.jobs
-				? (signal: AbortSignal) => (this.jobRuntime('/') ? Promise.resolve() : telemetry(signal))
-				: telemetry);
+		// The jobs runtime publishes the primary's runner while it holds the lease.
+		const spokeTelemetry = async (signal: AbortSignal) => {
+			if (this.jobRuntime('/')?.telemetry) return;
+			await telemetry?.(signal);
+		};
 		const ticks = {
 			...jobWorkers(this.runtime, this.options),
 			...dependencyReleaseWorker(this.runtime, this.options),
 			...checkHandoffWorker(this.runtime),
 			...sharedCheckRecheckWorker(this.runtime, this.options),
 			...detachedCheckWorker(this.runtime, this.options),
-			...(spokeTelemetry && { telemetry: spokeTelemetry }),
+			...(telemetry && { telemetry: this.options.jobs ? spokeTelemetry : telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
 			...(watchdog && { watchdog: watchdog.tick, electron: electronGuard() }),

@@ -22,28 +22,23 @@ type StatusSource =
 			fleet?: TrackerNativeRuntimeService;
 	  };
 
-function resolveStatusSource(runtime: TrackerNativeRuntimeService, source?: StatusSource) {
-	if (!source) return { scheduler: runtime.scheduler, fleet: runtime, machines: runtime.machines };
-	if ('runnerStatus' in source)
-		return { scheduler: source, fleet: runtime, machines: runtime.machines };
+function resolveStatusSource(runtime: TrackerNativeRuntimeService, source: StatusSource) {
+	if (!source || 'runnerStatus' in source) return { scheduler: source, fleet: runtime };
 	const active = source.fleet;
-	return {
-		scheduler: source.scheduler,
-		fleet: active?.fleetSamples?.().length ? active : runtime,
-		machines: active?.machines ?? runtime.machines
-	};
+	const fleet = active && active !== runtime && active.fleetSamples?.().length ? active : runtime;
+	return { scheduler: source.scheduler, fleet };
 }
 
 export function trackerSupervisorStatus(
 	runtime: TrackerNativeRuntimeService,
 	startedAt: string,
 	views?: Partial<TrackerSupervisorViews>,
-	source?: StatusSource
+	source: StatusSource = runtime.scheduler
 ) {
 	const { store, role, sync } = runtime;
 	const { database } = store;
 	const hub = role === 'hub';
-	const { scheduler, fleet, machines } = resolveStatusSource(runtime, source);
+	const { scheduler, fleet } = resolveStatusSource(runtime, source);
 	return {
 		node: store.node,
 		role,
@@ -53,7 +48,7 @@ export function trackerSupervisorStatus(
 		ops: store.maxSeq(),
 		...trackerStatusDefaults(runtime, hub),
 		autolaunch: trackerAutolaunchStatus(fleet, scheduler),
-		machines: machines.rows().map(trackerMachineSummary),
+		machines: fleet.machines.rows().map(trackerMachineSummary),
 		sync: hub
 			? { hub: sync ? 'configured' : 'disabled (no secret)', peers_last_seen: sync?.peers() ?? {} }
 			: runtime.spokeStatus(),
