@@ -56,6 +56,7 @@ const allowedPaths = new Set([
 	'/v1/device/bind',
 	'/v1/device/challenge',
 	'/v1/device/requests',
+	'/v1/device/history',
 	'/v1/device/decision',
 	'/v1/device/imports',
 	'/api/cloud-grants/list',

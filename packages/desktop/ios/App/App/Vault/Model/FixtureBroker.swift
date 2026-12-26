@@ -18,6 +18,16 @@ final class FixtureBroker: DeviceBroker {
 
     var arguments: [String] { ProcessInfo.processInfo.arguments }
 
+    func history(sign: BrokerClient.Sign) async throws -> [BrokerClient.HistoryEntry] {
+        guard !offline else { throw BrokerError.transport }
+        return [
+            BrokerClient.HistoryEntry(
+                id: "hist-1", item: "demo01", site: "github.com", action: "sign-in",
+                method: "browser", host: "studio-box-2", outcome: "approved", time: "2026-12-26T09:10:00Z"
+            )
+        ]
+    }
+
     init(origin: String, offline: Bool = false) {
         self.offline = offline
         let publicKey = receiver.publicKey.rawRepresentation

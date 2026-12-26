@@ -16,6 +16,7 @@ import type {
 } from '../../validators/accounts-access/VaultWireValidator.types';
 import type {
 	VaultCreated,
+	VaultHistoryEntry,
 	VaultPasswordPreparation,
 	VaultQueueEntry,
 	VaultRequestEntry,
@@ -23,8 +24,11 @@ import type {
 } from './VaultBrokerService.types';
 
 import {
+	assertDecisionMatches,
+	assertQueueCapacity,
 	endVaultRequest,
 	preparePasswordOperation,
+	projectAuditHistory,
 	runApprovedPassword,
 	vaultAuditFields
 } from './vault-broker-service/requestState';
@@ -54,17 +58,13 @@ export class VaultBrokerService {
 	) {}
 
 	create(input: VaultSessionRequest, uid: number | null): VaultCreated {
-		const all = [...this.requests.values()];
-		if (
-			all.filter((entry) => this.live(entry) || entry.status === 'executing').length >=
-			vaultRequestLimits.queue
-		) {
-			throw new VaultBrokerError(429, 'The broker queue is full.');
-		}
 		const runnerFingerprint = seal.keyFingerprint(input.runnerPublicKey);
-		if (all.some((entry) => entry.runnerFingerprint === runnerFingerprint)) {
-			throw new VaultBrokerError(409, 'Use a fresh runner key for each request.');
-		}
+		assertQueueCapacity(
+			[...this.requests.values()],
+			runnerFingerprint,
+			vaultRequestLimits.queue,
+			(entry) => this.live(entry)
+		);
 		const { entry, receipt } = newEntry(input, uid, runnerFingerprint, this.now());
 		entry.generatePassword = preparePasswordOperation(input, this.preparePassword);
 		this.audit.append(vaultAuditFields(entry), 'request');
@@ -80,6 +80,12 @@ export class VaultBrokerService {
 			.map(queueEntry);
 	}
 
+	/** Redacted completed request history for an authenticated approver phone, newest first. */
+	history(proof: VaultProof, limit = 50): VaultHistoryEntry[] {
+		this.devices.authenticate('/v1/device/history', proof);
+		return projectAuditHistory(this.audit.read(), limit);
+	}
+
 	decide(proof: VaultProof): VaultRequestStatus {
 		const payload = Buffer.from(proof.payload, 'base64url');
 		const decision = wire.json(vaultDecision, payload, 'decision');
@@ -93,12 +99,7 @@ export class VaultBrokerService {
 			runnerFingerprint: entry.runnerFingerprint
 		};
 		this.devices.authenticateDecision(proof, binding);
-		if (
-			decision.runnerFingerprint !== binding.runnerFingerprint ||
-			decision.recipeDigest !== binding.recipeDigest
-		) {
-			throw new VaultBrokerError(409, 'The decision is for another runner or recipe.');
-		}
+		assertDecisionMatches(decision, binding);
 		if (decision.decision === 'deny') return endVaultRequest(entry, this.audit, 'denied', 'denial');
 		checkApprovalScope(entry, decision, this.now());
 		this.audit.append(vaultAuditFields(entry), 'approval');

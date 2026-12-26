@@ -13,6 +13,26 @@ extension BrokerClient {
         }
     }
 
+    public struct HistoryEntry: Decodable, Identifiable, Equatable, Sendable {
+        public let id: String
+        public let item: String
+        public let site: String
+        public let action: String
+        public let method: String
+        public let host: String
+        public let outcome: String
+        public let time: String
+    }
+
+    private struct HistoryEnvelope: Decodable {
+        let history: [HistoryEntry]
+    }
+
+    public func history(sign: Sign) async throws -> [HistoryEntry] {
+        let envelope: HistoryEnvelope = try await authenticated(.history, payload: Data(), sign: sign)
+        return envelope.history
+    }
+
     public func pending(publishing key: VaultAddKeyPublication? = nil, sign: Sign) async throws -> Pending {
         guard let key else { return try await authenticated(.requests, payload: Data(), sign: sign) }
         do {

@@ -81,7 +81,7 @@ struct VaultRootView: View {
                 case .entries:
                     EntriesView(model: model)
                 case .history:
-                    VaultHistoryPlaceholderView()
+                    VaultHistoryView(model: model)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -232,23 +232,132 @@ struct VaultRootView: View {
 }
 
 @available(iOS 17.0, *)
-private struct VaultHistoryPlaceholderView: View {
+private struct VaultHistoryView: View {
+    let model: VaultModel
     @Environment(\.colorScheme) private var scheme
+
+    private static let isoFractional: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private static let isoPlain = ISO8601DateFormatter()
+    private static let dayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "EEE d MMM"
+        return f
+    }()
+    private static let timeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm"
+        return f
+    }()
+
+    private func parsedDate(_ raw: String) -> Date? {
+        Self.isoFractional.date(from: raw) ?? Self.isoPlain.date(from: raw)
+    }
+
+    private func dayHeading(_ raw: String) -> String {
+        guard let date = parsedDate(raw) else { return "Recent" }
+        let cal = Calendar.current
+        if cal.isDateInToday(date) { return "Today" }
+        if cal.isDateInYesterday(date) { return "Yesterday" }
+        return Self.dayFormatter.string(from: date)
+    }
+
+    private func readableTime(_ raw: String) -> String {
+        guard let date = parsedDate(raw) else { return "" }
+        return Self.timeFormatter.string(from: date)
+    }
+
+    private func outcomeInfo(_ raw: String) -> (label: String, color: Color) {
+        switch raw {
+        case "approved": return ("Approved", .green)
+        case "refused": return ("Refused", .red)
+        case "ended": return ("Ended", .secondary)
+        case "failed": return ("Did not work", .red)
+        default: return ("No answer", .secondary)
+        }
+    }
+
+    private var dayGroups: [(day: String, rows: [BrokerClient.HistoryEntry])] {
+        var order: [String] = []
+        var map: [String: [BrokerClient.HistoryEntry]] = [:]
+        for row in model.history {
+            let key = dayHeading(row.time)
+            if map[key] == nil { order.append(key) }
+            map[key, default: []].append(row)
+        }
+        return order.map { (day: $0, rows: map[$0] ?? []) }
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("No history yet")
-                    .font(.headline)
-                Text("Completed Vault requests will appear here.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 14) {
+                if let err = model.historyError {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(err).font(.system(size: 16, weight: .semibold))
+                        Text("Check your connection to your Mac and try again.")
+                            .font(.system(size: 13)).foregroundStyle(.secondary)
+                        Button {
+                            Task { await model.loadHistory() }
+                        } label: {
+                            Text("Try again")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(VaultTheme.primaryContrast(scheme))
+                                .padding(.horizontal, 18).frame(minHeight: 40)
+                                .background(Capsule().fill(VaultTheme.primary(scheme)))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
+                }
+                if dayGroups.isEmpty && model.historyError == nil {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("No history yet").font(.system(size: 16, weight: .semibold))
+                        Text("Completed Vault requests will appear here.")
+                            .font(.system(size: 13)).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
+                }
+                ForEach(dayGroups, id: \.day) { group in
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(group.day).font(.system(size: 17, weight: .bold))
+                            ForEach(Array(group.rows.enumerated()), id: \.element.id) { idx, row in
+                                if idx > 0 { Divider() }
+                                let info = outcomeInfo(row.outcome)
+                                HStack(alignment: .center, spacing: 10) {
+                                    Circle().fill(info.color).frame(width: 8, height: 8)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text("\(row.site) · \(row.action)")
+                                            .font(.system(size: 15, weight: .semibold))
+                                        Text([row.item, readableTime(row.time)].filter { !$0.isEmpty }.joined(separator: " · "))
+                                            .font(.system(size: 13)).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Text(info.label)
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundStyle(info.color)
+                                        .padding(.horizontal, 10).padding(.vertical, 4)
+                                        .background(Capsule().fill(info.color.opacity(0.14)))
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
             .padding(16)
         }
+        .task { await model.loadHistory() }
+        .refreshable { await model.loadHistory() }
     }
 }

@@ -60,3 +60,17 @@ export interface VaultQueueEntry {
 	reason: string;
 	expiresAt: number;
 }
+
+export type VaultHistoryOutcome = 'approved' | 'refused' | 'no-answer' | 'ended' | 'failed';
+
+/** Redacted History row projected from VaultAuditRepository; identifiers and outcomes only. */
+export interface VaultHistoryEntry {
+	id: string;
+	item: string;
+	site: string;
+	action: string;
+	method: VaultSessionRequest['method'];
+	host: string;
+	outcome: VaultHistoryOutcome;
+	time: string;
+}

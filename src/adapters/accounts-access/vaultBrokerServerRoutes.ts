@@ -56,6 +56,7 @@ export function buildBrokerRoutes(config: VaultBrokerServerConfig) {
 			keeper.finish(body.lease, body.session, uid)
 		),
 		'/v1/device/decision': route(vaultProof, (body) => ({ status: broker.decide(body) })),
+		'/v1/device/history': route(vaultProof, (body) => ({ history: broker.history(body) })),
 		[queueChallengePath]: route(vaultChallenge, (body) => devices.issue(body.deviceId)),
 		[phoneQueuePath]: route(vaultProof, (body) => broker.queue(body)),
 		...browserRoutes
