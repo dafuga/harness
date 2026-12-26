@@ -1,9 +1,12 @@
-import type { CommentTaskReceipt } from '../../../../../lib/factories/CommentsServerFactory.relay.types';
-import type {
-	CommentProjectRecord,
-	CommentTaskBundle,
-	StoredCommentRecord
-} from '../../../../../lib/factories/CommentsServerFactory.types';
+import type { CommentProjectRecord } from '../../../../../lib/factories/CommentsServerFactory.types';
+import {
+	createCommentOnce,
+	CommentsStoreConflictError,
+	upsertBundle,
+	upsertComment,
+	upsertReceipt
+} from './serveCommentsCreate';
+export { CommentsStoreConflictError } from './serveCommentsCreate';
 import type {
 	CommentsBucket,
 	CommentsRouteStore,
@@ -12,16 +15,8 @@ import type {
 
 const NAMESPACE = 'comments/v1/';
 const MAX_DOCUMENT_BYTES = 1024 * 1024;
-const MAX_ITEMS = 500;
-const encoder = new TextEncoder();
 
-/** Raised when an owner-scoped comments write loses an optimistic concurrency check or exceeds limits. */
-export class CommentsStoreConflictError extends Error {
-	constructor(message: string) {
-		super(message);
-		this.name = 'CommentsStoreConflictError';
-	}
-}
+const encoder = new TextEncoder();
 
 async function sha256Hex(value: string): Promise<string> {
 	const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
@@ -106,44 +101,6 @@ async function mutateDocument(
 	await writeDocument(bucket, key, update(current.doc), current.etag);
 }
 
-function upsertComment(
-	doc: StoredCommentsDocument,
-	comment: StoredCommentRecord
-): StoredCommentsDocument {
-	const index = doc.comments.findIndex((item) => item.id === comment.id);
-	if (index < 0 && doc.comments.length >= MAX_ITEMS) {
-		throw new CommentsStoreConflictError('Maximum comment limit reached.');
-	}
-	const comments =
-		index < 0
-			? [...doc.comments, comment]
-			: doc.comments.map((item, i) => (i === index ? comment : item));
-	return { ...doc, comments };
-}
-
-function upsertBundle(
-	doc: StoredCommentsDocument,
-	bundle: CommentTaskBundle
-): StoredCommentsDocument {
-	const hasKey = Object.hasOwn(doc.bundles, bundle.idempotencyKey);
-	if (!hasKey && Object.keys(doc.bundles).length >= MAX_ITEMS) {
-		throw new CommentsStoreConflictError('Maximum intent bundle limit reached.');
-	}
-	return { ...doc, bundles: { ...doc.bundles, [bundle.idempotencyKey]: bundle } };
-}
-
-function upsertReceipt(
-	doc: StoredCommentsDocument,
-	receipt: CommentTaskReceipt
-): StoredCommentsDocument {
-	const receipts = doc.receipts ?? {};
-	const hasKey = Object.hasOwn(receipts, receipt.idempotencyKey);
-	if (!hasKey && Object.keys(receipts).length >= MAX_ITEMS) {
-		throw new CommentsStoreConflictError('Maximum receipt limit reached.');
-	}
-	return { ...doc, receipts: { ...receipts, [receipt.idempotencyKey]: receipt } };
-}
-
 /** Seeds an owner-scoped project comments record without overwriting an existing one. */
 export async function seedOwnerCommentsProject(
 	bucket: CommentsBucket,
@@ -192,6 +149,17 @@ export function createOwnerCommentsStore(
 			const record = await readDocument(bucket, ownerId, projectId);
 			if (!record || record.doc.project.ownerId !== ownerId.trim()) return [];
 			return record.doc.comments;
+		},
+		async createOnce(comment, bundle) {
+			const current = await readDocument(bucket, owner, comment.projectId);
+			const etag = current?.etag;
+			if (!current || !etag || current.doc.project.ownerId !== owner) {
+				throw new CommentsStoreConflictError('Missing owner comments version.');
+			}
+			const key = await commentsObjectKey(owner, comment.projectId);
+			return createCommentOnce(current.doc, comment, bundle, (next) =>
+				writeDocument(bucket, key, next, etag)
+			);
 		},
 		async getBundle(key) {
 			if (!lastProjectId) return null;
