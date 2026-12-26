@@ -1,3 +1,8 @@
+import {
+	keepUnsentComment,
+	readUnsentComment,
+	type UnsentCommentPlace
+} from '../../../../../hub/src/lib/factories/CommentsFactory.unsent';
 import type { AppPageProps } from './AppPage.types';
 import type { AppEnvironmentItem } from './BrowserBar.types';
 import type { AppPartSelection, AppScreenSize } from './AppWindow.types';
@@ -39,8 +44,16 @@ export class AppPageControls {
 		return buildAppReview(env, scoped, sender);
 	}
 
-	initialize(scope: string) {
-		this.drafts[scope] ??= '';
+	private readonly places = new Map<string, UnsentCommentPlace>();
+	initialize(scope: string, place: UnsentCommentPlace) {
+		if (this.places.has(scope)) return;
+		this.places.set(scope, place);
+		this.drafts[scope] = readUnsentComment(place, () => localStorage);
+	}
+	edit(scope: string, text: string) {
+		this.drafts[scope] = text;
+		const place = this.places.get(scope);
+		if (place) keepUnsentComment(place, text, () => localStorage);
 	}
 	reset(id: string) {
 		const changed = !!this.project && this.project !== id;
@@ -58,7 +71,7 @@ export class AppPageControls {
 	private acknowledge(scope: string, text: string, id?: string) {
 		if (id) this.activeComparison[scope] = id;
 		this.pending.delete(scope);
-		if (this.drafts[scope]?.trim() === text) this.drafts[scope] = '';
+		if (this.drafts[scope]?.trim() === text) this.edit(scope, '');
 	}
 	async submit(
 		post: Review['comment'] | undefined,

@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { getContext, untrack } from 'svelte';
 	import ComparePreview from './ComparePreview.svelte';
 	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
@@ -27,6 +27,7 @@
 
 	let p: AppPageProps = $props();
 	const controls = new AppPageControls();
+	const account = getContext<(() => string | undefined) | undefined>('harness:comment-account');
 	let stored = $state.raw<CompareLastUsedStore>({});
 	let comparing = $state(false);
 	let comparison = $state<{ note: string; version: string; page: string }>();
@@ -54,10 +55,15 @@
 	const resolvedBarSize = $derived(barScreenSize === 'auto' ? screenSizeForWidth(viewportWidth) : barScreenSize);
 	const screenSize = $derived<AppScreenSize>(platformEffectiveScreenSize(resolvedBarSize, activePlatform?.id) as AppScreenSize);
 	const activeEnv = $derived(controls.active(p));
-	const scopeKey = $derived(activeEnv ? `${p.projectId}::${activeEnv.id}::${activeEnv.version}` : '');
+	const place = $derived(activeEnv ? {
+		account: account?.()?.trim() ?? '',
+		project: p.projectId,
+		target: JSON.stringify([activeEnv.id, activeEnv.version])
+	} : null);
+	const scopeKey = $derived(place ? JSON.stringify(place) : '');
 	const openCounts = $derived(computeOpenCommentCounts(p.environments, p.commentsByEnvironment ?? {}));
 	const review = $derived(controls.review(p, activeEnv, selectedPart, { currentPage, comparison }));
-	$effect(() => { if (scopeKey) controls.initialize(scopeKey); });
+	$effect.pre(() => { if (place && review?.comment) controls.initialize(scopeKey, place); });
 	const reload = $derived(p.onReload ? () => void p.onReload?.(activeEnv?.id) : undefined);
 	const projectLabel = $derived(p.projectName?.trim() || 'App');
 	const activePageOption = $derived(p.pages?.find((item) => item.id === currentPage || item.label === (currentPage || p.pageName)) ?? p.pages?.[0]);
@@ -107,7 +113,7 @@
 						<hx-div class="ap-head"><hx-h2>Comments</hx-h2>{#if activeEnv}<StatusLabel state={environmentBadge(activeEnv).state} label={`${activeEnv.name} · ${activeEnv.version || 'unversioned'}`} />{/if}</hx-div>
 						{#if selectedPart?.environmentId === activeEnv?.id}<hx-p class="ap-picked">Target: {selectedPart.label ?? selectedPart.part}</hx-p>{/if}
 						{#if context}<hx-p class="ap-picked">{context}</hx-p>{/if}
-						<CommentList {review} bind:replying bind:draft={controls.drafts[scopeKey]} sending={controls.sending} sendToSession={!!context} send={submitDraft} />
+						<CommentList {review} bind:replying bind:draft={() => controls.drafts[scopeKey] ?? '', (text) => controls.edit(scopeKey, text)} sending={controls.sending} sendToSession={!!context} send={submitDraft} />
 					</hx-aside>
 				{/if}
 			</hx-div>
