@@ -1,4 +1,5 @@
 // @harness-uid u_g3e6irgwh7
+import type { AppBuildOptions as Options } from './appBuild.types';
 import type { Command } from 'commander';
 import {
 	appSlots,
@@ -40,16 +41,6 @@ export function appGate(
 	return { blockers, pendingReferences, ...undrawn };
 }
 
-interface Options {
-	pages: string[];
-	item?: string;
-	inputs?: string;
-	verifyOnly?: boolean;
-	dryRun?: boolean;
-	share?: string;
-	out?: string;
-	publish?: boolean;
-}
 type MemoryProbe = () => Promise<{
 	memoryPressure: string;
 	memoryAvailableBytes: number;
@@ -87,7 +78,29 @@ async function verifyPages(review: ReturnType<typeof appReview>, commit: string,
 		result
 	};
 }
-async function dispatch(name: string, options: Options, out: string, hostMemory: MemoryProbe) {
+async function runPageBuild(
+	name: string,
+	pages: string[],
+	slots: number,
+	options: Options,
+	review: ReturnType<typeof appReview>
+) {
+	if (!options.item || !options.inputs) throw Error('Build requires --item and --inputs');
+	return activeAppReview.run(review, () =>
+		runUiCommand('page', name, {
+			item: options.item,
+			inputs: options.inputs,
+			parts: pages,
+			concurrency: slots,
+			model: 'muse-ember-1.1',
+			maxModel: 'muse-ember-1.1',
+			publish: options.publish,
+			out: options.out
+		})
+	);
+}
+
+export async function appBuild(name: string, options: Options, out: string, hostMemory: MemoryProbe) {
 	const root = process.cwd(),
 		pages = options.pages;
 	const commit = checkGit(root, ['rev-parse', 'HEAD']);
@@ -104,19 +117,7 @@ async function dispatch(name: string, options: Options, out: string, hostMemory:
 		};
 	if (gate.blockers.length)
 		return { ...info, status: 'blocked', reason: 'Missing prototype references' };
-	if (!options.item || !options.inputs) throw Error('Build requires --item and --inputs');
-	const receipt = await activeAppReview.run(review, () =>
-		runUiCommand('page', name, {
-			item: options.item,
-			inputs: options.inputs,
-			parts: pages,
-			concurrency: slots,
-			model: 'muse-ember-1.1',
-			maxModel: 'muse-ember-1.1',
-			publish: options.publish,
-			out: options.out
-		})
-	);
+	const receipt = await runPageBuild(name, pages, slots, options, review);
 	return {
 		...info,
 		proposals: syncPhase('report', () => exportProposals(review)),
@@ -140,7 +141,7 @@ export function registerAppBuild(build: Command, hostMemory: MemoryProbe) {
 		.option('--share <mode>', 'Use all to distribute verification across the configured pools')
 		.action(async (name: string, options: Options) => {
 			const out = timingDirectory(options.out);
-			const result = await buildTiming(name, () => dispatch(name, options, out, hostMemory), out);
+			const result = await buildTiming(name, () => appBuild(name, options, out, hostMemory), out);
 			console.log(JSON.stringify(result, null, 2));
 			if (result.status === 'blocked') process.exitCode = 1;
 		});

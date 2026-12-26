@@ -131,6 +131,61 @@ export function registerPrototypePlan(plan: Command) {
 	registerReferenceCropsCommand(plan);
 }
 
+async function runReferenceCropsAction(
+	source: string,
+	options: {
+		preview?: boolean;
+		out: string;
+		artifact?: string;
+		prototypeVersion?: string;
+		name?: string;
+		mockFixture?: string;
+		parts?: string[];
+		layoutFrom?: string;
+		states?: string[];
+		approvedBy?: string;
+		approvedAt?: string;
+		proofSha256?: string;
+		trackerItem?: string;
+	}
+) {
+	const render = options.preview ? previewReferenceCrops : renderPrototypeReferenceCrops;
+	const rendered = await render({
+		root: process.cwd(),
+		source,
+		outDir: options.out,
+		artifact: options.artifact,
+		version: options.prototypeVersion,
+		planName: options.name,
+		mockFixtureSource: options.mockFixture,
+		partsFilter: options.parts,
+		layoutFrom: options.layoutFrom,
+		statesFilter: options.states,
+		approval: {
+			status: options.approvedBy ? 'approved' : 'unapproved',
+			approvedBy: options.approvedBy,
+			approvedAt: options.approvedAt ?? (options.approvedBy ? new Date().toISOString() : undefined),
+			proofSha256: options.proofSha256,
+			trackerItem: options.trackerItem
+		}
+	});
+	console.log(
+		JSON.stringify(
+			{
+				outDir: rendered.outDir,
+				planPath: rendered.planPath,
+				manifestPath: rendered.manifestPath,
+				manifestSha256: rendered.manifest.manifestSha256,
+				prototype: rendered.manifest.prototype,
+				cropCount: Object.keys(rendered.manifest.crops).length,
+				missingCount: rendered.manifest.missing?.length ?? 0
+			},
+			null,
+			2
+		)
+	);
+}
+
 function registerReferenceCropsCommand(plan: Command) {
 	plan
 		.command('reference-crops <source>')
@@ -156,42 +211,5 @@ function registerReferenceCropsCommand(plan: Command) {
 		)
 		.option('--parts <parts...>', 'Optional subset of part names to crop.')
 		.option('--states <states...>', 'Optional subset of states to crop.')
-		.action(async (source, options) => {
-			const render = options.preview ? previewReferenceCrops : renderPrototypeReferenceCrops;
-			const rendered = await render({
-				root: process.cwd(),
-				source,
-				outDir: options.out,
-				artifact: options.artifact,
-				version: options.prototypeVersion,
-				planName: options.name,
-				mockFixtureSource: options.mockFixture,
-				partsFilter: options.parts,
-				layoutFrom: options.layoutFrom,
-				statesFilter: options.states,
-				approval: {
-					status: options.approvedBy ? 'approved' : 'unapproved',
-					approvedBy: options.approvedBy,
-					approvedAt:
-						options.approvedAt ?? (options.approvedBy ? new Date().toISOString() : undefined),
-					proofSha256: options.proofSha256,
-					trackerItem: options.trackerItem
-				}
-			});
-			console.log(
-				JSON.stringify(
-					{
-						outDir: rendered.outDir,
-						planPath: rendered.planPath,
-						manifestPath: rendered.manifestPath,
-						manifestSha256: rendered.manifest.manifestSha256,
-						prototype: rendered.manifest.prototype,
-						cropCount: Object.keys(rendered.manifest.crops).length,
-						missingCount: rendered.manifest.missing?.length ?? 0
-					},
-					null,
-					2
-				)
-			);
-		});
+		.action(runReferenceCropsAction);
 }

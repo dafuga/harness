@@ -87,6 +87,20 @@ function designMatchFlags(options: BuildOptions) {
 	};
 }
 
+function buildTargetDefaults(
+	options: BuildOptions,
+	supplied: Record<string, unknown>,
+	name: string,
+	kind: BuildKind
+) {
+	return {
+		parts: options.parts ?? supplied.parts ?? [name],
+		mode: options.mode ?? supplied.mode ?? 'create',
+		target: options.target ?? supplied.target ?? kind,
+		concurrency: options.concurrency ?? supplied.concurrency ?? 1
+	};
+}
+
 function buildInputs(
 	options: BuildOptions,
 	supplied: Record<string, unknown>,
@@ -95,10 +109,7 @@ function buildInputs(
 ) {
 	return {
 		from: supplied.from ?? supplied.planCommit ?? 'HEAD',
-		parts: options.parts ?? supplied.parts ?? [name],
-		mode: options.mode ?? supplied.mode ?? 'create',
-		target: options.target ?? supplied.target ?? kind,
-		concurrency: options.concurrency ?? supplied.concurrency ?? 1,
+		...buildTargetDefaults(options, supplied, name, kind),
 		...designMatchFlags(options),
 		...resolveOptionalBuildBudgets(options.budget, supplied),
 		...resolveOptionalHistoryPath(options.benchmarkHistory, supplied)

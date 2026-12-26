@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Capture } from './prototypeComparisonMode.types';
 export const DESIGN_MODE_QUERY_PARAM = 'design';
 export const DESIGN_MODE_HASH = 'design';
 
@@ -94,7 +95,6 @@ export async function layoutCrop(page: Page, route: string) {
 
 // One pool and revision per Playwright runner. Never hold a completed frame for a later run.
 export function pageFrames() {
-	type Capture = { image: Buffer; frame?: Buffer };
 	const layouts = new Map<string, Promise<Capture>>();
 	return async (
 		shot: { kind: string; part: string; state: string; route: string; viewport: string },
