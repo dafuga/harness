@@ -22,6 +22,27 @@ const modules = import.meta.glob<{ default: Component; example?: Record<string, 
 	'../../src/components/shared-primitives/ScheduleCalendar.svelte',
 	'../../src/built/components/shared-primitives/LoadMeter.svelte'
 ]);
+// Match the available space in the app canvas, history drawer and chat column.
+function shellContainer(target: HTMLElement, name: string) {
+	const phone = window.innerWidth <= 640;
+	const holder = document.createElement('div');
+	holder.style.maxWidth = '100%';
+	if (name !== 'MessageBubble') target.style.padding = '0';
+	if (name === 'AppWindow') {
+		holder.style.display = 'grid';
+		holder.style.width = '100%';
+		holder.style.minHeight = phone ? '669px' : window.innerWidth <= 960 ? '1023px' : '729px';
+	} else if (name === 'CommitDiffView') {
+		holder.style.width = phone ? '390px' : '439px';
+		holder.style.boxSizing = 'border-box';
+		holder.style.padding = phone ? 'var(--hx-space-12)' : 'var(--hx-space-16)';
+	} else {
+		holder.style.width = phone ? '308px' : '311px';
+	}
+	target.appendChild(holder);
+	return holder;
+}
+
 async function render() {
 	const name = location.hash.slice(1);
 	const state = new URLSearchParams(location.search).get('state') ?? 'default';
@@ -43,10 +64,8 @@ async function render() {
 		'ListRow',
 		'ListGroup'
 	]);
-	// These three still have unrefined phone baselines that regress under the darker Hub shell canvas.
-	const unrefinedShellParts = new Set(['AppWindow', 'CommitDiffView', 'MessageBubble']);
 	// In the app every part sits inside the Hub shell, which sets its colours. AppShell draws its own.
-	if (name !== 'AppShell' && !unrefinedShellParts.has(name)) {
+	if (name !== 'AppShell') {
 		document.body.classList.add('hs-shell');
 		document.body.dataset.harnessComponent = 'app-shell';
 		document.body.style.display = 'block';
@@ -106,6 +125,8 @@ async function render() {
 		}
 		target.appendChild(holder);
 		mountTarget = holder;
+	} else if (['AppWindow', 'CommitDiffView', 'MessageBubble'].includes(name)) {
+		mountTarget = shellContainer(target, name);
 	}
 	if (['SchedulesCalendar', 'SchedulesJobs', 'ScheduleCalendar', 'PageHeader'].includes(name)) {
 		document.body.classList.add('opus-tasks', 'schedules');
