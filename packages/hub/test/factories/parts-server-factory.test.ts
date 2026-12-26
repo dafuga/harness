@@ -57,3 +57,69 @@ test('a source answer is private and only for the path asked for', async () => {
 	expect(same.headers.get('cache-control')).toBe('private, no-store');
 	expect((await answer('other.ts')).status).toBe(503);
 });
+
+test('a different open project cannot authorize any part read', async () => {
+	for (const operation of reads) {
+		const c = context(operation);
+		const read = vi.fn();
+		c.api.getProject = async () => ({ ...project, id: 'other' });
+		c.api.listThreads = read;
+		c.projection = new Proxy(c.projection, { get: () => read });
+		await expect(readParts(c, operation, hubQuery)).rejects.toMatchObject({ code: 'forbidden' });
+		expect(read).not.toHaveBeenCalled();
+	}
+});
+
+test('thread receipts match every anchor, including the source commit', async () => {
+	const c = context('threads');
+	const anchor = {
+		branch: 'main',
+		entityId: unit.id,
+		commit,
+		version: null,
+		imageSha256: null,
+		state: null,
+		viewport: null,
+		region: null
+	};
+	const thread = {
+		projectId: project.id,
+		id: 'first',
+		anchor,
+		comments: [],
+		collaborationCommit: 'f'.repeat(40)
+	};
+	const read = () => readParts(c, 'threads', hubQuery);
+	c.api.listThreads = async () => [thread];
+	expect(await (await read()).json()).toEqual([thread]);
+	for (const change of [
+		{ projectId: 'other' },
+		{ anchor: { ...anchor, entityId: 'other.part' } },
+		{ anchor: { ...anchor, commit: thread.collaborationCommit } }
+	]) {
+		c.api.listThreads = async () => [thread, { ...thread, id: 'second', ...change }];
+		const refused = await read();
+		expect(refused.status).toBe(503);
+		expect(await refused.json()).toEqual({ error: 'unavailable' });
+	}
+});
+
+test('snapshot checks both the projection and the refreshed membership before asking the executor', async () => {
+	const c = context('snapshot');
+	const executor = { available: vi.fn(), execute: vi.fn(), revoke: vi.fn() };
+	const read = () => readParts({ ...c, executor }, 'snapshot', hubQuery);
+	const snapshot = await c.projection.snapshot(actor, project.id, {
+		branch: 'feat/a/b',
+		commit: null
+	});
+	const other = { ...project, id: 'other' };
+	c.projection.snapshot = async () => ({
+		...snapshot,
+		project: { ...snapshot.project, id: other.id }
+	});
+	expect((await read()).status).toBe(503);
+	c.projection.snapshot = async () => snapshot;
+	c.api.getProject = vi.fn().mockResolvedValueOnce(project).mockResolvedValue(other);
+	await expect(read()).rejects.toMatchObject({ code: 'forbidden' });
+	expect(executor.available).not.toHaveBeenCalled();
+});
