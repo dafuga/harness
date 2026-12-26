@@ -15,6 +15,7 @@ import {
 	plannedParts,
 	savePagePlan
 } from '../UIPlanFactory/pagePlan';
+import { partWaves } from './partWaves';
 import { runInputs } from '../registerFactoryRun';
 import { runUiCommand } from '../uiCommandFactory';
 import { refinePage } from './refineRun';
@@ -89,7 +90,8 @@ export async function buildExistingPage(
 	const baseBranch = z.string().optional().parse(supplied.base);
 	const commit = useBuildBranch(root, 'build/' + item.data);
 	const place = { worktree: root, commit, baseBranch };
-	const result = await run({ page, parts, item: item.data, ...place, ...limits });
+	const waves = partWaves(root, page, parts);
+	const result = await run({ page, parts, waves, item: item.data, ...place, ...limits });
 	return { ...result, page, parts, item: item.data };
 }
 
@@ -105,16 +107,18 @@ function buildPage(name: string, options: BuildOptions) {
 	return timedRun(what, run, timingDirectory(out));
 }
 
+function runEnginePage(mode: 'plan' | 'build', name: string, options: BuildOptions) {
+	if (options.mock || options.fixture || options.inputs || options.parts)
+		throw new ExpectedCliError('The engine target uses the complete workspace page.');
+	return import('../../../../../scripts/UIBuildFactory.workspace').then(({ workspacePage }) =>
+		workspacePage(mode, name)
+	);
+}
+
 /** Pages of the final prototype are planned from its list, and built only from a current plan. */
 export function runPage(mode: 'design' | 'plan' | 'build', name: string, options: BuildOptions) {
 	if (options.dryRun) return undefined;
-	if (options.target === 'engine' && mode !== 'design') {
-		if (options.mock || options.fixture || options.inputs || options.parts)
-			throw new ExpectedCliError('The engine target uses the complete workspace page.');
-		return import('../../../../../scripts/UIBuildFactory.workspace').then(({ workspacePage }) =>
-			workspacePage(mode, name)
-		);
-	}
+	if (options.target === 'engine' && mode !== 'design') return runEnginePage(mode, name, options);
 	if (mode === 'build') return buildPage(name, options);
 	const root = process.cwd();
 	const listed = mode === 'plan' && !options.mock && isPrototypePage(root, name);

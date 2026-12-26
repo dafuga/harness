@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "UIRefineFactory",
-  "summary": "Refines existing Hub pages and components toward approved prototype pictures through measured rounds, then publishes, lands, or sends the result for review.",
+  "summary": "Brings existing Hub pages and components to their approved prototype pictures: finds what is missing, writes it, then refines in measured rounds and publishes, lands, or sends the result for review.",
   "context": {
     "app": "Hub",
     "environment": "live",
@@ -9,7 +9,9 @@
     "readableData": [
       "approved prototype pictures",
       "unit measurements",
-      "style and markup of the chosen parts"
+      "style and markup of the chosen parts",
+      "the prototype's page, states and sample data",
+      "source of the chosen parts"
     ]
   },
   "budget": {
@@ -72,6 +74,27 @@
       "limits": {
         "maxPerRun": 1
       }
+    },
+    {
+      "action": "unit-engine:inspect",
+      "scope": "pinned commit cases and the approved prototype version",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "part-files:read",
+      "scope": "component files of the chosen parts",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "part-files:commit",
+      "scope": "real paths on the page plan's list: component files of the chosen parts and this page's sample data; never a factory, server route, access or settings file, test, target, reference picture or package file",
+      "limits": {
+        "maxPerRun": 1
+      }
     }
   ],
   "steps": [
@@ -104,8 +127,92 @@
       }
     },
     {
+      "id": "find-differences",
+      "summary": "Open every case in the warm pool beside the same state and size of the approved prototype. List each difference as a missing state, sample data, or an element with its property, wanted and found value. List the files this run may change, from the page plan. Parts for approval, sign-in, email proof, secrets, the Vault and the secure browser, and any part that sends, approves, merges or deletes, get styles only. Name everything else under cannot-do with its reason.",
+      "kind": "code",
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "inputs": [
+        "validated-request"
+      ],
+      "outputs": [
+        "difference-list"
+      ],
+      "outsideActions": [
+        "unit-engine:inspect"
+      ],
+      "after": [
+        "validate-refine-request"
+      ]
+    },
+    {
+      "id": "write-missing-code",
+      "summary": "Write the code of the missing states in the listed component files only, never in a styles-only part. A state draws only its props, and its buttons call only callbacks the part already gets. The brief holds, per state, the picture, its part of the prototype list and markup, the page host's rules, the current source and shared components. With no missing state there is no call. Return whole files that keep everything already there.",
+      "kind": "ai",
+      "ai": {
+        "model": "muse-ember-1.1",
+        "effort": "high",
+        "fallbackOrder": [
+          "muse-ember-1.1"
+        ],
+        "promptFile": "prompts/write-missing-code.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 1,
+          "perMinuteUsd": 1
+        },
+        "timeoutMs": 180000,
+        "validationCheck": {
+          "name": "files-valid",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "difference-list"
+      ],
+      "outputs": [
+        "proposed-files"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "retries": {
+        "maxAttempts": 2
+      },
+      "after": [
+        "find-differences"
+      ]
+    },
+    {
+      "id": "apply-code",
+      "summary": "Write the page's sample data from the published prototype. Check every proposed file before writing: real path on the list, everything of the old file still there except lines of a listed difference, no network or storage, no outside import, raw HTML or outside address, no branch for a test, no picture or copied page text. Type check, then commit. A refused file stops only its own part, with the reason.",
+      "kind": "code",
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "inputs": [
+        "validated-request",
+        "difference-list",
+        "proposed-files"
+      ],
+      "outputs": [
+        "candidate"
+      ],
+      "outsideActions": [
+        "part-files:read",
+        "part-files:commit"
+      ],
+      "after": [
+        "write-missing-code"
+      ]
+    },
+    {
       "id": "choose-worst-parts",
-      "summary": "Pick at most 3 parts and 4 pictures below target, worst first: components first, then the page itself. A part without editable styles is named and the next worst is taken. Add box differences, styles with their screen-size condition, design tokens and edits that did not help. Leave out cases whose test data differs.",
+      "summary": "Pick at most 3 parts and 4 pictures below target, worst first: components first, then the page itself. A part without editable styles is named and the next worst is taken. Give each measured difference as element, property, wanted and found, with styles and their screen-size condition, design tokens and edits that did not help.",
       "kind": "code",
       "inputs": [
         "validated-request"
@@ -126,7 +233,7 @@
     },
     {
       "id": "propose-edits",
-      "summary": "Return style edits for the chosen parts, or markup edits once two style rounds in a row did not help. An edit names its condition from those in the file and uses design tokens. The call may use only what is left of the page's money and time. Never script code, hidden elements or invented content.",
+      "summary": "Return style edits that turn a found value into the wanted one for the chosen parts, or markup edits once two style rounds in a row did not help. An edit names its condition from those in the file and uses design tokens. The call may use only what is left of the page's money and time. Never script code, hidden elements or invented content.",
       "kind": "ai",
       "ai": {
         "model": "muse-ember-1.1",
@@ -165,7 +272,7 @@
     },
     {
       "id": "apply-edits",
-      "summary": "Drop edits that name an unknown or repeated rule or condition, a fixed value where a token belongs or a token that does not exist, are unsafe or touch script code. Name every dropped edit and skipped part. Commit the rest locally. With no usable edit there is no candidate.",
+      "summary": "Drop edits outside the listed files, and edits that name an unknown or repeated rule or condition, a fixed value where a token belongs or a token that does not exist, are unsafe or touch script code. Name every dropped edit and skipped part. Commit the rest locally. With no usable edit there is no candidate.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -188,7 +295,7 @@
     },
     {
       "id": "measure-parts",
-      "summary": "Capture every case of the parts in the warm capture pool the build already uses, never in a browser of its own, at the candidate commit, or at the requested commit when no edits were made in this run. Return match, target, pictures and any error per case, and mark a case whose test data differs from the prototype. A case without a result is an error.",
+      "summary": "Capture every case of the parts in one warm pool that serves the checkout live, moved to the candidate commit without a new build. Return match, target, pictures and any error per case. A case without a result is an error. LandFactory measures the built Hub again before anything lands.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -210,7 +317,7 @@
     },
     {
       "id": "keep-better-round",
-      "summary": "Shortfall is the sum over cases of how far each is below its target. Keep the candidate only when shortfall falls and no case that passed now fails or errors; otherwise restore the best commit. The first measurement is the best result.",
+      "summary": "Shortfall is the sum over cases of how far each is below its target. Keep the candidate only when shortfall falls, no part gets worse and no case that passed now fails or errors; otherwise restore the best commit. The first measurement is the best result.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -233,7 +340,7 @@
     },
     {
       "id": "decide-next-round",
-      "summary": "Return land when every case reaches its target without an error or differing test data. Return review when the rounds, the page's money or its time are used up, when only differing test data is left, or after two rounds in a row that were undone or gained under 0.5 points in both style and markup edits. Otherwise return again.",
+      "summary": "Return land when every case reaches its target without an error. Return review when the rounds, the page's money or its time are used up, when only what this factory cannot do is left, named, or after two rounds in a row that were undone or gained under 0.5 points. Otherwise return again.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -252,7 +359,7 @@
     },
     {
       "id": "publish-branch",
-      "summary": "Push build/<item> at the best commit and open its pull request: a draft when the decision is review.",
+      "summary": "Check the finished diff against the base branch with the same list and the same checks as before writing; any other file or a refused line stops the push. Then push build/<item> at the best commit and open its pull request: a draft when the decision is review.",
       "kind": "code",
       "inputs": [
         "validated-request"
@@ -442,6 +549,18 @@
         "description": "Checking the request."
       },
       {
+        "id": "compare",
+        "description": "Listing every difference from the prototype."
+      },
+      {
+        "id": "write",
+        "description": "Writing missing states."
+      },
+      {
+        "id": "check",
+        "description": "Checking and committing the code."
+      },
+      {
         "id": "choose",
         "description": "Choosing the worst parts."
       },
@@ -483,6 +602,26 @@
         "from": "validate",
         "to": "measure",
         "on": "first measurement"
+      },
+      {
+        "from": "validate",
+        "to": "compare",
+        "on": "first run after the first measurement"
+      },
+      {
+        "from": "compare",
+        "to": "write",
+        "on": "differences listed"
+      },
+      {
+        "from": "write",
+        "to": "check",
+        "on": "files returned or none needed"
+      },
+      {
+        "from": "check",
+        "to": "measure",
+        "on": "candidate committed or none"
       },
       {
         "from": "validate",
@@ -553,6 +692,19 @@
       "description": "Code-only verification; the first measurement is the best result so far."
     },
     {
+      "name": "prepare",
+      "steps": [
+        "validate-refine-request",
+        "find-differences",
+        "write-missing-code",
+        "apply-code",
+        "measure-parts",
+        "keep-better-round",
+        "decide-next-round"
+      ],
+      "description": "Runs once, before the style rounds: writes missing states and sample data. Round 1 follows when cases are still below target."
+    },
+    {
       "name": "round",
       "steps": [
         "validate-refine-request",
@@ -583,13 +735,8 @@
       "handling": "Treat it as an error, never a pass."
     },
     {
-      "action": "measure-parts",
-      "failure": "A case's test data differs from the prototype.",
-      "handling": "Mark it test-data-differs and never send it to the model; differing test data alone leads to review with its name."
-    },
-    {
       "action": "choose-worst-parts",
-      "failure": "No part below target is left to send, because only differing test data or errors remain.",
+      "failure": "No part below target is left to send, because only errors or work this factory cannot do remain.",
       "handling": "Return an empty brief with the reason; the decision is review."
     },
     {
@@ -599,7 +746,7 @@
     },
     {
       "action": "keep-better-round",
-      "failure": "Candidate shortfall does not fall or a passing case becomes failing.",
+      "failure": "Candidate shortfall does not fall, a passing case becomes failing, or any part's average becomes worse.",
       "handling": "Restore the best commit."
     },
     {
@@ -666,6 +813,91 @@
       "action": "unit-engine:measure",
       "failure": "The warm capture pool is not running or serves another commit.",
       "handling": "Move the same pool to the candidate commit; if that fails, stop with MEASUREMENT_FAILED. Never start a second browser pool."
+    },
+    {
+      "action": "find-differences",
+      "failure": "The prototype has no such state, or its version is not the approved one.",
+      "handling": "Name the case under cannot-do; never compare with another version."
+    },
+    {
+      "action": "write-missing-code",
+      "failure": "The model fails twice or its answer has the wrong shape.",
+      "handling": "Go on without the missing state and name it in the outcome."
+    },
+    {
+      "action": "unit-engine:inspect",
+      "failure": "A page or prototype state does not open.",
+      "handling": "Name the case as an error and go on with the others."
+    },
+    {
+      "action": "part-files:read",
+      "failure": "The source of a part cannot be read.",
+      "handling": "Leave the part out and name it."
+    },
+    {
+      "action": "part-files:commit",
+      "failure": "The files cannot be committed locally.",
+      "handling": "Put the files back, produce no candidate and report the commit failure."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A proposed file is not on the page plan's list, such as a factory, server route, access or settings file, test, target, reference picture or package file.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A listed path is a link to, or climbs out to, a file that is not on the list.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A new state fetches, opens a socket, or reads or writes storage or cookies, directly or by a computed name.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A file adds an import from outside the components and their types.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A file adds raw HTML or an address outside the app.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A state is drawn by a branch for the test, by a picture, or by page text copied into the page.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "The type check fails.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "Sample data is not from the published prototype, holds a real name, email or message, or can be reached from the real app.",
+      "handling": "Write no sample data, stop that part and name it; the repository is public."
+    },
+    {
+      "action": "publish-branch",
+      "failure": "The finished diff holds a file or a line that these checks refuse.",
+      "handling": "Do not push and do not open a pull request; report it with the file named."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A returned file drops or changes an existing prop, handler, condition, screen reader label or script line that is not part of a listed difference.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A button of a new state calls anything but a callback the part already gets.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "Code is returned for a styles-only part: NativeApproval, EmailProofPanel, the sign-in page, VaultRequest, SecretForm, SecureBrowser, or a part that sends, approves, merges or deletes, such as DraftCard and Merges.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
     }
   ],
   "data": [

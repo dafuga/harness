@@ -10,7 +10,7 @@ const line = timeLine({
 	stages: {
 		...{ queue: 'queue', memory: 'queue', ci: 'queue', pool: 'pool_start', prototype: 'checkout' },
 		...{ selection: 'select', model: 'model', capture: 'capture', score: 'score', units: 'tests' },
-		...{ pr: 'push', landing: 'merge', merge: 'merge' },
+		...{ preview: 'preview', pr: 'push', landing: 'merge', merge: 'merge' },
 		...{ 'read-change': 'checkout', 'select-units': 'select', 'run-units': 'tests' },
 		...{ 'compare-with-main': 'compare', 'name-worse-parts': 'compare', 'merge-change': 'merge' },
 		...{ 'code-part': 'model', 'propose-edits': 'model', 'test-part-and-eye-review': 'capture' },
@@ -55,7 +55,7 @@ function writeLine(run: TimedRun, seen: Units, result: TimeLineRun['result']) {
 	try {
 		const { wallMs, events } = timingSnapshot(run.what);
 		const spans = events.map(({ phase, part, startMs, elapsedMs }) => ({
-			name: phase === 'step' ? (part ?? phase) : phase,
+			name: phase === 'step' || part === 'preview' ? (part ?? phase) : phase,
 			unit: part,
 			...{ startMs, elapsedMs }
 		}));

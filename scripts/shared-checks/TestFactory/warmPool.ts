@@ -82,6 +82,15 @@ async function buildParts(root: string, parts: readonly string[]) {
 	if (code) throw Error('Hub preview build failed');
 }
 
+let previewMs = 0;
+
+/** Time spent on previews since the last call, so a run can tell it from its pictures. */
+export function takePreviewMs() {
+	const spent = previewMs;
+	previewMs = 0;
+	return spent;
+}
+
 /** The checkout whose previews the pool reads: this one, or that of a shared pool. */
 export function poolRoot(root: string, socket: string) {
 	return existsSync(socket) ? root : (readActivePoolRecord()?.root ?? root);
@@ -107,4 +116,13 @@ export async function showPreviews(
 	writeFileSync(stamp, '');
 	await build.parts(root, wanted);
 	writeFileSync(stamp, key + ' ' + wanted.join(','));
+}
+
+export async function timedPreviews(root: string, parts: readonly string[] | undefined) {
+	const started = performance.now();
+	try {
+		await showPreviews(root, parts);
+	} finally {
+		previewMs += performance.now() - started;
+	}
 }
