@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/cli/loadCliProgram.ts"],
-		"symbols": ["loadCliProgram"]
+		"symbols": ["loadCliProgram", "configureWorkflow"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -24,6 +24,16 @@
 					["help", "impact"],
 					[]
 				]
+			},
+			{
+				"name": "configureWorkflow.selectedCommand",
+				"type": "Command",
+				"required": true
+			},
+			{
+				"name": "configureWorkflow.model",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -72,11 +82,39 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "configureWorkflow",
+				"inputs": [
+					{
+						"name": "configureWorkflow.selectedCommand",
+						"type": "Command",
+						"required": true
+					},
+					{
+						"name": "configureWorkflow.model",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "configureWorkflow",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "config.agents-providers-factory-ai-model",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
 		{
 			"unit": "entry.command-help",
 			"via": "import",
@@ -90,6 +128,16 @@
 		{
 			"unit": "function.build-stamp",
 			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.page-factory-spike",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.workflow-spike",
+			"via": "dynamic-import",
 			"origin": "derived"
 		}
 	],

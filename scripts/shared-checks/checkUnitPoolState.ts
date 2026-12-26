@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
-import { uiTreeHash } from './checkUnitBuild';
+import { ensureHubConfig, uiTreeHash } from './checkUnitBuild';
 import { moveTo } from './TestFactory/warmPool';
 import {
 	readActivePoolRecord,
@@ -111,6 +111,8 @@ export async function spawnDetachedPool(
 	opts: { trial: boolean; dev: boolean; ephemeral?: boolean; needPreview?: boolean },
 	probe: () => Promise<PoolStatusPayload | null | undefined>
 ): Promise<(() => Promise<void>) | undefined> {
+	// A comparison checkout may still run an older --serve that skips Hub setup.
+	await ensureHubConfig(root);
 	const args = ['bun', 'src/cli/index.ts', 'test', 'units', '--serve'];
 	if (opts.trial) args.push('--trial');
 	if (opts.dev) args.push('--dev', ...(opts.needPreview === false ? ['--later-preview'] : []));

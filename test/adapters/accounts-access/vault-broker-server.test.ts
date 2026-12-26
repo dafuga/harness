@@ -11,6 +11,7 @@ import {
 	sign,
 	vaultBroker
 } from '../../support/credential-vault/broker';
+import { releasedHold } from '../../support/releasedHold';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService';
 import type { PrivateBrowserPhoneOffer } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
@@ -128,11 +129,14 @@ test('without a kernel-verified peer the broker files requests but refuses a CDP
 async function servedPrivateOffer() {
 	const checked = { submitted: false };
 	const dispose = async () => undefined;
-	const gate = new PrivateBrowserGateService({
-		revokeInput: dispose,
-		disposeForm: dispose,
-		verifyResult: async () => checked.submitted
-	});
+	const gate = new PrivateBrowserGateService(
+		{
+			revokeInput: dispose,
+			disposeForm: dispose,
+			verifyResult: async () => checked.submitted
+		},
+		releasedHold()
+	);
 	await gate.recover();
 	let delivery: PrivateBrowserPhoneService | undefined;
 	const run = await served(sessionUid, ({ devices, clock }) => {

@@ -9,6 +9,7 @@ import { watchdogManualPrefix } from '../WatchdogPaneService';
 import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
+import { manualSessionLiveness } from './trackerManualLiveness';
 import { recordWatchdogAlert, retainLaunchAlerts } from './trackerHostWatchdogAlerts';
 
 export const requestGrace = 60_000;
@@ -36,7 +37,7 @@ export async function queueIdleWork(
 	for (const item of rows) {
 		signal.throwIfAborted();
 		if (!untouchedTask(item, unchangedSince) || attachedWork(store, item, snapshot)) continue;
-		if (existingWork(item, runs)) continue;
+		if (existingWork(item, runs, now)) continue;
 		const result = await dispatch.request(item.id, {
 			source: 'automatic',
 			token: randomUUID(),
@@ -61,13 +62,24 @@ export async function queueIdleWork(
 	retainLaunchAlerts(store, idleWorkAlert, active);
 }
 
-function existingWork(item: TrackerItem, runs: TrackerRunReadRepository) {
+function existingWork(item: TrackerItem, runs: TrackerRunReadRepository, now: number) {
 	const history = runs.list({ itemId: item.id });
+	if (openHandSession(item, history, now)) return true;
 	if (item.auto && !history.some((run) => run.auto_token === item.auto)) return true;
 	const latest = history.at(-1);
 	if (latest && finalReportHold(latest, Date.parse(item.answered_at ?? '') || 0)) return true;
 	// The dropped-session policy already owns recovery after a started attempt.
 	return item.status === 'in_progress' && history.some((run) => run.started_at != null);
+}
+
+/** A quiet hand-started session is not an ended one. */
+function openHandSession(
+	item: TrackerItem,
+	history: Parameters<typeof manualSessionLiveness>[1],
+	now: number
+) {
+	const { state } = manualSessionLiveness(item, history, now);
+	return item.status === 'in_progress' && (state === 'live' || state === 'unknown');
 }
 
 function untouchedTask(item: TrackerItem, cutoff: number): boolean {

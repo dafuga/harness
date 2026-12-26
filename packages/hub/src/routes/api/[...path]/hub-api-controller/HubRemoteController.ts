@@ -2,16 +2,30 @@
 import type { SessionRecord } from '../../../../models/accounts-access/HubAuthStore.types';
 import type { Route, Call } from './HubRemoteController.types';
 import type { Actor } from 'collaboration';
-import type { RemoteHostRegistration } from '../../../../../../remote/src/models/networking-security/RemoteRelay.types';
+import type { BrowserFacts } from '../../../../../../remote/src/models/networking-security/RemoteBrowser.types';
+import type {
+	RemoteHostRegisterInput,
+	RemoteHostRegistration
+} from '../../../../../../remote/src/models/networking-security/RemoteRelay.types';
 import { hubBody, hubHttp } from '../../../../utils/networking-security/hub-http/hubHttp';
 import { hubFail } from '../../../../utils/development-tooling/hubJson';
 import type { HubRemoteRuntime } from '../../../../utils/networking-security/hubRemote';
-import { RemoteHostValidator } from '../../../../validators/networking-security/RemoteHostValidator';
+import {
+	browserComputerName,
+	RemoteHostValidator
+} from '../../../../validators/networking-security/RemoteHostValidator';
 
 const validator = new RemoteHostValidator();
 
-/** `/api/remote/hosts[/{hostId}[/devices/{deviceId}]]`, read literally: nothing decoded or skipped. */
+interface BrowserComputer {
+	hostId: string;
+	online: boolean;
+	facts?: BrowserFacts;
+}
+
+/** `/api/remote/browsers` or `/api/remote/hosts[/{hostId}[/devices/{deviceId}]]`, read literally: nothing decoded or skipped. */
 function routeOf(path: string): Route | null {
+	if (path === '/api/remote/browsers') return { kind: 'browsers', ids: [] };
 	const parts = path.split('/');
 	if (parts.slice(0, 4).join('/') !== '/api/remote/hosts' || parts.includes('', 1)) return null;
 	if (parts.length === 4) return { kind: 'hosts', ids: [] };
@@ -34,8 +48,16 @@ function browserRouteOf(parts: string[]): Route | null {
 }
 
 async function register(call: Call): Promise<Response> {
+	return save(call, await validator.registration(await hubBody(call.request)));
+}
+
+/** The private browser's computer, from the owner's Mac app only. */
+async function registerBrowser(call: Call): Promise<Response> {
+	return save(call, await validator.browser(await hubBody(call.request)));
+}
+
+async function save(call: Call, input: RemoteHostRegisterInput): Promise<Response> {
 	const { remote, owner, session } = call;
-	const input = await validator.registration(await hubBody(call.request));
 	if (input.accountLinked && session?.kind !== 'native')
 		return hubHttp({ error: 'forbidden' }, 403);
 	const holder = input.accountLinked ? session?.idHash : undefined;
@@ -55,7 +77,27 @@ async function register(call: Call): Promise<Response> {
 
 async function computers(call: Call): Promise<Response> {
 	const accountOnly = new URL(call.request.url).searchParams.get('linked') === '1';
-	return hubHttp({ computers: await call.remote.relay.computers(call.owner, accountOnly) });
+	const all = await call.remote.relay.computers(call.owner, accountOnly);
+	// It answers no computer's requests, so a page that asks every computer must not meet it.
+	const shown = all
+		.filter(({ name }) => name !== browserComputerName)
+		.map(({ hostId, name, online }) => ({ hostId, name, online }));
+	return hubHttp({ computers: shown });
+}
+
+/**
+ * One row of the Browsers page. A computer runs one private browser, so its id names the session.
+ * The computer says the task, the agent and the state while it is online. It never says the website.
+ */
+function privateBrowser({ hostId, online, facts }: BrowserComputer) {
+	const names = { title: 'Private browser', computerName: 'Browser computer' };
+	return { hostId, sessionId: hostId, ...names, online, ...facts };
+}
+
+async function browsers(call: Call): Promise<Response> {
+	const all = await call.remote.relay.computers(call.owner, true);
+	const found = all.filter(({ name }) => name === browserComputerName);
+	return hubHttp({ browsers: found.map(privateBrowser) });
 }
 
 async function pairingKey(call: Call): Promise<Response> {
@@ -122,6 +164,8 @@ async function browserSocket(call: Call): Promise<Response> {
 const ACTIONS = new Map<string, (call: Call) => Promise<Response>>([
 	['POST hosts', register],
 	['GET hosts', computers],
+	['POST browsers', registerBrowser],
+	['GET browsers', browsers],
 	['GET host', summary],
 	['GET pairing', pairingKey],
 	['POST pairing', requestPairing],

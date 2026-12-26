@@ -52,6 +52,7 @@
 		children,
 		account,
 		publicOnly = false,
+		browsers = false,
 		computers,
 		quota
 	}: {
@@ -76,6 +77,7 @@
 		children?: Snippet;
 		account?: { name?: string | null; open: () => void; meter: ComponentProps<typeof QuotaMeter> };
 		publicOnly?: boolean;
+		browsers?: boolean;
 		computers?: Snippet;
 		quota?: Snippet;
 	} = $props();
@@ -110,6 +112,10 @@
 			['p', 'M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5'],
 			['c', 16.8, 9.5, 2.3],
 			['p', 'M16.5 14.3c2 .4 3.5 1.8 4 4.2']
+		],
+		browsers: [
+			['r', 3, 4.5, 18, 15, 2.2],
+			['p', 'M3 9h18M6 6.8h.01M8.5 6.8h.01']
 		],
 		computers: [
 			['r', 5, 5, 14, 10, 1.6],
@@ -154,6 +160,7 @@
 		{ id: 'projects', label: 'Projects' },
 		{ id: 'agents', label: 'Agents' },
 		{ id: 'computers', label: 'Computers' },
+		{ id: 'browsers', label: 'Browsers' },
 		{ id: 'reminders', label: 'Schedules' },
 		{ id: 'plans', label: 'Plans' },
 		{ id: 'vault', label: 'Vault' },
@@ -195,10 +202,11 @@
 	}
 	const SCOPED_PAGES: HubPageId[] = ['tasks', 'reminders'];
 	const tabPages = PAGES.filter((p) => TAB_IDS.includes(p.id));
-	const morePages = PAGES.filter(
+	const available = $derived(PAGES.filter((p) => p.id !== 'browsers' || browsers));
+	const morePages = $derived(available.filter(
 		(p) => !TAB_IDS.includes(p.id) && p.id !== 'settings' && p.id !== 'vault'
-	);
-	const navPages = PAGES.filter((p) => p.id !== 'settings' && p.id !== 'vault');
+	));
+	const navPages = $derived(available.filter((p) => p.id !== 'settings' && p.id !== 'vault'));
 	const settingsPages = PAGES.filter((p) => p.id === 'settings');
 	const activeLabel = $derived(PAGES.find((p) => p.id === activePage)?.label ?? 'Schedules');
 	const scoped = $derived(!pageScope && SCOPED_PAGES.includes(activePage));

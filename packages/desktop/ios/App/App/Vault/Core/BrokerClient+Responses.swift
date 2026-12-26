@@ -39,6 +39,13 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
     let runnerFingerprint: String
 
     var profileRequest: Bool { action == "unlock-profile" || field == "profile-key" }
+    /// Version 2 lets Harness reopen the page once more in the session. The screen has to say so.
+    var mayReopen: Bool { recipeDigest == Self.profileRecipe(2) }
+
+    private static let profile = "harness-browser-google-slack"
+    private static func profileRecipe(_ version: Int) -> String {
+        BrokerProtocol.fingerprint(Data("unlock-profile/v\(version)/\(profile)".utf8))
+    }
 
     func permitsPayPalCard(broker: String, now: Int64) -> Bool {
         let recipe = "v1|paypal-card-mb2|https://www.paypal.com/myaccount/money/cards/new|fill-card|payment-details|cc-number,cc-exp,cc-csc|MM/YY|no-submit"
@@ -51,11 +58,10 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
     }
 
     func checkProfile(now: Int64) throws {
-        let profile = "harness-browser-google-slack"
-        let digest = BrokerProtocol.fingerprint(Data("unlock-profile/v1/\(profile)".utf8))
+        let profile = Self.profile
         guard action == "unlock-profile", field == "profile-key", fields == nil,
               origin == "https://profile.harness.invalid", tabId == profile, executor == profile,
-              recipeDigest == digest, expiresAt > now, expiresAt - now <= 60_000
+              recipeDigest == Self.profileRecipe(1) || mayReopen, expiresAt > now, expiresAt - now <= 60_000
         else { throw BrokerError.invalidRequest }
         _ = try recipient(now: now)
     }
@@ -89,7 +95,9 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
               BrokerProtocol.fingerprint(key) == runnerFingerprint else { throw BrokerError.invalidRequest }
         return try Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)
     }
+}
 
+extension PrivateBrowserOffer {
     /// The caller pins the reviewed destination and recipe before requesting biometric access.
     func sealCard(
         _ record: Data, now: Int64, agreement: (P256.KeyAgreement.PublicKey) throws -> SharedSecret

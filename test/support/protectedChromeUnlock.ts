@@ -24,6 +24,8 @@ export function syntheticPhone() {
 		origin,
 		proof,
 		pins: {
+			PROFILE_BROWSER: 'full',
+			PROFILE_VERSION: '158.0.8127.88',
 			PROFILE_DEVICE: deviceId,
 			PROFILE_BROKER: origin,
 			PROFILE_APPROVER: point.toString('base64url')

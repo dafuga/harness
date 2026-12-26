@@ -201,7 +201,8 @@ the broker, because the container ends the attempt on the first bad one. Never e
 the Docker socket to the phone or agents. `protected-chrome-executor.py phone-relay`
 remains for a manual check.
 
-The agent socket gains `POST /open` (202 once the phone has been asked),
+The agent socket gains `POST /open` (202 once the phone has been asked, with an
+optional `taskTitle` and `agentName` for the owner's list),
 `POST /close` (reports whether the state was saved) and a `profile` field in
 `GET /status`. Reads and private entry answer 409 while the profile is locked. Every
 open needs a new approval. **Refuse** on the iPhone sends a signed refusal naming that

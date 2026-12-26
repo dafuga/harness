@@ -10,10 +10,7 @@ export interface Pairing {
 
 export type Fields = Record<string, unknown>;
 
-export type PairingCommand = Exclude<
-	Extract<RelayHostCommand, { ref: string }>,
-	{ type: 'device-revoke' }
->;
+export type PairingCommand = Extract<RelayHostCommand, { pairingId: string }>;
 
 export interface PairingDeskOptions {
 	host: () => { hostId: string; hostKey: string };

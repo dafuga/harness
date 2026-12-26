@@ -33,6 +33,7 @@
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalInbox.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalInbox.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalItemMutation.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerItemStart.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalJobResponse.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalMessages.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalMessages.types.ts",

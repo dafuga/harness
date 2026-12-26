@@ -1,0 +1,40 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "ec92bbbbebd0206c035af00b9cc0350382d516daf6d558619721e5eca00bf04d",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-SignInPage-default-desktop.png",
+      "sha256": "0d98e61786d98dd7e16eacb55e0937951c3141fba0cd6ac11409f83242f34b31"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-SignInPage-default-phone.png",
+      "sha256": "4bbeedd5b77e71c3c5fd5922df24a55e486837222b33716ade9d864d5c91503b"
+    }
+  ],
+  "modelMs": 11302,
+  "design": {
+    "title": "Connect this device",
+    "summary": "Enter this code on a device you already use.",
+    "tabs": [],
+    "sections": [
+      {
+        "heading": "",
+        "component": "SignInPage",
+        "items": [
+          {
+            "title": "Connect this device",
+            "detail": "Enter this code on a device you already use. There, open Settings, then Connect a device. The code works once, for 10 minutes. Your tasks are stored locked. This device can only read them after you approve it.",
+            "meta": "No other device? Use your recovery key. Prototype:",
+            "status": "Waiting for your other device",
+            "value": "000 000",
+            "actions": [
+              "New code",
+              "Log out",
+              "Pretend it was approved"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

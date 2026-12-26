@@ -135,9 +135,13 @@ export class ModelStatusSqlStore {
 	}
 
 	/** Policy fragment sent in GET /sync/pull due_policy so native spokes converge automatically. */
-	duePolicyFragment(): { task_table?: { table: ModelStatusTaskTable; set_at: number } } {
+	duePolicyFragment(): {
+		task_table?: Pick<ModelStatusRecord, 'table' | 'set_at' | 'version' | 'hash' | 'operation'>;
+	} {
 		const latest = this.current();
-		return latest ? { task_table: { table: latest.table, set_at: latest.set_at } } : {};
+		if (!latest) return {};
+		const { table, set_at, version, hash, operation } = latest;
+		return { task_table: { table, set_at, version, hash, operation } };
 	}
 
 	private findOperation(operation: string): ModelStatusRecord | undefined {

@@ -7,6 +7,7 @@ import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-a
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import { agentRequest } from './broker';
 import { FakePhone, randomNonce } from './phone';
+import { releaseHoldIn } from '../releasedHold';
 
 export const viewerHost = 'private-viewer.example.test';
 export const viewerOrigin = `https://${viewerHost}`;
@@ -29,6 +30,7 @@ export async function brokerWithViewer(root: string, now: () => number) {
 	const agentSocket = join(root, 'agent.sock');
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
 	new VaultExecutorKeyRepository(root).create();
+	releaseHoldIn(root);
 	const broker = await serveCredentialBroker({
 		socket: join(root, 'vault', 'broker.sock'),
 		state: root,

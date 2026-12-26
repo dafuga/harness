@@ -13,6 +13,7 @@
 			"src/services/agents-providers/TrackerDispatcherService.types.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/trackerEligibility.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.types.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/providerRedirect.ts",
