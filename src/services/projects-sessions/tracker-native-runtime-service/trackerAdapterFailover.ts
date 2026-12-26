@@ -7,7 +7,14 @@ import type { z } from 'zod';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { trackerMachineSample, type trackerRunnerSample } from './nativeTrackerLinks';
 import { trackerTaskNeedsMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
-import { trackerTaskNeedsDockerDaemon } from './trackerWorkerCapabilities';
+import {
+	trackerTaskNeedsDockerDaemon,
+	trackerTaskNeedsWorkflowPush
+} from './trackerWorkerCapabilities';
+import {
+	explicitGithubRepoInItem,
+	workflowPushCapacityAuthorized
+} from './trackerWorkflowPushGuard';
 
 export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () => number) {
 	const machines = options.syncResponder?.machines;
@@ -18,6 +25,8 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 		if (!project) return undefined;
 		const requiresMuseKey = trackerTaskNeedsMuseKey(item);
 		const requiresDockerDaemon = trackerTaskNeedsDockerDaemon(item);
+		const requiresWorkflowPush = trackerTaskNeedsWorkflowPush(item);
+		const workflowRepo = explicitGithubRepoInItem(item);
 
 		return machines
 			.latestSamples()
@@ -26,7 +35,13 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 				(host) =>
 					host &&
 					currentAdapterHost(host, options.node, now()) &&
-					adapterCapabilitiesFit(host, requiresMuseKey, requiresDockerDaemon) &&
+					adapterCapabilitiesFit(host, {
+						project,
+						requiresMuseKey,
+						requiresDockerDaemon,
+						requiresWorkflowPush,
+						workflowRepo
+					}) &&
 					adapterDiskFits(host.runner.capacity, project, thresholds)
 			)?.node;
 	};
@@ -34,13 +49,19 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 
 function adapterCapabilitiesFit(
 	host: NonNullable<ReturnType<typeof trackerMachineSample.safeParse>['data']>,
-	requiresMuseKey: boolean,
-	requiresDockerDaemon: boolean
+	req: {
+		project: string;
+		requiresMuseKey: boolean;
+		requiresDockerDaemon: boolean;
+		requiresWorkflowPush: boolean;
+		workflowRepo?: string;
+	}
 ): boolean {
 	const capabilities = host.runner.capacity?.capabilities;
 	return (
-		(!requiresMuseKey || capabilities?.museKey === true) &&
-		(!requiresDockerDaemon || capabilities?.dockerDaemon === true)
+		(!req.requiresMuseKey || capabilities?.museKey === true) &&
+		(!req.requiresDockerDaemon || capabilities?.dockerDaemon === true) &&
+		workflowPushCapacityAuthorized(host.runner.capacity, req)
 	);
 }
 

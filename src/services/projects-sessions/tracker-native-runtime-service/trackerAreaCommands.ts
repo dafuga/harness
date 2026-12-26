@@ -18,6 +18,7 @@ import {
 	trackerLandingAuthority
 } from '../tracker-hub-sync/trackerLandingQueue';
 import { trackerAreaInventory } from './trackerAreaInventory';
+import { guardWorkflowEditsBeforePush, workflowFilesInPaths } from './trackerWorkflowPushGuard';
 
 const claimRequest = z.strictObject({
 	id: z.string(),
@@ -92,6 +93,23 @@ function areaFallback(
 	return unrecorded('Area overlap was not fully checked', warnings);
 }
 
+async function workflowClaimBlock(
+	repoPath: string,
+	extra: string[],
+	mode: 'release' | 'replace' | undefined,
+	options: TrackerNativeRuntimeOptions
+): Promise<AreaDecision | undefined> {
+	if (mode === 'release' || !workflowFilesInPaths(extra).length) return undefined;
+	const guard = await guardWorkflowEditsBeforePush({
+		cwd: repoPath,
+		files: extra,
+		trustedMetadata: options.hostEffects?.launch?.capabilities?.workflowPush
+	});
+	return guard.allowed
+		? undefined
+		: { allowed: false, recorded: false, reason: guard.reason, warnings: [] };
+}
+
 /** A fenced launch cannot substitute its local journal for the remote claim owner. */
 function claimInspector(
 	options: TrackerNativeRuntimeOptions,
@@ -110,6 +128,8 @@ function claimInspector(
 			? routes.find(([key]) => key.toLowerCase() === project.toLowerCase())
 			: routes.find(([, route]) => route.repo === item.repo);
 		if (!route) return unrecorded('Operations workdir has no repository claim');
+		const blocked = await workflowClaimBlock(route[1].repo, extra, mode, options);
+		if (blocked) return blocked;
 		const found: string[] = [];
 		try {
 			const { repo, areas, inferred, warnings } = await trackerAreaInventory(

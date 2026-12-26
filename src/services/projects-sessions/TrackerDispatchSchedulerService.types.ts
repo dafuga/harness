@@ -16,8 +16,15 @@ export interface TrackerDispatchRunner {
 	/** Refresh authoritative session evidence before reconciling or claiming work. */
 	capacity?(): {
 		freeSlots: number;
-		projects: Record<string, { freePct: number; freeGB: number }>;
-		capabilities?: { museKey?: boolean; dockerDaemon?: boolean };
+		projects: Record<string, { freePct: number; freeGB: number; repo?: string }>;
+		capabilities?: {
+			museKey?: boolean;
+			dockerDaemon?: boolean;
+			workflowPush?: Record<
+				string,
+				{ state: 'authorized' | 'denied' | 'unknown'; identity: string }
+			>;
+		};
 		museReady?: boolean;
 	};
 	stop?(run: TrackerRunReceipt, signal: AbortSignal): Promise<boolean>;

@@ -18,12 +18,25 @@ export const trackerRunnerSample = z.object({
 			generalWorkspace: z.literal(true).optional().catch(undefined),
 			projects: z.record(
 				z.string(),
-				z.object({ freeGB: z.number().nonnegative(), freePct: z.number().min(0).max(100) })
+				z.object({
+					freeGB: z.number().nonnegative(),
+					freePct: z.number().min(0).max(100),
+					repo: z.string().min(1).max(200).optional()
+				})
 			),
 			capabilities: z
 				.object({
 					museKey: z.boolean().optional(),
-					dockerDaemon: z.boolean().optional()
+					dockerDaemon: z.boolean().optional(),
+					workflowPush: z
+						.record(
+							z.string(),
+							z.object({
+								state: z.enum(['authorized', 'denied', 'unknown']),
+								identity: z.string().min(1).max(128)
+							})
+						)
+						.optional()
 				})
 				.optional()
 		})

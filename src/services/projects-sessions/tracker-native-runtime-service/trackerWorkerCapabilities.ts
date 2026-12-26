@@ -10,8 +10,12 @@ import type {
 	TrackerWorkerCapabilityProfile,
 	TrackerWorkerCapabilityRequirement
 } from './trackerWorkerCapabilities.types';
-import { dockerProofTrigger, qaSnapshotTrigger } from './trackerCapabilityTriggers';
-import type { DockerDaemonProbeResult } from './trackerDockerDaemonProbe';
+import {
+	dockerProofTrigger,
+	qaSnapshotTrigger,
+	workflowFileTrigger
+} from './trackerCapabilityTriggers';
+import { buildPreflightAlertReason } from './trackerCapabilityAlerts';
 
 export type {
 	TrackerCapabilityTaskLike,
@@ -23,6 +27,8 @@ export const qaRoundsReadonlyExportCapability = 'qa-rounds-readonly-export';
 export const danielPrimarySnapshotWriterCapability = 'daniel-primary-mbp-snapshot-writer';
 export const dockerDaemonCapability = 'docker-daemon';
 export const dockerDaemonCapabilityLabel = 'Docker daemon access for the worker account';
+export const githubWorkflowPushCapability = 'github-workflow-push';
+export const githubWorkflowPushCapabilityLabel = 'GitHub workflow-file push authorization';
 export const capabilityPreflightReasonPrefix = 'preflight missing capability';
 
 const snapshotWriterHost = 'daniel-primary-mbp';
@@ -61,23 +67,33 @@ export function requiredWorkerCapabilities(
 		});
 	}
 	const dockerTrigger = dockerProofTrigger(item);
-	if (dockerTrigger) {
+	if (dockerTrigger)
 		add({
 			id: dockerDaemonCapability,
 			label: dockerDaemonCapabilityLabel,
 			kind: 'host',
 			matched: dockerTrigger
 		});
-	}
+	const workflowTrigger = workflowFileTrigger(item);
+	if (workflowTrigger)
+		add({
+			id: githubWorkflowPushCapability,
+			label: githubWorkflowPushCapabilityLabel,
+			kind: 'host',
+			matched: workflowTrigger
+		});
 	for (const declared of declaredCapabilities(item)) add(declared);
 	return requirements;
 }
 
 /** True when an item's proof needs Docker daemon access for the worker account. */
 export function trackerTaskNeedsDockerDaemon(item: TrackerCapabilityTaskLike): boolean {
-	return requiredWorkerCapabilities(item).some(
-		(requirement) => requirement.id === dockerDaemonCapability
-	);
+	return requiredWorkerCapabilities(item).some((r) => r.id === dockerDaemonCapability);
+}
+
+/** True when an item is scoped to GitHub Actions workflow-file changes. */
+export function trackerTaskNeedsWorkflowPush(item: TrackerCapabilityTaskLike): boolean {
+	return requiredWorkerCapabilities(item).some((r) => r.id === githubWorkflowPushCapability);
 }
 
 /**
@@ -102,63 +118,21 @@ export function preflightTrackerCapabilities(
 	const missingLabels = missing.map(({ label }) => label);
 	const missingIds = missing.map(({ id }) => id);
 	const reason = `${capabilityPreflightReasonPrefix} on ${node} (${profileLabel}): ${missingLabels.join('; ')}`;
-	const dockerProbe = missing.some(({ id }) => id === dockerDaemonCapability)
-		? profile.dockerDaemonProbe
-		: undefined;
-	const guidance = clearingGuidance(item.id, missing);
-	const alertReason = dockerProbe
-		? `${dockerAlertReason(owner, node, profileLabel, dockerProbe)} ${guidance}`
-		: `Preflight blocked dispatch on ${node} (${profileLabel}) due to missing capability: ` +
-			`${missingLabels.join('; ')}. Handing off to ${owner} once to verify the required read-only ` +
-			`input and host capability without publishing an artifact or broadening account access. ` +
-			guidance;
+	const alertReason = buildPreflightAlertReason({
+		itemId: item.id,
+		owner,
+		node,
+		profileLabel,
+		missing,
+		missingLabels,
+		profile
+	});
 	return {
 		missing: missingIds,
 		reason,
 		alertReason,
 		identity: `${node}:${profileLabel}:${missingIds.join(',')}`
 	};
-}
-
-const dockerProbeStateText: Record<DockerDaemonProbeResult['state'], string> = {
-	ok: 'probe did not verify daemon access',
-	denied: 'client installed but the daemon denied access',
-	unreachable: 'daemon endpoint unreachable',
-	'client-missing': 'docker client not installed for the worker account'
-};
-
-function dockerAlertReason(
-	owner: string,
-	node: string,
-	profileLabel: string,
-	probe: DockerDaemonProbeResult
-): string {
-	return (
-		`Preflight blocked dispatch on ${node} (${profileLabel}) due to missing capability: ` +
-		`${dockerDaemonCapabilityLabel} (${probe.state}: ${dockerProbeStateText[probe.state]}). ` +
-		`Read-only probe as user ${probe.user} with Docker context ${probe.context} on ${node}. ` +
-		`Proof is held before launch; code-only work on this host is unaffected. ` +
-		`Next: route the proof to the next authorized host advertising verified ${dockerDaemonCapability} access ` +
-		`or obtain the required approval. Do not grant Docker access or switch hosts implicitly. ` +
-		`Handing off to ${owner} once.`
-	);
-}
-
-/** @pure Name the item text behind each demand and how a person clears it. */
-function clearingGuidance(
-	itemId: string,
-	missing: readonly TrackerWorkerCapabilityRequirement[]
-): string {
-	const triggers = new Set(
-		missing.flatMap(({ matched }) =>
-			matched ? [JSON.stringify(matched.replace(/\s+/g, ' ').slice(0, 80))] : []
-		)
-	);
-	return (
-		`Triggered by ${[...triggers].join(', ')} in the item title, brief or notes. ` +
-		`To clear it: reword that text if the task does not need this, or provide the capability ` +
-		`on the target computer; then run tracker unblock ${itemId}.`
-	);
 }
 
 function declaredCapabilities(
@@ -171,12 +145,7 @@ function declaredCapabilities(
 		for (const raw of match[1].split(',')) {
 			const id = raw.trim().toLowerCase();
 			if (!id) continue;
-			const matched = match[0].trim();
-			items.push(
-				id === dockerDaemonCapability
-					? { id, label: dockerDaemonCapabilityLabel, kind: 'host', matched }
-					: { id, label: id, kind: 'readonly-input', matched }
-			);
+			items.push(declaredCapabilityEntry(id, match[0].trim()));
 		}
 	}
 	for (const match of text.matchAll(requiredHostLine)) {
@@ -190,6 +159,14 @@ function declaredCapabilities(
 		});
 	}
 	return items;
+}
+
+function declaredCapabilityEntry(id: string, matched: string): TrackerWorkerCapabilityRequirement {
+	if (id === dockerDaemonCapability)
+		return { id, label: dockerDaemonCapabilityLabel, kind: 'host', matched };
+	if (id === githubWorkflowPushCapability)
+		return { id, label: githubWorkflowPushCapabilityLabel, kind: 'host', matched };
+	return { id, label: id, kind: 'readonly-input', matched };
 }
 
 function verifyCapability(
@@ -208,6 +185,8 @@ function verifyHostCapability(
 	node: string,
 	profile: TrackerWorkerCapabilityProfile
 ): TrackerWorkerCapabilityRequirement[] {
+	if (requirement.id === githubWorkflowPushCapability && !hasWorkflowIdentity(profile))
+		return [requirement];
 	if (requirement.requiredHost && node !== requirement.requiredHost)
 		return [
 			{
@@ -230,4 +209,11 @@ function verifyProfileCapability(
 	return cliCaps.includes(requirement.id) || wildcardCaps.includes(requirement.id)
 		? []
 		: [requirement];
+}
+
+function hasWorkflowIdentity(profile: TrackerWorkerCapabilityProfile): boolean {
+	const auth = profile.workflowPushAuth;
+	return (
+		auth?.state === 'authorized' && Boolean(auth.identity.trim()) && auth.identity !== 'unknown'
+	);
 }

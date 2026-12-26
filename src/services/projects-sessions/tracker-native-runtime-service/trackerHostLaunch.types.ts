@@ -20,6 +20,7 @@ import type {
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import type { TrackerWorkerCapabilityProfile } from './trackerWorkerCapabilities';
 import type { DockerDaemonProbeResult } from './trackerDockerDaemonProbe.types';
+import type { WorkflowPushProbeResult } from './trackerWorkflowPushProbe.types';
 import type { TrackerCheckoutSpec } from '../../../utils/projects-sessions/trackerCheckout.types';
 import type { claudeStartupFailure, hostSession, hostStart } from './trackerHostLaunchSchema';
 
@@ -157,4 +158,6 @@ export interface TrackerHostLaunchEffects {
 	capabilities?: TrackerWorkerCapabilityProfile;
 	/** Read-only Docker daemon probe override (tests inject simulated outcomes). */
 	dockerProbe?: () => DockerDaemonProbeResult | Promise<DockerDaemonProbeResult>;
+	/** Read-only workflow-file push authorization probe override (tests inject synthetic evidence). */
+	workflowPushProbe?: () => WorkflowPushProbeResult | Promise<WorkflowPushProbeResult>;
 }

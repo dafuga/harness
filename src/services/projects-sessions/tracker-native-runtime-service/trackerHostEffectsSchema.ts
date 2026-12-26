@@ -58,7 +58,17 @@ const capabilityProfile = z
 				'*': z.array(capabilityId).max(20).optional()
 			})
 			.optional(),
-		hostCapabilities: z.array(capabilityId).max(20).optional()
+		hostCapabilities: z.array(capabilityId).max(20).optional(),
+		workflowPush: z
+			.record(
+				z.string().regex(/^[a-z0-9][a-z0-9._-]*\/[a-z0-9._-]+$/i),
+				z.strictObject({
+					identity: z.string().trim().min(1).max(128),
+					state: z.enum(['authorized', 'denied', 'unknown']),
+					detail: z.string().trim().min(1).max(200).optional()
+				})
+			)
+			.optional()
 	})
 	.optional();
 

@@ -18,9 +18,16 @@ export type TrackerFleetView = {
 export type PlacementCapacity =
 	| {
 			freeSlots: number;
-			projects: Record<string, unknown>;
+			projects: Record<string, { repo?: string } | unknown>;
 			generalWorkspace?: boolean;
-			capabilities?: { museKey?: boolean; dockerDaemon?: boolean };
+			capabilities?: {
+				museKey?: boolean;
+				dockerDaemon?: boolean;
+				workflowPush?: Record<
+					string,
+					{ state: 'authorized' | 'denied' | 'unknown'; identity: string }
+				>;
+			};
 			museReady?: boolean;
 	  }
 	| null
