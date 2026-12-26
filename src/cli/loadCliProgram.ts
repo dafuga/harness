@@ -51,6 +51,10 @@ export function configureWorkflow(selectedCommand: Command, model: string) {
 			)
 			.option('--queries <names>', 'Registered read operations, comma-separated or none.')
 			.option('--write <names>', 'Registered actions, comma-separated or none.')
+			.option(
+				'--permission <audience>',
+				'Generated page visibility: public, signedIn or comma-separated roles.'
+			)
 			.option('--role <name>', 'Configure page permissions for a role assigned by the server.')
 			.option('--entry <file>', 'Register an existing Svelte entry for this design.')
 			.option('--scope <scope>', 'Workspace or project scope for a new page.')

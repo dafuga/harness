@@ -636,7 +636,8 @@ export function configurePage(root: string, name: string, opts: Options) {
 	const policy = configFile(root, 'page-access');
 	const { pages, operations, sources } = routes.data;
 	const viewPath = join(root, viewFile);
-	const extra = existsSync(viewPath) ? viewCatalog.parse(read(viewPath)).pages : {};
+	const viewConfig = existsSync(viewPath) ? configFile(root, 'page-views') : null;
+	const extra = viewConfig ? viewCatalog.parse(viewConfig.data).pages : {};
 	let id = Object.keys({ ...pages, ...extra }).find(
 		(k) => (pages[k] ?? extra[k]).name === name || k === name
 	);
@@ -665,6 +666,16 @@ export function configurePage(root: string, name: string, opts: Options) {
 		pages[id] = { name, entry: opts.entry, scope: opts.scope ?? 'workspace' };
 		policy.data.pages[id] = { read: [], queries: [], write: [] };
 	} else check(!opts.entry && !opts.scope, 'Page already registered');
+	if (opts.permission !== undefined) {
+		check(
+			viewConfig && Object.hasOwn(extra, id) && opts.role === undefined,
+			'Set visibility on a generated page independently of role grants'
+		);
+		const audience = opts.permission;
+		viewConfig.data.pages[id].permission =
+			audience === 'signedIn' || audience === 'public' ? audience : csv(audience);
+		extra[id] = viewCatalog.parse(viewConfig.data).pages[id]!;
+	}
 	const grants = policy.data.pages[id];
 	check((!opts.route && !opts.method && !opts.params) || opts.bind, 'Expected --bind');
 	if (opts.bind) {
@@ -738,7 +749,8 @@ export function configurePage(root: string, name: string, opts: Options) {
 	pageGateway(routes.data.execution, operations, access);
 	const result = role ? access.grantsFor(id, [role]) : grants;
 	return {
-		...save([routes, policy], opts.apply),
+		...save(viewConfig ? [routes, policy, viewConfig] : [routes, policy], opts.apply),
+		...(extra[id] && { permission: extra[id]!.permission ?? 'signedIn' }),
 		page: id,
 		...(pages[id] ?? { name: extra[id]!.name, entry: viewFile, scope: 'workspace' }),
 		grants: result,

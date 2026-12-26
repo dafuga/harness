@@ -150,6 +150,29 @@ For a separate database driver check on a host with PostgreSQL installed, `bun s
 
 The command prints the picture directory under `.cache/harness/rbscd6/workspace/pictures/`. The manifest records the commit and digest of each PNG. Captures are review candidates. A successful run verifies that the checks passed and the pictures were generated. It does not approve a visual change.
 
+## Page and component visibility
+
+In `designs/page-views.json`, generated pages default to `"signedIn"`. A component inherits its parent's visibility. Set `permission` to `"public"`, `"signedIn"` or a list of accepted roles. A child can only narrow its parent's audience. Role names must exist in `designs/page-access.json`. The host resolves roles on the server. Here is a page entry for an app with the named components and roles.
+
+```json
+{
+  "welcome": {
+    "name": "WelcomePage",
+    "permission": "public",
+    "actions": {},
+    "layout": [
+      { "component": "WelcomeHeading" },
+      { "component": "AccountMenu", "permission": "signedIn" },
+      { "component": "EditButton", "permission": ["owner", "editor"] }
+    ]
+  }
+}
+```
+
+Preview changes with `harness plan configure WelcomePage --permission public` or `--permission owner,editor`. Use `--apply` to save. Each generated page still needs its own page access entry. An empty `read`, `queries` and `write` list is sufficient for static public content.
+
+Public pages render outside the private workspace. Every query must also appear under the page ID in `execution.publicReads` and must be a GET. Guest views skip private snapshots, account records and remote actions. Keep sensitive data out of static copy and public responses. Hiding a component only controls rendering. The server must separately enforce access to its data and operations.
+
 ## Pages assembled from JSON
 
 See `designs/page-views.json` for QuietHoursPage. At `/?page=quiethours` the Hub resolves
