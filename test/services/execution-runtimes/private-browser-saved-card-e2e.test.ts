@@ -158,7 +158,10 @@ const chromeBin = findChrome();
 test('light-browser.py ask_card_form and ask_clear_card_fields answer over browser_view_server socket', async () => {
 	const dir = mkdtempSync(join('/tmp', 'lb-proto-'));
 	const sockPath = join(dir, 'view.sock');
-	const child = spawn('python3', ['-c', pyServerScript(sockPath)], { stdio: 'ignore' });
+	const child = spawn('python3', ['-B', '-c', pyServerScript(sockPath)], {
+		stdio: 'ignore',
+		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
+	});
 	const adapter = new LightBrowserViewAdapter({ connect: () => createConnection(sockPath) });
 	try {
 		await waitForSocket(sockPath);
@@ -177,11 +180,12 @@ test.skipIf(!chromeBin || !existsSync(lightBrowserScript))(
 		const { server, origin } = await startSyntheticShop(dir);
 		const sockPath = join(dir, 'view.sock');
 		const child = spawn('python3', [
+			'-B',
 			lightBrowserScript, sockPath, `${origin}/checkout/pay?step=2#card`, chromeBin!,
 			'--headless=new', '--no-first-run', '--no-default-browser-check', '--ignore-certificate-errors',
 			...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
 			`--user-data-dir=${join(dir, 'profile')}`
-		], { stdio: 'ignore' });
+		], { stdio: 'ignore', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
 		const adapter = new LightBrowserViewAdapter({ connect: () => createConnection(sockPath) });
 		try {
 			await waitForSocket(sockPath);
