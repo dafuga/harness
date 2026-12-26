@@ -34,7 +34,7 @@ function supports(runtime: string, row: Candidate) {
 	if (runtime === 'container' && row.node === 'dcnuc3') return row.rootless === true;
 	return true;
 }
-export function executeSelectTestHost(input: Record<string, unknown>) {
+function validatePlacement(input: Record<string, unknown>) {
 	const req = input?.placementRequest as Record<string, unknown>;
 	if (!req || typeof req.partKey !== 'string' || !req.partKey.trim()) invalid();
 	const { kind, runtime, partKey, candidates } = req;
@@ -51,6 +51,10 @@ export function executeSelectTestHost(input: Record<string, unknown>) {
 		if (!valid(row) || seen.has(row.node)) invalid();
 		seen.add(row.node);
 	}
+	return { runtime, partKey, candidates, seen };
+}
+export function executeSelectTestHost(input: Record<string, unknown>) {
+	const { runtime, partKey, candidates, seen } = validatePlacement(input);
 	const web = runtime === 'container' || runtime === 'web-review';
 	const ordered: Candidate[] = web
 		? [...candidates].sort((a, b) => webOrder.indexOf(a.node) - webOrder.indexOf(b.node))
