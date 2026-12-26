@@ -23,12 +23,7 @@ export function parseGithubRepoSlug(remoteUrl: string): string | undefined {
 
 /** @pure Extract active GitHub login and OAuth scopes from `gh auth status` without reading tokens. */
 export function parseGhAuthStatus(output: string): { identity?: string; scopes?: string[] } {
-	const accounts = output
-		.split(/(?=Logged in to github\.com account )/i)
-		.filter((part) => ghAccountPattern.test(part));
-	const active =
-		accounts.find((part) => /Active account: true/i.test(part)) ??
-		(accounts.length === 1 && !/Active account: false/i.test(accounts[0]) ? accounts[0] : '');
+	const active = activeAccount(output);
 	const identity = ghAccountPattern.exec(active)?.[1]?.trim();
 	const rawScopes = ghScopesPattern.exec(active)?.[1];
 	const scopes = rawScopes
@@ -38,6 +33,16 @@ export function parseGhAuthStatus(output: string): { identity?: string; scopes?:
 				.filter(Boolean)
 		: undefined;
 	return { ...(identity && { identity }), ...(scopes?.length && { scopes }) };
+}
+
+function activeAccount(output: string): string {
+	const accounts = output
+		.split(/(?=Logged in to github\.com account )/i)
+		.filter((part) => ghAccountPattern.test(part));
+	return (
+		accounts.find((part) => /Active account: true/i.test(part)) ??
+		(accounts.length === 1 && !/Active account: false/i.test(accounts[0]) ? accounts[0] : '')
+	);
 }
 
 function probeEnv(
@@ -106,24 +111,43 @@ export async function probeRepositoryWorkflowPush(
 ): Promise<WorkflowPushAuthEntry | undefined> {
 	const exec = options.exec ?? defaultExec;
 	const git = options.gitExecutable ?? 'git';
-	const gh = options.ghExecutable ?? 'gh';
+
 	const env = probeEnv(options.env, options.ghConfigDir);
 	const timeoutMs = options.timeoutMs ?? 5000;
 	const url = await resolvePushRemote(repoPath, { exec, git, env, timeoutMs });
-	const repo = url && parseGithubRepoSlug(url);
+	if (!url) return undefined;
+	const repo = parseGithubRepoSlug(url);
 	if (!repo) return undefined;
-	const helper =
-		url && /^https:\/\/github\.com\//i.test(url)
-			? await tryExec(exec, {
-					executable: git,
-					args: ['-C', repoPath, 'config', '--get-urlmatch', 'credential.helper', url],
-					env,
-					timeoutMs
-				})
-			: undefined;
+	const helper = /^https:\/\/github\.com\//i.test(url)
+		? await tryExec(exec, {
+				executable: git,
+				args: ['-C', repoPath, 'config', '--get-urlmatch', 'credential.helper', url],
+				env,
+				timeoutMs
+			})
+		: undefined;
 	const isAppHelper = appCredentialPattern.test(helper ?? '');
-	if (!isAppHelper && !/^!(?:[^\s]*\/)?gh auth git-credential$/.test(helper ?? ''))
-		return classifyWorkflowPush({ repo, isAppHelper: false });
+	if (!knownHelper(helper, isAppHelper)) return classifyWorkflowPush({ repo, isAppHelper: false });
+	return probeAccount(repo, isAppHelper, options, { exec, env, timeoutMs });
+}
+
+function knownHelper(helper: string | undefined, isAppHelper: boolean) {
+	return isAppHelper || /^!(?:[^\s]*\/)?gh auth git-credential$/.test(helper ?? '');
+}
+
+async function probeAccount(
+	repo: string,
+	isAppHelper: boolean,
+	options: WorkflowPushProbeOptions,
+	deps: {
+		exec: WorkflowPushExec;
+
+		env: Record<string, string | undefined>;
+		timeoutMs: number;
+	}
+) {
+	const { exec, env, timeoutMs } = deps;
+	const gh = options.ghExecutable ?? 'gh';
 	const ghOut = await tryExec(exec, {
 		executable: gh,
 		args: ['auth', 'status', '--active', '--hostname', 'github.com'],

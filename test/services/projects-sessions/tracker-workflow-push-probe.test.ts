@@ -28,8 +28,8 @@ function syntheticExec(handlers: {
 		if (executable === 'git' && args.includes('--get-urlmatch')) {
 			return handlers.credentialHelper ?? '!gh auth git-credential';
 		}
-		if (executable === 'gh' && args[1] === 'repos/dafuga/harness') return 'true';
-		if (executable === 'gh' && args[0] === 'auth') {
+		if (args[1] === 'repos/dafuga/harness') return 'true';
+		if (args[0] === 'auth') {
 			if (!handlers.ghAuthStatus) throw new Error('not logged in');
 			return handlers.ghAuthStatus;
 		}

@@ -60,13 +60,16 @@ function resolveWorkflowPushEntry(
 	item: TrackerCapabilityTaskLike & { project?: string | null; agent?: string | null }
 ): WorkflowPushAuthEntry {
 	const project = (item.project ?? item.agent)?.toLowerCase();
-	const repo =
-		explicitGithubRepoInItem(item) ?? (project ? probe.projectRepos[project] : undefined);
-	const entry = repo ? probe.repositories[repo] : undefined;
-	const mapped = project && probe.projectRepos[project];
-	if (entry && entry.repo === repo && (!mapped || mapped === repo)) return entry;
+	const mapped = project ? probe.projectRepos[project] : undefined;
+	const repo = explicitGithubRepoInItem(item) ?? mapped;
+	if (!repo || (mapped ?? repo) !== repo) return unknownWorkflowEntry(repo);
+	const entry = probe.repositories[repo];
+	return entry?.repo === repo ? entry : unknownWorkflowEntry(repo);
+}
+
+function unknownWorkflowEntry(repo?: string): WorkflowPushAuthEntry {
 	return {
-		repo: repo ?? project ?? 'unknown-repository',
+		repo: repo ?? 'unknown-repository',
 		identity: 'unknown',
 		state: 'unknown',
 		source: 'unverified',

@@ -185,11 +185,8 @@ function verifyHostCapability(
 	node: string,
 	profile: TrackerWorkerCapabilityProfile
 ): TrackerWorkerCapabilityRequirement[] {
-	if (requirement.id === githubWorkflowPushCapability) {
-		const auth = profile.workflowPushAuth;
-		if (auth?.state !== 'authorized' || !auth.identity.trim() || auth.identity === 'unknown')
-			return [requirement];
-	}
+	if (requirement.id === githubWorkflowPushCapability && !hasWorkflowIdentity(profile))
+		return [requirement];
 	if (requirement.requiredHost && node !== requirement.requiredHost)
 		return [
 			{
@@ -212,4 +209,11 @@ function verifyProfileCapability(
 	return cliCaps.includes(requirement.id) || wildcardCaps.includes(requirement.id)
 		? []
 		: [requirement];
+}
+
+function hasWorkflowIdentity(profile: TrackerWorkerCapabilityProfile): boolean {
+	const auth = profile.workflowPushAuth;
+	return (
+		auth?.state === 'authorized' && Boolean(auth.identity.trim()) && auth.identity !== 'unknown'
+	);
 }
