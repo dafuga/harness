@@ -92,6 +92,11 @@ function missingCall(root: string, name: string, mock: boolean, calls: number) {
 		return 'E_NO_LIVE_CALL: ' + name;
 }
 
+function targetFlow(target: TestTarget, nested: TestTarget | undefined) {
+	if (nested) return target.mock ? 'mock-test' : 'ai-test';
+	return gateFlow(readRunSpec(target.root, target.name))?.name;
+}
+
 async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 	if (target.name === 'FactoryPlanFactory' || target.name === 'FactoryBuildFactory')
 		return runCommandFactoryTarget(target);
@@ -115,11 +120,7 @@ async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 		modelCaller: target.modelCaller,
 		testActions: nested ? testFactoryLocalActions : new Set(),
 		outsideAdapter: nested && testFactoryTarget(nested),
-		flow: nested
-			? target.mock
-				? 'mock-test'
-				: 'ai-test'
-			: gateFlow(readRunSpec(target.root, target.name))?.name,
+		flow: targetFlow(target, nested),
 		inputs: nested ? testInputs(nested) : inputs,
 		onStepOutput: (id, outputs) => values.set(id, outputs)
 	});

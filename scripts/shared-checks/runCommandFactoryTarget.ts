@@ -16,6 +16,38 @@ import { factoryRepos } from '../../test/support/factories/factoryDesignRepo';
 import { approvedPlanRepo } from '../../test/support/factories/factoryBuildRepo';
 import { approveDoorLockDesign } from '../../test/support/factories/factoryPlanRepo';
 
+function assertComplete(
+	name: string,
+	result: Awaited<ReturnType<typeof runFactoryBuild | typeof runFactoryPlan>>
+) {
+	if (
+		result.factory !== name ||
+		('status' in result ? result.status !== 'complete' : !result.coverage.complete)
+	)
+		throw new Error(name + ' did not complete its fixture');
+}
+
+function checkedReceipts(path: string, receipts: FactoryRunStepReceipt[]) {
+	const spec = JSON.parse(readFileSync(path, 'utf8'));
+	const stepResults = receipts.map((r) => ({
+		stepId: r.stepId,
+		status: r.result,
+		output: r.output
+	}));
+	if (
+		!stepResults.length ||
+		stepResults.length !== spec.steps.length ||
+		stepResults.some(
+			(step, i) =>
+				step.status !== 'passed' ||
+				step.stepId !== spec.steps[i].id ||
+				spec.steps[i].outputs.some((key: string) => !Object.hasOwn(step.output, key))
+		)
+	)
+		throw new Error('Incomplete or inconsistent command factory receipts');
+	return stepResults;
+}
+
 /** The host-bound lines run their real operations on an isolated approved input. */
 export async function runCommandFactoryTarget(target: {
 	root: string;
@@ -54,28 +86,8 @@ export async function runCommandFactoryTarget(target: {
 					skipPngRender: true,
 					notifier: createFakeAskNotifier()
 				});
-		if (
-			result.factory !== target.name ||
-			('status' in result ? result.status !== 'complete' : !result.coverage.complete)
-		)
-			throw new Error(target.name + ' did not complete its fixture');
-		const spec = JSON.parse(readFileSync(join(target.root, target.path), 'utf8'));
-		const stepResults = receipts.map((r) => ({
-			stepId: r.stepId,
-			status: r.result,
-			output: r.output
-		}));
-		if (
-			!stepResults.length ||
-			stepResults.length !== spec.steps.length ||
-			stepResults.some(
-				(step, i) =>
-					step.status !== 'passed' ||
-					step.stepId !== spec.steps[i].id ||
-					spec.steps[i].outputs.some((key: string) => !Object.hasOwn(step.output, key))
-			)
-		)
-			throw new Error('Incomplete or inconsistent command factory receipts');
+		assertComplete(target.name, result);
+		const stepResults = checkedReceipts(join(target.root, target.path), receipts);
 		if (!target.mock && !result.modelCalls.length)
 			throw new Error('E_NO_LIVE_CALL: ' + target.name);
 		return {
