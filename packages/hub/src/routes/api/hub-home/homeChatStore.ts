@@ -1,9 +1,11 @@
+import { reserveChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
 	HomeChatStatus
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 
+const reserveMessage = reserveChangeOnce({ journalPrefix: '' });
 const expiry = 2 * 60 * 1000;
 const retain = 24 * 60 * 60 * 1000;
 
@@ -32,7 +34,10 @@ export async function queueChat(
 	message: HomeChatInput,
 	now: number
 ) {
-	await insertChat(db, actor, message, now);
+	await reserveMessage(message.id, async (id) =>
+		(await insertChat(db, actor, { ...message, id }, now)) ? 'new' : 'already there'
+	);
+	// An ignored insert can also mean a full queue. Only the stored receipt proves acceptance.
 	return await chatReceipt(db, actor, message.id, now);
 }
 

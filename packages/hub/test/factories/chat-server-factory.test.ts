@@ -57,6 +57,8 @@ test('authenticated task send, retry, native claim and confirmed delivery throug
 		const check = homeRequest('POST', { cookie }, '/chat', poll.intent);
 		check.headers.set('x-hub-chat', poll.headers['x-hub-chat']);
 		expect(await (await scopedChat(check, deps)).json()).toEqual({ scope, id, status: 'sent' });
+		expect(await (await post(send.intent)).json()).toEqual({ scope, id, status: 'sent' });
+		expect(await (await publish()).json()).toEqual({ messages: [] });
 		expect((await changed({ target: 'agent' })).status).toBe(202);
 	} finally {
 		await close();
