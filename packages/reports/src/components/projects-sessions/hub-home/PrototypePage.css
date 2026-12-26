@@ -23,8 +23,11 @@
 }
 .proto-chrome {
 	flex: none;
-	background: var(--hx-color-hub-surface);
+	background: var(--hx-color-surface);
 	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.proto-chrome .pvb-bar {
+	background: transparent;
 }
 .proto-chrome .pvb-bar,
 .proto-chrome .pvcm {

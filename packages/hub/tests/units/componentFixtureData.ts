@@ -83,14 +83,12 @@ export async function routePreviewReads(page: Page, platformData: Record<string,
 				}
 			})
 	);
-	await page.route(
-		/\/api\/hub-home\?page=(?:app|prototype)&operation=built&arg\.project=[\w-]+$/,
-		(r) =>
-			r.fulfill({
-				json: sampleBuiltFixture(
-					new URL(r.request().url()).searchParams.get('arg.project') ?? 'harness'
-				)
-			})
+	await page.route(/\/api\/hub-home\?page=app&operation=built&arg\.project=[\w-]+$/, (r) =>
+		r.fulfill({
+			json: sampleBuiltFixture(
+				new URL(r.request().url()).searchParams.get('arg.project') ?? 'harness'
+			)
+		})
 	);
 }
 
