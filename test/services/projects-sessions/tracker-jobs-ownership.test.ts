@@ -1,26 +1,18 @@
 import { receiptLookup } from '../../support/trackerLandingAuthority';
 import { trackerAreaCommands } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
-import { phaseFiveFixture } from '../../../packages/tracker-hub/test/support/phaseFiveFixture';
 import { TrackerSupervisorService } from '../../../src/services/projects-sessions/TrackerSupervisorService';
-import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
-import { trackerNodeRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
 import { trackerNodeApi } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
 import * as leases from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsLease';
 import { withTempDir } from '../../support/temporary';
-import { primaryJobsFixture } from '../../support/trackerPrimaryJobs';
+import {
+	primaryConfigLoader,
+	primaryJobsFixture,
+	primaryJobsTelemetryFixture,
+	racingProcesses
+} from '../../support/trackerPrimaryJobs';
 import * as fixtures from '../../support/trackerJobsAuthority';
-const { authority, synced, node, secret, raceJobs } = fixtures;
-async function racingProcesses() {
-	const f = phaseFiveFixture({ mock: true });
-	const hub = authority(f.now);
-	const data = await synced(f.now);
-	const process = () => leases.trackerJobsLease(data.runtime, hub.link, f.now);
-	const refresh = (client: ReturnType<typeof process>) => client.refresh(data.signal);
-	return { f, hub, data, process, a: process(), b: process(), refresh };
-}
+const { synced, node, secret, raceJobs } = fixtures;
 
 test('MOCK primary processes race, lose renewal, catch up and transfer individual jobs', async () => {
 	const { f, hub, data, process, a, b, refresh } = await racingProcesses();
@@ -124,26 +116,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 
 test('only explicit active primary spoke configuration can construct job ports', () =>
 	withTempDir('jobs-', (root) => {
-		const path = join(root, 'node.json');
-		const syncSecretFile = join(root, 'key');
-		writeFileSync(syncSecretFile, secret, { mode: 0o600 });
-		const load = (overrides: object = {}) => {
-			const config = {
-				version: 1,
-				node,
-				role: 'spoke',
-				jobs: true,
-				syncSecretFile,
-				apiPort: 41234,
-				database: join(root, 'db'),
-				legacyFenceFile: join(root, 'fence'),
-				upstream: { url: 'https://fixture.invalid', nodeScoped: true },
-				hostEffects: { mode: 'held' },
-				...overrides
-			};
-			writeFileSync(path, JSON.stringify(config), { mode: 0o600 });
-			return trackerNodeRuntime(loadTrackerNodeConfig(path));
-		};
+		const load = primaryConfigLoader(root);
 		expect(() => load({ node: 'dcnuc3' })).toThrow(/primary Mac/);
 		expect(() => load({ upstream: { url: 'https://fixture.invalid' } })).toThrow(/node-scoped/);
 		expect(load().jobs).toBe(false);
@@ -217,3 +190,32 @@ test('MOCK six successive cursor races still renew before expiry', async () => {
 		await data.close();
 	}
 });
+
+test('MOCK primary spoke skips disabled telemetry while jobs own the hub lease', async () => {
+	const { f, hub, db, jobs, service, stop, reported } = primaryJobsTelemetryFixture();
+	const running = service.run(stop.signal);
+	try {
+		const isPolling = (s: (typeof reported)[number]) =>
+			s.runner?.enabled === true && Boolean(s.runner.last_tick_at);
+		await expect.poll(() => jobs.current('/autolaunch'), { timeout: 13_000 }).toBeDefined();
+		await expect.poll(() => reported.some(isPolling), { timeout: 8000 }).toBe(true);
+		expect(service.status().autolaunch.computers).toEqual(
+			expect.arrayContaining([expect.objectContaining({ computer: 'dcnuc3', state: 'polling' })])
+		);
+		const afterStart = reported.length;
+		db.exec(
+			"INSERT INTO runs(item_id, rung, cli, model, state, queued_at) VALUES ('item1', 'r', 'c', 'm', 'running', 1)"
+		);
+		await expect.poll(() => reported.length, { timeout: 8000 }).toBeGreaterThan(afterStart);
+		await new Promise((resolve) => setTimeout(resolve, 60));
+		expect(reported.slice(afterStart).every(isPolling)).toBe(true);
+		hub.state.online = false;
+		f.at(f.now() + 65_000);
+		await expect.poll(() => jobs.current('/autolaunch')).toBeUndefined();
+		await expect.poll(() => reported.at(-1)?.runner?.enabled).toBe(false);
+	} finally {
+		stop.abort();
+		await running;
+		db.close();
+	}
+}, 30000);
