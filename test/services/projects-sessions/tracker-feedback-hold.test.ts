@@ -4,6 +4,8 @@ import { expect } from '../../verificationExpect';
 import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
 import { TrackerDispatcherService } from '../../../src/services/agents-providers/TrackerDispatcherService';
 import type { TrackerDispatchEvent } from '../../../src/services/agents-providers/TrackerDispatcherService.types';
+import { sweepDependencyWaits } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits';
+import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { trackerTerminalStall } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
 import {
 	fixturePolicy,
@@ -51,6 +53,42 @@ test('a held wait still creates no retro when the hub reads the report after the
 	expect(await world.retros()).toEqual([]);
 });
 
+test.each([
+	{ owner: undefined, minutes: 30 },
+	{ owner: 'Review lead', minutes: 5 }
+])('pilot review keeps its owner and reminds once after $minutes minutes', async ({ owner, minutes }) => {
+	const at = Date.parse('2026-12-25T09:55:03Z');
+	const world = await runningItem(() => at);
+	const reason = 'waiting on Chief of Staff check of first 10 items';
+	const due = at + minutes * 60_000;
+	const recheck = owner ? new Date(due).toISOString() : undefined;
+	await world.post('block', { reason, owner, recheck });
+	const run = await world.observe(live);
+	expect(run).toMatchObject({ outcome: 'blocked', failure_reason: reason });
+	world.store.appendLocal({ itemId, fields: { ...trackerTerminalStall({ ...run, id: 835 }) } });
+	expect(await world.retros()).toEqual([]);
+	const reminders = () => Object.values(readWatchdogAlerts(world.store));
+	sweepDependencyWaits(world.store, due - 1);
+	expect(reminders()).toEqual([]);
+	sweepDependencyWaits(world.store, due);
+	sweepDependencyWaits(world.store, due + 1);
+	expect(reminders()).toMatchObject([
+		{ at: due, reason: expect.stringContaining(owner ?? 'Chief of Staff') }
+	]);
+	expect(await world.post('show')).toMatchObject({ status: 'blocked', blocked_reason: reason });
+	expect(world.runs()).toHaveLength(1);
+	world.store.appendLocal({
+		itemId,
+		fields: { schedule_off: 1, schedule_hold_reason: 'Automatic launch paused by operator' }
+	});
+	expect(await world.post('unblock', { note: 'Pilot approved' }, 'Chief of Staff')).toMatchObject({
+		schedule_off: true,
+		schedule_hold: { reason: 'Automatic launch paused by operator' }
+	});
+	expect(world.runs()).toHaveLength(1);
+	expect(await world.retros()).toEqual([]);
+});
+
 test('a blocked run that nothing explains still creates a retro', async () => {
 	const world = await runningItem();
 	world.store.appendLocal({ itemId, fields: { status: 'blocked' } });
@@ -69,12 +107,12 @@ test('replicated or reordered schedule-hold blocks create no retro while unexpla
 test('unconfirmed stop-message delivery on a spoke reaches Chief of Staff on the hub as actionable, deduped, and not confirmed stopped', () =>
 	verifyHubReceivesUnconfirmedStopDelivery());
 
-async function runningItem() {
+async function runningItem(now = Date.now) {
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
-	const { store, items } = stallRetroRuntime(database, Date.now);
+	const { store, items } = stallRetroRuntime(database, now);
 	const repository = new TrackerDispatchRepository(store);
-	const dispatcher = new TrackerDispatcherService(repository, fixturePolicy(Date.now));
+	const dispatcher = new TrackerDispatcherService(repository, fixturePolicy(now));
 	store.appendLocal({
 		itemId,
 		fields: { title: 'Synthetic prototype', kind: 'task', status: 'open' }

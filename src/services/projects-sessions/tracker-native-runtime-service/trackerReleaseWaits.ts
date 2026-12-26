@@ -1,4 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
+import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
+import { isPilotReviewWait } from './trackerExpectedWait';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { dependencyWaitAlertKind } from './trackerDependencyReport';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
@@ -34,12 +36,37 @@ export function structuredReleaseWaitFor(
 	return { owner, recheckAt, reason };
 }
 
-/** Alert once during a dependency sweep when a structured release wait passes its recheck. */
+const pilotReviewDelay = 30 * 60_000;
+
+/** Sweep owner checkpoints without an upstream item. A reminder never releases a hold. */
 export function sweepReleaseWait(
 	store: TrackerPersistenceService,
-	item: TrackerDependencyWaitItem,
+	item: TrackerDependencyWaitItem & { clocks?: string | null },
 	now: number
 ): void {
+	const reason = item.blocked_reason?.trim();
+	if (!item.blocked_on && reason && isPilotReviewWait(reason)) {
+		const clocks = JSON.parse(item.clocks ?? '{}');
+		const blockedAt = trackerClockMilliseconds(clocks.blocked_reason ?? '');
+		const due = item.blocked_recheck_at
+			? Date.parse(item.blocked_recheck_at)
+			: blockedAt && blockedAt + pilotReviewDelay;
+		if (due && now >= due) {
+			const owner = item.blocked_owner?.trim() || 'Chief of Staff';
+			recordWatchdogAlert(
+				store,
+				{
+					itemId: item.id,
+					kind: dependencyWaitAlertKind,
+					key: `${item.id}:pilot-review`,
+					reason: `${owner}, please review the pilot (${reason}). The item stays blocked pending approval.`,
+					identity: `pilot:${clocks.blocked_reason}:${due}`
+				},
+				now
+			);
+		}
+		return;
+	}
 	const wait = structuredReleaseWaitFor(item);
 	if (wait && now >= wait.recheckAt) alertReleaseWait(store, item.id, wait, now);
 }

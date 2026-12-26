@@ -98,12 +98,19 @@ function isScheduleHoldReason(item: TrackerItem, reason: string): boolean {
 	return trimmed === manualIntakeReason || explicitScheduleHoldReasons.test(trimmed);
 }
 
+export function isPilotReviewWait(reason: string): boolean {
+	return /^waiting on Chief of Staff (?:check|review) of (?:the )?(?:first [1-9]\d* items?|pilot batch)[.!]?$/i.test(
+		reason.trim()
+	);
+}
+
 function namedExternalWait(reason: string) {
 	if (/^(?:please )?(?:choose|approve|confirm|decide|select)\b/i.test(reason)) return true;
 	const wait = /^(?:waiting (?:on|for)|awaiting|pending|blocked on)\s+(.+)/i.exec(
 		reason.trim()
 	)?.[1];
 	if (!wait) return false;
+	if (isPilotReviewWait(reason)) return true;
 	return (
 		/^Chief of Staff to (?:approve|choose|confirm|decide|review)\b/i.test(wait) ||
 		/\bapproval(?:\s+(?:from|by)\s+|[.!]?\s*$)/i.test(wait) ||
