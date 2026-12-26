@@ -69,15 +69,16 @@ export function seedFinishedRun(
 		rung = 'sonnet',
 		effort = 'medium',
 		begun = start,
-		ended = start + minute
+		ended = start + minute,
+		failureReason = null as string | null
 	} = {}
 ) {
 	fixture.database
 		.prepare(
-			`INSERT INTO runs (item_id, tmux, cli, rung, model, effort, state, outcome, queued_at, started_at, ended_at, auto_token, attempt)
-			VALUES (?, 'auto-abc123-r1', ?, ?, ?, ?, 'finished', 'failed', ?, ?, ?, 'old', 1)`
+			`INSERT INTO runs (item_id, tmux, cli, rung, model, effort, state, outcome, failure_reason, queued_at, started_at, ended_at, auto_token, attempt)
+			VALUES (?, 'auto-abc123-r1', ?, ?, ?, ?, 'finished', 'failed', ?, ?, ?, ?, 'old', 1)`
 		)
-		.run(itemId, cli, rung, model, effort, begun, begun, ended);
+		.run(itemId, cli, rung, model, effort, failureReason, begun, begun, ended);
 }
 
 const signal = new AbortController().signal;
