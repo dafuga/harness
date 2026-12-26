@@ -4,6 +4,7 @@
 <script lang="ts">
 	import Card from '../../explorer-ui/explorer-kit/Card.svelte';
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
+	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import ListRow from './ListRow.svelte';
 	import type { BuildDesignMatchData } from './designMatch.types';
 	import './NeedsReviewBox.css';
@@ -39,6 +40,13 @@
 	const under = $derived(
 		(match.parts ?? []).filter((part) => part.matchPercent < match.targetPercent).length
 	);
+	const facts = $derived([
+		{ key: 'match', label: 'Design match' },
+		...(match.model ? [{ key: 'model', label: 'Model' }] : []),
+		...(match.planTitle || match.branch || match.prNumber
+			? [{ key: 'source', label: match.planTitle ? 'Plan' : 'Branch' }]
+			: [])
+	]);
 </script>
 
 {#snippet icon(name: keyof typeof ICONS)}
@@ -57,21 +65,17 @@
 		<hx-h3>Design match missed the target</hx-h3>
 		<Pill variant="compact" tone="warn">{@render icon('eye')}Needs review</Pill>
 	</hx-div>
-	<hx-dl class="nrb-facts">
-		<hx-dt>Design match</hx-dt>
-		<hx-dd
-			><hx-strong class="nrb-under">{Math.round(match.finalMatchPercent)}%</hx-strong> · target
-			{match.targetPercent}%{under
-				? ` · ${under} ${under === 1 ? 'part' : 'parts'} under`
-				: ''}</hx-dd
-		>
-		{#if match.model}
-			<hx-dt>Model</hx-dt>
-			<hx-dd>{match.model}</hx-dd>
-		{/if}
-		{#if match.planTitle || match.branch || match.prNumber}
-			<hx-dt>{match.planTitle ? 'Plan' : 'Branch'}</hx-dt>
-			<hx-dd>
+	<DetailList rows={facts} rowKey={(row) => row.key} grouped={false} className="nrb-facts">
+		{#snippet label(row)}{row.label}{/snippet}
+		{#snippet children(row)}
+			{#if row.key === 'match'}
+				<hx-strong class="nrb-under">{Math.round(match.finalMatchPercent)}%</hx-strong> · target
+				{match.targetPercent}%{under
+					? ` · ${under} ${under === 1 ? 'part' : 'parts'} under`
+					: ''}
+			{:else if row.key === 'model'}
+				{match.model}
+			{:else}
 				{#if match.planTitle || match.branch}<Pill variant="compact" tone="info"
 						>{match.planTitle ?? match.branch}</Pill
 					>{/if}
@@ -82,9 +86,9 @@
 						>
 					{:else}<hx-span>PR #{match.prNumber}</hx-span>{/if}
 				{/if}
-			</hx-dd>
-		{/if}
-	</hx-dl>
+			{/if}
+		{/snippet}
+	</DetailList>
 	{#if match.parts?.length}
 		<hx-h4>Each part</hx-h4>
 		<hx-div class="nrb-parts">
