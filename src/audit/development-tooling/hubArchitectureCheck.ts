@@ -1,5 +1,9 @@
 import { commandFiles, commandViolations } from './hubArchitectureCommands';
-import { reachableFiles } from '../../commands/development-tooling/factory-command/FactoryReferenceCheckFactory.graph';
+import {
+	APP_ENTRY,
+	reachableFiles,
+	WORKER_ENTRY
+} from '../../commands/development-tooling/factory-command/FactoryReferenceCheckFactory.graph';
 import { breaksLogicRule, breaksUiRule } from './hubArchitectureRules';
 import type {
 	HubAllowList,
@@ -11,22 +15,39 @@ import type { AuditFinding } from './types';
 
 export const HUB_ALLOW_LIST = 'harness.hub-architecture.json';
 
-/** @pure The LOGIC and UI lists for code the Hub apps run, and the COMMAND list for the build tools. */
+const runFiles = (sources: HubSources, entries: RegExp[], folder = /^packages\//) =>
+	[...reachableFiles(sources, entries)].filter((path) => folder.test(path)).sort();
+
+/** Workers ship what they load, so their files under root src/ count too. */
+const workerFiles = (sources: HubSources) => runFiles(sources, [WORKER_ENTRY], /^(packages|src)\//);
+
+/** @pure The LOGIC and UI lists for code the Hub apps and Cloudflare Workers run, and the COMMAND list for the build tools. */
 export function hubArchitectureReport(sources: HubSources): HubArchitectureReport {
-	const files = [...reachableFiles(sources)].filter((path) => path.startsWith('packages/')).sort();
+	const commands = commandViolations(sources);
+	const files = [
+		...new Set([...runFiles(sources, [APP_ENTRY, WORKER_ENTRY]), ...workerFiles(sources)])
+	].sort();
 	return {
 		reached: files.length,
-		logic: files.filter((path) => breaksLogicRule(sources, path)),
+		// A file on the COMMAND list is already counted there.
+		logic: files.filter((path) => !(path in commands) && breaksLogicRule(sources, path)),
 		ui: files.filter((path) => breaksUiRule(sources, path)),
-		commands: commandViolations(sources)
+		commands
 	};
 }
+
+const workersRemoved: AuditFinding = {
+	rule: 'hub-architecture',
+	path: 'harness.hub-architecture.json',
+	message: 'Keep "workers": true; without it files only a Worker runs could join the lists again.'
+};
 
 function listFindings(
 	kind: 'logic' | 'ui',
 	found: readonly string[],
 	allowed: HubAllowList,
-	base: HubAllowList | undefined
+	base: HubAllowList | undefined,
+	firstCounted: ReadonlySet<string>
 ): AuditFinding[] {
 	const label = kind === 'ui' ? 'UI' : 'LOGIC';
 	const listed = new Set(allowed[kind]);
@@ -45,7 +66,7 @@ function listFindings(
 			.filter((path) => !violating.has(path))
 			.map((path) => finding(path, `Remove from the ${label} allow-list: fixed or gone.`)),
 		...allowed[kind]
-			.filter((path) => merged && !merged.has(path))
+			.filter((path) => merged && !merged.has(path) && !firstCounted.has(path))
 			.map((path) => finding(path, `The ${label} allow-list may only shrink.`))
 	];
 }
@@ -100,11 +121,17 @@ export function checkHubArchitecture(
 	previous = base
 ): HubArchitectureCheck {
 	const report = hubArchitectureReport(sources);
+	// Once: files only a Worker runs may join the lists until main's list counts the Workers.
+	const app = new Set(base && !base.workers ? runFiles(sources, [APP_ENTRY]) : []);
+	const first = new Set(
+		base && !base.workers ? workerFiles(sources).filter((path) => !app.has(path)) : []
+	);
 	return {
 		...report,
 		findings: [
-			...listFindings('logic', report.logic, allowed, base),
-			...listFindings('ui', report.ui, allowed, base),
+			...(base?.workers && !allowed.workers ? [workersRemoved] : []),
+			...listFindings('logic', report.logic, allowed, base, first),
+			...listFindings('ui', report.ui, allowed, base, first),
 			...commandFindings(sources, report.commands, allowed.commands ?? {}, {
 				base: base?.commands,
 				previous: previous?.commands

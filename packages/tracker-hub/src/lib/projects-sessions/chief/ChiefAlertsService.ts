@@ -111,8 +111,8 @@ export class ChiefAlertsService {
 		return readChiefInbox(this.#storage.sql, options);
 	}
 
-	ack(ids: readonly string[], peer: string): number {
-		return ackChiefInbox(this.#storage, ids, peer, this.#now());
+	ack(ids: readonly string[], by: { peer: string; ownKey: boolean }): number {
+		return ackChiefInbox(this.#storage, ids, by, this.#now());
 	}
 
 	pause(by: string): void {

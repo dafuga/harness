@@ -19,7 +19,7 @@ test('a host is registered through the namespace binding', async () => {
 	const before = Date.now();
 	const response = await relay.manage('register', await registration(host));
 	expect(response.status).toBe(200);
-	expect(response.headers.get('Cache-Control')).toBe('no-store');
+	expect(response.headers.get('Cache-Control')).toBe('private, no-store');
 	const registered = (await response.json()) as { registeredAt: string };
 	expect(registered).toEqual({
 		hostId: host.hostId,

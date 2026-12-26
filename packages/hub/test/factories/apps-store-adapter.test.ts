@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import type { AppsProjectRecord } from '../../src/lib/factories/AppsServerFactory.types';
-import { createAppsBucketStore } from '../../src/routes/api/projects/[project]/apps/appsStore';
+import { createAppsBucketStore } from '../../src/lib/factories/AppsServerFactory.store';
 import {
 	handleAppsOperation,
 	serveAppsServer
-} from '../../src/routes/api/projects/[project]/apps/serveApps';
+} from '../../src/lib/factories/AppsServerFactory.serve';
 import { overviewKey } from '../../src/routes/api/tracker-overview/trackerOverviewCache';
 import type { OverviewBucket } from '../../src/routes/api/tracker-overview/trackerOverviewCache.types';
 import { OTHER, OWNER, overviewFixture } from '../support/trackerOverviewFixture';

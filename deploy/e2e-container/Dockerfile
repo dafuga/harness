@@ -10,6 +10,7 @@ COPY package.json bun.lock ./
 COPY packages/collaboration/package.json packages/collaboration/package.json
 COPY packages/desktop/package.json packages/desktop/package.json
 COPY packages/e2e-gate/package.json packages/e2e-gate/package.json
+COPY packages/engine/package.json packages/engine/package.json
 COPY packages/factory-runtime/package.json packages/factory-runtime/package.json
 COPY packages/game/package.json packages/game/package.json
 COPY packages/hub/package.json packages/hub/package.json

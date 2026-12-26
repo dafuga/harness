@@ -13,6 +13,7 @@ import type { HubHomeReads } from './hubHomeReads.types';
 import type * as Computers from '../../lib/factories/ComputersFactory';
 import type { HubSettingsStorage } from './hubSettingsHost.types';
 import type { HubBuiltTasksDuetProps } from './builtTasksDuetView.types';
+import type { ReadHubRequest } from '@dafuga01/factory-runtime/modules/readHub.types';
 import type {
 	PersonalWorkspaceProps,
 	TaskPreferenceStore
@@ -20,6 +21,7 @@ import type {
 
 /** The one Home reading of a signed-in page, shared by Home and the agents dock. */
 export interface HubHomeSource {
+	selectPage?: (page: string) => void;
 	/** The Hub's stored Home; null until it has answered. */
 	readonly home: ReadHomeResult | null;
 	/** The linked computers' own answer; null until the first one arrives. */
@@ -45,6 +47,7 @@ export interface HubHomeSource {
 
 /** What the shared source has read, as the page sees it. */
 export interface Readings {
+	page?: string;
 	account: string | null;
 	cached: HomeSnapshotCache | null;
 	fallback: OwnerHomeSnapshot | null;
@@ -79,7 +82,9 @@ export type HomeComputersApi = Pick<
 /** Factory-backed work the root page wires into Home and its built pages. */
 export interface HubHomeServices {
 	computers: HomeComputersApi;
-	readExplorer: NonNullable<PersonalWorkspaceProps['readExplorer']>;
+	readExplorer: (
+		send?: ReadHubRequest['send']
+	) => ReturnType<NonNullable<PersonalWorkspaceProps['readExplorer']>>;
 	settingsStorage: HubSettingsStorage;
 	taskPreferences: TaskPreferenceStore;
 	openPersonalTasks: NonNullable<HubBuiltTasksDuetProps['openPersonalTasks']>;

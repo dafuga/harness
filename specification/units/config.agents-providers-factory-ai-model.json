@@ -12,7 +12,7 @@
 	},
 	"owns": {
 		"source": ["src/configs/agents-providers/factoryAiModelConfig.ts"],
-		"symbols": ["factoryAiModelConfig", "factoryAiModelLadder"]
+		"symbols": ["factoryAiModelLadder", "factoryAiModelConfig"]
 	},
 	"contract": {
 		"origin": "declared",

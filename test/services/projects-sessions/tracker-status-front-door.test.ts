@@ -1,11 +1,16 @@
 import { spawn } from 'node:child_process';
-import { chmodSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 
-const bun = '/opt/homebrew/bin/bun';
+const bun =
+	[
+		'/opt/homebrew/bin/bun',
+		join(homedir(), '.bun/bin/bun'),
+		join(homedir(), '.local/bin/bun')
+	].find(existsSync) ?? 'bun';
 
 async function freePort(): Promise<number> {
 	return new Promise((resolve, reject) => {

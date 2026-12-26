@@ -11,6 +11,7 @@ import {
 	renderFactoryDesignDiagrams,
 	runFactoryDesign
 } from '../src/commands/planning-collaboration/design-command/factoryDesignRunner';
+import { factoryAiModelConfig } from '../src/configs/agents-providers/factoryAiModelConfig';
 import { buildFactoryReviewSheetHtml } from '../src/commands/planning-collaboration/design-command/factoryDesignSheet';
 import { designCanvasGuide } from '../src/guides/development-tooling/designCanvas';
 import { loadDoorLockFixture } from './support/factories/doorLockFixture';
@@ -134,14 +135,12 @@ it('reads a 5-15 line brief and refuses short, long and unsafe-name input', asyn
 	).rejects.toThrow(/unsafe-name/);
 });
 
-it('draws with Sonnet 5.5 high; a valid draft needs no fix call and no final reader', async () => {
-	expect(FACTORY_DESIGN_MODEL).toBe('claude-sonnet-5-5');
-	expect(FACTORY_DESIGN_EFFORT).toBe('high');
+it('draws with the configured first rung; a valid draft needs no fix call and no final reader', async () => {
+	const { model, effort } = factoryAiModelConfig;
+	expect([FACTORY_DESIGN_MODEL, FACTORY_DESIGN_EFFORT]).toEqual([model, effort]);
 	const { run, calls } = runLive([{ data: loadDoorLockFixture() }]);
 	const receipt = await run;
-	expect(calls.map((c) => [c.role, c.model, c.effort])).toEqual([
-		['draw', 'claude-sonnet-5-5', 'high']
-	]);
+	expect(calls.map((c) => [c.role, c.model, c.effort])).toEqual([['draw', model, effort]]);
 	expect(calls[0].prompt).toContain(DOOR_LOCK_BRIEF);
 	expect(receipt.selfFixRounds).toBe(0);
 	expect(validateFactorySpec(receipt.spec).valid).toBe(true);

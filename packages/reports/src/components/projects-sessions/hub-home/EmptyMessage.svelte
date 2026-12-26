@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_73m4ukifbz -->
 <script lang="ts">
 	let {
 		kind = 'empty',
@@ -30,7 +31,7 @@
 		display: grid;
 		justify-items: center;
 		gap: var(--hx-space-2);
-		padding: 26px var(--hx-space-16);
+		padding: var(--hx-space-26) var(--hx-space-16);
 		border: var(--hx-border-thin) dashed var(--oh-line, var(--hx-color-border));
 		border-radius: var(--hx-radius-sheet);
 		color: var(--oh-muted, var(--hx-color-text-muted));

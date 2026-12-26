@@ -4,7 +4,7 @@ import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import type { FactoryRunOptions } from './factoryRun.types';
 import type { FactoryStepFn } from './factoryBuild.types';
-import { captureAnnotatedViews } from './uiWiringCapture';
+import { captureAnnotatedViews, type BrowserProvider, withCaptureBrowser } from './uiWiringCapture';
 import { withArtboardData } from './uiWiringDataFields';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { discoverCatalog, discoverComponents } from './uiWiringDiscovery';
@@ -84,10 +84,14 @@ function inferredWiring(value: unknown) {
 	const dn = record.safeParse(rec.dataNeeds).data;
 	return dn?.uiWiring;
 }
-async function resolvePlan(
-	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
-	rawInput: Record<string, unknown>
-) {
+type SaveCtx = {
+	root: string;
+	cfg: FactoryRunConfig;
+	run: FactoryRunContext;
+	model?: string;
+	getBrowser?: BrowserProvider;
+};
+async function resolvePlan(ctx: SaveCtx, rawInput: Record<string, unknown>) {
 	const input = withArtboardData(ctx.root, rawInput);
 	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
@@ -98,7 +102,7 @@ async function resolvePlan(
 		kind,
 		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
 	});
-	const captured = await captureAnnotatedViews(ctx.root, input, base);
+	const captured = await captureAnnotatedViews(ctx.root, input, base, ctx.getBrowser);
 	return wiring.parse({
 		...base,
 		...(captured.views.length ? { views: captured.views } : {}),
@@ -106,7 +110,7 @@ async function resolvePlan(
 	});
 }
 async function save(
-	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
+	ctx: SaveCtx,
 	fn: FactoryStepFn,
 	input: Record<string, unknown>,
 	deps: unknown
@@ -202,16 +206,13 @@ export function wireStep(
 			loaded.fn = (input, deps) => fn(input, promptModel(deps, instruction(root, input)));
 		}
 		if (operation === 'UIPlanFactory/save-plan') {
-			loaded.fn = async (input, deps) => {
-				const { plan, result } = await save(
-					{ root, cfg, run: ctx, model: options.model },
-					fn,
-					input,
-					deps
-				);
-				await publishWiringArtifacts(cfg, ctx, plan);
-				return result;
-			};
+			loaded.fn = (input, deps) =>
+				withCaptureBrowser(root, async (getBrowser) => {
+					const saveCtx = { root, cfg, run: ctx, model: options.model, getBrowser };
+					const { plan, result } = await save(saveCtx, fn, input, deps);
+					await publishWiringArtifacts(cfg, ctx, plan, { getBrowser });
+					return result;
+				});
 		}
 		if (operation === 'UIBuildFactory/code-part') loaded.fn = wrapCodePart(root, cfg, ctx, fn);
 		return loaded;

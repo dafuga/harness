@@ -21,7 +21,8 @@ export const COMMAND_ENTRIES = [
  */
 export const KEPT_ROOTS = [
 	'src/commands/projects-sessions/tracker-command/fetchNativeTracker.ts',
-	'src/commands/projects-sessions/tracker-command/runNativeTracker.ts'
+	'src/commands/projects-sessions/tracker-command/runNativeTracker.ts',
+	'src/services/projects-sessions/tracker-native-runtime-service/trackerAskOptionsRule.ts'
 ];
 const COMMAND_SHELL = /^src\/commands\/(.*\/)?[^/]+(Command|Cli)\.ts$/;
 const COMMAND_CODE = /^(src|scripts)\//;

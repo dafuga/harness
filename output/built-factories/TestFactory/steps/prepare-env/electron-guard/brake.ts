@@ -1,18 +1,22 @@
 /** The resource gate's memory brake: facts about this computer, judged by the policy. */
 import { groupReader } from './group';
-import { footprintsLater, freePercent, processesLater, totalMiB } from './host';
+import { footprintsLater, freePercentLater, processesLater, totalMiB } from './hostAsync';
 import { heavyBrake, renderProcess } from './policy';
 import { largestGroups } from './sweep';
 
 let cached: { at: number; value: Promise<string | null> } | undefined;
 
 async function measure(): Promise<string | null> {
-	const [processes, footprints] = await Promise.all([processesLater(), footprintsLater()]);
+	const [processes, footprints, free] = await Promise.all([
+		processesLater(),
+		footprintsLater(),
+		freePercentLater()
+	]);
 	const groups = largestGroups(processes, footprints, await groupReader());
 	// A virtual machine is a standing service, not a job that the queue is waiting out.
 	const services = processes.filter((p) => /Virtualization|qemu/.test(p.command)).map((p) => p.pid);
 	return heavyBrake({
-		freePercent: freePercent(),
+		freePercent: free,
 		totalMiB: totalMiB(),
 		sharedGroupMiB: groups.find((group) => group.shared)?.mib ?? 0,
 		render: renderProcess(footprints, services)

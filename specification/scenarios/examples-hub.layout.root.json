@@ -7,8 +7,8 @@
 	"builds": [],
 	"states": [
 		{
-			"id": "disables-server-rendering",
-			"title": "Disables server rendering",
+			"id": "isolates-server-rendering",
+			"title": "Isolates server rendering by request",
 			"coverage": "required"
 		},
 		{
@@ -32,21 +32,21 @@
 		{
 			"id": "examples-output",
 			"kind": "output",
-			"states": ["disables-server-rendering", "renders-the-page-snippet-once-without-a-wrapper"],
+			"states": ["isolates-server-rendering", "renders-the-page-snippet-once-without-a-wrapper"],
 			"viewports": [],
 			"required": true
 		},
 		{
 			"id": "examples-assertions",
 			"kind": "assertions",
-			"states": ["disables-server-rendering", "renders-the-page-snippet-once-without-a-wrapper"],
+			"states": ["isolates-server-rendering", "renders-the-page-snippet-once-without-a-wrapper"],
 			"viewports": [],
 			"required": true
 		},
 		{
 			"id": "examples-cases",
 			"kind": "trace",
-			"states": ["disables-server-rendering", "renders-the-page-snippet-once-without-a-wrapper"],
+			"states": ["isolates-server-rendering", "renders-the-page-snippet-once-without-a-wrapper"],
 			"viewports": [],
 			"required": true
 		}

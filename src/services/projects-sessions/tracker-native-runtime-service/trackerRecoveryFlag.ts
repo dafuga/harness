@@ -7,6 +7,12 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import { trackerFlagBlocksRecovery } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
+import {
+	continuesStartedWork,
+	maxRecoveryAttempts,
+	recoveryEligibleAt
+} from './trackerRecoveryHistory';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
 
 function observedRecoveryOutcome(store: TrackerPersistenceService, itemId: string): string {
@@ -38,7 +44,15 @@ export function flagRecovery(
 			))
 	)
 		return null;
-	const reason = `Tracker recovery: ${detail} (${observedRecoveryOutcome(store, item.id)}).`;
+	const history = new TrackerRunReadRepository(store.database, store.node).list({
+		itemId: item.id
+	});
+	const observed = observedRecoveryOutcome(store, item.id);
+	const liveness = manualSessionLiveness(current, history, now);
+	const mode = launchModeText(store, current, liveness);
+	const continuing = continuesStartedWork(history, store.node);
+	const next = nextCheckText(current, { state, continuing }, now);
+	const reason = `Tracker recovery: ${detail}. Launch mode: ${mode}. Evidence: ${observed}; manual liveness ${livenessText(liveness)}. Next eligible check: ${next}. On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`;
 	recordWatchdogAlert(
 		store,
 		{
@@ -49,9 +63,44 @@ export function flagRecovery(
 			persist: () => saveRecovery(store, key, { ...state, token: null })
 		},
 		now,
-		`${reason} On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`
+		reason
 	);
 	return null;
+}
+
+function launchModeText(
+	store: TrackerPersistenceService,
+	current: TrackerItem,
+	liveness: ManualLiveness
+): string {
+	if (liveness.state !== 'none') return 'manual desktop';
+	const latest = new TrackerRunReadRepository(store.database, store.node)
+		.list({ itemId: current.id })
+		.filter(({ node }) => node === store.node)
+		.at(-1);
+	if (latest) return 'managed run';
+	return current.launch_source ?? 'unknown';
+}
+
+function nextCheckText(
+	current: TrackerItem,
+	{ state, continuing }: { state: TrackerRecoveryState; continuing: boolean },
+	now: number
+): string {
+	const eligibleAt = recoveryEligibleAt(current, now, continuing);
+	if (eligibleAt !== null) return new Date(eligibleAt).toISOString();
+	if (state.failures.length >= maxRecoveryAttempts) return 'when Chief of Staff unblocks the item';
+	if (state.retryAt > now) return new Date(state.retryAt).toISOString();
+	return 'on the next watchdog pass';
+}
+
+function livenessText(liveness: ManualLiveness): string {
+	if (liveness.state === 'live')
+		return `live (last signal ${new Date(liveness.signalAt).toISOString()})`;
+	if (liveness.state === 'stopped')
+		return `stopped (at ${new Date(liveness.stoppedAt).toISOString()})`;
+	if (liveness.state === 'unknown') return 'unknown (no current start or heartbeat)';
+	return 'not recorded';
 }
 
 export function saveRecovery(

@@ -126,7 +126,10 @@ const launchReady = (auto: string | null, due: string | null, now: number) =>
 	Boolean(auto) || !due || Date.parse(due) <= now;
 
 function claimableRequest(row: LaunchRequestRow, held: boolean, at: number, now: number): boolean {
-	const ready = !held || row.priority === 'urgent';
+	// A manual claim bypasses the schedule hold (see claimItemHold), so a held manual
+	// request stays claimable here and its missing run still alerts, now with the hold
+	// reason and expiry attached instead of looking unexplained.
+	const ready = !held || row.priority === 'urgent' || row.source === 'manual';
 	return (
 		ready &&
 		Boolean(row.clock) &&
@@ -138,7 +141,7 @@ function claimableRequest(row: LaunchRequestRow, held: boolean, at: number, now:
 
 function toUnclaimedRequest(row: LaunchRequestRow, now: number) {
 	const { id, auto, due, clock, source, priority, target } = row;
-	const hold = source !== 'manual' ? trackerScheduleHold(row, now) : null;
+	const hold = trackerScheduleHold(row, now);
 	const held = Boolean(hold);
 	const at = trackerClockMilliseconds(clock ?? '');
 	if (!claimableRequest(row, held, at, now) || !clock) return [];

@@ -16,7 +16,7 @@ export function contextLimit(
 }
 
 export function poolSlots(
-	request?: string,
+	request = process.env.HARNESS_UNIT_POOL_CONTEXTS,
 	platform = process.platform,
 	cores = availableParallelism()
 ) {

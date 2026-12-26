@@ -57,6 +57,7 @@ function installPrograms(root: string, bin: string) {
 		writeFileSync(join(bin, name), text, { mode: 0o700 });
 	vi.stubEnv('PATH', `${bin}:${process.env.PATH ?? ''}`);
 	vi.stubEnv('FIXTURE_ROOT', root);
+	vi.stubEnv('HARNESS_UNIT_PEER_HOME', join(root, 'unit-home'));
 }
 
 /** Main and a batch branch, each with one open pull request, and main has moved since. */

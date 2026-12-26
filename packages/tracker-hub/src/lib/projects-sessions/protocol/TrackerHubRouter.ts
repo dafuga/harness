@@ -117,7 +117,8 @@ export class TrackerHubRouter {
 				path,
 				query,
 				body,
-				peer: sender.peer
+				peer: sender.peer,
+				ownKey: sender.scoped
 			});
 			if (chiefResponse) return chiefResponse;
 		}

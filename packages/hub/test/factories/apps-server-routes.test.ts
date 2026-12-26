@@ -7,9 +7,9 @@ import type {
 } from '../../src/lib/factories/AppsServerFactory.types';
 import { dispatchHubApiFactory } from '../../src/lib/factories/hubApiFactoryDispatch';
 import type { SessionRecord } from '../../src/models/accounts-access/HubAuthStore.types';
-import type { AppsServerReceipt } from '../../src/routes/api/projects/[project]/apps/appsStore.types';
-import { serveAppsServer } from '../../src/routes/api/projects/[project]/apps/serveApps';
-import type { AppsRouteStore } from '../../src/routes/api/projects/[project]/apps/serveApps.types';
+import type { AppsServerReceipt } from '../../src/lib/factories/AppsServerFactory.store.types';
+import { serveAppsServer } from '../../src/lib/factories/AppsServerFactory.serve';
+import type { AppsRouteStore } from '../../src/lib/factories/AppsServerFactory.serve.types';
 
 const ORIGIN = 'https://hub.example';
 const baseProject: AppsProjectRecord = {
@@ -89,6 +89,14 @@ test('masks unauthenticated, wrong-resource and non-member callers as 404 privat
 		expect(res.status).toBe(404);
 		expect(res.headers.get('cache-control')).toContain('no-store');
 	}
+	const elsewhere = await serveAppsServer(
+		new Request(`${ORIGIN}/api/projects/proj-other/apps`),
+		'list',
+		{ ownerId: 'owner-1', sessions: sessionsFor(makeSession('owner-1')), store },
+		{ project: 'proj-other' }
+	);
+	expect(elsewhere.status).toBe(404);
+	expect(await elsewhere.json()).toMatchObject({ error: 'PROJECT_NOT_FOUND' });
 	const badOp = await dispatchHubApiFactory(
 		'AppsServerFactory',
 		{ request: new Request(`${ORIGIN}/api/projects/proj-atlas/apps`) },

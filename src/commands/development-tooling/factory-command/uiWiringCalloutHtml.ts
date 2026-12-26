@@ -25,8 +25,8 @@ export const CALLOUT_CSS = `
 .view-badge.amber{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
 .callout-stack{display:flex;flex-direction:column;gap:1rem;align-items:stretch}
 .callout-canvas{position:relative;width:100%;border:1px solid #cbd5e1;border-radius:.5rem;overflow:hidden;background:#f8fafc;line-height:0}
-.callout-canvas.is-phone{max-width:440px}
-.callout-canvas.is-tablet{max-width:860px}
+.callout-canvas.is-phone{max-width:390px}
+.callout-canvas.is-tablet{max-width:768px}
 .callout-canvas img{display:block;width:100%;height:auto}
 .callout-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .callout-legend{width:100%;border-collapse:collapse;font-size:.85rem}
@@ -161,10 +161,11 @@ function renderViewCard(view: AnnotatedView): string {
 		.join('');
 	const sub = view.component ? ` · <code>${esc(view.component)}</code>` : '';
 	const canvasCls = `callout-canvas is-${view.viewport}`;
+	const maxW = view.scope === 'component' ? ` style="max-width:${view.width}px"` : '';
 	return `<div class="view-card" data-annotated-view data-view-id="${esc(view.id)}" data-view-scope="${esc(view.scope)}" data-view-viewport="${esc(view.viewport)}" data-view-target="${esc(view.title)}">
 <div class="view-head"><div><strong>${esc(view.viewport)}</strong> · ${view.width}×${view.height}${sub}</div><div><span class="view-badge">${view.callouts.length} callouts</span> ${missingBadge}</div></div>
 <div class="callout-stack">
-<div class="${canvasCls}" data-callout-canvas><img src="${esc(view.imageDataUri)}" alt="${esc(view.title)} (${esc(view.viewport)})" width="${view.width}" height="${view.height}"><svg class="callout-svg" viewBox="0 0 ${view.width} ${view.height}" preserveAspectRatio="xMidYMid meet">${overlays}</svg></div>
+<div class="${canvasCls}"${maxW} data-callout-canvas><img src="${esc(view.imageDataUri)}" alt="${esc(view.title)} (${esc(view.viewport)})" width="${view.width}" height="${view.height}"><svg class="callout-svg" viewBox="0 0 ${view.width} ${view.height}" preserveAspectRatio="xMidYMid meet">${overlays}</svg></div>
 <div>${legendTable(view)}</div>
 </div></div>`;
 }

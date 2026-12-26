@@ -1,0 +1,22 @@
+[
+	{
+		"id": "check-factory-references-before-land:call",
+		"lane": "call",
+		"description": "Verify check-factory-references-before-land (calls FactoryReferenceCheckFactory) returns declared outputs [factory-check-before-land] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"expectedOutputFields": [
+			"factory-check-before-land"
+		],
+		"input": {},
+		"expect": {
+			"output": {
+				"factory-check-before-land": {
+					"phase": "build-end",
+					"checked": true,
+					"target": ""
+				}
+			}
+		}
+	}
+]

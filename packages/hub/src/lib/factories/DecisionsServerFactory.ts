@@ -1,6 +1,7 @@
 import { routeChiefSync } from '../../../../tracker-hub/src/lib/projects-sessions/chief/chiefRoutes';
 import { validateWebhookUrl } from '../../../../tracker-hub/src/lib/projects-sessions/chief/chiefWebhookSender';
 import { TrackerHubInputError } from '../../../../tracker-hub/src/lib/projects-sessions/protocol/TrackerHubInputError';
+import { signedComputer } from './signedComputer';
 import type {
 	DecisionDeliveryReceipt,
 	DecisionReceiptCheck,
@@ -43,7 +44,9 @@ const failReceipt = (status: 400 | 401 | 409, error: string): DecisionReceiptChe
 function isReceiptShape(r: DecisionDeliveryReceipt): boolean {
 	const okStatus = r.status === 'sent' || r.status === 'failed' || r.status === 'unconfirmed';
 	const okGen = Number.isSafeInteger(r.generation) && r.generation >= 0;
+	const okUrl = r.webhookUrl === undefined || typeof r.webhookUrl === 'string';
 	return (
+		okUrl &&
 		isNonEmpty(r.idempotencyKey) &&
 		isNonEmpty(r.node) &&
 		isNonEmpty(r.authorization) &&
@@ -80,16 +83,19 @@ function isValidWebhook(url: string | undefined): boolean {
 	}
 }
 
-function receiptIdentityError(
+/** Compare a receipt whose signature already passed. Only a "sent" receipt is a delivery. */
+function compareDecisionReceipt(
 	receipt: DecisionDeliveryReceipt,
 	expected: ExpectedDecisionDelivery
-): DecisionReceiptCheck | undefined {
+): DecisionReceiptCheck {
 	if (!isValidWebhook(receipt.webhookUrl)) return failReceipt(400, 'invalid webhook URL');
 	if (receipt.idempotencyKey !== expected.rowId || receipt.node !== expected.node) {
 		return failReceipt(409, 'receipt identity mismatch');
 	}
 	if (receipt.generation !== expected.generation) return failReceipt(409, 'stale fence generation');
-	return undefined;
+	const { rowId, generation } = expected;
+	const state = receipt.status;
+	return { ok: state === 'sent', state, status: 200, rowId, generation, verified: true };
 }
 
 function receiptCanonicalBody(r: DecisionDeliveryReceipt): string {
@@ -132,14 +138,17 @@ export class DecisionsServerFactory {
 			body: input.body
 		};
 		const header = input.request.headers.get('authorization') ?? undefined;
-		if (!(await this.#deps.auth.verify(req, header, this.#now()))) {
-			return jsonReply({ error: 'unauthorized' }, 401);
-		}
+		const computer = await signedComputer(this.#deps, input.peer, req, header, this.#now());
+		if (!computer) return jsonReply({ error: 'unauthorized' }, 401);
 		if (routeKey === 'POST /sync/chief/ack') {
 			const ackError = validateAckBody(input.body);
 			if (ackError) return jsonReply({ error: ackError }, 400);
 		}
-		return this.dispatch(input, url);
+		const response = await this.dispatch(input, url);
+		// The key can be cancelled while the answer is on its way, so it is asked again.
+		return this.#deps.isRevoked(computer.key)
+			? jsonReply({ error: 'unauthorized' }, 401)
+			: response;
 	}
 
 	private async dispatch(input: DecisionsServeInput, url: URL): Promise<Response> {
@@ -174,13 +183,12 @@ export class DecisionsServerFactory {
 		if (!receipt || !isReceiptShape(receipt)) {
 			return failReceipt(400, 'missing or malformed delivery receipt');
 		}
-		const err = receiptIdentityError(receipt, expected);
-		if (err) return err;
+		// The signature comes before every field: an unsigned receipt learns nothing.
 		const req = { method: 'POST', pathAndQuery: RECEIPT_PATH, body: receiptCanonicalBody(receipt) };
-		if (!(await this.#deps.auth.verify(req, receipt.authorization, this.#now()))) {
-			return failReceipt(401, 'invalid receipt signature');
-		}
-		const { rowId, generation } = expected;
-		return { ok: true, state: receipt.status, status: 200, rowId, generation, verified: true };
+		const { authorization, node } = receipt;
+		const computer = await signedComputer(this.#deps, node, req, authorization, this.#now());
+		// The shared key does not say which computer signed, so only a computer's own key counts.
+		if (!computer?.scoped) return failReceipt(401, 'invalid receipt signature');
+		return compareDecisionReceipt(receipt, expected);
 	}
 }
