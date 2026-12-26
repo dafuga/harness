@@ -6,7 +6,7 @@ import type {
 	TrackerBackupWriteResult,
 	TrackerJobFenceClient
 } from './backupTypes';
-import type { TrackerBackupJobRunner } from './backupJobRunner';
+import type { TrackerBackupJobRunner } from './BackupServerFactory.runner';
 
 export interface RawOpRow {
 	[key: string]: SqlStorageValue;

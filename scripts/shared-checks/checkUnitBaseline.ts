@@ -8,6 +8,8 @@ import type { Receipt, UnitJob } from './checkUnitProtocol.types';
 import { readScores, recordScores, scoreHost, toScore, TreeScores } from './checkUnitScores';
 import { lastingCheckout, unitStateHome } from './checkUnitCheckout';
 import { socketPath } from './checkUnitBroker';
+import type { LocalRunner } from './checkUnitBaseline.types';
+export type { LocalRunner } from './checkUnitBaseline.types';
 
 /** The supervised pool follows main, so it usually serves the base commit already. */
 async function baseCheckout(root: string, base: string) {
@@ -16,8 +18,6 @@ async function baseCheckout(root: string, base: string) {
 	if (pool?.pin === base && pool.ready > 0) return { directory: main, release: () => {} };
 	return lastingCheckout(root, 'base', base);
 }
-
-export type LocalRunner = (root: string, pin: string, jobs: UnitJob[]) => Promise<Receipt[]>;
 
 /**
  * Score the base commit for every result the gate has to compare. Results come from the same

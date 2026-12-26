@@ -53,7 +53,7 @@ test('replay #832/#836: a manual launch after an operator stop explains the hold
 		}
 	]);
 	expect(alertsFor()[0].reason).toContain(`no run on ${host}`);
-	expect(alertsFor()[0].reason).toContain(new Date(baseTime + day).toISOString());
+	expect(alertsFor()[0].reason).not.toContain('next checkpoint');
 
 	// The explanation clears once a run actually starts.
 	runtime.store.database
@@ -66,18 +66,19 @@ test('replay #832/#836: a manual launch after an operator stop explains the hold
 	expect(alertsFor()).toEqual([]);
 });
 
-test('a genuinely missing manual run without a hold still alerts plainly, and an expired hold drops the detail', () => {
+test('only the operator-held manual launch still explains its pause after a day', () => {
 	const runtime = manualRuntime();
 	runtime.store.appendLocal({
 		itemId: 'plainmanual1',
 		fields: manualLaunch('plainmanual1', false)
 	});
-	runtime.store.appendLocal({ itemId: 'expiredhold1', fields: manualLaunch('expiredhold1', true) });
+	runtime.store.appendLocal({ itemId: 'heldmanual01', fields: manualLaunch('heldmanual01', true) });
 	watchLaunchRequests(runtime.store, baseTime + day + 5 * minute);
 	const alerts = Object.values(readWatchdogAlerts(runtime.store));
 	expect(alerts).toHaveLength(2);
-	for (const alert of alerts) expect(alert.reason).not.toContain('Run stopped by operator');
-	expect(alerts.map(({ item_id }) => item_id).sort()).toEqual(['expiredhold1', 'plainmanual1']);
+	const reasonFor = (id: string) => alerts.find((alert) => alert.item_id === id)!.reason;
+	expect(reasonFor('plainmanual1')).not.toContain('Held:');
+	expect(reasonFor('heldmanual01')).toContain('Held: Run stopped by operator.');
 });
 
 function blockedStore() {

@@ -39,52 +39,54 @@ function selectPages(spec: Rec, targetKey: string | undefined): Rec[] {
 	if (matched.length) return matched;
 	return toStringList(spec.sources).some((s) => !s.endsWith('hub-home/hubContracts.json')) ? pages : [];
 }
+function records(v: unknown): Rec[] {
+	return Array.isArray(v) ? v.filter(isRecord) : [];
+}
+function requireInputs(input: Rec, names: string[]): void {
+	for (const name of names) {
+		if (input[name] === undefined) throw Object.assign(new Error(`missing input ${name}`), { code: 'INVALID_SNAPSHOT' });
+	}
+}
+function targetKeyOf(target: unknown): string | undefined {
+	return typeof target === 'string' && target.trim() ? normPage(target) : undefined;
+}
+function designFindings(page: Rec): Finding[] {
+	const pageName = String(page.page ?? '');
+	const source = String(page.source ?? '');
+	return records(page.components).flatMap((comp) => {
+		const compName = String(comp.name ?? '');
+		return toStringList(comp.factoryRefs).map((factoryName) => ({
+			code: 'component-references-factory',
+			severity: 'error' as const,
+			component: compName,
+			factory: factoryName,
+			page: pageName,
+			source,
+			message: `Component "${compName}" references ${factoryName} in ${source}; components must take props only.`
+		}));
+	});
+}
+function importFindings(repo: Rec): Finding[] {
+	return records(repo.componentImports).flatMap((comp) => {
+		const compName = String(comp.component ?? '');
+		const file = String(comp.file ?? '');
+		return toStringList(comp.factories).map((factoryName) => ({
+			code: 'component-references-factory',
+			severity: 'error' as const,
+			component: compName,
+			factory: factoryName,
+			source: file,
+			message: `Component ${file} imports ${factoryName} directly; components must take props only.`
+		}));
+	});
+}
 
 export async function executeCompareComponents(input: Record<string, unknown>): Promise<Record<string, unknown>> {
-	for (const name of ['parsed-spec', 'repo-state', 'target']) {
-		if (input[name] === undefined) {
-			throw Object.assign(new Error(`missing input ${name}`), { code: 'INVALID_SNAPSHOT' });
-		}
-	}
+	requireInputs(input, ['parsed-spec', 'repo-state', 'target']);
 	const spec = isRecord(input['parsed-spec']) ? input['parsed-spec'] : {};
 	const repo = isRecord(input['repo-state']) ? input['repo-state'] : {};
-	const rawTarget = typeof input.target === 'string' && input.target.trim() ? input.target : undefined;
-	const targetKey = rawTarget ? normPage(rawTarget) : undefined;
-	const pages = selectPages(spec, targetKey);
-	const findings: Finding[] = [];
-	for (const page of pages) {
-		const pageName = String(page.page ?? '');
-		const source = String(page.source ?? '');
-		for (const comp of Array.isArray(page.components) ? page.components.filter(isRecord) : []) {
-			const compName = String(comp.name ?? '');
-			for (const factoryName of toStringList(comp.factoryRefs)) {
-				findings.push({
-					code: 'component-references-factory',
-					severity: 'error',
-					component: compName,
-					factory: factoryName,
-					page: pageName,
-					source,
-					message: `Component "${compName}" references ${factoryName} in ${source}; components must take props only.`
-				});
-			}
-		}
-	}
-	if (!targetKey) {
-		for (const comp of Array.isArray(repo.componentImports) ? repo.componentImports.filter(isRecord) : []) {
-			const compName = String(comp.component ?? '');
-			const file = String(comp.file ?? '');
-			for (const factoryName of toStringList(comp.factories)) {
-				findings.push({
-					code: 'component-references-factory',
-					severity: 'error',
-					component: compName,
-					factory: factoryName,
-					source: file,
-					message: `Component ${file} imports ${factoryName} directly; components must take props only.`
-				});
-			}
-		}
-	}
+	const targetKey = targetKeyOf(input.target);
+	const findings: Finding[] = selectPages(spec, targetKey).flatMap(designFindings);
+	if (!targetKey) findings.push(...importFindings(repo));
 	return { 'component-findings': findings };
 }

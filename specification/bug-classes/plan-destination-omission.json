@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"revision": "b081996253113930395012450216cae00e600aad",
+	"bugClass": {
+		"id": "plan-destination-omission",
+		"title": "Reference plans omit resolved UI destinations",
+		"cause": "A prototype-specific reference-plan writer fails to include the resolved renderer destination in its generated plan, leaving shared-component targets with reference crops absent before the initial build.",
+		"criteria": "Classify when a plan-generation path resolves or binds a UI target file but omits that destination from the emitted reference plan. Either omission in a prototype-specific writer or omission for shared components that use reference crops qualifies independently. Do not classify unrelated missing build outputs or destinations omitted only after the first build.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "prototypeRendererPath",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "resolveUiTargetFile",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "referenceCrops",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "writeReferencePlanDocument",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "writeReferencePlanDocument",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "resolveUiTargetFile",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "rendererPath",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "targetFile",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "referencePlan",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "prototype",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"referenceplan",
+			"rendererpath",
+			"targetfile",
+			"referencecrops",
+			"prototype"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	}
+}

@@ -11,7 +11,7 @@ import { closeHygieneProcess } from './hygieneProcess';
 import { reapHygieneProviderDocker } from './hygieneProviderDocker';
 import { waitForHygiene } from './hygieneChild';
 
-export async function sweepHygiene(directory: string) {
+export async function sweepHygiene(directory: string, afterResources?: () => Promise<void>) {
 	markResource(directory, 'closing');
 	const entries = readdirSync(directory, { withFileTypes: true }).filter(
 		(item) => item.isDirectory() && z.string().uuid().safeParse(item.name).success
@@ -23,6 +23,7 @@ export async function sweepHygiene(directory: string) {
 			...(await Promise.all(batch.map(({ name }) => sweepResource(join(directory, name)))))
 		);
 	}
+	if (afterResources) await afterResources();
 	const remaining = outcomes.filter((entry): entry is string => Boolean(entry));
 	writeHygieneJson(join(directory, 'cleanup.json'), { remaining });
 	return remaining;
