@@ -1,1 +1,93 @@
-export async function executeValidateRefineRequest(input: Record<string, unknown>): Promise<Record<string, unknown>> { const fail=(c:string):never=>{const e:any=new Error(c);e.code=c;throw e;}; if(!input||typeof input!=='object'||Array.isArray(input)) fail('INVALID_REQUEST'); const get=(k:string)=> (input as any)[k]; const pageRaw=get('page'); if(typeof pageRaw!=='string'||pageRaw.trim().length===0) fail('INVALID_REQUEST'); const page=pageRaw.trim(); const worktreeRaw=get('worktree'); if(typeof worktreeRaw!=='string'||worktreeRaw.trim().length===0) fail('INVALID_REQUEST'); const worktree=worktreeRaw.trim(); const item=get('item'); if(typeof item!=='string'||!/^[\w.-]+$/.test(item)) fail('INVALID_REQUEST'); const partsRaw=get('parts'); if(!Array.isArray(partsRaw)||partsRaw.length===0) fail('INVALID_REQUEST'); const parts:string[]=[]; const seen=new Set<string>(); for(const p of partsRaw){ if(typeof p!=='string'||p.trim().length===0) fail('INVALID_REQUEST'); const t=p.trim(); if(!seen.has(t)){seen.add(t);parts.push(t);} } if(parts.length===0) fail('INVALID_REQUEST'); const commit=get('commit'); if(typeof commit!=='string'||!/^[0-9a-f]{40}$/.test(commit)) fail('INVALID_REQUEST'); const def=(v:any,d:any)=> (v===undefined||v===null)?d:v; const maxRounds=def(get('max-rounds'),5); if(typeof maxRounds!=='number'||!Number.isInteger(maxRounds)||maxRounds<1||maxRounds>20) fail('INVALID_REQUEST'); const round=get('round'); if(typeof round!=='number'||!Number.isInteger(round)||round<0||round>maxRounds) fail('INVALID_REQUEST'); const maxUsd=def(get('max-usd'),2); if(typeof maxUsd!=='number'||!Number.isFinite(maxUsd)||!(maxUsd>0)||maxUsd>5) fail('INVALID_REQUEST'); const maxMinutes=def(get('max-minutes'),10); if(typeof maxMinutes!=='number'||!Number.isFinite(maxMinutes)||maxMinutes<1||maxMinutes>30) fail('INVALID_REQUEST'); const spentUsd=def(get('spent-usd'),0); if(typeof spentUsd!=='number'||!Number.isFinite(spentUsd)||spentUsd<0) fail('INVALID_REQUEST'); const elapsedMs=def(get('elapsed-ms'),0); if(typeof elapsedMs!=='number'||!Number.isFinite(elapsedMs)||elapsedMs<0) fail('INVALID_REQUEST'); const remainingUsd=Math.max(0,Math.round((maxUsd-spentUsd)*10000)/10000); const remainingMs=Math.max(0,maxMinutes*60000-elapsedMs); const bestRaw=get('best'); let best:any=null; if(bestRaw!==undefined&&bestRaw!==null){ if(typeof bestRaw!=='object'||Array.isArray(bestRaw)) fail('INVALID_REQUEST'); if(typeof bestRaw.commit!=='string'||!/^[0-9a-f]{40}$/.test(bestRaw.commit)) fail('INVALID_REQUEST'); if(!Array.isArray(bestRaw.cases)) fail('INVALID_REQUEST'); best=bestRaw; } const histRaw=get('history'); let history:any[]=[]; if(histRaw!==undefined&&histRaw!==null){ if(!Array.isArray(histRaw)) fail('INVALID_REQUEST'); history=histRaw; } const decRaw=get('decision'); let decision:string|null=null; let reason:string|null=null; if(decRaw!==undefined&&decRaw!==null){ if(typeof decRaw!=='string') fail('INVALID_REQUEST'); const m=/^(land|review)(?:: ([\s\S]+))?$/.exec(decRaw); if(!m) fail('INVALID_REQUEST'); decision=m[1]; if(m[2]!==undefined){ if(m[2].trim().length===0) fail('INVALID_REQUEST'); reason=m[2]; } } if(decision!==null&&best===null) fail('INVALID_REQUEST'); if(decision===null&&round>=1&&best===null) fail('INVALID_REQUEST'); if(decision===null&&round>=1&&(remainingUsd===0||remainingMs===0)) fail('PAGE_CAP_REACHED'); return {'validated-request':{page,parts,item,worktree,commit,round,maxRounds,maxUsd,maxMinutes,remainingUsd,remainingMs,best,history,decision,reason}}; }
+type Rec = Record<string, any>;
+type Budget = { maxUsd: number; maxMinutes: number; remainingUsd: number; remainingMs: number };
+
+const HEX40 = /^[0-9a-f]{40}$/;
+
+function fail(code: string): never {
+  const e: any = new Error(code);
+  e.code = code;
+  throw e;
+}
+
+function check(ok: boolean): void {
+  if (!ok) fail('INVALID_REQUEST');
+}
+
+function trimmedText(value: unknown): string {
+  check(typeof value === 'string' && value.trim().length > 0);
+  return (value as string).trim();
+}
+
+function uniqueParts(raw: unknown): string[] {
+  check(Array.isArray(raw) && raw.length > 0);
+  return [...new Set((raw as unknown[]).map(trimmedText))];
+}
+
+function boundedNumber(value: unknown, fallback: number, ok: (n: number) => boolean): number {
+  const v = value === undefined || value === null ? fallback : value;
+  check(typeof v === 'number' && ok(v));
+  return v as number;
+}
+
+const nonNegative = (n: number): boolean => Number.isFinite(n) && n >= 0;
+
+function readBudget(get: (k: string) => unknown): Budget {
+  const maxUsd = boundedNumber(get('max-usd'), 2, (n) => Number.isFinite(n) && n > 0 && n <= 5);
+  const maxMinutes = boundedNumber(get('max-minutes'), 10, (n) => Number.isFinite(n) && n >= 1 && n <= 30);
+  const spentUsd = boundedNumber(get('spent-usd'), 0, nonNegative);
+  const elapsedMs = boundedNumber(get('elapsed-ms'), 0, nonNegative);
+  const remainingUsd = Math.max(0, Math.round((maxUsd - spentUsd) * 10000) / 10000);
+  const remainingMs = Math.max(0, maxMinutes * 60000 - elapsedMs);
+  return { maxUsd, maxMinutes, remainingUsd, remainingMs };
+}
+
+function readBest(raw: unknown): Rec | null {
+  if (raw === undefined || raw === null) return null;
+  check(typeof raw === 'object' && !Array.isArray(raw));
+  const best = raw as Rec;
+  check(typeof best.commit === 'string' && HEX40.test(best.commit) && Array.isArray(best.cases));
+  return best;
+}
+
+function readHistory(raw: unknown): any[] {
+  if (raw === undefined || raw === null) return [];
+  check(Array.isArray(raw));
+  return raw as any[];
+}
+
+function readDecision(raw: unknown): { decision: string | null; reason: string | null } {
+  if (raw === undefined || raw === null) return { decision: null, reason: null };
+  check(typeof raw === 'string');
+  const m = /^(land|review)(?:: ([\s\S]+))?$/.exec(raw as string);
+  if (!m) return fail('INVALID_REQUEST');
+  if (m[2] !== undefined) check(m[2].trim().length > 0);
+  return { decision: m[1], reason: m[2] ?? null };
+}
+
+function checkRoundState(decision: string | null, round: number, best: Rec | null, budget: Budget): void {
+  if (decision !== null || round >= 1) check(best !== null);
+  if (decision !== null || round < 1) return;
+  if (budget.remainingUsd === 0 || budget.remainingMs === 0) fail('PAGE_CAP_REACHED');
+}
+
+export async function executeValidateRefineRequest(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  check(Boolean(input) && typeof input === 'object' && !Array.isArray(input));
+  const get = (k: string): any => (input as Rec)[k];
+  const page = trimmedText(get('page'));
+  const worktree = trimmedText(get('worktree'));
+  const item = get('item');
+  check(typeof item === 'string' && /^[\w.-]+$/.test(item));
+  const parts = uniqueParts(get('parts'));
+  const commit = get('commit');
+  check(typeof commit === 'string' && HEX40.test(commit));
+  const maxRounds = boundedNumber(get('max-rounds'), 5, (n) => Number.isInteger(n) && n >= 1 && n <= 20);
+  const round = get('round');
+  check(typeof round === 'number' && Number.isInteger(round) && round >= 0 && round <= maxRounds);
+  const budget = readBudget(get);
+  const best = readBest(get('best'));
+  const history = readHistory(get('history'));
+  const { decision, reason } = readDecision(get('decision'));
+  checkRoundState(decision, round, best, budget);
+  const { maxUsd, maxMinutes, remainingUsd, remainingMs } = budget;
+  return { 'validated-request': { page, parts, item, worktree, commit, round, maxRounds, maxUsd, maxMinutes, remainingUsd, remainingMs, best, history, decision, reason } };
+}

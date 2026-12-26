@@ -1,71 +1,102 @@
-export async function executeKeepBetterRound(input: Record<string, unknown>, deps: { "style-files": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const err = (code: string): Error => { const e = new Error(code) as Error & { code: string }; e.code = code; return e; };
-  const round2 = (n: number): number => Math.round((n + 1e-9) * 100) / 100;
-  type Case = { id?: unknown; target?: unknown; match?: unknown; passed?: unknown };
-  const stats = (cases: unknown): { average: number; shortfall: number } => {
-    const arr = Array.isArray(cases) ? (cases as Case[]) : [];
-    if (arr.length === 0) return { average: 0, shortfall: 0 };
-    let sumMatch = 0;
-    let sumGap = 0;
-    for (const c of arr) {
-      const target = typeof c?.target === 'number' ? c.target : 0;
-      const match = typeof c?.match === 'number' ? c.match : null;
-      sumMatch += match === null ? 0 : match;
-      let gap = 0;
-      if (c?.passed === true) gap = 0;
-      else if (match === null) gap = target;
-      else gap = Math.max(0, target - match);
-      sumGap += gap;
-    }
-    return { average: round2(sumMatch / arr.length), shortfall: round2(sumGap) };
-  };
-  if (!input || typeof input !== 'object') throw err('RESTORE_FAILED');
-  const validatedRaw = (input as Record<string, unknown>)['validated-request'];
-  const measurementsRaw = (input as Record<string, unknown>)['measurements'];
-  const candidateRaw = (input as Record<string, unknown>)['candidate'];
-  if (!validatedRaw || typeof validatedRaw !== 'object' || !measurementsRaw || typeof measurementsRaw !== 'object') throw err('RESTORE_FAILED');
-  const validated = validatedRaw as Record<string, unknown>;
-  const measurements = measurementsRaw as Record<string, unknown>;
-  const bestRaw = validated['best'];
-  if (bestRaw === null) {
-    const cases = measurements['cases'];
-    const s = stats(cases);
-    const best = { commit: measurements['commit'], cases };
-    const history = [{ round: 0, kind: 'measure', kept: true, gain: 0, average: s.average, shortfall: s.shortfall, parts: validated['parts'], edits: [], skipped: [] }];
-    return { 'round-result': { kept: true, best, history } };
+type Rec = Record<string, unknown>;
+type Case = { id?: unknown; target?: unknown; match?: unknown; passed?: unknown };
+type StyleDeps = { "style-files": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> };
+type Stats = { average: number; shortfall: number };
+type RoundContext = { validated: Rec; measurements: Rec; candidate: Rec; best: Rec; history: unknown[] };
+
+function err(code: string): Error {
+  const e = new Error(code) as Error & { code: string };
+  e.code = code;
+  return e;
+}
+
+function round2(n: number): number {
+  return Math.round((n + 1e-9) * 100) / 100;
+}
+
+function isRecord(value: unknown): value is Rec {
+  return Boolean(value) && typeof value === 'object';
+}
+
+function caseGap(c: Case, match: number | null): number {
+  const target = typeof c?.target === 'number' ? c.target : 0;
+  if (c?.passed === true) return 0;
+  if (match === null) return target;
+  return Math.max(0, target - match);
+}
+
+function stats(cases: unknown): Stats {
+  const arr = Array.isArray(cases) ? (cases as Case[]) : [];
+  if (arr.length === 0) return { average: 0, shortfall: 0 };
+  let sumMatch = 0;
+  let sumGap = 0;
+  for (const c of arr) {
+    const match = typeof c?.match === 'number' ? c.match : null;
+    sumMatch += match === null ? 0 : match;
+    sumGap += caseGap(c, match);
   }
-  if (bestRaw === undefined || bestRaw === null || typeof bestRaw !== 'object') throw err('RESTORE_FAILED');
-  if (!candidateRaw || typeof candidateRaw !== 'object') throw err('RESTORE_FAILED');
-  const candidate = candidateRaw as Record<string, unknown>;
-  const bestOrig = bestRaw as Record<string, unknown>;
-  const historyBase = Array.isArray(validated['history']) ? [...(validated['history'] as unknown[])] : [];
-  const round = validated['round'];
-  if (candidate['commit'] === null) {
-    const s = stats(bestOrig['cases']);
-    const entry = { round, kind: candidate['kind'], kept: false, gain: 0, average: s.average, shortfall: s.shortfall, parts: candidate['parts'], edits: candidate['edits'], skipped: candidate['skipped'] };
-    return { 'round-result': { kept: false, best: bestOrig, history: [...historyBase, entry] } };
-  }
-  const measuredCases = Array.isArray(measurements['cases']) ? (measurements['cases'] as Case[]) : [];
-  const sMeasured = stats(measuredCases);
-  const sBest = stats(bestOrig['cases']);
-  const gain = round2(sBest.shortfall - sMeasured.shortfall);
-  const bestCases = Array.isArray(bestOrig['cases']) ? (bestOrig['cases'] as Case[]) : [];
-  const passedKept = bestCases.filter((c) => c?.passed === true).every((bc) => measuredCases.some((mc) => mc?.id === bc?.id && mc?.passed === true));
-  const kept = gain > 0 && passedKept;
-  const entry = { round, kind: candidate['kind'], kept, gain, average: sMeasured.average, shortfall: sMeasured.shortfall, parts: candidate['parts'], edits: candidate['edits'], skipped: candidate['skipped'] };
-  const history = [...historyBase, entry];
-  if (kept) {
-    const best = { commit: measurements['commit'], cases: measurements['cases'] };
-    return { 'round-result': { kept: true, best, history } };
-  }
-  let result: Record<string, unknown>;
+  return { average: round2(sumMatch / arr.length), shortfall: round2(sumGap) };
+}
+
+function roundEntry(round: unknown, candidate: Rec, score: Stats & { kept: boolean; gain: number }): Rec {
+  return { round, kind: candidate['kind'], kept: score.kept, gain: score.gain, average: score.average, shortfall: score.shortfall, parts: candidate['parts'], edits: candidate['edits'], skipped: candidate['skipped'] };
+}
+
+function readInputs(input: unknown): { validated: Rec; measurements: Rec; candidateRaw: unknown } {
+  if (!isRecord(input)) throw err('RESTORE_FAILED');
+  const validated = input['validated-request'];
+  const measurements = input['measurements'];
+  if (!isRecord(validated) || !isRecord(measurements)) throw err('RESTORE_FAILED');
+  return { validated, measurements, candidateRaw: input['candidate'] };
+}
+
+function firstRound(validated: Rec, measurements: Rec): Rec {
+  const cases = measurements['cases'];
+  const s = stats(cases);
+  const best = { commit: measurements['commit'], cases };
+  const history = [{ round: 0, kind: 'measure', kept: true, gain: 0, average: s.average, shortfall: s.shortfall, parts: validated['parts'], edits: [], skipped: [] }];
+  return { 'round-result': { kept: true, best, history } };
+}
+
+function keepsPassedCases(bestCases: unknown, measuredCases: Case[]): boolean {
+  const arr = Array.isArray(bestCases) ? (bestCases as Case[]) : [];
+  return arr.filter((c) => c?.passed === true).every((bc) => measuredCases.some((mc) => mc?.id === bc?.id && mc?.passed === true));
+}
+
+async function restoreBest(deps: StyleDeps, validated: Rec, best: Rec): Promise<void> {
+  let result: Rec;
   try {
     const fn = deps?.['style-files'];
     if (typeof fn !== 'function') throw err('RESTORE_FAILED');
-    result = await fn('restore', { worktree: validated['worktree'], commit: bestOrig['commit'] });
+    result = await fn('restore', { worktree: validated['worktree'], commit: best['commit'] });
   } catch {
     throw err('RESTORE_FAILED');
   }
-  if (!result || result['commit'] !== bestOrig['commit']) throw err('RESTORE_FAILED');
-  return { 'round-result': { kept: false, best: bestOrig, history } };
+  if (!result || result['commit'] !== best['commit']) throw err('RESTORE_FAILED');
+}
+
+async function compareRound(ctx: RoundContext, deps: StyleDeps): Promise<Rec> {
+  const { validated, measurements, candidate, best } = ctx;
+  const measuredCases = Array.isArray(measurements['cases']) ? (measurements['cases'] as Case[]) : [];
+  const sMeasured = stats(measuredCases);
+  const gain = round2(stats(best['cases']).shortfall - sMeasured.shortfall);
+  const kept = gain > 0 && keepsPassedCases(best['cases'], measuredCases);
+  const history = [...ctx.history, roundEntry(validated['round'], candidate, { kept, gain, ...sMeasured })];
+  if (kept) return { 'round-result': { kept: true, best: { commit: measurements['commit'], cases: measurements['cases'] }, history } };
+  await restoreBest(deps, validated, best);
+  return { 'round-result': { kept: false, best, history } };
+}
+
+export async function executeKeepBetterRound(input: Record<string, unknown>, deps: StyleDeps): Promise<Record<string, unknown>> {
+  const { validated, measurements, candidateRaw } = readInputs(input);
+  const best = validated['best'];
+  if (best === null) return firstRound(validated, measurements);
+  if (!isRecord(best) || !isRecord(candidateRaw)) throw err('RESTORE_FAILED');
+  const history = Array.isArray(validated['history']) ? [...(validated['history'] as unknown[])] : [];
+  if (candidateRaw['commit'] === null) {
+    const s = stats(best['cases']);
+    const entry = roundEntry(validated['round'], candidateRaw, { kept: false, gain: 0, ...s });
+    return { 'round-result': { kept: false, best, history: [...history, entry] } };
+  }
+  return compareRound({ validated, measurements, candidate: candidateRaw, best, history }, deps);
 }
