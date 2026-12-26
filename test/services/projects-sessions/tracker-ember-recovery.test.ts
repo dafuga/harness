@@ -81,7 +81,7 @@ test('no approved route produces an actionable alert after a verified Ember exit
 	fixture.launch.mockResolvedValue({
 		status: 'held',
 		reason: 'no approved Tracker repository or platform for this node'
-	} as never);
+	});
 	fixture.at(60);
 	await fixture.tick();
 	expect(fixture.launch).toHaveBeenCalledOnce();
@@ -111,6 +111,10 @@ test('a verified Gemini exit is accepted for recovery instead of refused as unsu
 
 test.each([
 	['gemini-4-neon:medium', { cli: 'gemini', model: 'gemini-4-neon', effort: 'medium' }],
+	[
+		'antigravity-claude-sonnet-5-5:high',
+		{ cli: 'gemini', model: 'antigravity-claude-sonnet-5-5', effort: 'high' }
+	],
 	['muse-ember-1.1:max', { cli: 'muse', model: 'muse-ember-1.1', effort: 'max' }]
 ])('hand-launch model detection recognizes %s', (spec, expected) => {
 	const fixture = fixtureFor();
@@ -144,13 +148,7 @@ test.each([
 		fixture.at(60);
 		await fixture.tick();
 		expect(fixture.launch).not.toHaveBeenCalled();
-		const alerts = JSON.parse(fixture.store.getMeta('watchdog_alerts') ?? '{}') as Record<
-			string,
-			{ reason: string }
-		>;
-		const stored = Object.values(alerts)
-			.map(({ reason }) => reason)
-			.join(' ');
+		const stored = alertReasons(fixture);
 		expect(stored).toContain('unsupported provider');
 		expect(stored).toContain(`"${run.cli}"`);
 		expect(stored).toContain(run.model);
