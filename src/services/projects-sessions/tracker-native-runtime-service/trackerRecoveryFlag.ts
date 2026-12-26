@@ -6,13 +6,9 @@ import { TrackerRunReadRepository } from '../../../repositories/projects-session
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { trackerFlagBlocksRecovery } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { overdueRecheckMs, recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
-import {
-	continuesStartedWork,
-	maxRecoveryAttempts,
-	recoveryEligibleAt
-} from './trackerRecoveryHistory';
+import { continuesStartedWork, recoveryEligibleAt } from './trackerRecoveryHistory';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
 
 function observedRecoveryOutcome(store: TrackerPersistenceService, itemId: string): string {
@@ -51,16 +47,25 @@ export function flagRecovery(
 	const liveness = manualSessionLiveness(current, history, now);
 	const mode = launchModeText(store, current, liveness);
 	const continuing = continuesStartedWork(history, store.node);
-	const next = nextCheckText(current, { state, continuing }, now);
-	const reason = `Tracker recovery: ${detail}. Launch mode: ${mode}. Evidence: ${observed}; manual liveness ${livenessText(liveness)}. Next eligible check: ${next}. On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`;
+	const next = nextCheckText(current, { continuing }, now);
+	const recheckAt = now + overdueRecheckMs;
+	const deadline = new Date(recheckAt).toISOString();
+	const identity = `${key}:${now}`;
+	const reason = `Tracker recovery: ${detail}. Launch mode: ${mode}. Evidence: ${observed}; manual liveness ${livenessText(liveness)}. Owner: Chief of Staff. Recheck deadline: ${deadline}. Next eligible check: ${next}. On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`;
+	const fallback = {
+		owner: 'Chief of Staff' as const,
+		recheckAt,
+		state: 'active' as const,
+		identity
+	};
 	recordWatchdogAlert(
 		store,
 		{
 			itemId: item.id,
 			kind: 'recovery-failed',
 			reason,
-			identity: `${key}:${now}`,
-			persist: () => saveRecovery(store, key, { ...state, token: null })
+			identity,
+			persist: () => saveRecovery(store, key, { ...state, token: null, fallback })
 		},
 		now,
 		reason
@@ -84,14 +89,12 @@ function launchModeText(
 
 function nextCheckText(
 	current: TrackerItem,
-	{ state, continuing }: { state: TrackerRecoveryState; continuing: boolean },
+	{ continuing }: { continuing: boolean },
 	now: number
 ): string {
 	const eligibleAt = recoveryEligibleAt(current, now, continuing);
 	if (eligibleAt !== null) return new Date(eligibleAt).toISOString();
-	if (state.failures.length >= maxRecoveryAttempts) return 'when Chief of Staff unblocks the item';
-	if (state.retryAt > now) return new Date(state.retryAt).toISOString();
-	return 'on the next watchdog pass';
+	return 'when Chief of Staff unblocks the item';
 }
 
 function livenessText(liveness: ManualLiveness): string {

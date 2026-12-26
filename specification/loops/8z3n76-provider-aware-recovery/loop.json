@@ -1,0 +1,71 @@
+{
+	"name": "8z3n76-provider-aware-recovery",
+	"goal": "Make Tracker recovery provider-aware for authorized production providers, assign blocked recovery launches an owner and timed recheck with deduplicated escalation through disposition, block related-run overlap without force on recovery request, and keep default tracker pick policy-aware after failed managed sessions.",
+	"createdAt": "2026-12-26T00:18:06.994Z",
+	"updatedAt": "2026-12-26T00:59:40.751Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-26T00:20:21.047Z",
+			"evidence": "recordedRung rejects Gemini; flagRecovery blocks without owner/timed recheck; dispatch.request skips related-run overlap; localModelPreview ignores defaultGemini."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-26T00:20:23.558Z",
+			"evidence": "Strengthened tracker-recovery-reroute, tracker-hand-session-review, and tracker-task-table to cover Gemini/Muse recovery, overlap hold, blocked fallback escalation, and Neon pick."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-26T00:55:21.747Z",
+			"evidence": "Recorded failing red checkpoint at 63f5bea0f8c."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-26T00:55:29.131Z",
+			"evidence": "Accepted gemini in recordedRung and recoveryRefusalReason, widened hand-launch model regex, persisted Chief of Staff fallback and timed recheck escalation, enforced related-run overlap on dispatch request, and routed defaultGemini through localModelPreview."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-26T00:57:43.466Z",
+			"evidence": "Green checkpoint passed at 454132c7d23 against unchanged red tests from 63f5bea0f8c."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-26T00:59:03.718Z",
+			"evidence": "siblings-50835e5a-a198-4a96-96f3-454c1008c447.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-26T00:59:40.751Z",
+			"evidence": "14 tracker test suites (106 tests), eslint, prettier, and harness audit passed; red/green loop recorded at 63f5bea0f8c -> 454132c7d23."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

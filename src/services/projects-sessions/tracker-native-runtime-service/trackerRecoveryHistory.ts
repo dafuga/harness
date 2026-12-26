@@ -166,7 +166,8 @@ function recordedRung(run: TrackerListedRun): TrackerLaunchRung | undefined {
 	const { rung: id, cli, model, effort } = run;
 	// Keep the original pin, so a later failure of an unpinned attempt can still climb.
 	const pinned = Boolean(run.pinned);
-	if (cli === 'codex' || cli === 'claude') return { id, cli, model, effort, pinned };
+	if (cli === 'codex' || cli === 'claude' || cli === 'gemini')
+		return { id, cli, model, effort, pinned };
 	if (cli === 'muse' && model === trackerEmberModel) return { id, cli, model, effort, pinned };
 	return undefined;
 }
@@ -174,7 +175,7 @@ function recordedRung(run: TrackerListedRun): TrackerLaunchRung | undefined {
 /** Why the latest run's recorded model cannot be recovered, naming its provider and model. */
 export function recoveryRefusalReason(run: TrackerListedRun): string {
 	const { cli, model } = run;
-	const supported = cli === 'codex' || cli === 'claude' || cli === 'muse';
+	const supported = cli === 'codex' || cli === 'claude' || cli === 'gemini' || cli === 'muse';
 	if (supported && !validRecordedModel(model))
 		return `The prior session has no verified model (provider "${cli}", model "${model}").`;
 	const emberNote =

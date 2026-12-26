@@ -38,11 +38,9 @@ export function commitDecision(
 	return store.commitLocal(() => {
 		const snapshot = read(itemId);
 		const { result, writes } = decide(snapshot);
-		if (result.status === 'start') {
-			const reason = trackerLaunchOverlap(store, itemId, {
-				now: now(),
-				startToken: result.run.auto_token
-			});
+		if (result.status === 'start' || result.status === 'requested') {
+			const startToken = result.status === 'start' ? result.run.auto_token : result.intent.token;
+			const reason = trackerLaunchOverlap(store, itemId, { now: now(), startToken });
 			if (reason) return { result: { status: 'held', reason } };
 		}
 		for (const run of writes?.runs ?? []) persistDispatchRun(store, run, node);

@@ -39,13 +39,18 @@ export function trackerItemViews(
 	};
 }
 
+function usesHostPolicyPreview(table: ReturnType<typeof currentTaskTable>) {
+	return Boolean(
+		table && (table.defaultAntigravity ?? table.defaultGemini ?? table.mapEmberEscapes)
+	);
+}
+
 function localModelPreview(
 	runtime: TrackerNativeRuntimeService,
 	item: TrackerItem,
 	pickModel: TrackerDispatchPolicy['pickModel']
 ) {
-	const table = currentTaskTable(runtime);
-	if (!table || !(table.defaultAntigravity ?? table.mapEmberEscapes)) return undefined;
+	if (!usesHostPolicyPreview(currentTaskTable(runtime))) return undefined;
 	const { store } = runtime;
 	const target = canonicalNode(item.launch_target ?? item.computer ?? store.node, {});
 	if (target !== store.node && target !== 'auto') return undefined;

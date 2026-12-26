@@ -4,10 +4,16 @@ import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as delay } from 'node:timers/promises';
 import { expect, test, vi } from 'vitest';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
+import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
+import { TrackerRunReadRepository } from '../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { readTrackerRunEndpoint } from '../../../src/services/projects-sessions/tracker-local-api-service/readTrackerRunEndpoint';
+import { trackerHostModelPolicy } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostModelPick';
+import { trackerItemViews } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait';
 import { trackerTaskTable } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerTaskTable';
 import { parseTrackerModelStatus } from '../../../src/utils/agents-providers/parseTrackerModelStatus';
 import { pickTrackerModel } from '../../../src/utils/agents-providers/pickTrackerModel';
+import { configuredLaunchRuntime } from '../../support/trackerLaunchConfigFixture';
 import { quotaHost, quotaNode } from '../../support/trackerQuotaPauseFixture';
 import { fixtureSecret, wire } from '../../support/trackerDispatchQueueFixture';
 import { withTempDir } from '../../support/temporary';
@@ -153,5 +159,70 @@ test("the hub's table reaches another computer over its hub link", () =>
 			lifetime.abort();
 			await links;
 			for (const database of databases) database.close();
+		}
+	}));
+
+function neonPickApi(root: string, file: string, now: number) {
+	const { database, runtime } = configuredLaunchRuntime(root);
+	const quota = { at: now, sonnet: true, gemini: 80, 'antigravity-claude-gpt': 80 };
+	runtime.store.writeMeta({ tracker_antigravity_quota: JSON.stringify(quota) });
+	const native = {
+		agy: `${root}/agy`,
+		codex: `${root}/codex`,
+		claude: `${root}/claude`,
+		profile: root
+	};
+	const managed = { tmux: `${root}/tmux`, stateDirectory: root, trackerBinDirectory: root, native };
+	const ladderConfig = { autolaunch: { modelStatusFile: file } };
+	const policy = trackerHostModelPolicy(
+		runtime.store,
+		{ managed, repositories: {} },
+		{ ladderConfig, now: () => now }
+	);
+	const views = trackerItemViews(
+		{ ...runtime, ladderConfig, now: () => now } as never,
+		policy.pickModel
+	);
+	const api = {
+		items: new TrackerItemReadRepository(database, () => now),
+		runs: new TrackerRunReadRepository(database, quotaNode),
+		ladderConfig,
+		...views
+	};
+	return { database, runtime, api };
+}
+
+test('policy-aware tracker pick honors Neon routing after a failed managed Muse session', () =>
+	withTempDir('hnt-neon-pick-', (root) => {
+		const file = join(root, 'model-status.md');
+		writeFileSync(file, `## DEFAULT = GEMINI 4 NEON\n\n${rules}`);
+		const now = start;
+		const { database, runtime, api } = neonPickApi(root, file, now);
+		try {
+			runtime.store.appendLocal({
+				itemId: 'pick5301',
+				fields: {
+					title: 'Fix tracker recovery routing',
+					kind: 'task',
+					status: 'open',
+					computer: quotaNode
+				}
+			});
+			database
+				.prepare(
+					`INSERT INTO runs (id, item_id, auto_token, attempt, rung, cli, model, effort, state, outcome, failure_reason, queued_at, started_at, ended_at)
+					 VALUES (5301, 'pick5301', 'tok', 1, 'ember', 'muse', 'muse-ember-1.1', 'max', 'finished', 'failed', 'session exited without tracker done (exit 0)', ?, ?, ?)`
+				)
+				.run(now - 600_000, now - 540_000, now - 60_000);
+			expect(readTrackerRunEndpoint(['items', 'pick5301', 'pick'], {}, api)).toMatchObject({
+				model: 'gemini-4-neon'
+			});
+			runtime.store.appendLocal({ itemId: 'pick5301', fields: { model: 'gemini-4-neon:medium' } });
+			expect(readTrackerRunEndpoint(['items', 'pick5301', 'pick'], {}, api)).toMatchObject({
+				model: 'gemini-4-neon',
+				effort: 'medium'
+			});
+		} finally {
+			database.close();
 		}
 	}));

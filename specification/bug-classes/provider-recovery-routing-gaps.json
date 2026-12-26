@@ -1,0 +1,175 @@
+{
+	"schemaVersion": 1,
+	"revision": "454132c7d238a1cefd59db3f2825a6c7dbae61ef",
+	"bugClass": {
+		"id": "provider-recovery-routing-gaps",
+		"title": "Recovery and dispatch paths omit provider and overlap safeguards",
+		"cause": "Provider recovery, blocked-task escalation, overlap detection, and default-provider selection are implemented in separate routing paths, and some paths omit the corresponding provider eligibility, owner/recheck, related-run, or default-provider handling. Each omission can independently leave work unrecovered or dispatched incorrectly.",
+		"criteria": "Classify a site when a runtime recovery or dispatch path independently omits one of these safeguards: it excludes supported providers from recorded recovery state; a blocked recovery path fails to assign an owner and recheck/escalation; dispatch does not check for overlap with related runs; or a local preview path does not apply the default provider. Look for parallel provider registries, routing branches, and recovery/dispatch variants where safeguards are applied inconsistently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "recordedRung",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "defaultGemini",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "dispatch.request",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "localModelPreview",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "relatedRun",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "recheck",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "owner",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "recordedRung",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "dispatch.request",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "localModelPreview",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "defaultGemini",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "isOverlapping",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "findRelatedRun",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "setOwner",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "scheduleRecheck",
+				"weight": 4
+			},
+			{
+				"kind": "construct",
+				"value": "Map",
+				"weight": 2
+			},
+			{
+				"kind": "construct",
+				"value": "Set",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"provider",
+			"recovery",
+			"dispatch",
+			"recordedrung",
+			"defaultgemini",
+			"relatedrun",
+			"recheck",
+			"owner",
+			"blocked",
+			"preview"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/tracker-hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -4
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -3
+			},
+			{
+				"contains": "test/support/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -2
+			}
+		]
+	}
+}

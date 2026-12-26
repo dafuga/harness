@@ -7,6 +7,7 @@ import { watchCosDelivery } from './trackerCosDelivery';
 import { freshCosInbox, recordFoldedReceipts } from './trackerCosFreshness';
 import { recordCosReceipts, sendWatchdogAlerts, unsentCosAlerts } from './trackerHostCos';
 import { escalateMissedOverdueRechecks } from './trackerOverdueRecheckEscalation';
+import { escalateMissedRecoveryRechecks } from './trackerRecoveryFallback';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerCosRoundPorts } from './trackerCosDelivery.types';
@@ -61,6 +62,7 @@ export function trackerCosRound(
 				workstreams = urgentWorkstreamAlerts(store, lastRun);
 				peerAlerts = (await driver.peers?.(signal)) ?? [];
 				escalateMissedOverdueRechecks(store, raised(), ports.now());
+				escalateMissedRecoveryRechecks(store, raised(), ports.now());
 				await deliverCosQueue(store, driver, { now: ports.now(), raised: raised() }, signal);
 			});
 		}
