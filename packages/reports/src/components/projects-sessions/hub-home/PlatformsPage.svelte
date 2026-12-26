@@ -44,6 +44,14 @@
 	} = $props();
 	const native = usePreview();
  const browserRead=pageFetch('platforms');
+	let restoredProject = $state<string>();
+	$effect.pre(() => {
+		if (!projectId || loading || error || !platforms.length || projectId === restoredProject) return;
+		restoredProject = projectId;
+		if (selected) return;
+		const saved = PF.readLastPlatform(projectId);
+		if (saved && platforms.some((item) => item.id === saved)) selected = saved;
+	});
 	let loaded = $state.raw<ReadonlyMap<string, number>>();
 	$effect(() => {
 		loaded = undefined;
@@ -83,6 +91,7 @@
 	const filters = ['all', 'shared', 'only'] as const;
 	function choose(id?: string, k?: PF.Kind) {
 		selected = id;
+		if (projectId) PF.saveLastPlatform(projectId, id);
 		kind = k;
 		scope = 'all';
 		work = false;
