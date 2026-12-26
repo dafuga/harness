@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-26T16:18:49.881Z","name":"denp2q-pilot-review","goal":"Keep pilot checks blocked with one timed reminder, preserve operator pauses and report unexplained blocks.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-26T16:19:26.541Z","loop":"denp2q-pilot-review","step":"spec","evidence":"A pilot check should stay blocked until approval and remind its owner once."}
+{"event":"step.completed","timestamp":"2026-12-26T16:19:29.635Z","loop":"denp2q-pilot-review","step":"coverage","evidence":"Feedback tests covered held questions but missed plain reviewer checks and their reminder deadline."}
