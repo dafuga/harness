@@ -23,6 +23,7 @@ import {
 	maxRecoveryAttempts,
 	recoveryBudget,
 	recoveryEligibleAt,
+	recoveryRefusalReason,
 	recoveryRung,
 	relaunchModel,
 	unreadableDate
@@ -51,12 +52,7 @@ export async function recoverTrackerSession(
 	if (now < state.retryAt) return null;
 	const rung = recoveryRung(latest, item, store.node, state.failures.length === 0);
 	if (latest && latest.cli !== 'none' && !rung)
-		return flagRecovery(
-			store,
-			{ item, key, state },
-			now,
-			'The prior session has no verified model.'
-		);
+		return flagRecovery(store, { item, key, state }, now, recoveryRefusalReason(latest));
 	return submitRecovery(store, { item, key, state, launch }, { now, rung });
 }
 

@@ -5,6 +5,7 @@ import type {
 	CommitStateInfo,
 	CommitSummary
 } from './commitBuild.types';
+import type { TestStatusData } from './testRun.types';
 
 export interface PreviewPartTestSummary {
 	readonly passed: number;
@@ -108,6 +109,7 @@ export interface PreviewHeaderProps extends PreviewHeaderSlots {
 	readonly commitState?: CommitStateInfo | null;
 	readonly build?: BuildBadgeData | null;
 	readonly buildProgress?: BuildProgressData | null;
+	readonly test?: TestStatusData | null;
 	readonly pageName?: string;
 	readonly pageFactory?: string;
 	readonly urlHost?: string;

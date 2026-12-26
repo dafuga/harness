@@ -9,6 +9,7 @@ import { readTrackerApproval } from './trackerApprovalWaits';
 import { hasLiveHandTmuxSession } from './trackerExpectedWait';
 import { withCachedWatchdogAlerts } from './watchdogAlertsCache';
 import {
+	alertBatchDependencyWait,
 	alertDependencyWait,
 	alertUnresolvedDependencyWait,
 	dependencyReportRoute,
@@ -43,6 +44,28 @@ export function blockedWaitRef(item: TrackerDependencyWaitItem): string | undefi
 	const structured = item.blocked_on?.trim().toLowerCase();
 	if (structured) return structured;
 	return leadingWait.exec(item.blocked_reason?.trim() ?? '')?.[1].toLowerCase();
+}
+
+/**
+ * True when a blocked reason names several independently actionable dependencies (PR refs
+ * or digit-bearing item ids) but no complete structured wait covers them: each dependency
+ * needs its own named owner and timed recheck instead of one combined free-form block.
+ */
+export function isBatchDependencyWait(item: TrackerDependencyWaitItem): boolean {
+	const reason = item.blocked_reason?.trim() ?? '';
+	if (!/^waiting on\b/i.test(reason)) return false;
+	const structured =
+		item.blocked_on?.trim() && item.blocked_owner?.trim() && item.blocked_recheck_at;
+	if (structured) return false;
+	return dependencyMarkers(reason) >= 2;
+}
+
+function dependencyMarkers(reason: string): number {
+	const prs = reason.match(/#\d+\b/g)?.length ?? 0;
+	const ids = (reason.toLowerCase().match(/\b[a-z0-9]{6,10}\b/g) ?? []).filter((token) =>
+		/\d/.test(token)
+	).length;
+	return prs + ids;
 }
 
 /** Resolve an item ref by exact id or unique prefix; an ambiguous prefix resolves to nothing. */
@@ -212,6 +235,7 @@ export function sweepDependencyWaits(store: TrackerPersistenceService, now = sto
 			const wait = dependencyWaitFor(store.database, row);
 			if (!wait) continue;
 			const evaluation = evaluateDependencyWait(store, wait, now);
+			if (isBatchDependencyWait(row)) alertBatchDependencyWait(store, row, now);
 			if (evaluation.state !== 'active') persistDependencyExit(store, row.id, evaluation);
 			if (
 				['missed', 'failed', 'stale'].includes(evaluation.state) &&
