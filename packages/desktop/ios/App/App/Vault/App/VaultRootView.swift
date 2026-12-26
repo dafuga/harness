@@ -1,30 +1,30 @@
 import SwiftUI
 
-/// App design palette matching HarnessAppearance and Hub --hx-* tokens in dark and light mode.
+/// App design palette matching Hub --hx-color-hub-* tokens in dark and light mode.
 @available(iOS 17.0, *)
 enum VaultTheme {
     static func canvas(_ scheme: ColorScheme) -> Color {
         scheme == .light
-            ? Color(red: 242 / 255, green: 241 / 255, blue: 235 / 255)
-            : Color(red: 13 / 255, green: 26 / 255, blue: 38 / 255)
+            ? Color(red: 251 / 255, green: 250 / 255, blue: 248 / 255)
+            : Color(red: 25 / 255, green: 25 / 255, blue: 25 / 255)
     }
 
     static func card(_ scheme: ColorScheme) -> Color {
-        scheme == .light ? Color.white : Color(red: 21 / 255, green: 36 / 255, blue: 50 / 255)
+        scheme == .light ? Color.white : Color(red: 33 / 255, green: 33 / 255, blue: 33 / 255)
     }
 
     static func primary(_ scheme: ColorScheme) -> Color {
         scheme == .light
             ? Color(red: 184 / 255, green: 134 / 255, blue: 11 / 255)
-            : Color(red: 242 / 255, green: 201 / 255, blue: 76 / 255)
+            : Color(red: 243 / 255, green: 195 / 255, blue: 59 / 255)
     }
 
     static func primaryContrast(_ scheme: ColorScheme) -> Color {
-        scheme == .light ? Color.white : Color(red: 13 / 255, green: 26 / 255, blue: 38 / 255)
+        scheme == .light ? Color.white : Color(red: 25 / 255, green: 25 / 255, blue: 25 / 255)
     }
 
     static func border(_ scheme: ColorScheme) -> Color {
-        scheme == .light ? Color.black.opacity(0.09) : Color.white.opacity(0.11)
+        scheme == .light ? Color.black.opacity(0.09) : Color.white.opacity(0.10)
     }
 }
 
@@ -75,6 +75,7 @@ struct VaultRootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(VaultTheme.canvas(scheme).ignoresSafeArea())
+        .tint(VaultTheme.primary(scheme))
         .onAppear {
             if !didPickInitialTab {
                 didPickInitialTab = true
@@ -135,7 +136,7 @@ struct VaultRootView: View {
                     Image(systemName: "gearshape")
                         .frame(minWidth: 36, minHeight: 36)
                 }
-                .accessibilityLabel("Vault settings")
+                .accessibilityLabel("Settings")
                 .accessibilityIdentifier("vault-settings")
                 Button("Done", action: close)
                     .font(.subheadline.weight(.semibold))

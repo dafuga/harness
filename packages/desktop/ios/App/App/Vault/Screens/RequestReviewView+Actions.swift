@@ -30,19 +30,21 @@ extension RequestReviewView {
     }
 
     var approval: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let isDisabled = approvalBlocked || actionsDisabled
+        return VStack(alignment: .leading, spacing: 12) {
             // A deferred sign-in asks for its code later, once the site wants it.
             if !approvalOnly && request.deferredOtp != true { codeField }
             Button { send(approved: true) } label: {
                 Label(approvalTitle, systemImage: "faceid")
                     .font(.headline)
-                    .foregroundStyle(VaultTheme.primaryContrast(scheme))
+                    .foregroundStyle(isDisabled ? Color.secondary : VaultTheme.primaryContrast(scheme))
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Capsule().fill(VaultTheme.primary(scheme)))
+                    .background(Capsule().fill(isDisabled ? Color.secondary.opacity(0.24) : VaultTheme.primary(scheme)))
+                    .opacity(isDisabled ? 0.65 : 1)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("approve-request")
-            .disabled(approvalBlocked || actionsDisabled)
+            .disabled(isDisabled)
             denyButton
                 .padding(.top, 6)
         }

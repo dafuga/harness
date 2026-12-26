@@ -56,6 +56,7 @@ struct RequestReviewView: View {
             }
         }
         .background(VaultTheme.canvas(scheme).ignoresSafeArea())
+        .tint(VaultTheme.primary(scheme))
         .sheet(item: $adding) { entry in
             EntryEditor(model: model, entry: entry, lockService: true, lockAccount: request.account != nil)
         }

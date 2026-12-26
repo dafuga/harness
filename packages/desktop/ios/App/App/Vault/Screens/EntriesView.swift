@@ -9,7 +9,7 @@ struct EntriesView: View {
     @State private var showCard = false
     @State private var hasSavedCard = false
     @State private var editing: VaultEntry?
-    @State private var deleting: EntryLabel?
+    @State private var editingLabel: EntryLabel?
     @State private var showRecoverySetup = false
     @State private var showRecoveryRestore = false
 
@@ -35,8 +35,8 @@ struct EntriesView: View {
         .sheet(isPresented: $showCard, onDismiss: {
             hasSavedCard = (try? model.vault.hasCard()) == true
         }) { CardEditor(model: model) }
-        .sheet(item: $editing) { entry in
-            EntryEditor(model: model, entry: entry)
+        .sheet(item: $editing, onDismiss: { editingLabel = nil }) { entry in
+            EntryEditor(model: model, entry: entry, existingLabel: editingLabel)
         }
         .sheet(isPresented: $showRecoverySetup) {
             RecoveryKeySetupView(model: model)
@@ -48,18 +48,11 @@ struct EntriesView: View {
                 }
             }
         }
-        .confirmationDialog("Delete this vault entry?", isPresented: Binding(
-            get: { deleting != nil },
-            set: { if !$0 { deleting = nil } }
-        ), presenting: deleting) { label in
-            Button("Delete", role: .destructive) { Task { await model.delete(label) } }
-                .accessibilityIdentifier("confirm-delete-entry")
-        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 showCard = false
                 editing = nil
-                deleting = nil
+                editingLabel = nil
             }
         }
     }
@@ -99,6 +92,7 @@ struct EntriesView: View {
                 Text("Logins").font(.headline)
                 Spacer()
                 Button {
+                    editingLabel = nil
                     editing = VaultEntry(service: "", username: "", password: "")
                 } label: {
                     Label("Add login", systemImage: "plus")
@@ -127,31 +121,29 @@ struct EntriesView: View {
             } else {
                 ForEach(Array(filteredEntries.enumerated()), id: \.element.id) { index, label in
                     if index > 0 { Divider() }
-                    HStack(spacing: 12) {
-                        Button {
-                            Task {
-                                if let entry = await model.read(label), scenePhase != .background {
-                                    editing = entry
-                                }
+                    Button {
+                        Task {
+                            if let entry = await model.read(label), scenePhase != .background {
+                                editingLabel = label
+                                editing = entry
                             }
-                        } label: {
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(label.service).font(.subheadline.weight(.semibold))
                                 Text(label.twoFactorEveryTime ? "Face ID + 2FA every time" : "Saved on this iPhone")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
                         }
-                        .buttonStyle(.plain)
-                        Button(role: .destructive) { deleting = label } label: {
-                            Image(systemName: "trash").font(.footnote)
-                                .frame(minWidth: 36, minHeight: 36)
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel("Delete \(label.service)")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
             }
             Text("Passwords stay hidden. Agents never see a password.")
@@ -209,13 +201,22 @@ struct EntriesView: View {
 struct EntryEditor: View {
     let model: VaultModel
     @State private var entry: VaultEntry
+    private let existingLabel: EntryLabel?
     private let lockService: Bool
     private let lockAccount: Bool
+    @State private var confirmingDelete = false
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultModel, entry: VaultEntry, lockService: Bool = false, lockAccount: Bool = false) {
+    init(
+        model: VaultModel,
+        entry: VaultEntry,
+        existingLabel: EntryLabel? = nil,
+        lockService: Bool = false,
+        lockAccount: Bool = false
+    ) {
         self.model = model
         _entry = State(initialValue: entry)
+        self.existingLabel = existingLabel
         self.lockService = lockService
         self.lockAccount = lockAccount
     }
@@ -236,6 +237,24 @@ struct EntryEditor: View {
                 }
                 Section("Optional") {
                     ProtectedField("Notes", text: $entry.notes).frame(minHeight: 28)
+                }
+                if existingLabel != nil {
+                    Section {
+                        Button("Delete login", role: .destructive) { confirmingDelete = true }
+                            .disabled(model.workInProgress)
+                            .accessibilityIdentifier("delete-entry")
+                    }
+                }
+            }
+            .confirmationDialog("Delete this vault entry?", isPresented: $confirmingDelete) {
+                if let existingLabel {
+                    Button("Delete", role: .destructive) {
+                        Task {
+                            await model.delete(existingLabel)
+                            dismiss()
+                        }
+                    }
+                    .accessibilityIdentifier("confirm-delete-entry")
                 }
             }
             .navigationTitle("Vault entry")

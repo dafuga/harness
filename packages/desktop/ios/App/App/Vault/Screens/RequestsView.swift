@@ -104,6 +104,7 @@ struct PrivateBrowserReviewView: View {
             }
         }
         .background(VaultTheme.canvas(scheme).ignoresSafeArea())
+        .tint(VaultTheme.primary(scheme))
         .onDisappear {
             values = [:]
             submission?.cancel()
@@ -172,6 +173,7 @@ struct PrivateBrowserReviewView: View {
     }
 
     @ViewBuilder private var profileApproval: some View {
+        let isDisabled = model.workInProgress || submission != nil
         if model.canUnlock(offer, at: connection) {
             VStack(alignment: .leading, spacing: 8) {
                 Button {
@@ -182,12 +184,13 @@ struct PrivateBrowserReviewView: View {
                 } label: {
                     Label("Unlock with Face ID", systemImage: "faceid")
                         .font(.headline)
-                        .foregroundStyle(VaultTheme.primaryContrast(scheme))
+                        .foregroundStyle(isDisabled ? Color.secondary : VaultTheme.primaryContrast(scheme))
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(VaultTheme.primary(scheme)))
+                        .background(Capsule().fill(isDisabled ? Color.secondary.opacity(0.24) : VaultTheme.primary(scheme)))
+                        .opacity(isDisabled ? 0.65 : 1)
                 }
                 .buttonStyle(.plain)
-                .disabled(model.workInProgress || submission != nil)
+                .disabled(isDisabled)
                 Text("Unlock this browser for one session. Each fill needs separate approval.")
                     .font(.footnote).foregroundStyle(.secondary)
                 if offer.mayReopen {
@@ -202,6 +205,7 @@ struct PrivateBrowserReviewView: View {
     }
 
     @ViewBuilder private var cardApproval: some View {
+        let isDisabled = model.workInProgress || submission != nil
         if model.canFillCard(offer, at: connection) {
             VStack(alignment: .leading, spacing: 8) {
                 Button {
@@ -212,12 +216,13 @@ struct PrivateBrowserReviewView: View {
                 } label: {
                     Label("Fill with Face ID", systemImage: "faceid")
                         .font(.headline)
-                        .foregroundStyle(VaultTheme.primaryContrast(scheme))
+                        .foregroundStyle(isDisabled ? Color.secondary : VaultTheme.primaryContrast(scheme))
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(VaultTheme.primary(scheme)))
+                        .background(Capsule().fill(isDisabled ? Color.secondary.opacity(0.24) : VaultTheme.primary(scheme)))
+                        .opacity(isDisabled ? 0.65 : 1)
                 }
                 .buttonStyle(.plain)
-                .disabled(model.workInProgress || submission != nil)
+                .disabled(isDisabled)
                 Text("This fills the card on \(offer.website). It does not press Pay.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
