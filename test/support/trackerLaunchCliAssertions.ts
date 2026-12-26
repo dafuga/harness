@@ -52,7 +52,15 @@ export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: stri
 	expect((await trackerProcess(spoke, ['launch', short, '--model', 'sol:low']).exited).code).toBe(
 		1
 	);
-	await verifyLaunchCliTimeout(spoke, short, id);
+	await verifyLaunchToggle(spoke, short, id);
+}
+
+async function verifyLaunchToggle(spoke: TrackerNodeFixture, short: string, id: string) {
+	expect(await fixtureTrackerJson(spoke, ['launch', 'off', short])).toMatchObject({
+		id,
+		auto: null,
+		schedule_off: true
+	});
 	expect(await fixtureTrackerJson(spoke, ['launch', 'on', short])).toMatchObject({
 		id,
 		schedule_off: false
@@ -89,18 +97,36 @@ async function verifyQueuedContextLimit(
 	});
 }
 
-async function verifyLaunchCliTimeout(spoke: TrackerNodeFixture, short: string, id: string) {
-	const clear = ['launch', 'off', short];
-	expect(await fixtureTrackerJson(spoke, clear)).toMatchObject({
-		id,
-		auto: null,
-		schedule_off: true
-	});
-	const waiting = await trackerProcess(spoke, ['launch', short, '--computer', 'grok-box']).exited;
-	expect(waiting).toMatchObject({
+/** Run the 20-second remote confirmation timeout on its own item alongside independent checks. */
+export async function withLaunchCliTimeout(
+	hub: TrackerNodeFixture,
+	spoke: TrackerNodeFixture,
+	run: () => Promise<void>
+) {
+	const { id } = await fixtureTrackerJson(spoke, [
+		'add',
+		'Remote launch confirmation timeout',
+		'--later'
+	]);
+	const short = id.slice(0, 6);
+	const { child, exited } = trackerProcess(spoke, ['launch', short, '--computer', 'grok-box']);
+	try {
+		await run();
+	} catch (error) {
+		child.kill('SIGTERM');
+		await exited;
+		throw error;
+	}
+	expect(await exited).toMatchObject({
 		code: 1,
 		stdout: '',
 		stderr: expect.stringContaining('no run confirmation within 20 seconds on grok-box')
 	});
-	expect(await fixtureTrackerJson(spoke, clear)).toMatchObject({ id, auto: null });
+	expect(await fixtureTrackerJson(spoke, ['launch', 'off', short])).toMatchObject({
+		id,
+		auto: null
+	});
+	await expect
+		.poll(() => fixtureTrackerJson(hub, ['show', id]), { timeout: 8_000 })
+		.toMatchObject({ id, auto: null });
 }

@@ -6,7 +6,7 @@ import { homedir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { loadTrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
-import { renderTrackerBackup } from './runLocalTrackerBackup';
+import type { TrackerBackupResult } from '../../../services/projects-sessions/TrackerBackupService.types';
 import { runLocalTrackerCommand } from './runLocalTrackerCommand';
 import {
 	formatNativeTrackerItem,
@@ -107,7 +107,11 @@ async function sendNativeTracker(
 		);
 	if (!response.ok)
 		return refuseNativeTrackerRequest(response.status, data as NativeTrackerRefusal, keep);
-	if (request.path === '/backup/now') return renderTrackerBackup(data, Boolean(values.json));
+	if (request.path === '/backup/now')
+		return (await import('./runLocalTrackerBackup')).renderTrackerBackup(
+			data as TrackerBackupResult,
+			Boolean(values.json)
+		);
 	if (command === 'check') return renderCheck(data, Boolean(values.json));
 	if (values.json) console.log(JSON.stringify(data, null, 2));
 	else if ('notes-page' in values)
