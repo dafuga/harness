@@ -7,11 +7,13 @@
 }
 .aw-shell {
 	flex: 1 1 auto;
-	min-height: 360px;
+	min-height: 680px;
 	background: var(--hx-color-surface);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
 	border-radius: var(--hx-radius-xlarge);
 	overflow: hidden;
+	height: 680px;
+	margin: var(--hx-space-20);
 }
 .aw-shell > [data-harness-component='empty-message'] {
 	margin: auto;
@@ -23,7 +25,7 @@
 	gap: var(--hx-space-12);
 	padding: var(--hx-space-32) var(--hx-space-16);
 	text-align: center;
-	min-height: 320px;
+	min-height: 600px;
 }
 .aw-state p {
 	margin: 0;
@@ -53,9 +55,10 @@
 	max-width: 100%;
 	margin-inline: auto;
 	flex: 1;
+	min-height: 600px;
 }
 .aw-tablet {
-	width: min(100%, 820px);
+	width: min(100%, 793px);
 	border-inline: var(--hx-border-thin) solid var(--hx-color-border);
 }
 .aw-phone {
@@ -81,7 +84,7 @@
 .aw-frame {
 	display: block;
 	width: 100%;
-	min-height: 520px;
+	min-height: 640px;
 	border: 0;
 	background: var(--hx-color-background);
 	flex: 1;

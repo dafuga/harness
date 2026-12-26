@@ -90,7 +90,7 @@
 
 <style>
 	.timeline {
-		min-height: 360px;
+		min-height: var(--hx-layout-timeline-height);
 		min-width: 0;
 		--tlp-accent: var(--hx-color-primary);
 		--tlp-on-accent: var(--hx-color-primary-contrast);
@@ -101,6 +101,9 @@
 		--tlp-good: var(--hx-color-success);
 		--tlp-height: var(--hx-layout-timeline-height);
 		--tlp-bg: var(--hx-color-background);
+		height: var(--hx-layout-timeline-height);
+		flex: 1 1 auto;
+		max-width: 1384px;
 	}
 	.timeline :global(.timeline-scene) {
 		padding: var(--hx-space-16);
@@ -108,6 +111,9 @@
 		overflow-wrap: anywhere;
 		border-radius: var(--hx-radius-sheet);
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		min-height: 480px;
+		flex: 1 1 auto;
+		height: 100%;
 	}
 	.timeline :global(.timeline-scene p) {
 		margin: var(--hx-space-12) 0;
