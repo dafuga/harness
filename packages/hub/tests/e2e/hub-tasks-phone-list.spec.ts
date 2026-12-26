@@ -1,4 +1,4 @@
-import { boardClock, boardSample } from './hub-home-board-fixture';
+import { boardAnswer, boardClock, boardSample } from './hub-home-board-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
 import {
@@ -88,4 +88,19 @@ test('Tasks distinguishes a linked empty workspace from a connection request', a
 	await expect(tasks.getByRole('heading', { name: 'No tasks yet' })).toBeVisible();
 	await expect(tasks.getByRole('link', { name: 'Connect a computer' })).toHaveCount(0);
 	await expect(tasks.getByText('Try again')).toHaveCount(0);
+});
+
+test('Tasks shows the model waiting for an answer on the matching card', async ({ page }) => {
+	const { snapshot } = await hubHomeFixture(page, 'default');
+	const { liveOverview, openAsks } = boardAnswer({});
+	const question = liveOverview.board!.cards.find((card) => card.row.itemId === 'catalogue')!;
+	question.row.model = 'gpt-6.3-astra';
+	Object.assign(snapshot, { liveOverview, openAsks });
+	await page.goto('/?page=tasks');
+	const card = page.locator('[data-part="TasksPage"] [data-task-id="catalogue"]');
+	for (const width of [390, 834, 1440]) {
+		await page.setViewportSize({ width, height: 900 });
+		await expect(card).toContainText('Astra · needs you');
+		await expect(card.getByRole('button', { name: 'Choose' })).toBeVisible();
+	}
 });

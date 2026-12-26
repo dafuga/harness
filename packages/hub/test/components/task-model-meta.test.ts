@@ -160,3 +160,31 @@ test('a declined or failed task send keeps the draft and a late receipt cannot c
 	await sendTaskDraft(draft, async () => true);
 	expect(draft).toEqual({ text: '', pending: false });
 });
+
+test('an open question takes precedence over the model’s run state', () => {
+	const ask = {
+		itemId: 'first',
+		agentId: 'builder',
+		agentName: 'Builder',
+		title: 'Pick a layout',
+		question: 'Which layout?',
+		options: [],
+		since: '2026-12-19T04:00:00Z'
+	};
+	const tasks = builtTasksDuetView({
+		openAsks: [ask, { ...ask, itemId: 'second' }, { ...ask, itemId: 'unknown' }],
+		pastDue: [],
+		schedule: [],
+		boardCards: [
+			{ itemId: 'first', model: 'gpt-6.3-astra', state: 'running' },
+			{ itemId: 'second', model: 'claude-opus-5-5', state: 'queued' }
+		],
+		now: Date.parse('2026-12-19T04:05:00Z')
+	});
+	expect(tasks.map((task) => task.modelLabel)).toEqual([
+		'Astra · needs you',
+		'Opus 5.5 · needs you',
+		undefined
+	]);
+	expect(tasks[2].stateLabel).toBe('Needs input');
+});
