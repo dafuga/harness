@@ -4600,15 +4600,21 @@
 			"unit": "desktop.adapter.capacitor-environment",
 			"from": "packages/desktop/src/adapters/CapacitorEnvironmentAdapter.ts",
 			"to": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
-			"definition": "108cb5ce6320dee14a030cee9e991ebcf1da6f498c1a553e2841bc1fc358c2cb",
+			"definition": "023d939a2fa44541da64337f12c31f96ccb1179f8e37872ca67a8816ac2621db",
 			"relocationDefinition": "a8686e0c6a99b21cf67d3b48283b7791fe3c0230f56e99b01fb0a072a81d2c94",
 			"review": {
-				"commit": "8d15e30981d9b3784ee6997604e387ee246a8f16",
+				"commit": "5a4df0228016a78afb6c187f982f5e10ebdd5d1d",
 				"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
-				"reason": "Later committed behaviour: fix: resolve ESLint errors in packages/factory-runtime and packages/desktop (#2731); fix: check advertised methods using the optional native status fields (#2583); fix: restore green main across release-check steps (xpv9zt) (#765)",
-				"definition": "108cb5ce6320dee14a030cee9e991ebcf1da6f498c1a553e2841bc1fc358c2cb"
+				"reason": "Expose the native private browser when supported and pass viewer availability and takeover requests through Vault.",
+				"definition": "023d939a2fa44541da64337f12c31f96ccb1179f8e37872ca67a8816ac2621db"
 			},
 			"previousReviews": [
+				{
+					"commit": "8d15e30981d9b3784ee6997604e387ee246a8f16",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
+					"reason": "Later committed behaviour: fix: resolve ESLint errors in packages/factory-runtime and packages/desktop (#2731); fix: check advertised methods using the optional native status fields (#2583); fix: restore green main across release-check steps (xpv9zt) (#765)",
+					"definition": "108cb5ce6320dee14a030cee9e991ebcf1da6f498c1a553e2841bc1fc358c2cb"
+				},
 				{
 					"commit": "baa2b466cabe1faec79b19112b0bde7b6cb40cc9",
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorEnvironmentAdapter.ts",
@@ -4669,15 +4675,21 @@
 			"unit": "desktop.service.capacitor-projects",
 			"from": "packages/desktop/src/services/CapacitorProjectsService.ts",
 			"to": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorProjectsService.ts",
-			"definition": "8fa8972cec4dd49fc684236f188a52eac5a6e96150f44f91ce4aa88c5898791b",
+			"definition": "bcfcb72ef48472a61cf8dc7eed8c00c2617f9d38405f0488c54fa80992979155",
 			"relocationDefinition": "fe30761246bf612fad1c8e18fa34c681a39a90ba14d7460dd78b469ebc5651f8",
 			"review": {
-				"commit": "d7cb41067ce871945093f040f99312bb2db32f62",
+				"commit": "5a4df0228016a78afb6c187f982f5e10ebdd5d1d",
 				"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorProjectsService.ts",
-				"reason": "Later committed behaviour: fix: harden native projectPreviewRequest guards and expose host (#2762); feat: add scoped native projectPreviewRequest transport (#2752); feat: add native owner-auth transport for imported prototypes (xj8e4y) (#2680); fix: show pinned designs and specs inside Hub asks (#647)",
-				"definition": "8fa8972cec4dd49fc684236f188a52eac5a6e96150f44f91ce4aa88c5898791b"
+				"reason": "Expose the cloud browser sessions operation through the Capacitor projects service.",
+				"definition": "bcfcb72ef48472a61cf8dc7eed8c00c2617f9d38405f0488c54fa80992979155"
 			},
 			"previousReviews": [
+				{
+					"commit": "d7cb41067ce871945093f040f99312bb2db32f62",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorProjectsService.ts",
+					"reason": "Later committed behaviour: fix: harden native projectPreviewRequest guards and expose host (#2762); feat: add scoped native projectPreviewRequest transport (#2752); feat: add native owner-auth transport for imported prototypes (xj8e4y) (#2680); fix: show pinned designs and specs inside Hub asks (#647)",
+					"definition": "8fa8972cec4dd49fc684236f188a52eac5a6e96150f44f91ce4aa88c5898791b"
+				},
 				{
 					"commit": "58700be9439c1dacbd9b5e76bd95ed21f313d7a9",
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/CapacitorProjectsService.ts",
@@ -8046,15 +8058,21 @@
 			"unit": "desktop.adapter.capacitor-account",
 			"from": "packages/desktop/src/adapters/capacitor-account-adapter/CapacitorAccountAdapter.ts",
 			"to": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
-			"definition": "81b30a91d1bd5492ac85ca56ae3c47f53f666c1cbfb7d52bdf9b46c4cc727d81",
+			"definition": "1680ee8a73eaaee1404e81fe3f46d809b148e1970021e7fe165853ba2d7f46a0",
 			"relocationDefinition": "f54f1586b418a653ad39961751f61e977322b2dfa5d0ab7c8f660f3bb3cdd01a",
 			"review": {
-				"commit": "d7cb41067ce871945093f040f99312bb2db32f62",
+				"commit": "5a4df0228016a78afb6c187f982f5e10ebdd5d1d",
 				"path": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
-				"reason": "Later committed behaviour: fix: harden native projectPreviewRequest guards and expose host (#2762); feat: add scoped native projectPreviewRequest transport (#2752); feat: add native owner-auth transport for imported prototypes (xj8e4y) (#2680); fix: restore green main across release-check steps (xpv9zt) (#765); fix: show pinned designs and specs inside Hub asks (#647)",
-				"definition": "81b30a91d1bd5492ac85ca56ae3c47f53f666c1cbfb7d52bdf9b46c4cc727d81"
+				"reason": "Read browser sessions through the account adapter’s native transport.",
+				"definition": "1680ee8a73eaaee1404e81fe3f46d809b148e1970021e7fe165853ba2d7f46a0"
 			},
 			"previousReviews": [
+				{
+					"commit": "d7cb41067ce871945093f040f99312bb2db32f62",
+					"path": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
+					"reason": "Later committed behaviour: fix: harden native projectPreviewRequest guards and expose host (#2762); feat: add scoped native projectPreviewRequest transport (#2752); feat: add native owner-auth transport for imported prototypes (xj8e4y) (#2680); fix: restore green main across release-check steps (xpv9zt) (#765); fix: show pinned designs and specs inside Hub asks (#647)",
+					"definition": "81b30a91d1bd5492ac85ca56ae3c47f53f666c1cbfb7d52bdf9b46c4cc727d81"
+				},
 				{
 					"commit": "5017e74f1fdebf5fa6cc8c22b5fdffbe6f2da6d8",
 					"path": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
