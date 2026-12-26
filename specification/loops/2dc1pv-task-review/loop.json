@@ -2,7 +2,7 @@
 	"name": "2dc1pv-task-review",
 	"goal": "Tasks identifies matching design and plan reviews and opens the correct question. Ordinary choices remain unchanged.",
 	"createdAt": "2026-12-26T12:04:01.336Z",
-	"updatedAt": "2026-12-26T12:04:04.372Z",
+	"updatedAt": "2026-12-26T12:08:26.778Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -19,17 +19,23 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T12:08:19.475Z",
+			"evidence": "0bca8eecce routes matching work reviews through the existing question dialog. Missing or mismatched attachments keep the original action."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T12:08:22.777Z",
+			"evidence": "1a0d37076f and 96e962274a. No matching projected reviews before repair. Both browser cases missed Needs review on a55d828192. Ordinary Choose passed."
 		},
 		{
 			"id": "verify",
 			"title": "Run the relevant project verification commands.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T12:08:26.778Z",
+			"evidence": "0bca8eecce on dcnuc3. Hub build, 18 task units, focused Svelte and lint passed. Three built browser checks passed with mock data at 390, 834 and 1440. Native and live checks pending."
 		}
 	],
 	"evaluators": [
