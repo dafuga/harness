@@ -125,6 +125,11 @@ struct VaultReviewWindow {
 /// Each broker has separate one-shot queues for adds and imports.
 @MainActor
 final class VaultClaimAttempts {
+    struct Claim {
+        let id: String
+        let expiresAt: Int64
+    }
+
     private var attempted: [String: Int64] = [:]
 
     func prune(at now: Int64) { attempted = attempted.filter { $0.value > now } }
@@ -135,15 +140,16 @@ final class VaultClaimAttempts {
         return try await DecisionKeyRoute.attempt(onRejected: { attempted.removeValue(forKey: id) }, send: send)
     }
 
-    func signature(_ input: Data, for id: String, until expiry: Int64,
-                   sign: BrokerClient.Sign, validate: () throws -> Void) throws -> Data {
+    func signature(
+        _ input: Data, for claim: Claim, sign: BrokerClient.Sign, validate: () throws -> Void
+    ) throws -> Data {
         try Task.checkCancellation()
-        guard !contains(id) else { throw BrokerError.expired }
+        guard !contains(claim.id) else { throw BrokerError.expired }
         try validate()
         let signature = try sign(input)
         try Task.checkCancellation()
         try validate()
-        attempted[id] = expiry
+        attempted[claim.id] = claim.expiresAt
         return signature
     }
 }

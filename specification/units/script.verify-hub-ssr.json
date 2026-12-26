@@ -1,0 +1,66 @@
+{
+	"schemaVersion": 1,
+	"id": "script.verify-hub-ssr",
+	"uid": "u_bujokr5ezj",
+	"kind": "script",
+	"title": "verifyHubSsr",
+	"responsibility": "Verifies server rendering, session boundaries and a Settings write using a temporary D1 database.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/verifyHubSsr.mjs"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.adapter.d1-auth-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.auth-cookies",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.auth-secrets",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.repository.session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-web-push-service-web-push-tokens",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/verifyHubSsr.mjs",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/verifyHubSsr.mjs"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

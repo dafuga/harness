@@ -15,8 +15,13 @@ import type {
 	WireRequest,
 	WireResponse
 } from '../../models/networking-security/Remote.types';
+import {
+	browserMethods,
+	browserPairMethod
+} from '../../models/networking-security/RemoteBrowserValues';
 import { remoteBytes } from '../../utils/networking-security/remoteBytes';
 import { remotePatterns } from '../../utils/networking-security/remoteIdentity';
+const methods: readonly string[] = [...remoteMethods, ...browserMethods, browserPairMethod];
 const channels: readonly string[] = ['run', 'cache', 'connection', 'tracker'];
 
 function fields(value: unknown): Fields | null {
@@ -53,8 +58,7 @@ export class WireMessageValidator {
 		if (!id || item.type !== 'request' || !exact(item, 'id,input,method,type'))
 			return refuse('invalid-message', id);
 		if (typeof item.method !== 'string' || !input) return refuse('invalid-message', id);
-		if (!(remoteMethods as readonly string[]).includes(item.method))
-			return refuse('unknown-method', id);
+		if (!methods.includes(item.method)) return refuse('unknown-method', id);
 		return { type: 'request', id, method: item.method as RemoteMethod, input };
 	}
 	/** Client side: a response or an event. */

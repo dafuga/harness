@@ -131,6 +131,10 @@
 		"packages/e2e-gate/.cache/",
 		"packages/e2e-gate/dist/",
 		"packages/e2e-gate/node_modules/",
+		"packages/engine/.cache/",
+		"packages/engine/coverage/",
+		"packages/engine/dist/",
+		"packages/engine/node_modules/",
 		"packages/tracker-hub/.cache/",
 		"packages/tracker-hub/coverage/",
 		"packages/tracker-hub/node_modules/",
@@ -255,6 +259,10 @@
 		{
 			"path": "packages/reports/tests/e2e/explorer-shell-capture-readiness.spec.ts",
 			"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}"
+		},
+		{
+			"path": "packages/reports/tests/e2e/explorer-shell-prototype-live.spec.ts",
+			"profile": "reports-shell-playwright"
 		},
 		{
 			"path": "packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts",

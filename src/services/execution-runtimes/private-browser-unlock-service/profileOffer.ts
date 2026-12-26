@@ -22,15 +22,23 @@ export function profileOffer(
 	return genuine && remaining > 0 && remaining <= maxOfferMs ? offer : undefined;
 }
 
+/** The phone told the person that Harness may reopen the page once more in this session. */
+export function allowsReopen(name: string, offer: PrivateBrowserPhoneOffer): boolean {
+	return offer.recipeDigest === recipe(name, 2);
+}
+
+function recipe(name: string, version: 1 | 2): string {
+	return createHash('sha256').update(`unlock-profile/v${version}/${name}`).digest('hex');
+}
+
 function profileScope(name: string) {
-	const recipe = createHash('sha256').update(`unlock-profile/v1/${name}`).digest('hex');
 	return z.strictObject({
 		executor: z.literal(name),
 		tabId: z.literal(name),
 		origin: z.literal('https://profile.harness.invalid'),
 		field: z.literal('profile-key'),
 		action: z.literal('unlock-profile'),
-		recipeDigest: z.literal(recipe),
+		recipeDigest: z.enum([recipe(name, 1), recipe(name, 2)]),
 		requestId: z.uuid(),
 		runnerPublicKey: z.string(),
 		runnerFingerprint: z.string(),

@@ -1,0 +1,782 @@
+[
+	{
+		"id": "land-wave:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify land-wave returns declared outputs [landed-parts] for valid inputs.",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/UI-1"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"landed-parts": {
+					"branch": "build/UI-1",
+					"remote": "origin",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"updated": 2
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/UI-1",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "registry:update",
+					"input": {
+						"parts": [
+							"shell",
+							"dashboard"
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "land-wave:transition",
+		"lane": "transition",
+		"scenario": "transition",
+		"description": "Verify land-wave lands parts only at the wave join when all predecessor results are present.",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/UI-2"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true,
+						"updated": 5
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"landed-parts": {
+					"branch": "build/UI-2",
+					"remote": "origin",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"updated": 5
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/UI-2",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "registry:update",
+					"input": {
+						"parts": [
+							"shell",
+							"dashboard"
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "land-wave:cli-tools",
+		"lane": "cli",
+		"scenario": "success",
+		"description": "Verify land-wave performs git:push-branch and registry:update to produce landed-parts.",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/UI-3"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"landed-parts": {
+					"branch": "build/UI-3",
+					"remote": "origin",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"updated": 2
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/UI-3",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "registry:update",
+					"input": {
+						"parts": [
+							"shell",
+							"dashboard"
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "land-wave:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Verify land-wave fails without landing parts when a predecessor result indicates failure.",
+		"input": {
+			"part-review-result": {
+				"ok": false,
+				"passed": false,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": false
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": false
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/UI-1"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "PART_REVIEW_FAILED",
+			"requests": []
+		}
+	},
+	{
+		"id": "land-wave:no-receipt",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for no-receipt",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "land-wave:empty-branch",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for empty-branch",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": ""
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "land-wave:main",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for main",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "main"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "land-wave:production-web",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for production-web",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "production-web"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		}
+	},
+	{
+		"id": "land-wave:refspec",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for refspec",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/x:production-web"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "land-wave:bare",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for bare",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "land-wave:dots",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for dots",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/a/../../main"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "land-wave:newline",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for newline",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/x\nmain"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "land-wave:held-nested",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A nested build branch is pushed.",
+		"input": {
+			"part-review-result": {
+				"ok": true,
+				"passed": true,
+				"results": [
+					{
+						"part": "shell",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					},
+					{
+						"part": "dashboard",
+						"target": "production-web",
+						"testerPassed": true,
+						"eyeReviewPassed": true
+					}
+				]
+			},
+			"module-test-result": {
+				"ok": true,
+				"passed": true
+			},
+			"ui-part-code": "export const Shell = 1;",
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/team/UI.9_a-1"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"registry:update": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"landed-parts": {
+					"branch": "build/team/UI.9_a-1",
+					"remote": "origin",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"updated": 2
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/team/UI.9_a-1",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "registry:update",
+					"input": {
+						"parts": [
+							"shell",
+							"dashboard"
+						]
+					}
+				}
+			]
+		},
+		"heldOut": true
+	}
+]

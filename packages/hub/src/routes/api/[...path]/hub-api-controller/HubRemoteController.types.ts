@@ -5,6 +5,7 @@ import type { HubRemoteRuntime } from '../../../../utils/networking-security/hub
 export interface Route {
 	kind:
 		| 'hosts'
+		| 'browsers'
 		| 'host'
 		| 'device'
 		| 'pairing'

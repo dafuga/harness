@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "MergesServerFactory",
-  "summary": "Coordinates path claims and PR landing stages for authenticated peers, then journals changed item fields for spoke replay.",
+  "summary": "Validates a claim or landing request from an authenticated peer. The live Tracker code then claims, lands and journals in one SQL function.",
   "context": {
     "app": "tracker-hub",
     "environment": "live",
@@ -18,29 +18,7 @@
     "maxRunUsd": 1,
     "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "claim:areas",
-      "scope": "tracker item paths",
-      "limits": {
-        "maxPerRun": 1
-      }
-    },
-    {
-      "action": "landing:advance",
-      "scope": "current generation",
-      "limits": {
-        "maxPerRun": 1
-      }
-    },
-    {
-      "action": "journal:changed-fields",
-      "scope": "tracker item",
-      "limits": {
-        "maxPerRun": 1
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
       "id": "validate-request",
@@ -58,63 +36,6 @@
       "mock": {
         "mode": "noop"
       }
-    },
-    {
-      "id": "run-under-job-fence",
-      "summary": "Run the request as one claims or landing job in the Durable Object SQL store under the peer's job fence.",
-      "kind": "code",
-      "inputs": [
-        "validated-request"
-      ],
-      "outputs": [
-        "job-result"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "noop"
-      },
-      "after": [
-        "validate-request"
-      ],
-      "placementDetails": {
-        "mode": "durable-object"
-      }
-    },
-    {
-      "id": "apply-claim-or-landing",
-      "summary": "Grant unheld claim areas or advance the landing stage in order for the current generation.",
-      "kind": "code",
-      "inputs": [
-        "job-result"
-      ],
-      "outputs": [
-        "decision"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "noop"
-      },
-      "after": [
-        "run-under-job-fence"
-      ]
-    },
-    {
-      "id": "journal-changed-fields",
-      "summary": "Journal changed item fields with a monotonic clock so spokes can replay them.",
-      "kind": "code",
-      "inputs": [
-        "decision"
-      ],
-      "outputs": [
-        "decision-json"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "noop"
-      },
-      "after": [
-        "apply-claim-or-landing"
-      ]
     }
   ],
   "interface": {
@@ -137,37 +58,23 @@
     ],
     "outputs": [
       {
-        "name": "decision-json",
+        "name": "validated-request",
         "type": "JSON",
-        "description": "Granted or refused claim with holder, or landing state."
+        "description": "The claim or landing request with the authenticated node."
       }
     ],
     "errors": [
       {
         "code": "INVALID_REQUEST",
         "when": "The claim or landing request cannot be parsed or validated for the peer."
-      },
-      {
-        "code": "WRONG_PEER",
-        "when": "The request is from the wrong peer."
-      },
-      {
-        "code": "STALE_GENERATION",
-        "when": "The landing request targets a stale generation."
-      },
-      {
-        "code": "OVERLAPPING_CLAIM",
-        "when": "Requested areas overlap areas held by another live item; the holder is named."
       }
     ]
   },
   "states": {
     "initial": "received",
     "terminal": [
-      "granted",
-      "refused",
-      "landed",
-      "failed"
+      "validated",
+      "refused"
     ],
     "nodes": [
       {
@@ -179,36 +86,8 @@
         "description": "Claim or landing request parsed and validated."
       },
       {
-        "id": "running",
-        "description": "Request running as one job under the peer's job fence."
-      },
-      {
-        "id": "granted",
-        "description": "Claim areas granted."
-      },
-      {
         "id": "refused",
         "description": "Request refused, with holder named for overlapping claims."
-      },
-      {
-        "id": "queued",
-        "description": "Landing queued."
-      },
-      {
-        "id": "testing",
-        "description": "Landing testing."
-      },
-      {
-        "id": "merging",
-        "description": "Landing merging."
-      },
-      {
-        "id": "landed",
-        "description": "Landing completed."
-      },
-      {
-        "id": "failed",
-        "description": "Landing failed."
       }
     ],
     "transitions": [
@@ -221,61 +100,6 @@
         "from": "received",
         "to": "refused",
         "on": "request invalid or wrong peer"
-      },
-      {
-        "from": "validated",
-        "to": "running",
-        "on": "job starts under peer fence"
-      },
-      {
-        "from": "running",
-        "to": "granted",
-        "on": "claim areas are not held by another live item"
-      },
-      {
-        "from": "running",
-        "to": "refused",
-        "on": "claim overlaps areas held by another live item"
-      },
-      {
-        "from": "running",
-        "to": "refused",
-        "on": "landing generation is stale"
-      },
-      {
-        "from": "running",
-        "to": "queued",
-        "on": "landing stage is queued for current generation"
-      },
-      {
-        "from": "queued",
-        "to": "testing",
-        "on": "landing advances in order"
-      },
-      {
-        "from": "testing",
-        "to": "merging",
-        "on": "landing advances in order"
-      },
-      {
-        "from": "merging",
-        "to": "landed",
-        "on": "landing completes"
-      },
-      {
-        "from": "queued",
-        "to": "failed",
-        "on": "landing fails"
-      },
-      {
-        "from": "testing",
-        "to": "failed",
-        "on": "landing fails"
-      },
-      {
-        "from": "merging",
-        "to": "failed",
-        "on": "landing fails"
       }
     ]
   },
@@ -283,41 +107,19 @@
     {
       "name": "area-claim",
       "steps": [
-        "validate-request",
-        "run-under-job-fence",
-        "apply-claim-or-landing",
-        "journal-changed-fields"
+        "validate-request"
       ],
-      "description": "Validate a peer's claim request, grant areas not held by another live item or refuse overlapping areas with the holder named, then journal changed fields."
+      "description": "Validate a peer's claim request."
     },
     {
       "name": "landing",
       "steps": [
-        "validate-request",
-        "run-under-job-fence",
-        "apply-claim-or-landing",
-        "journal-changed-fields"
+        "validate-request"
       ],
-      "description": "Validate a peer's landing request, advance the current generation through queued, testing, merging, and landed or failed, then journal changed fields."
+      "description": "Validate a peer's landing request."
     }
   ],
-  "failures": [
-    {
-      "action": "claim areas",
-      "failure": "Requested areas overlap areas held by another live item.",
-      "handling": "Refuse the claim and name the holder."
-    },
-    {
-      "action": "advance landing",
-      "failure": "Request targets a stale generation or comes from the wrong peer.",
-      "handling": "Refuse the request."
-    },
-    {
-      "action": "advance landing",
-      "failure": "Landing fails during its ordered stages.",
-      "handling": "Set the landing state to failed."
-    }
-  ],
+  "failures": [],
   "data": [
     {
       "name": "claim request",
@@ -336,15 +138,6 @@
         "PR",
         "stage",
         "generation"
-      ],
-      "persistence": "database"
-    },
-    {
-      "name": "journal entries",
-      "owner": "Tracker hub",
-      "fields": [
-        "changed item fields",
-        "monotonic clock"
       ],
       "persistence": "database"
     }

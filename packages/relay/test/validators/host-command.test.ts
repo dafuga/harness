@@ -26,6 +26,7 @@ async function commands(): Promise<Record<string, unknown>[]> {
 		{ type: 'pairing-approve', ref, pairingId, deviceId, sealed: sealedText() },
 		{ type: 'pairing-deny', ref, pairingId },
 		{ type: 'device-revoke', ref, deviceId },
+		{ type: 'host-facts', ref, facts: { taskTitle: 'Check a date', state: 'needs' } },
 		{ type: 'device-drop', deviceId, connectionId, code: 4401 }
 	];
 }

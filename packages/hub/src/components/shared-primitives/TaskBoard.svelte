@@ -212,6 +212,6 @@
 		gap: var(--hx-space-4);
 	}
 	.col-count {
-		font-variant-numeric: proportional-nums;
+		font-variant-numeric: initial;
 	}
 </style>

@@ -46,8 +46,15 @@
 			"root": "packages/e2e-gate"
 		}
 	],
-	"tests": ["test/", "tests/"],
-	"global": ["**/.prettierignore", "tsconfig.api.json", "specification/measurements/"],
+	"tests": [
+		"test/",
+		"tests/"
+	],
+	"global": [
+		"**/.prettierignore",
+		"tsconfig.api.json",
+		"specification/measurements/"
+	],
 	"ignored": [
 		"**/*.md",
 		"designs/factories/",
@@ -78,6 +85,48 @@
 		"**/src/configs/*/threads/**/*"
 	],
 	"references": [
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/PlansFactory",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/PlansFactory.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeLive.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeLive.types.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/PlanCard.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/PlanCard.svelte",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/EmptyMessage.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/EmptyMessage.svelte",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/styles/hub-home/opus-home.css",
+			"to": "packages/reports/src/lib/styles/hub-home/opus-home.css",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/test/components/projects-sessions/hub-plans-collection.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
 		{
 			"from": "packages/desktop/src/lib/styles/workspace-0.css",
 			"specifier": "$reports/lib/styles/app-theme-light.css",
@@ -505,7 +554,7 @@
 			"reason": "Hub and the Mac app share the realtime reconnect, coalescing and read contracts through the Reports build alias."
 		},
 		{
-			"from": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+			"from": "packages/hub/src/components/projects-sessions/HomeFactory.readChannel.ts",
 			"specifier": "$reports/lib/projects-sessions/realtime/coalesced",
 			"to": "packages/reports/src/lib/projects-sessions/realtime/coalesced.ts",
 			"reason": "Hub and the Mac app share the realtime reconnect, coalescing and read contracts through the Reports build alias."
@@ -5233,18 +5282,6 @@
 			"reason": "The Reminders page uses the shared reminder types and times through the app build alias."
 		},
 		{
-			"from": "test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader.test.ts",
-			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
-			"reason": "The test builds Home values of the shared Reports type through the app build alias."
-		},
-		{
-			"from": "test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-tracker-chat.test.ts",
-			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
-			"reason": "The test builds Home values of the shared Reports type through the app build alias."
-		},
-		{
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hiddenGuard",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
@@ -5303,6 +5340,36 @@
 			"specifier": "$reports/lib/projects-sessions/project-overview/trackerReadTargets",
 			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts",
 			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubHome.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/ProjectsFactory.read",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/ProjectsFactory.read.ts",
+			"reason": "The projects view reads the shared project parts through its page transport."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeClient.types.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeView.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeView.types.ts",
+			"reason": "The client reads the shared Home view."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubHome.projectReads.svelte.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubPagesShell.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubPagesShell.types.ts",
+			"reason": "Project requests follow the active shared page."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/HomeServerFactory.requests.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Home validates requests against the published snapshot."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/HomeServerFactory.requests.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeChatInput",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeChatInput.ts",
+			"reason": "Home checks the schedule target before accepting chat input."
 		}
 	]
 }

@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../test/support/browserTest';
+import { pinnedDeps } from './support/pinnedDeps';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { createServer, type Plugin, type ViteDevServer } from 'vite';
 import { atomicComponents } from '../../../../src/templates/development-tooling/atomicPreprocess.js';
@@ -128,7 +129,7 @@ mount(ProjectsPage, {
 	target: root,
 	props: {
 		view,
-		readExplorer: async () => sampleParts,
+		readExplorer: async () => window.sampleParts ?? sampleParts,
 		commitBuildFetch: (input, init) => fetch(input, init)
 	}
 });`;
@@ -161,7 +162,11 @@ test.beforeAll(async () => {
 				'$app/environment': resolve('tests/e2e/support/shell/hubEnvironment.ts')
 			}
 		},
-		plugins: [previewPlugin(), svelte({ preprocess: [atomicComponents(), vitePreprocess()] })],
+		plugins: [
+			pinnedDeps(),
+			previewPlugin(),
+			svelte({ preprocess: [atomicComponents(), vitePreprocess()] })
+		],
 		server: { host: '127.0.0.1', port: 0, strictPort: false },
 		appType: 'custom'
 	});
@@ -174,6 +179,75 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
 	await server?.close();
 });
+
+/** A build that missed its target, with one recorded test run on the commit shown. */
+const REVIEW_ENTRY = {
+	...BUILT_FIXTURE.parts[1],
+	id: 'PlansPage',
+	status: 'built-differs',
+	matchPercent: 62,
+	designMatch: {
+		part: 'PlansPage',
+		model: 'mock-model',
+		targetPercent: 90,
+		maxRounds: 5,
+		status: 'max-rounds-reached',
+		finalMatchPercent: 62,
+		totalElapsedMs: 9000,
+		needsReview: true,
+		buildId: 'mock-build',
+		planTitle: 'Mock plan: rebuild Plans',
+		differences: 3,
+		rounds: [{ round: 1, matchPercent: 62, elapsedMs: 9000, targetPercent: 90, targetMet: false }]
+	},
+	testRun: {
+		commitSha: SHA_MAIN,
+		ranOn: 'linux',
+		rows: [
+			{
+				id: 's',
+				name: 'default · phone',
+				kind: 'screenshot',
+				result: 'fail',
+				matchPercent: 62.3456
+			},
+			{ id: 'u', name: 'PlansPage', kind: 'unit', result: 'ok', durationMs: 40 }
+		]
+	}
+};
+
+for (const viewport of VIEWPORTS) {
+	test(`a recorded run shows its review box and breakdown at ${viewport.id}`, async ({ page }) => {
+		await page.addInitScript(() => {
+			Object.assign(window, {
+				sampleParts: [
+					{ id: 'PlansPage', title: 'Plans', category: 'Pages', status: 'Built', summary: 'Plans.' }
+				]
+			});
+		});
+		await page.route('**/api/**', (route) => route.fulfill({ json: {} }));
+		await page.route('**/api/explore/built/harness', (route) =>
+			route.fulfill({ json: { ...BUILT_FIXTURE, parts: [REVIEW_ENTRY] } })
+		);
+		await page.route('**/api/explore/history/*', (route) =>
+			route.fulfill({ json: historyFixture('PlansPage') })
+		);
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		await page.goto(`${baseUrl}/__projects_live_commit_build__`, { waitUntil: 'networkidle' });
+		await page.locator('[data-part="PartCard"]').first().locator('button.pc-open').click();
+		const dialog = page.getByRole('dialog', { name: 'Plans' });
+		const box = dialog.locator('[data-harness-component="needs-review-box"]');
+		await expect(box).toContainText('62% of 90% · 3 differences to decide');
+		await box.scrollIntoViewIfNeeded();
+		await page.screenshot({ path: join(ARTIFACT_DIR, `${viewport.id}-needs-review.png`) });
+		await dialog.getByRole('button', { name: 'Screenshot cases and checks' }).click();
+		const sheet = page.locator('[data-harness-component="test-breakdown-sheet"]');
+		await expect(sheet).toContainText('1 · 1 failed');
+		await expect(sheet).toContainText('62.3% like the prototype');
+		await expect(sheet).toContainText('default · phone');
+		await page.screenshot({ path: join(ARTIFACT_DIR, `${viewport.id}-breakdown.png`) });
+	});
+}
 
 for (const viewport of VIEWPORTS) {
 	test(`ProjectsPage fetches live built and commit data at ${viewport.id}`, async ({ page }) => {
@@ -234,8 +308,10 @@ for (const viewport of VIEWPORTS) {
 		await page.setViewportSize({ width: viewport.width, height: viewport.height });
 		await page.goto(`${baseUrl}/__projects_live_commit_build__`, { waitUntil: 'networkidle' });
 
-		await expect(page.getByText('Harness Hub: 47% built')).toBeVisible();
-		await expect(page.getByText('Looks 76% like the prototype')).toBeVisible();
+		await expect(page.getByText('Harness Hub: 48% used by the app')).toBeVisible();
+		await expect(
+			page.getByText('58 of 122 pages, components and factories are used by the real app.')
+		).toBeVisible();
 		await expect(page.locator('[data-part="CommitBadge"]').first()).toContainText('23e1b99');
 		await expect(page.locator('[data-part="BuildBadge"]').first()).toContainText('Built, differs');
 

@@ -1,0 +1,115 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-modules-read-hub",
+	"uid": "u_4473u3bx3r",
+	"kind": "workflow",
+	"title": "readHub",
+	"responsibility": "Creates a same-origin Hub reader that rejects redirects and retains refusal responses.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-line/modules/readHub.ts",
+			"packages/factory-runtime/src/workflows/factory-line/modules/readHub.types.ts"
+		],
+		"symbols": ["readHub", "ReadHubSettings", "ReadHubRequest", "ReadHubResult"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readHub.settings",
+				"type": "ReadHubSettings",
+				"required": true,
+				"description": "Cache policy to apply to requests."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readHub",
+				"type": "unknown",
+				"description": "Reader for one local Hub address with an injectable transport and abort signal."
+			}
+		],
+		"errors": [
+			{
+				"name": "InvalidModuleSettings",
+				"type": "thrown",
+				"description": "Configuration does not match the schema for the requested module."
+			},
+			{
+				"name": "InvalidHubAddress",
+				"type": "thrown",
+				"description": "The reader rejects a nonlocal or malformed Hub path before sending a request."
+			},
+			{
+				"name": "RequestFailed",
+				"type": "thrown",
+				"description": "The transport failed or the successful response body could not be parsed as JSON."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readHub",
+				"inputs": [
+					{
+						"name": "readHub.settings",
+						"type": "ReadHubSettings",
+						"required": true,
+						"description": "Cache policy to apply to requests."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHub",
+						"type": "unknown",
+						"description": "Reader for one local Hub address with an injectable transport and abort signal."
+					}
+				],
+				"errors": [
+					{
+						"name": "InvalidModuleSettings",
+						"type": "thrown",
+						"description": "Configuration does not match the schema for the requested module."
+					},
+					{
+						"name": "InvalidHubAddress",
+						"type": "thrown",
+						"description": "The reader rejects a nonlocal or malformed Hub path before sending a request."
+					},
+					{
+						"name": "RequestFailed",
+						"type": "thrown",
+						"description": "The transport failed or the successful response body could not be parsed as JSON."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-modules-module-settings",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/modules/readHub.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/modules/readHub.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

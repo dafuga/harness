@@ -76,7 +76,7 @@ test('an end-to-end result that says it was captured from running software is bo
 });
 
 test('a result that claims no running software is judged as before', () =>
-	measureWorkload('function.scenario-coverage', 'judge-fixture-provenance', () => {
+	measureWorkload('function.scenario-coverage', 'judge-fixture-provenance', async () => {
 		expect(judged({})).toEqual([]);
 		expect(judged({ provenance: 'fixture' })).toEqual([]);
 		const input = JSON.stringify({
@@ -85,10 +85,9 @@ test('a result that claims no running software is judged as before', () =>
 			gathered: [gathered({ provenance: 'fixture' })],
 			checkFailed: false
 		});
-		assertColdEntries(
+		await assertColdEntries(
 			[
 				'src/utils/verification-evidence/scenarioCoverage.ts',
-				'src/workflows/verification-evidence/run-verify/verification-service/scenarioCoverage.ts',
 				'src/workflows/verification-evidence/run-verify/verification-service/scenarioCoverage.ts'
 			].map((entry) => ({
 				entry,

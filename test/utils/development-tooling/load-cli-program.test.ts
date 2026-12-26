@@ -184,14 +184,15 @@ test('top-level test routes all three kinds through the existing offline test co
 	for (const cli of [full, await loadCliProgram(['test', 'page', '--help'])]) {
 		const command = cli.commands.find((c) => c.name() === 'test');
 		expect(command?.commands.map((c) => c.name())).toEqual([
+			'units',
 			'workspace',
-			'checks',
 			'e2e',
 			'gate',
 			'page',
 			'component',
 			'factory'
 		]);
+		expect(command?.commands.find((c) => c.name() === 'units')?.aliases()).toContain('checks');
 		expect(command?.commands.map((c) => c.description())).toEqual(
 			nested?.commands.map((c) => c.description())
 		);

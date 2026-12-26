@@ -8,13 +8,13 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/designMatch.types.ts"
-		],
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/designMatch.types.ts"],
 		"symbols": [
 			"BuildDesignMatchRound",
 			"BuildDesignMatchPart",
-			"BuildDesignMatchData"
+			"BuildDesignMatchData",
+			"DesignMatchDifference",
+			"DesignMatchViewData"
 		]
 	},
 	"contract": {

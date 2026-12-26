@@ -1,7 +1,7 @@
 import { deployedHubProject } from '../../../../lib/factories/AppsServerFactory';
 import { PrototypesFactory } from '../../../../lib/factories/PrototypesFactory';
 import { PrototypeBundleRepository } from '../../../../repositories/projects-sessions/PrototypeBundleRepository';
-import { createAppsBucketStore } from './apps/appsStore';
+import { createAppsBucketStore } from '../../../../lib/factories/AppsServerFactory.store';
 import type { ResolveOwnerProjectContext, TrustedOwnerProject } from './ownerProjectScope.types';
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);

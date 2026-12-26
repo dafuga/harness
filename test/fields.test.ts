@@ -29,7 +29,7 @@ test('defaults fields to string type', () => {
 });
 
 test('rejects malformed, duplicate, and unsupported fields', () =>
-	measureWorkload('function.validation', 'validate-field-admission', () => {
+	measureWorkload('function.validation', 'validate-field-admission', async () => {
 		expect(() => parseFields(['bad:field:type'])).toThrow('Use name:type');
 		expect(() => parseFields(['title:string', 'Title:text'])).toThrow('Duplicate field');
 		expect(() => parseFields(['title:uuid'])).toThrow('Unsupported field type');
@@ -40,7 +40,7 @@ test('rejects malformed, duplicate, and unsupported fields', () =>
 			'src/core/development-tooling/fields/validation.ts',
 			'src/core/development-tooling/fields/validateName.ts'
 		];
-		assertColdEntries(
+		await assertColdEntries(
 			entries.map((entry) => ({
 				entry,
 				code: `console.log(JSON.stringify([' field-1 ', '../bad'].map((input) => { try { return ${entry.endsWith('/validateName.ts') ? "m.validateName(input, 'Field name')" : 'm.validateFieldName(input)'}; } catch (error) { return error.message; } })));`

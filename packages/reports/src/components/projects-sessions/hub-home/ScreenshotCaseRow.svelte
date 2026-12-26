@@ -7,7 +7,8 @@
 		if (row.result === 'run') return 'Taking the picture';
 		const parts: string[] = [];
 		if (row.durationMs != null) parts.push(formatDuration(row.durationMs));
-		if (row.matchPercent != null) parts.push(`${row.matchPercent}% like the prototype`);
+		if (row.matchPercent != null)
+			parts.push(`${Math.round(row.matchPercent * 10) / 10}% like the prototype`);
 		if (row.referencePercent != null)
 			parts.push(`${row.referencePercent}% like the build reference`);
 		if (row.tolerance) parts.push(`tolerance ${row.tolerance}`);
@@ -128,13 +129,13 @@
 		overflow-wrap: anywhere;
 	}
 	.tbc-text :global(strong) {
-		font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
+		font-size: var(--hx-type-size-setting);
 		font-weight: var(--hx-style-weight-semibold);
 		line-height: calc(var(--hx-space-22) + var(--hx-border-thin) / 2);
 	}
 	.tbc-muted {
 		color: var(--hx-color-text-muted);
-		font-size: calc(var(--hx-type-size-compact) + var(--hx-border-thin) / 2);
+		font-size: var(--hx-type-size-compact-plus);
 	}
 	.tbc-summary {
 		line-height: calc(var(--hx-space-22) + var(--hx-border-thin));

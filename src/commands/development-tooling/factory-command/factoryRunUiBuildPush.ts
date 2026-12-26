@@ -65,7 +65,7 @@ async function commit(root: string, ctx: FactoryRunContext, step: string) {
 	if (step === 'land-wave') {
 		requireWave(!build.wave);
 		build.code = proof.codeSha256;
-		build.wave = commitWave(root, bag, build.initial);
+		build.wave = await commitWave(root, bag, build.initial);
 		waveCommits.set(ctx, build.wave);
 		return build.wave;
 	}

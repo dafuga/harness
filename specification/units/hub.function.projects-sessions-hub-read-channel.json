@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.projects-sessions-hub-read-channel",
+	"uid": "u_anoq5lf3b7",
+	"kind": "function",
+	"title": "hubReadChannel",
+	"responsibility": "Combines permitted Home fields from storage and linked computers for the current reader.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/HomeFactory.readChannel.ts"],
+		"symbols": ["readChannel"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readChannel.options",
+				"type": "HubHomeReadOptions",
+				"required": true,
+				"description": "Provides the current actor, page, transports and callbacks for stored and linked data."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readChannel",
+				"type": "ReturnType<typeof readChannel>",
+				"description": "Stored and linked read operations, scoped transport, current linked session and cleanup."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readChannel",
+				"inputs": [
+					{
+						"name": "readChannel.options",
+						"type": "HubHomeReadOptions",
+						"required": true,
+						"description": "Provides the current actor, page, transports and callbacks for stored and linked data."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readChannel",
+						"type": "ReturnType<typeof readChannel>",
+						"description": "Stored and linked read operations, scoped transport, current linked session and cleanup."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-client",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-reads",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.networking-security-linked-home",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-realtime-coalesced",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/HomeFactory.readChannel.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/HomeFactory.readChannel.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { HUB_COMPONENT_SCENES, HUB_PAGE_RECIPES } from './prototypeHubScenes';
+import { hubComponentScenes, openHubScene, HUB_PAGE_RECIPES } from './prototypeHubScenes';
 import {
 	applyHubState,
 	captureLayout,
@@ -21,6 +21,7 @@ import type { PrototypeBundle } from './prototypeSchema';
 
 export const VIEWPORT_DIMENSIONS = {
 	phone: { width: 390, height: 844, deviceScaleFactor: 1 },
+	tablet: { width: 834, height: 1194, deviceScaleFactor: 1 },
 	desktop: { width: 1440, height: 900, deviceScaleFactor: 1 }
 } as const;
 
@@ -133,10 +134,13 @@ async function captureHubPageRecipe(
 	for (const state of recipe.states) {
 		if (ctx.filters.statesAllow && !ctx.filters.statesAllow.has(state)) continue;
 		await dispatchHubActions(page, recipe.setup);
-		if (recipe.route !== 'signin') await applyHubState(page, state);
+		await applyHubState(page, state);
 		await waitForStableFrame(page);
-		const layout = await captureLayout(page, ctx.outDir, recipe.route, state, ctx.viewport);
-		ctx.collector.crops[layout.id] = layout;
+		if (recipe.route !== 'about') {
+			// About is shown signed out, without the Hub frame.
+			const layout = await captureLayout(page, ctx.outDir, recipe.route, state, ctx.viewport);
+			ctx.collector.crops[layout.id] = layout;
+		}
 		if (ctx.filters.partsAllow && !ctx.filters.partsAllow.has(recipe.pageName)) continue;
 		const entry = await captureViewportCrop(
 			page,
@@ -166,14 +170,7 @@ async function captureHubScene(
 			!ctx.collector.crops[`component-${part}-${state}-${ctx.viewport}`]
 	);
 	if (!wanted.length) return;
-	await dispatchHubActions(page, scene.setup);
-	for (const sel of scene.clickSelectors ?? []) {
-		await page
-			.locator(sel)
-			.first()
-			.click({ timeout: 2000 })
-			.catch(() => undefined);
-	}
+	await openHubScene(page, scene, dispatchHubActions);
 	await waitForStableFrame(page);
 	for (const part of wanted) {
 		const entry = await captureElementCrop(page, ctx.outDir, {
@@ -200,7 +197,8 @@ export async function captureHubViewport(
 	page: Page,
 	viewport: CropViewport,
 	options: PrototypeCropOptions,
-	collector: CaptureCollector
+	collector: CaptureCollector,
+	html: string
 ): Promise<void> {
 	const filters = buildFilters(options);
 	const ctx = { viewport, outDir: options.outDir, filters, collector };
@@ -213,7 +211,7 @@ export async function captureHubViewport(
 			continue;
 		await captureHubPageRecipe(page, recipe, ctx);
 	}
-	for (const scene of HUB_COMPONENT_SCENES) {
+	for (const scene of hubComponentScenes(html)) {
 		await captureHubScene(page, scene, ctx);
 	}
 }

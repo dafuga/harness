@@ -88,11 +88,11 @@ test('screen and DevTools are reached only through docker exec', () => {
 test('the protected Chrome image has a separate profile and disables remote debugging', async () => {
 	const image = new URL('../../../deploy/container-browser/', import.meta.url);
 	const dockerfile = await readFile(new URL('Dockerfile', image), 'utf8');
-	const entrypoint = await readFile(new URL('entrypoint.sh', image), 'utf8');
+	const start = await readFile(new URL('protected-entrypoint.sh', image), 'utf8');
 	expect(dockerfile).toContain('AS protected-chrome');
 	expect(dockerfile).toContain('/etc/opt/chrome/policies/managed');
 	expect(dockerfile.split('FROM desktop AS chromium')[0]).toContain(
-		'protected-chrome-health.py /opt/browser/protected-chrome-health.py'
+		'protected-chrome-health.py protected_sign_in.py /opt/browser/'
 	);
 	expect(dockerfile.split('FROM desktop AS chromium')[1]).not.toContain('protected-chrome-health');
 	const policy = JSON.parse(await readFile(new URL('protected-chrome-policy.json', image), 'utf8'));
@@ -105,11 +105,12 @@ test('the protected Chrome image has a separate profile and disables remote debu
 			{ url_pattern: '*', blocked_types: ['contact_info', 'payments', 'identity_docs'] }
 		]
 	});
-	const protectedMode = entrypoint.match(/\n\s*protected-chrome\)([\s\S]*?);;/u)?.[1];
-	expect(protectedMode).toContain('/tmp/protected/home/google-chrome');
-	expect(protectedMode).toContain('google-chrome-stable');
-	expect(protectedMode).not.toMatch(
-		/--remote-debugging|--enable-automation|--headless|--no-sandbox/u
+	expect(dockerfile).toContain('"/opt/browser/protected-entrypoint.sh"');
+	expect(start).toContain('google-chrome-stable');
+	expect(start).toContain('PROFILE_BROWSER=${PROFILE_BROWSER:-light}');
+	expect(dockerfile.match(/--version \| grep -qwF "\$CHROME_VERSION"/gu)).toHaveLength(2);
+	expect(start).not.toMatch(
+		/--remote-debugging|--enable-automation|--headless|--no-sandbox|--user-agent|--disable-blink/u
 	);
 });
 
@@ -136,6 +137,11 @@ test('docker runs against the dedicated socket with a config holding no credenti
 		expect(written).toContain('cliPluginsExtraDirs');
 		expect(written).not.toMatch(/credsStore|auths/u);
 	});
+});
+
+test('the profile keeps site data, clears stale workers and refuses a newer browser', async () => {
+	const child = spawn('python3', ['test/support/test_protected_profile_archive.py']);
+	expect((await once(child, 'exit'))[0]).toBe(0);
 });
 
 test(

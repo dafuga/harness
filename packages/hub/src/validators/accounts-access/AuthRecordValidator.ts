@@ -169,6 +169,7 @@ export class AuthRecordValidator {
 			id: text(row, 'id'),
 			...(row.callback ? { callback: callback(row) } : {}),
 			...(row.device_name ? { deviceName: text(row, 'device_name') } : {}),
+			...(row.failed_attempts ? { failedAttempts: integer(row, 'failed_attempts') } : {}),
 			challenge: text(row, 'challenge'),
 			nonceHash: text(row, 'nonce_hash'),
 			codeHash: text(row, 'code_hash'),

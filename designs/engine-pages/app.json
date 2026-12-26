@@ -1,0 +1,91 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "67fba22c82cd095240b8cad60d3d1c9a026d597bbacc83aef7c20537c19a2325",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-AppPage-default-desktop.png",
+      "sha256": "7b79f8cc0c2a441cc859432b7d1fbdcc29fe77d4f7a359f54bfd51ca1a7fecc2"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-AppPage-default-phone.png",
+      "sha256": "b60c41eb2d41109aa7733ebaff633414afb568c785662e3a74559b1ae1455193"
+    }
+  ],
+  "modelMs": 10649,
+  "design": {
+    "title": "Offline downloads",
+    "summary": "Plans and photos you can open without a signal",
+    "tabs": [
+      "Downloads",
+      "QA checklist",
+      "Job sites"
+    ],
+    "sections": [
+      {
+        "heading": "",
+        "component": "Meter",
+        "items": [
+          {
+            "title": "Harbour Street site",
+            "detail": "1.2 GB in all",
+            "meta": "0 of 189 files",
+            "status": "Starting",
+            "value": "0%",
+            "actions": [
+              "Pause"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Files",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Floor plan, level 2.pdf",
+            "detail": "42 MB",
+            "meta": "",
+            "status": "Waiting",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Fire doors.pdf",
+            "detail": "8 MB",
+            "meta": "",
+            "status": "Waiting",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Site photos, December",
+            "detail": "310 MB",
+            "meta": "",
+            "status": "Waiting",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Electrical layout.pdf",
+            "detail": "17 MB",
+            "meta": "",
+            "status": "Waiting",
+            "value": "",
+            "actions": []
+          }
+        ]
+      }
+    ]
+  },
+  "frame": {
+    "title": "Downloads",
+    "project": "BuildFlexity",
+    "revision": "4be81d0",
+    "status": "1 commit behind main",
+    "review": "Not tested",
+    "caption": "Built · Offline downloads · 95% match",
+    "comments": 3,
+    "environment": "Staging",
+    "version": "2.15.0"
+  }
+}

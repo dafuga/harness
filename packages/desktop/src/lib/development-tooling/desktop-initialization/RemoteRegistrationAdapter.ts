@@ -2,6 +2,7 @@
 import type { RemoteRegistrationAdapterConfig } from './RemoteRegistrationAdapter.types';
 import { HubRegistrationError } from './RemoteRegistrationAdapter.types';
 import type {
+	BrowserComputerInput,
 	RemoteHostRegisterInput,
 	RemoteHostRegistration
 } from '../../../../../remote/src/index';
@@ -28,6 +29,21 @@ export class RemoteRegistrationAdapter {
 		input: RemoteHostRegisterInput,
 		ownerId?: string
 	): Promise<RemoteHostRegistration> {
+		const { hostId, hostKey, credentialHash, name } = input;
+		const linked = ownerId && { accountLinked: true };
+		const body = { hostId, hostKey, credentialHash, name, ...linked };
+		return this.post('/api/remote/hosts', body, ownerId);
+	}
+	/** The private browser's computer. The hub names it and keeps it off the list of computers. */
+	async registerBrowser(input: BrowserComputerInput): Promise<RemoteHostRegistration> {
+		const { hostId, hostKey, credentialHash } = input;
+		return this.post('/api/remote/browsers', { hostId, hostKey, credentialHash });
+	}
+	private async post(
+		path: string,
+		input: BrowserComputerInput,
+		ownerId?: string
+	): Promise<RemoteHostRegistration> {
 		const { origin, credentials, fetch } = this.config;
 		if (!origin) throw signedOut();
 		const http = new HostedHttpAdapter({ origin, credentials, fetch });
@@ -35,20 +51,12 @@ export class RemoteRegistrationAdapter {
 			throw signedOut();
 		});
 		if (ownerId && credential.principalId !== ownerId) throw signedOut();
-		const { hostId, hostKey, credentialHash, name } = input,
-			body = JSON.stringify({
-				hostId,
-				hostKey,
-				credentialHash,
-				name,
-				...(ownerId && { accountLinked: true })
-			});
 		const response = await http
-			.request('/api/remote/hosts', credential, { method: 'POST', body })
+			.request(path, credential, { method: 'POST', body: JSON.stringify(input) })
 			.catch((error: HostedFailureValidator) => {
 				throw error.status === 401 ? signedOut() : error;
 			});
-		return registration(await response.json(), hostId);
+		return registration(await response.json(), input.hostId);
 	}
 	async unregister(hostId: string, ownerId: string): Promise<void> {
 		const { origin, credentials, fetch } = this.config;

@@ -7,6 +7,7 @@ import { PassThrough } from 'node:stream';
 import { expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { ViewerDeviceRepository } from '../../../src/repositories/execution-runtimes/ViewerDeviceRepository';
+import { releasedHold } from '../../support/releasedHold';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserViewerService } from '../../../src/services/execution-runtimes/PrivateBrowserViewerService';
 import { viewerSessionMs } from '../../../src/utils/execution-runtimes/createViewerAccess';
@@ -86,11 +87,14 @@ test('the paired viewer completes only the active private request and its screen
 	const disposeForm = vi.fn(async () => {
 		if (pipe.mock.calls.length) expect(screen.destroyed).toBe(true);
 	});
-	const gate: PrivateBrowserGateService = new PrivateBrowserGateService({
-		revokeInput: async () => viewer.revoke(),
-		disposeForm,
-		verifyResult: async () => true
-	});
+	const gate: PrivateBrowserGateService = new PrivateBrowserGateService(
+		{
+			revokeInput: async () => viewer.revoke(),
+			disposeForm,
+			verifyResult: async () => true
+		},
+		releasedHold()
+	);
 	const viewer = new PrivateBrowserViewerService({
 		assets: root,
 		pipe,

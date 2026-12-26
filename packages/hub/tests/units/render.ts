@@ -32,7 +32,8 @@ export async function prepare(
 		route.fulfill({ json: projection.data })
 	);
 	const directory = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
-	const file = 'home-' + viewport + '.png';
+	// The sample Home picture exists for phone and desktop only.
+	const file = 'home-' + (viewport === 'phone' ? 'phone' : 'desktop') + '.png';
 	const body = readFileSync(join(directory, file));
 	await publishHome(
 		page,
@@ -42,10 +43,15 @@ export async function prepare(
 	);
 	return state;
 }
+// A fresh dev server compiles the app on its first load, which takes longer than the 5 s default.
+async function shellShown(page: Page, slug: string) {
+	await expect(page.locator('.hs-shell[data-page="' + slug + '"]')).toBeVisible({ timeout: 30000 });
+}
+
 export async function openPage(page: Page, slug: string) {
 	if (!['home', 'plans', 'settings', 'app', 'signin'].includes(slug)) {
 		await page.goto('/?page=home');
-		await expect(page.locator('.hs-shell[data-page="home"]')).toBeVisible();
+		await shellShown(page, 'home');
 	}
 	if (['prototype', 'platforms'].includes(slug))
 		await expect(await enter(page, 'projects')).toBeVisible();
@@ -172,7 +178,7 @@ export async function showState(
 		return;
 	}
 	await page.goto('/?page=' + route);
-	await expect(page.locator('.hs-shell[data-page="' + route + '"]')).toBeVisible();
+	await shellShown(page, route);
 	if (route === 'tasks') {
 		if (state === 'loading')
 			await expect(page.locator('[data-part=TasksPage] [aria-busy=true]')).toBeVisible();

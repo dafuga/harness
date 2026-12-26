@@ -9,6 +9,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.projects-sessions-hub-home-design-match-view",
 			"reports.component.projects-sessions-hub-home-test-breakdown-sheet",
 			"reports.component.projects-sessions-hub-home-test-run-list",
 			"reports.component.projects-sessions-hub-home-test-status-badge",
@@ -16,12 +17,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/PartDetailTests.svelte"
-		],
-		"symbols": [
-			"PartDetailTests"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/PartDetailTests.svelte"],
+		"symbols": ["PartDetailTests"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -44,6 +41,13 @@
 				"required": false,
 				"default": null,
 				"description": "Adds the Every test link and its sheet."
+			},
+			{
+				"name": "PartDetailTests.designMatch",
+				"type": "DesignMatchViewData | null",
+				"required": false,
+				"default": null,
+				"description": "Comparison with the prototype; omitted or null hides it."
 			},
 			{
 				"name": "PartDetailTests.currentSha",
@@ -81,6 +85,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "reports.component.projects-sessions-hub-home-design-match-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.projects-sessions-hub-home-test-breakdown-sheet",
 			"via": "import",
 			"origin": "derived"
@@ -97,6 +106,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-design-match-types",
 			"via": "import",
 			"origin": "derived"
 		},

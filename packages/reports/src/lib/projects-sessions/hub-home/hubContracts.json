@@ -2091,12 +2091,12 @@
 				"errors": ["The result is not approved — Stops before the next step."]
 			}
 		},
-		"PlanFactory": {
-			"id": "PlanFactory",
-			"name": "Plan a part",
+		"FactoryPlanFactory": {
+			"id": "FactoryPlanFactory",
+			"name": "Plan a factory",
 			"description": "Splits an approved design into small steps.",
 			"contract": {
-				"inputs": ["name and kind: page, component or factory"],
+				"inputs": ["the name of a factory"],
 				"outputs": ["result to review"],
 				"reads": ["code and designs in git"],
 				"saves": ["files on a branch, never live"],
@@ -2104,17 +2104,82 @@
 				"errors": ["The result is not approved — Stops before the next step."]
 			}
 		},
-		"BuildFactory": {
-			"id": "BuildFactory",
-			"name": "Build a part",
+		"FactoryBuildFactory": {
+			"id": "FactoryBuildFactory",
+			"name": "Build a factory",
 			"description": "Builds an approved plan and takes screenshots.",
 			"contract": {
-				"inputs": ["name and kind: page, component or factory"],
+				"inputs": ["the name of a factory"],
 				"outputs": ["result to review"],
 				"reads": ["code and designs in git"],
 				"saves": ["files on a branch, never live"],
 				"states": [],
 				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"UIPlanFactory": {
+			"id": "UIPlanFactory",
+			"name": "Plan a page or component",
+			"description": "Splits an approved page or component design into parts.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"UIBuildFactory": {
+			"id": "UIBuildFactory",
+			"name": "Build a page or component",
+			"description": "Builds an approved page or component and checks its match.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"UIDesignFactory": {
+			"id": "UIDesignFactory",
+			"name": "Design a page or component",
+			"description": "Draws a page or component and asks for review.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"PrototypeFactory": {
+			"id": "PrototypeFactory",
+			"name": "Prototype a page",
+			"description": "Makes a clickable prototype of a page with made-up data.",
+			"contract": {
+				"inputs": ["the name of a page"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"FactoryReferenceCheckFactory": {
+			"id": "FactoryReferenceCheckFactory",
+			"name": "Check factory wiring",
+			"description": "Checks that designs, factories and pages agree.",
+			"contract": {
+				"inputs": ["the repository"],
+				"outputs": ["errors and warnings"],
+				"reads": ["code and designs in git"],
+				"saves": [],
+				"states": [],
+				"errors": ["Wiring disagrees — The check fails."]
 			}
 		},
 		"TestFactory": {
