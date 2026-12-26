@@ -1,3 +1,4 @@
+import { deliveryReviewKind } from '../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 import { trackerPrivateName } from '../../../../../src/utils/projects-sessions/trackerUnattendedHold';
 import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type {
@@ -22,7 +23,6 @@ import type {
 } from './builtTasksDuetView.types';
 
 export type { DuetBoardCardInput, DuetReplyPair, TaskModelSourceCard };
-
 const MAX_RESOLVED_BOARD_CARDS = 50;
 
 const states: DuetTaskState[] = ['needs-input', 'ready', 'working', 'waiting', 'scheduled', 'done'];
@@ -50,6 +50,10 @@ function resolveModelLabel(
 
 function askToDuetTask(ask: HomeOpenAsk, now: number, lookups: EnrichmentLookups): DuetTaskItem {
 	const ago = board.shortTime(ask.since, now);
+	const kind = deliveryReviewKind(ask.question);
+	const review = ask.attachments?.some(({ kind: file }) =>
+		kind === 'design' ? file === 'design' : kind === 'plan' && file === 'doc'
+	);
 	return {
 		id: ask.itemId,
 		project: ask.agentName,
@@ -63,7 +67,8 @@ function askToDuetTask(ask: HomeOpenAsk, now: number, lookups: EnrichmentLookups
 		nextStep: ask.question,
 		timeLabel: ago,
 		updatedLabel: ago ? `Asked ${ago} ago` : 'Needs your input',
-		canDone: ask.options.length === 0,
+		canDone: !review && ask.options.length === 0,
+		actionLabel: review ? 'Review' : undefined,
 		options: ask.options.map((opt, idx) => ({
 			id: `${ask.itemId}-opt-${idx + 1}`,
 			label: opt.label,
