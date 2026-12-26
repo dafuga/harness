@@ -79,7 +79,7 @@
 		toRow('disk', 'Disk', disk, diskDetail)
 	]);
 
-	const allUnavailable = $derived(rows.every((row) => row.tone === 'unavailable'));
+	const allUnavailable = $derived(rows.every((row) => row.tone === 'unavailable' && !row.detail));
 </script>
 
 <div
@@ -133,7 +133,8 @@
 	.load-meter {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--hx-space-16);
+		column-gap: var(--hx-space-16);
+		row-gap: var(--hx-space-6);
 		padding: var(--hx-space-4) 0 var(--hx-space-14);
 		min-width: 0;
 		color: var(--hx-color-text);
@@ -142,12 +143,15 @@
 	}
 
 	.load-empty {
+		grid-column: 1 / -1;
 		margin: 0;
 		font-size: var(--hx-type-size-xs);
 		color: var(--hx-color-text-muted);
 	}
 
 	.load-row {
+		grid-row: span 3;
+		grid-template-rows: subgrid;
 		display: grid;
 		gap: var(--hx-space-6);
 		min-width: 0;
@@ -158,7 +162,9 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: var(--hx-space-6);
-		white-space: nowrap;
+		flex-wrap: wrap;
+		align-content: start;
+		overflow-wrap: anywhere;
 	}
 
 	.load-label {

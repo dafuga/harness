@@ -143,7 +143,8 @@ function toProjectionRow(m: HomeComputerInput, ts: number | null): ComputerProje
 		mode: 'active',
 		revision: 0,
 		online,
-		lastSeenAt: ts,
+		// The snapshot only confirms contact for machines that are online.
+		lastSeenAt: online ? ts : null,
 		load: homeLoad(m, ram.ramPct),
 		loadDetails: details,
 		system: homeSystem(m.resources?.cores, ram.totalGb),
