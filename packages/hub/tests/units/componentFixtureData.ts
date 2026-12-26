@@ -1,5 +1,34 @@
 import type { Page } from '../../../../test/support/browserTest';
 
+// Approved Projects examples from harness-hub-final/projects, revision 1797919839-2e0c.
+export const projectExamples = {
+	PartContract: {
+		contract: {
+			inputs: ['task', 'layout: card or row'],
+			outputs: ['open', 'done', 'resume'],
+			reads: [
+				'Only its props. A component has no factory: the page gets the data from its factories.'
+			],
+			saves: ['Nothing. It asks the page.'],
+			states: [],
+			errors: []
+		}
+	},
+	PageSpeed: {
+		measurements: {
+			sizeKB: 182,
+			budgetKB: 300,
+			loadSeconds: { Mac: 0.6, Web: 0.8, iPhone: 1.1 },
+			changeSeconds: -0.1
+		}
+	},
+	platforms: [
+		{ id: 'ios', name: 'iOS' },
+		{ id: 'macos', name: 'macOS' },
+		{ id: 'web', name: 'Web' }
+	]
+};
+
 export const searchWindowFixture = {
 	open: true,
 	text: '',

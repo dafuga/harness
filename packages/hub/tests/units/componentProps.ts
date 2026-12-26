@@ -7,7 +7,7 @@ import {
 	catalogBuildProgressCard
 } from '../../../reports/tests/e2e/support/component-previews/commitBuildFixtures';
 import { createRawSnippet } from 'svelte';
-import { quotaMeterFixture, searchWindowFixture } from './componentFixtureData';
+import { projectExamples, quotaMeterFixture, searchWindowFixture } from './componentFixtureData';
 const title = 'Review the sample release';
 const item = {
 	id: 'demo',
@@ -63,7 +63,7 @@ const options: Record<string, object> = {
 	ListGroup: { title: 'Active', children },
 	NumberTile: { id: 'tasks', label: 'Open tasks', number: 3, open: action },
 	StatusLabel: { state: 'ready', label: 'Online' },
-	UndoMessage: { message: 'Task completed', undo: action },
+	UndoMessage: { message: 'Marked done', undo: action },
 	EmptyMessage: {
 		title: 'Nothing to do',
 		text: 'New tasks and reminders will show here.'
@@ -181,8 +181,8 @@ const options: Record<string, object> = {
 		open: action
 	},
 	PartCard: { part: { ...item, category: 'Pages', name: 'TasksPage' } },
-	PartContract: { contract: { inputs: ['title'], outputs: ['open'], states: [], errors: [] } },
-	PageSpeed: {},
+	PartContract: projectExamples.PartContract,
+	PageSpeed: projectExamples.PageSpeed,
 	PrototypeCanvas: { review, title },
 	CommentList: { review, draft: '' },
 	AppWindow: { environments: [], project: 'Atlas' },
@@ -252,7 +252,7 @@ const options: Record<string, object> = {
 	},
 	PlatformCard: { p: platform, rows: [] },
 	PlatformMatrix: { platforms: [platform], rows: [] },
-	PlatformBadges: { platforms: [platform] },
+	PlatformBadges: { platforms: projectExamples.platforms, choose: action },
 	CommentBadge: { count: 3 },
 	SpotPicker: { projectId: 'atlas', partId: 'TasksPage', body: title }
 };
