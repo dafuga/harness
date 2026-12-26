@@ -163,10 +163,19 @@ export function repositoryName(remote: string) {
 	return match[1].toLowerCase();
 }
 
-export function assertSharedCheckScript(packageJson: string) {
+const EXPECTED_CHECK_SCRIPT = 'bun src/cli/index.ts test units';
+
+export function assertSharedCheckScript(packageJson: string, head?: string) {
 	const pkg = JSON.parse(packageJson) as { scripts?: { check?: string } };
-	if (pkg.scripts?.check !== 'bun src/cli/index.ts test units')
-		throw new ExpectedCliError('Harness test units entry point is required before landing');
+	const actual = pkg.scripts?.check;
+	if (actual !== EXPECTED_CHECK_SCRIPT) {
+		const subject = head ? `Candidate ${head}` : 'Landing candidate';
+		const found = actual ? `"${actual}"` : 'missing';
+		throw new ExpectedCliError(
+			`${subject} package.json scripts.check is ${found}; expected "${EXPECTED_CHECK_SCRIPT}" ` +
+				'(owner: Chief of Staff / repository maintainer).'
+		);
+	}
 }
 
 export function extractCommandStdout(error: unknown): string {
