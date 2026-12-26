@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { ZodError } from 'zod';
 import { hubHttpFailure } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
@@ -21,6 +22,7 @@ import type { PushOwner } from '../../routes/api/push/pushStore.types';
 import type { PushDeps, ReadyPushDeps } from '../../routes/api/push/pushPolicy.types';
 import { sameOrigin } from '../verification-evidence/server/auth/request-session-service/authHttp';
 
+const browserAccess = checkAccess({ who: 'owner', allow: [{ kind: 'browser' }] });
 const root = '/api/push';
 const subscriptionPath = root + '/subscription';
 const senderPath = root + '/sender';
@@ -64,7 +66,7 @@ async function manageBrowser(request: Request, path: string, deps: PushDeps): Pr
 async function ownerBrowser(request: Request, deps: ReadyPushDeps) {
 	if (request.method !== 'GET' && !sameOrigin(request, deps.origin)) return false;
 	const session = deps.sessions ? await deps.sessions.resolve(request) : null;
-	return session?.kind === 'browser' && session.actor.id === deps.ownerId;
+	return browserAccess(session, deps.ownerId).allowed;
 }
 
 async function changeQuiet(request: Request, store: PushOwner, deps: ReadyPushDeps) {

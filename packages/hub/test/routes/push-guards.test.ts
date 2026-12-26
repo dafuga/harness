@@ -60,6 +60,17 @@ test('enforces same-origin, security headers, and uncompressed sender keys', asy
 		if (!ownerId) throw new Error('expected owner actor id');
 		const owner = await hub.sessions.browser();
 		const { target } = webPushBrowser(mac);
+		const settings = (id: string) =>
+			servePush(hub.browser('GET', '', owner), {
+				ownerId: id,
+				publicKey: hub.keys.publicKey,
+				origin: ORIGIN,
+				sessions: permissiveSessions(id),
+				db: hub.db,
+				now: NOW
+			});
+		expect(await (await settings(ownerId)).json()).toMatchObject({ available: true });
+		expect(await (await settings('   ')).json()).toEqual({ available: false });
 		const crossOrigin = await servePush(
 			hub.browser('POST', '/subscription', owner, {
 				body: target,
