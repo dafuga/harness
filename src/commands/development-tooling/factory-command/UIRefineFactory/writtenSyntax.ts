@@ -8,16 +8,14 @@ const isNode = (value: unknown): value is SyntaxNode =>
 	// A fragment has no position of its own.
 	(typeof (value as SyntaxNode).start === 'number' || (value as SyntaxNode).type === 'Fragment');
 
+function entryNodes([key, value]: [string, unknown]): SyntaxNode[] {
+	if (key === 'parent' || key === 'loc' || key === 'metadata') return [];
+	if (Array.isArray(value)) return value.filter(isNode);
+	return isNode(value) ? [value] : [];
+}
+
 export function childNodes(node: SyntaxNode): SyntaxNode[] {
-	return Object.entries(node).flatMap(([key, value]) =>
-		key === 'parent' || key === 'loc' || key === 'metadata'
-			? []
-			: Array.isArray(value)
-				? value.filter(isNode)
-				: isNode(value)
-					? [value]
-					: []
-	);
+	return Object.entries(node).flatMap(entryNodes);
 }
 
 export function walk(node: SyntaxNode, visit: (node: SyntaxNode) => boolean | void) {
@@ -55,36 +53,54 @@ function blockHead(source: string, node: SyntaxNode) {
 	);
 }
 
+type PieceAdder = (text: string, piece: SyntaxNode, within: string[], inHandler?: boolean) => void;
+type VisitContext = {
+	source: string;
+	add: PieceAdder;
+	visit: (child: SyntaxNode, path: string[]) => void;
+};
+
+function visitBlock(node: SyntaxNode, within: string[], { source, add, visit }: VisitContext) {
+	const head = blockHead(source, node);
+	add(head, node, within);
+	for (const [key, value] of Object.entries(node))
+		if (isNode(value) && value.type === 'Fragment')
+			for (const child of childNodes(value)) visit(child, [...within, `${key} of ${head}`]);
+}
+
+function visitElement(node: SyntaxNode, within: string[], { source, add, visit }: VisitContext) {
+	add('element ' + String(node.name), node, within);
+	for (const attribute of (node.attributes as SyntaxNode[]) ?? []) {
+		const text = `${String(node.name)} ${source.slice(attribute.start, attribute.end)}`;
+		add(text, attribute, within, /^on[a-z]+$/.test(String(attribute.name ?? '')));
+	}
+	for (const child of childNodes(node.fragment as SyntaxNode)) visit(child, within);
+}
+
 /** Every piece of the markup, with the blocks and elements it sits in. */
 function markupPieces(source: string, start: SyntaxNode): ParsedPart['pieces'] {
 	const pieces: ParsedPart['pieces'] = [];
+	const add: PieceAdder = (text, piece, within, inHandler = false) =>
+		pieces.push({ text: tidy(text), node: piece, inHandler, within });
 	const visit = (node: SyntaxNode, within: string[]) => {
-		const add = (text: string, piece: SyntaxNode, inHandler = false) =>
-			pieces.push({ text: tidy(text), node: piece, inHandler, within });
+		const ctx = { source, add, visit };
 		if (node.type === 'Comment') return;
 		if (node.type === 'Text') {
-			if (String(node.data).trim()) add('text ' + String(node.data), node);
+			if (String(node.data).trim()) add('text ' + String(node.data), node, within);
 			return;
 		}
 		if (blocks.has(node.type)) {
-			const head = blockHead(source, node);
-			add(head, node);
-			for (const [key, value] of Object.entries(node))
-				if (isNode(value) && value.type === 'Fragment')
-					for (const child of childNodes(value)) visit(child, [...within, `${key} of ${head}`]);
+			visitBlock(node, within, ctx);
 			return;
 		}
 		if (typeof node.name === 'string' && isNode(node.fragment)) {
-			add('element ' + node.name, node);
-			for (const attribute of (node.attributes as SyntaxNode[]) ?? []) {
-				const text = `${node.name} ${source.slice(attribute.start, attribute.end)}`;
-				add(text, attribute, /^on[a-z]+$/.test(String(attribute.name ?? '')));
-			}
-			for (const child of childNodes(node.fragment)) visit(child, within);
+			visitElement(node, within, ctx);
 			return;
 		}
-		if (/Tag$/.test(node.type))
-			return void add(node.type + ' ' + source.slice(node.start, node.end), node);
+		if (/Tag$/.test(node.type)) {
+			add(node.type + ' ' + source.slice(node.start, node.end), node, within);
+			return;
+		}
 		for (const child of childNodes(node)) visit(child, within);
 	};
 	visit(start, []);
@@ -115,6 +131,7 @@ function scriptPieces(source: string, program: SyntaxNode) {
 							add('prop type ', type);
 							return false;
 						}
+						return undefined;
 					});
 			}
 			continue;

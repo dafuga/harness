@@ -33,7 +33,8 @@ function badCall(node: SyntaxNode, handler: boolean, callbacks: ReadonlySet<stri
 	const callee = node.callee as SyntaxNode;
 	if (callee.type === 'Identifier') {
 		const name = String(callee.name);
-		if (name === '$derived' || ['String', 'Number', 'Boolean', 'Array'].includes(name)) return;
+		if (name === '$derived' || ['String', 'Number', 'Boolean', 'Array'].includes(name))
+			return undefined;
 		return handler && callbacks.has(name) ? undefined : 'It calls ' + name;
 	}
 	const method = callee.type === 'MemberExpression' ? (callee.property as SyntaxNode) : undefined;
@@ -41,50 +42,73 @@ function badCall(node: SyntaxNode, handler: boolean, callbacks: ReadonlySet<stri
 	return pure ? undefined : 'It calls something unknown';
 }
 
-/** Names an expression reads that nobody gave it, and every form that does more than draw. */
-function readsOnly(
+type ReadContext = { handler: boolean; names: Set<string>; callbacks: Set<string> };
+
+function readsLiteral(node: SyntaxNode): string[] {
+	const text = String(node.raw ?? node.data ?? (node.value as { raw?: string })?.raw ?? '');
+	return outside.test(text.replace(/^['"`]/, '')) ? ['It holds an outside address'] : [];
+}
+
+function readsMember(node: SyntaxNode, inside: (child: SyntaxNode) => string[]): string[] {
+	const property = node.property as SyntaxNode;
+	if (node.computed && typeof property.value !== 'number')
+		return ['It reads a member by a computed name'];
+	if (/^(constructor|prototype|__\w+__)$/.test(String(property.name)))
+		return ['It reads ' + String(property.name)];
+	return inside(node.object as SyntaxNode);
+}
+
+function readsCall(
 	node: SyntaxNode,
-	{ handler, names, callbacks }: { handler: boolean; names: Set<string>; callbacks: Set<string> }
+	context: ReadContext,
+	inside: (child: SyntaxNode) => string[]
 ): string[] {
+	const bad = badCall(node, context.handler, context.callbacks);
+	if (bad) return [bad];
+	const callee = node.callee as SyntaxNode;
+	const from = callee.type === 'MemberExpression' ? [callee.object as SyntaxNode] : [];
+	return [...from, ...(node.arguments as SyntaxNode[])].flatMap(inside);
+}
+
+function readsArrow(node: SyntaxNode, known: Set<string>, inside: (child: SyntaxNode) => string[]) {
+	if (node.async) return ['It waits for something'];
+	for (const param of node.params as SyntaxNode[])
+		for (const name of boundNames(param)) known.add(name);
+	if ((node.body as SyntaxNode).type === 'BlockStatement') return ['It adds a function with steps'];
+	return inside(node.body as SyntaxNode);
+}
+
+const literalTypes = new Set(['Literal', 'TemplateElement', 'Text']);
+
+function readsIdentifier(node: SyntaxNode, names: Set<string>): string[] {
+	const name = String(node.name);
+	return names.has(name) || pureNames.has(name) ? [] : ['It uses ' + name + ', which is no prop'];
+}
+
+function readsNode(
+	node: SyntaxNode,
+	context: ReadContext,
+	known: Set<string>,
+	inside: (child: SyntaxNode) => string[]
+): string[] {
+	if (node.type === 'Identifier') return readsIdentifier(node, context.names);
+	if (literalTypes.has(node.type)) return readsLiteral(node);
+	if (node.type === 'MemberExpression') return readsMember(node, inside);
+	if (node.type === 'Property')
+		return node.computed ? ['It uses a computed name'] : inside(node.value as SyntaxNode);
+	if (node.type === 'CallExpression') return readsCall(node, context, inside);
+	if (node.type === 'ArrowFunctionExpression') return readsArrow(node, known, inside);
+	return childNodes(node).flatMap(inside);
+}
+
+/** Names an expression reads that nobody gave it, and every form that does more than draw. */
+function readsOnly(node: SyntaxNode, context: ReadContext): string[] {
 	const problem = forbidden[node.type];
 	if (problem) return [problem];
 	if (/^TS/.test(node.type) && !node.expression) return [];
-	const known = new Set(names);
-	const inside = (child: SyntaxNode) => readsOnly(child, { handler, names: known, callbacks });
-	if (node.type === 'Identifier') {
-		const name = String(node.name);
-		return names.has(name) || pureNames.has(name) ? [] : ['It uses ' + name + ', which is no prop'];
-	}
-	if (node.type === 'Literal' || node.type === 'TemplateElement' || node.type === 'Text') {
-		const text = String(node.raw ?? node.data ?? (node.value as { raw?: string })?.raw ?? '');
-		return outside.test(text.replace(/^['"`]/, '')) ? ['It holds an outside address'] : [];
-	}
-	if (node.type === 'MemberExpression') {
-		const property = node.property as SyntaxNode;
-		if (node.computed && typeof property.value !== 'number')
-			return ['It reads a member by a computed name'];
-		if (/^(constructor|prototype|__\w+__)$/.test(String(property.name)))
-			return ['It reads ' + String(property.name)];
-		return inside(node.object as SyntaxNode);
-	}
-	if (node.type === 'Property')
-		return node.computed ? ['It uses a computed name'] : inside(node.value as SyntaxNode);
-	if (node.type === 'CallExpression') {
-		const bad = badCall(node, handler, callbacks);
-		if (bad) return [bad];
-		const callee = node.callee as SyntaxNode;
-		const from = callee.type === 'MemberExpression' ? [callee.object as SyntaxNode] : [];
-		return [...from, ...(node.arguments as SyntaxNode[])].flatMap(inside);
-	}
-	if (node.type === 'ArrowFunctionExpression') {
-		if (node.async) return ['It waits for something'];
-		for (const param of node.params as SyntaxNode[])
-			for (const name of boundNames(param)) known.add(name);
-		if ((node.body as SyntaxNode).type === 'BlockStatement')
-			return ['It adds a function with steps'];
-		return inside(node.body as SyntaxNode);
-	}
-	return childNodes(node).flatMap(inside);
+	const known = new Set(context.names);
+	const inside = (child: SyntaxNode) => readsOnly(child, { ...context, names: known });
+	return readsNode(node, context, known, inside);
 }
 
 function badImport(node: SyntaxNode) {
@@ -111,6 +135,17 @@ function badScript(node: SyntaxNode, scope: WrittenScope) {
 	);
 }
 
+function badHandlerValue(value: SyntaxNode, callbacks: ReadonlySet<string>): string | undefined {
+	const arrow = value.type === 'ArrowFunctionExpression';
+	const body = arrow ? (value.body as SyntaxNode) : value;
+	if (arrow && body.type !== 'CallExpression')
+		return 'A button does something else than call what the part receives';
+	const called = body.type === 'CallExpression' ? (body.callee as SyntaxNode) : body;
+	if (called.type !== 'Identifier' || !callbacks.has(String(called.name)))
+		return 'A button calls something the part does not receive';
+	return undefined;
+}
+
 function badAttribute(node: SyntaxNode, scope: WrittenScope) {
 	const name = String(node.name ?? '');
 	if (forbidden[node.type]) return [forbidden[node.type]];
@@ -121,40 +156,48 @@ function badAttribute(node: SyntaxNode, scope: WrittenScope) {
 	const values = childNodes(node).flatMap((child) =>
 		child.type === 'ExpressionTag' ? [child.expression as SyntaxNode] : [child]
 	);
-	if (handler)
-		for (const value of values) {
-			const arrow = value.type === 'ArrowFunctionExpression';
-			const body = arrow ? (value.body as SyntaxNode) : value;
-			if (arrow && body.type !== 'CallExpression')
-				return ['A button does something else than call what the part receives'];
-			const called = body.type === 'CallExpression' ? (body.callee as SyntaxNode) : body;
-			if (called.type !== 'Identifier' || !scope.callbacks.has(String(called.name)))
-				return ['A button calls something the part does not receive'];
-		}
+	if (handler) {
+		const bad = values.map((value) => badHandlerValue(value, scope.callbacks)).find(Boolean);
+		if (bad) return [bad];
+	}
 	return values.flatMap((value) => readsOnly(value, { ...scope, handler }));
 }
 
-function badMarkup(node: SyntaxNode, scope: WrittenScope) {
-	if (forbidden[node.type]) return [forbidden[node.type]];
-	if (node.type === 'StyleRule') return [];
+function badIfBlock(node: SyntaxNode, scope: WrittenScope) {
+	const test = node.test as SyntaxNode;
+	let reads = false;
+	walk(test, (child) => {
+		if (child.type === 'Identifier' && scope.names.has(String(child.name))) reads = true;
+	});
+	return reads ? readsOnly(test, { ...scope, handler: false }) : ['A condition is always the same'];
+}
+
+function badMarkupBlock(node: SyntaxNode, scope: WrittenScope): string[] | undefined {
 	const read = (value: unknown) =>
 		value ? readsOnly(value as SyntaxNode, { ...scope, handler: false }) : [];
-	if (node.type === 'IfBlock') {
-		const test = node.test as SyntaxNode;
-		let reads = false;
-		walk(test, (child) => {
-			if (child.type === 'Identifier' && scope.names.has(String(child.name))) reads = true;
-		});
-		return reads ? read(test) : ['A condition is always the same'];
-	}
+	if (node.type === 'IfBlock') return badIfBlock(node, scope);
 	if (node.type === 'EachBlock') return [...read(node.expression), ...read(node.key)];
 	if (node.type === 'KeyBlock') return read(node.expression);
 	if (node.type === 'SnippetBlock') return [];
 	if (/Attribute$|Directive$/.test(node.type)) return badAttribute(node, scope);
 	if (node.type === 'Text') return readsOnly(node, { ...scope, handler: false });
+	return undefined;
+}
+
+function badMarkupTag(node: SyntaxNode, scope: WrittenScope): string[] | undefined {
 	if (node.type === 'RenderTag' || node.type === 'ConstTag')
 		return ['It uses ' + node.type + ' in a new place'];
-	if (/Tag$/.test(node.type)) return read(node.expression);
+	if (!/Tag$/.test(node.type)) return undefined;
+	return node.expression
+		? readsOnly(node.expression as SyntaxNode, { ...scope, handler: false })
+		: [];
+}
+
+function badMarkup(node: SyntaxNode, scope: WrittenScope) {
+	if (forbidden[node.type]) return [forbidden[node.type]];
+	if (node.type === 'StyleRule') return [];
+	const special = badMarkupBlock(node, scope) ?? badMarkupTag(node, scope);
+	if (special) return special;
 	const name = String(node.name);
 	if (pictures.test(name)) return ['It draws a ' + name];
 	return node.type === 'Component' || /^hx-[a-z\d-]+$/.test(name) ? [] : ['It adds ' + name];

@@ -71,21 +71,13 @@ function withPictures(
 ): FactoryRunModelCaller {
 	return (request) => {
 		const brief = briefSchema.safeParse(outputs['refine-brief']).data;
-		const images = (brief?.pictures ?? []).flatMap((shot) => shot.difference ?? []);
-		return call({ ...request, images });
+		return call({ ...request, images: (brief?.pictures ?? []).flatMap((s) => s.difference ?? []) });
 	};
 }
 
 function pageRun(request: RefinePageRequest, deps: RefineDeps) {
-	const {
-		maxRounds = 5,
-		maxUsd = 2,
-		maxMinutes = 10,
-		worktree,
-		baseBranch = 'main',
-		waves: _waves,
-		...page
-	} = request;
+	const { maxRounds = 5, maxUsd = 2, maxMinutes = 10, worktree, baseBranch = 'main' } = request;
+	const { page, parts, item, commit } = request;
 	const built = builtinFactoryRoot();
 	const started = deps.now();
 	const elapsed = () => Math.round(deps.now() - started);
@@ -93,7 +85,7 @@ function pageRun(request: RefinePageRequest, deps: RefineDeps) {
 	let spent = 0;
 	const flow = async (name: Flow, round: number, extra: Record<string, unknown>, wave = '') => {
 		const outputs: Record<string, unknown> = {};
-		const outDir = join(worktree, '.cache/harness/refine', page.page, `${wave}${name}-${round}`);
+		const outDir = join(worktree, '.cache/harness/refine', page, `${wave}${name}-${round}`);
 		const host = hostOutsideAdapter(worktree, outDir);
 		const model = withPictures(liveModelCaller(worktree), outputs);
 		const receipt = await deps.runFactory(factory, {
@@ -106,7 +98,10 @@ function pageRun(request: RefinePageRequest, deps: RefineDeps) {
 			budgetUsd: Math.max(0.01, maxUsd - spent),
 			modelCaller: withinTime(model, leftMs),
 			inputs: {
-				...page,
+				page,
+				parts,
+				item,
+				commit,
 				worktree,
 				round,
 				'max-rounds': maxRounds,
@@ -126,13 +121,13 @@ function pageRun(request: RefinePageRequest, deps: RefineDeps) {
 }
 
 type PageRun = ReturnType<typeof pageRun>;
-type Measured = {
-	result: z.infer<typeof roundSchema>;
-	decision: z.infer<typeof decisionSchema>;
-	rounds: number;
-	/** The run itself failed, so nothing may be published. */
-	stopped?: string;
-};
+type Measured = ReturnType<typeof parseRound> & { rounds: number; stopped?: string };
+
+const settledSchema = z.looseObject({ landed: z.literal(true) });
+const parseRound = (outputs: Record<string, unknown>) => ({
+	result: roundSchema.parse(outputs['round-result']),
+	decision: decisionSchema.parse(outputs.decision)
+});
 
 /** Refine one wave of parts from `commit` until the factory is done with it. */
 async function refineWave(
@@ -145,41 +140,64 @@ async function refineWave(
 		run.flow(name, round, { parts, commit, ...extra }, wave.name);
 	const first = await flow('verify', 0, { best: null, history: [] });
 	if (first.error) return { stopped: first.error };
-	let result = roundSchema.parse(first.outputs['round-result']);
-	let decision = decisionSchema.parse(first.outputs.decision);
+	let { result, decision } = parseRound(first.outputs);
 	let rounds = 0;
 	while (decision.action === 'again') {
 		rounds++;
 		const next = await flow('round', rounds, { best: result.best, history: result.history });
 		if (next.error) {
-			// A capture that ran out of time leaves the candidate checked out.
 			await restore('', { worktree: wave.worktree, commit: result.best.commit });
 			if (!capReached.test(next.error) && run.leftMs() > 0)
 				return { result, decision, rounds, stopped: next.error };
 			decision = { action: 'review', reason: 'A cap was reached at ' + next.error };
 			break;
 		}
-		result = roundSchema.parse(next.outputs['round-result']);
-		decision = decisionSchema.parse(next.outputs.decision);
+		({ result, decision } = parseRound(next.outputs));
 	}
 	return { result, decision, rounds };
 }
 
-/** Every wave is measured alone, so together they are only a result once all is measured again. */
 function joinWaves(done: Measured[], last: Measured): Measured {
 	const cases = done.flatMap(({ result }) => result.best.cases ?? []);
 	const failed = done.filter(({ decision }) => decision.action !== 'land');
+	const reason = [...new Set(failed.map(({ decision }) => decision.reason))].join('; ');
 	return {
 		result: {
 			best: { commit: last.result.best.commit, cases },
 			history: done.flatMap(({ result }) => result.history)
 		},
-		decision: {
-			action: failed.length ? 'review' : 'land',
-			reason: [...new Set(failed.map(({ decision }) => decision.reason))].join('; ')
-		},
+		decision: { action: failed.length ? 'review' : 'land', reason },
 		rounds: done.reduce((sum, { rounds }) => sum + rounds, 0)
 	};
+}
+
+async function runWaves(run: PageRun, request: RefinePageRequest, restore: RefineDeps['restore']) {
+	const { worktree, waves = [request.parts] } = request;
+	const done: Measured[] = [];
+	let commit = request.commit;
+	for (const [at, parts] of waves.entries()) {
+		const name = waves.length > 1 ? `wave-${at + 1}-` : '';
+		const wave = await refineWave(run, { parts, name, commit, worktree }, restore);
+		const rounds = done.reduce((sum, earlier) => sum + earlier.rounds, 0);
+		if (!('result' in wave))
+			return { stopped: wave.stopped, bestCommit: at ? commit : null, rounds };
+		commit = wave.result.best.commit;
+		if (wave.stopped)
+			return { stopped: wave.stopped, bestCommit: commit, rounds: rounds + wave.rounds };
+		done.push(wave);
+	}
+	return { done, commit };
+}
+
+async function verifyWhole(run: PageRun, done: Measured[], commit: string) {
+	const whole = done.length > 1 ? joinWaves(done, done[done.length - 1]) : done[0];
+	if (done.length <= 1 || whole.decision.action !== 'land') return whole;
+	const all = await run.flow('verify', 0, { commit, best: null, history: [] }, 'all-');
+	if (all.error) return { stopped: all.error, bestCommit: commit, rounds: whole.rounds };
+	const parsed = parseRound(all.outputs);
+	const { action, reason } = parsed.decision;
+	const decision = action === 'land' ? { action, reason } : { action: 'review' as const, reason };
+	return { ...whole, result: { ...whole.result, best: parsed.result.best }, decision };
 }
 
 /**
@@ -191,44 +209,27 @@ export async function refinePage(
 	deps: RefineDeps = { runFactory, now: () => performance.now(), restore: refineRestoreStyles }
 ): Promise<RefinePageResult> {
 	const run = pageRun(request, deps);
-	const { worktree, waves = [request.parts] } = request;
 	const end = (
 		status: RefinePageResult['status'],
 		reason: string,
 		state: Pick<RefinePageResult, 'bestCommit' | 'rounds' | 'outcome'>
 	) => ({ status, reason, ...state, costUsd: run.spent(), elapsedMs: run.elapsed() });
-	const done: Measured[] = [];
-	let commit = request.commit;
-	for (const [at, parts] of waves.entries()) {
-		const name = waves.length > 1 ? `wave-${at + 1}-` : '';
-		const wave = await refineWave(run, { parts, name, commit, worktree }, deps.restore);
-		const rounds = done.reduce((sum, earlier) => sum + earlier.rounds, 0);
-		if (!('result' in wave))
-			return end('stopped', wave.stopped, { bestCommit: at ? commit : null, rounds });
-		commit = wave.result.best.commit;
-		if (wave.stopped)
-			return end('stopped', wave.stopped, { bestCommit: commit, rounds: rounds + wave.rounds });
-		done.push(wave);
-	}
-	let whole = done.length > 1 ? joinWaves(done, done[done.length - 1]) : done[0];
-	if (done.length > 1 && whole.decision.action === 'land') {
-		// A later wave can move an earlier part, so all parts are measured on the last commit.
-		const all = await run.flow('verify', 0, { commit, best: null, history: [] }, 'all-');
-		if (all.error) return end('stopped', all.error, { bestCommit: commit, rounds: whole.rounds });
-		const { best } = roundSchema.parse(all.outputs['round-result']);
-		const { action, reason } = decisionSchema.parse(all.outputs.decision);
-		const decision = action === 'land' ? { action, reason } : { action: 'review' as const, reason };
-		whole = { ...whole, result: { ...whole.result, best }, decision };
-	}
-	const { result, decision, rounds } = whole;
+	const waves = await runWaves(run, request, deps.restore);
+	if (!waves.done) return end('stopped', waves.stopped, waves);
+	const whole = await verifyWhole(run, waves.done, waves.commit);
+	if (!('result' in whole)) return end('stopped', whole.stopped, whole);
+	const { best, history } = whole.result;
+	const { decision, rounds } = whole;
 	const settled = await run.flow('settle', Math.min(rounds, run.maxRounds), {
-		best: result.best,
-		history: result.history,
+		best,
+		history,
 		decision: `${decision.action}: ${decision.reason}`
 	});
-	const state = { bestCommit: result.best.commit, rounds };
+	const state = { bestCommit: best.commit, rounds };
 	if (settled.error) return end('stopped', settled.error, state);
-	const outcome = settled.outputs.outcome;
-	const landed = z.looseObject({ landed: z.literal(true) }).safeParse(outcome).success;
-	return end(landed ? 'landed' : 'review', decision.reason, { ...state, outcome });
+	const { outcome } = settled.outputs;
+	return end(settledSchema.safeParse(outcome).success ? 'landed' : 'review', decision.reason, {
+		...state,
+		outcome
+	});
 }

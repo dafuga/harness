@@ -21,6 +21,7 @@ const request = {
 	worktree: '/tmp/w',
 	commit: 'c0'
 };
+const outcome = (landed: boolean) => ({ outputs: { outcome: { landed } } });
 const result = (commit: string, action: string, history: unknown[] = []) => ({
 	'round-result': { best: { commit }, history },
 	decision: { action, reason: action + ' now' }
@@ -39,23 +40,20 @@ function factory(replies: Reply[]) {
 			const { outputs = {}, error, costUsd = 0, tookMs = 1000 } = replies[runs.length - 1];
 			clock += tookMs;
 			options.onStepOutput?.('step', outputs);
+			const step = {
+				stepId: 'propose-edits',
+				status: 'failed' as const,
+				attempts: 1,
+				costUsd,
+				outputs: [],
+				error
+			};
 			return {
 				name,
 				flow: options.flow!,
 				mode: 'live',
 				status: error ? 'failed' : 'passed',
-				steps: error
-					? [
-							{
-								stepId: 'propose-edits',
-								status: 'failed',
-								attempts: 1,
-								costUsd,
-								outputs: [],
-								error
-							}
-						]
-					: [],
+				steps: error ? [step] : [],
 				costUsd,
 				paidCalls: 0,
 				modelCalls: 0,
@@ -72,7 +70,7 @@ test('rounds repeat until the factory lands the page, with cost and time carried
 		{ outputs: result('c0', 'again') },
 		{ outputs: result('c1', 'again', ['r1']), costUsd: 0.25 },
 		{ outputs: result('c2', 'land', ['r1', 'r2']), costUsd: 0.5 },
-		{ outputs: { outcome: { landed: true } } }
+		outcome(true)
 	]);
 	expect(await refinePage(request, deps)).toEqual({
 		status: 'landed',
@@ -96,17 +94,11 @@ test('rounds repeat until the factory lands the page, with cost and time carried
 			'max-minutes': 10
 		}
 	});
-	expect(runs[3].inputs).toMatchObject({
-		decision: 'land: land now',
-		best: { commit: 'c2' }
-	});
+	expect(runs[3].inputs).toMatchObject({ decision: 'land: land now', best: { commit: 'c2' } });
 });
 
 test('a page that already passes makes no refine round', async () => {
-	const { runs, deps } = factory([
-		{ outputs: result('c0', 'land') },
-		{ outputs: { outcome: { landed: true } } }
-	]);
+	const { runs, deps } = factory([{ outputs: result('c0', 'land') }, outcome(true)]);
 	expect(await refinePage(request, deps)).toMatchObject({
 		status: 'landed',
 		rounds: 0,
@@ -121,18 +113,16 @@ test.each(['PAGE_CAP_REACHED: time', 'E_BUDGET_CAP: 2 dollars'])(
 		const { runs, deps, restore } = factory([
 			{ outputs: result('c0', 'again') },
 			{ error, costUsd: 1 },
-			{ outputs: { outcome: { landed: false } } }
+			outcome(false)
 		]);
+		const reason = 'A cap was reached at propose-edits: ' + error;
 		expect(await refinePage(request, deps)).toMatchObject({
 			status: 'review',
-			reason: 'A cap was reached at propose-edits: ' + error,
+			reason,
 			bestCommit: 'c0',
 			costUsd: 1
 		});
-		expect(runs[2].inputs).toMatchObject({
-			decision: 'review: A cap was reached at propose-edits: ' + error,
-			best: { commit: 'c0' }
-		});
+		expect(runs[2].inputs).toMatchObject({ decision: 'review: ' + reason, best: { commit: 'c0' } });
 		expect(restore).toHaveBeenCalledWith('', { worktree: '/tmp/w', commit: 'c0' });
 	}
 );
@@ -153,10 +143,7 @@ test('any other failure stops with its name and never publishes', async () => {
 });
 
 test('a landing that is refused ends in review', async () => {
-	const { deps } = factory([
-		{ outputs: result('c0', 'land') },
-		{ outputs: { outcome: { landed: false } } }
-	]);
+	const { deps } = factory([{ outputs: result('c0', 'land') }, outcome(false)]);
 	expect(await refinePage(request, deps)).toMatchObject({ status: 'review', bestCommit: 'c0' });
 });
 
@@ -164,7 +151,7 @@ test('a model call stops when the time is up, and none starts after that', async
 	const call = {
 		stepId: 'x',
 		model: 'm',
-		effort: 'low',
+		effort: 'low' as const,
 		prompt: '',
 		schema: z.unknown(),
 		maxBudgetUsd: 0
@@ -182,7 +169,7 @@ test('a capture cut off by the time cap sends the best version to review', async
 	const { deps } = factory([
 		{ outputs: result('c0', 'again') },
 		{ error: 'MEASUREMENT_FAILED', tookMs: 600_000 },
-		{ outputs: { outcome: { landed: false } } }
+		outcome(false)
 	]);
 	expect(await refinePage(request, deps)).toMatchObject({ status: 'review', bestCommit: 'c0' });
 });
@@ -191,13 +178,7 @@ test('small parts go first, and a page lands only after everything is measured o
 	const waves = [['ListRow'], ['PlansPage']];
 	const land = (commit: string) => ({ outputs: result(commit, 'land') });
 	const again = { outputs: result('c0', 'again') };
-	const passed = factory([
-		again,
-		land('c1'),
-		land('c1'),
-		land('c1'),
-		{ outputs: { outcome: { landed: true } } }
-	]);
+	const passed = factory([again, land('c1'), land('c1'), land('c1'), outcome(true)]);
 	const parts = ['PlansPage', 'ListRow'];
 	expect(await refinePage({ ...request, parts, waves }, passed.deps)).toMatchObject({
 		status: 'landed',
@@ -211,21 +192,12 @@ test('small parts go first, and a page lands only after everything is measured o
 		['verify', parts, 'c1'],
 		['settle', parts, 'c0']
 	]);
-	const worse = factory([
-		land('c0'),
-		land('c0'),
-		again,
-		{ outputs: { outcome: { landed: false } } }
-	]);
+	const worse = factory([land('c0'), land('c0'), again, outcome(false)]);
 	expect(await refinePage({ ...request, parts, waves }, worse.deps)).toMatchObject({
 		status: 'review'
 	});
 	expect(worse.runs[3].inputs).toMatchObject({ decision: 'review: again now' });
-	const failed = factory([
-		{ outputs: result('c0', 'review') },
-		land('c0'),
-		{ outputs: { outcome: { landed: false } } }
-	]);
+	const failed = factory([{ outputs: result('c0', 'review') }, land('c0'), outcome(false)]);
 	expect(await refinePage({ ...request, parts, waves }, failed.deps)).toMatchObject({
 		status: 'review',
 		reason: 'review now'

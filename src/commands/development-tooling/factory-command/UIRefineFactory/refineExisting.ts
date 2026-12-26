@@ -107,16 +107,18 @@ function buildPage(name: string, options: BuildOptions) {
 	return timedRun(what, run, timingDirectory(out));
 }
 
+function runEnginePage(mode: 'plan' | 'build', name: string, options: BuildOptions) {
+	if (options.mock || options.fixture || options.inputs || options.parts)
+		throw new ExpectedCliError('The engine target uses the complete workspace page.');
+	return import('../../../../../scripts/UIBuildFactory.workspace').then(({ workspacePage }) =>
+		workspacePage(mode, name)
+	);
+}
+
 /** Pages of the final prototype are planned from its list, and built only from a current plan. */
 export function runPage(mode: 'design' | 'plan' | 'build', name: string, options: BuildOptions) {
 	if (options.dryRun) return undefined;
-	if (options.target === 'engine' && mode !== 'design') {
-		if (options.mock || options.fixture || options.inputs || options.parts)
-			throw new ExpectedCliError('The engine target uses the complete workspace page.');
-		return import('../../../../../scripts/UIBuildFactory.workspace').then(({ workspacePage }) =>
-			workspacePage(mode, name)
-		);
-	}
+	if (options.target === 'engine' && mode !== 'design') return runEnginePage(mode, name, options);
 	if (mode === 'build') return buildPage(name, options);
 	const root = process.cwd();
 	const listed = mode === 'plan' && !options.mock && isPrototypePage(root, name);
