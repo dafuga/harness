@@ -2,22 +2,32 @@ import type { SecretKind, SecretRequirement, SecretSavedSummary } from './Secret
 import type { SecureBrowserStatus } from './SecureBrowser.types';
 import type { VaultRequestView } from './VaultRequest.types';
 
+export type VaultTab = 'requests' | 'saved' | 'history';
+
 export interface VaultRowInput {
 	id?: string;
+	title?: string;
+	site?: string;
 	agent?: string;
 	task?: string;
+	computer?: string;
 	status?: string;
 	time?: string;
+	day?: string;
 	outcome?: string;
 	kind?: 'review' | 'take' | 'card' | 'pass';
 }
 
 export interface VaultProjectedRow {
 	key: string;
+	title: string;
+	site: string;
 	agent: string;
 	task: string;
-	status: 'Pending on iPhone' | 'Approved' | 'Denied';
+	computer: string;
+	status: 'Pending on iPhone' | 'Approved' | 'Refused' | 'No answer';
 	time: string;
+	day: string;
 	outcome: string;
 	kind: 'review' | 'take' | 'card' | 'pass';
 	actionLabel: string;
@@ -26,9 +36,22 @@ export interface VaultProjectedRow {
 export interface VaultSavedLogin {
 	id: string;
 	title: string;
+	site?: string;
 	description: string;
 	lastUsed?: string;
 	enabled: boolean;
+}
+
+export interface VaultSavedCard {
+	id: string;
+	label: string;
+	last4: string;
+	usedFirst?: boolean;
+}
+
+export interface VaultHistoryGroup {
+	day: string;
+	rows: readonly VaultProjectedRow[];
 }
 
 export interface VaultSecureBrowserInput {
@@ -48,9 +71,10 @@ export interface VaultPageProps {
 	authorized?: boolean;
 	requests?: readonly VaultRowInput[];
 	savedLogins?: readonly VaultSavedLogin[];
+	savedCards?: readonly VaultSavedCard[];
 	recentDecisions?: readonly VaultRowInput[];
 	pairingRows?: readonly unknown[];
-	initialTab?: 'pending' | 'history';
+	initialTab?: VaultTab | 'pending';
 	loading?: boolean;
 	error?: string;
 	now?: number;
@@ -62,6 +86,7 @@ export interface VaultPageProps {
 	onRetry?: () => void;
 	onApprove?: (id: string) => void;
 	onDeny?: (id: string) => void;
+	onRefuseRequest?: (id: string) => void;
 	onDecision?: (intent: {
 		action: 'approve' | 'deny';
 		id: string;
@@ -80,4 +105,6 @@ export interface VaultPageProps {
 	onHandBack?: () => void;
 	onStopBrowser?: () => void;
 	onToggleLogin?: (id: string, next: boolean) => void;
+	onAddLogin?: () => void;
+	onAddCard?: () => void;
 }
