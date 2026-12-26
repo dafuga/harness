@@ -59,7 +59,7 @@ enum TrackerRefresh {
     }
 
     static func background() {
-        viewerSession.close()
+        viewerSession.background()
         session.setTrackerForeground(false)
         schedule()
     }

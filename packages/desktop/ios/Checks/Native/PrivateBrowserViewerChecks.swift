@@ -131,10 +131,12 @@ private func viewerAdmissionCheck(hostKey: String, hostId: String) {
     }
     check(seenCode?.count == 6, "viewer emitted 6-digit admission code")
     check(vault.knowsShownCode(account: account, hostId: hostId), "viewer persisted shown-code marker")
-    viewerAllowlistAndTeardownCheck(live: live, sid: sid, lostId: { lostId })
+    viewerAllowlistAndTeardownCheck(live: live, hostId: hostId, sid: sid, lostId: { lostId })
 }
 
-private func viewerAllowlistAndTeardownCheck(live: PrivateBrowserNativeSession, sid: String, lostId: () -> String?) {
+private func viewerAllowlistAndTeardownCheck(
+    live: PrivateBrowserNativeSession, hostId: String, sid: String, lostId: () -> String?
+) {
     let sem = DispatchSemaphore(value: 0)
     var refusedProject = false
     live.request(sessionId: sid, method: "projects.list", input: [:]) {
@@ -150,7 +152,15 @@ private func viewerAllowlistAndTeardownCheck(live: PrivateBrowserNativeSession, 
     }
     _ = sem.wait(timeout: .now() + 2)
     check(statusOk, "viewer forwards allowed browserStatus RPC")
+    live.background()
+    live.queue.sync {}
+    check(lostId() == sid, "background tears down active viewer and notifies onLost")
+
+    // Re-open (code already shown in vault) and verify endAccount also notifies onLost.
+    guard case .success(let sid2) = waitOpen(live, hostId: hostId) else {
+        return check(false, "viewer should reopen cleanly after background teardown")
+    }
     live.endAccount()
     live.queue.sync {}
-    check(lostId() == sid, "endAccount tears down active viewer and notifies onLost")
+    check(lostId() == sid2, "endAccount tears down active viewer and notifies onLost")
 }

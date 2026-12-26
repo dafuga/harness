@@ -52,9 +52,12 @@ struct VaultRootView: View {
     @State var showSettings = false
     @State var requestToOpen: BrokerPushTarget?
     @State var notificationReview: InboxItem?
+    @State var pendingInitialRequestId: String?
     @AppStorage("vault-request-notifications") var alertsEnabled = false
     let notifications: VaultNotifications
     var invite: PairingOffer?
+    var initialRequestId: String? = nil
+    var onTakeOver: ((PrivateBrowserOffer) -> Void)? = nil
     let close: () -> Void
 
     private var pendingCount: Int {
@@ -77,7 +80,7 @@ struct VaultRootView: View {
             Group {
                 switch tab {
                 case .requests:
-                    RequestsView(model: model, notificationReview: $notificationReview, close: nil)
+                    RequestsView(model: model, notificationReview: $notificationReview, onTakeOver: onTakeOver, close: nil)
                 case .entries:
                     EntriesView(model: model)
                 case .history:
@@ -101,6 +104,13 @@ struct VaultRootView: View {
             guard let target else { return }
             notifications.tappedRequest = nil
             openNotification(target)
+        }
+        .onChange(of: initialRequestId, initial: true) { _, target in
+            pendingInitialRequestId = target
+            openInitialRequestIfPresent()
+        }
+        .onChange(of: model.connections.count) { _, _ in
+            openInitialRequestIfPresent()
         }
         .task(id: RegistrationScope(phase: scenePhase, enabled: alertsEnabled)) { await register() }
         .overlay {
@@ -206,6 +216,22 @@ struct VaultRootView: View {
         .accessibilityIdentifier(id)
     }
 
+    func openInitialRequestIfPresent() {
+        guard let targetId = pendingInitialRequestId, !targetId.isEmpty else { return }
+        tab = .requests
+        for connection in model.connections where connection.configuration.role == .approver {
+            if let offer = connection.privateOffer, offer.requestId == targetId, connection.live(offer) {
+                pendingInitialRequestId = nil
+                notificationReview = InboxItem(connection: connection, kind: .privateBrowser(offer))
+                return
+            }
+            if let req = connection.requests.first(where: { $0.id == targetId && connection.live($0) }) {
+                pendingInitialRequestId = nil
+                notificationReview = InboxItem(connection: connection, kind: .release(req))
+                return
+            }
+        }
+    }
     private func register() async {
         guard scenePhase == .active else { return }
         let enabled = alertsEnabled
