@@ -1,0 +1,15 @@
+{
+	"name": "zzwaab",
+	"goal": "Missing artifacts hold retries until confirmed once without bypassing launch policy",
+	"createdAt": "2026-12-26T16:11:03.321Z",
+	"updatedAt": "2026-12-26T16:17:08.023Z",
+	"steps": [
+		{
+			"id": "replay",
+			"title": "Hold the missing export through retries and release once after confirmation",
+			"status": "complete",
+			"completedAt": "2026-12-26T16:17:08.023Z",
+			"evidence": "Focused replay passed all five cases, including a blocked prior run, competing claims, approval and scheduling holds, watch replies and missed rechecks."
+		}
+	]
+}

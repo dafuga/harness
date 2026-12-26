@@ -10,6 +10,7 @@ import { hasLiveHandTmuxSession } from './trackerExpectedWait';
 import { withCachedWatchdogAlerts } from './watchdogAlertsCache';
 import {
 	alertBatchDependencyWait,
+	alertMissedArtifactWait,
 	alertDependencyWait,
 	alertUnresolvedDependencyWait,
 	dependencyReportRoute,
@@ -233,12 +234,14 @@ export function sweepDependencyWaits(store: TrackerPersistenceService, now = sto
 		for (const row of rows) {
 			const wait = dependencyWaitFor(store.database, row);
 			if (!wait) {
+				if (alertMissedArtifactWait(store, row, now)) continue;
 				sweepReleaseWait(store, row, now);
 				continue;
 			}
 			const evaluation = evaluateDependencyWait(store, wait, now);
 			if (isBatchDependencyWait(row)) alertBatchDependencyWait(store, row, now);
 			if (evaluation.state !== 'active') persistDependencyExit(store, row.id, evaluation);
+			if (alertMissedArtifactWait(store, row, now)) continue;
 			if (
 				['missed', 'failed', 'stale'].includes(evaluation.state) &&
 				!withinWaitAlertGrace(row.clocks, evaluation, now)

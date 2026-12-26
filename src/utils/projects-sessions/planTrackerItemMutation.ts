@@ -12,6 +12,7 @@ import { trackerIsoTime } from './normalizeTrackerDue';
 import { trackerItemError } from './trackerItemError';
 import { guardTrackerLiveCompletion } from './guardTrackerLiveCompletion';
 import { trackerItemInput } from './trackerItemInput';
+import { guardArtifactRetry, requiresArtifactReceipt } from './trackerBlockedWait';
 import { trackerItemTransitions } from './trackerItemTransitions';
 
 export type {
@@ -63,6 +64,17 @@ function updateFields(
 			? { fields: trackerItemInput(body, context, item), appendNote: body.append_note }
 			: trackerItemTransitions[action](item, body, context);
 	const fields = normalizeTrackerItemFields(change.fields, context);
+	if (item.status === 'blocked' && requiresArtifactReceipt(item.blocked_reason)) {
+		if (
+			item.blocked_approval &&
+			(action === 'block' || action === 'update') &&
+			(fields.blocked_approval === null ||
+				(fields.blocked_on !== undefined && fields.blocked_on !== item.blocked_on))
+		)
+			throw trackerItemError('Keep the pending prerequisite approval.', 409);
+		if (fields.auto || fields.status === 'open' || fields.status === 'in_progress')
+			guardArtifactRetry(item, action === 'unblock' ? body.note : undefined, context);
+	}
 	if (action !== 'move-on') guardNextStep(fields, item);
 	if (endsReminder(fields, (fields.kind ?? item.kind) === 'reminder')) fields.remind_at = null;
 	if (change.appendNote) fields['note+'] = String(change.appendNote);
