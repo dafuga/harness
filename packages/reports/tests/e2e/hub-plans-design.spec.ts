@@ -91,6 +91,7 @@ test.beforeAll(async () => {
 	mkdirSync(ARTIFACT_DIR, { recursive: true });
 	server = await createServer({
 		configFile: false,
+		esbuild: { tsconfigRaw: '{}' },
 		root: resolve('.'),
 		resolve: {
 			alias: {
