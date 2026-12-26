@@ -3,6 +3,7 @@ import { createFactoryRouteHandler as mapRoute } from './PlansServerFactory.maps
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
+import { handleRunControl } from './AgentsServerFactory.control';
 import { handleHome } from './HomeServerFactory';
 import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
 import { handleSchedules } from './SchedulesServerFactory';
@@ -45,7 +46,10 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	HomeServerFactory: handleHome,
 	ChatServerFactory: serveChat,
 	TimelinesServerFactory: serveTimelines,
-	AgentsServerFactory: handleHome,
+	AgentsServerFactory: (event) =>
+		new URL(event.request.url).pathname.startsWith('/api/runs/')
+			? handleRunControl(event)
+			: handleHome(event),
 	TasksServerFactory: serveTrackerOverviewRoute,
 	NotificationsServerFactory: (event) =>
 		handlePush({ request: event.request, platform: event.platform }),

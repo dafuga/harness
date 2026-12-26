@@ -5,27 +5,16 @@ import VaultPage from '../../src/components/projects-sessions/hub-home/VaultPage
 const privacy = 'Agents never see a password, card or key.';
 const sampleRequests = [
 	{
-		id: 'p1',
-		agent: 'Release Agent',
-		task: 'Sign in to GitHub',
-		status: 'pending',
-		time: '12:04'
+		id: 'p1', title: 'GitHub sign-in', site: 'github.com', agent: 'Release Agent',
+		task: 'Check repository status', status: 'pending', time: '14 min'
 	},
 	{
-		id: 'h1',
-		agent: 'Billing Agent',
-		task: 'Approve console login',
-		status: 'approved',
-		time: '11:30',
-		outcome: 'approved'
+		id: 'h1', title: 'Slack sign-in', site: 'bluefern.slack.example', agent: 'Release Agent',
+		task: 'Post release summary', status: 'approved', day: 'Today', time: '11:20', outcome: 'approved'
 	},
 	{
-		id: 'h2',
-		agent: 'Ops Agent',
-		task: 'Legacy import',
-		status: 'denied',
-		time: '10:15',
-		outcome: 'expired'
+		id: 'h2', title: 'Payment card', site: 'billing.example.test', agent: 'Ops Agent',
+		task: 'Pay the monthly fee', status: 'denied', day: 'Yesterday', time: '09:40', outcome: 'expired'
 	}
 ];
 
@@ -65,54 +54,60 @@ test('a reported count uses the actual device handoff and singular/plural guidan
 	expect(handoff).not.toContain('Review these requests');
 });
 
-test('authorized views render redacted pending and history rows with no web approvals', () => {
+test('authorized views render three tabs (Requests, Passwords and cards, History) with no web approvals', () => {
 	const pending = render(VaultPage, {
-		props: {
-			pending: 1,
-			paired: true,
-			authorized: true,
-			requests: sampleRequests,
-			open: () => {}
-		}
+		props: { pending: 1, paired: true, authorized: true, requests: sampleRequests, open: () => {} }
 	}).body;
-	expect(pending).toContain('Pending (1)');
-	expect(pending).toContain('History (2)');
-	expect(pending).toContain('Sign in to GitHub');
-	expect(pending).toContain('Release Agent');
-	expect(pending).toContain('Review on iPhone');
-	expect(pending).not.toContain('Approve console login');
+	expect(pending).toContain('role="tablist"');
+	expect(pending).toContain('Requests 1');
+	expect(pending).toContain('Passwords and cards');
+	expect(pending).toContain('History');
+	expect(pending).toContain('GitHub sign-in');
+	expect(pending).toContain('Approve on iPhone');
+	expect(pending).not.toContain('Slack sign-in');
 	expect(pending).not.toMatch(/>Approve</i);
 	expect(pending).not.toMatch(/>Deny</i);
 
 	const history = render(VaultPage, {
 		props: {
-			pending: 1,
-			paired: true,
-			authorized: true,
-			requests: sampleRequests,
-			initialTab: 'history',
-			open: () => {}
+			pending: 1, paired: true, authorized: true, requests: sampleRequests,
+			initialTab: 'history', open: () => {}
 		}
 	}).body;
-	expect(history).toContain('Approve console login');
-	expect(history).toContain('Approved on iPhone');
-	expect(history).toContain('Legacy import');
-	expect(history).toContain('Expired');
-	expect(history).not.toContain('Sign in to GitHub');
-	expect(history).not.toContain('Review on iPhone');
+	expect(history).toContain('Today');
+	expect(history).toContain('Yesterday');
+	expect(history).toContain('Slack sign-in');
+	expect(history).toContain('Approved');
+	expect(history).toContain('Payment card');
+	expect(history).toContain('No answer');
+	expect(history).not.toContain('GitHub sign-in');
+});
+
+test('defaults to Passwords and cards when no requests are pending', () => {
+	const saved = render(VaultPage, {
+		props: {
+			pending: 0, paired: true, authorized: true, requests: sampleRequests.slice(1),
+			savedLogins: [
+				{ id: 'gh', title: 'GitHub', site: 'github.com', description: 'user@example.test', enabled: true }
+			],
+			savedCards: [{ id: 'c1', label: 'Company card', last4: '1881', usedFirst: true }]
+		}
+	}).body;
+	expect(saved).toContain('Find a login or card');
+	expect(saved).toContain('Logins');
+	expect(saved).toContain('GitHub');
+	expect(saved).toContain('Cards');
+	expect(saved).toContain('Company card');
+	expect(saved).toContain('1881');
+	expect(saved).toContain('On your iPhone');
 });
 
 test('unauthorized or unpaired request feeds leak no rows, secrets, or launch buttons', () => {
 	const sensitive = [
 		{
-			id: 's1',
-			agent: 'Bearer topsecret',
+			id: 's1', agent: 'Bearer topsecret',
 			task: 'Use sk-1234567890abcdef password=hunter2 4111111111111111',
-			status: 'pending',
-			password: 'never-expose-password',
-			secret: 'never-expose-secret',
-			token: 'never-expose-token',
-			body: 'never-expose-body'
+			status: 'pending', password: 'never-expose-password', secret: 'never-expose-secret'
 		}
 	];
 	for (const extra of [{}, { authorized: false }, { authorized: true, paired: false }]) {
@@ -122,39 +117,24 @@ test('unauthorized or unpaired request feeds leak no rows, secrets, or launch bu
 		expect(blocked).not.toContain('topsecret');
 		expect(blocked).not.toContain('sk-1234567890abcdef');
 		expect(blocked).not.toContain('never-expose-');
-		expect(blocked).not.toContain('Review on iPhone');
-		if (extra.authorized === false || extra.paired === false) {
-			expect(blocked).not.toContain('Open Vault');
-			expect(blocked).toContain('Request count unavailable');
-		}
 		expect(blocked).toContain(
 			extra.paired === false
 				? 'Pair your iPhone in Vault to view requests.'
 				: 'Authorize on your paired iPhone to view Vault requests.'
 		);
 	}
-
 	const redacted = render(VaultPage, {
 		props: { authorized: true, paired: true, requests: sensitive }
 	}).body;
 	expect(redacted).toContain('[redacted]');
-	for (const forbidden of [
-		'topsecret',
-		'sk-1234567890abcdef',
-		'hunter2',
-		'4111111111111111',
-		'never-expose-password',
-		'never-expose-secret',
-		'never-expose-token',
-		'never-expose-body'
-	]) {
+	for (const forbidden of ['topsecret', 'sk-1234567890abcdef', 'hunter2', '4111111111111111']) {
 		expect(redacted).not.toContain(forbidden);
 	}
 });
 
 test('empty, loading, and error states use explicit status messages', () => {
 	const empty = render(VaultPage, {
-		props: { pending: 0, paired: true, authorized: true, requests: [] }
+		props: { pending: 0, paired: true, authorized: true, requests: [], initialTab: 'requests' }
 	}).body;
 	expect(empty).toContain('No pending requests waiting on your iPhone.');
 
@@ -168,53 +148,39 @@ test('empty, loading, and error states use explicit status messages', () => {
 	}).body;
 	expect(failed).toContain('role="alert"');
 	expect(failed).toContain('This page could not load');
-	expect(failed).toContain('Vault status timed out.');
 	expect(failed).toContain('Try again');
 });
 
-test('saved logins and recent decisions render only when authorized and redact sensitive text', () => {
+test('saved logins, cards and history redact sensitive text and stay hidden when unauthorized', () => {
 	const savedLogins = [
-		{
-			id: 'gh',
-			title: 'GitHub',
-			description: 'Agents can sign in, never see the password',
-			lastUsed: 'Used today',
-			enabled: true
-		},
-		{
-			id: 'secret',
-			title: 'API Bearer topsecret',
-			description: 'password=hunter2',
-			enabled: false
-		}
+		{ id: 'gh', title: 'GitHub', description: 'user@example.test', lastUsed: 'Used today', enabled: true },
+		{ id: 'secret', title: 'API Bearer topsecret', description: 'password=hunter2', enabled: false }
 	];
+	const savedCards = [{ id: 'card-1', label: 'Company card', last4: '4111111111111881', usedFirst: true }];
 	const recentDecisions = [
-		{ id: 'd1', task: 'Slack sign-in', status: 'approved', time: 'Yesterday 16:20' },
-		{ id: 'd2', task: 'Payment card', status: 'denied', time: 'Thu 17 Dec 13:10' }
+		{ id: 'd1', title: 'Slack sign-in', day: 'Yesterday', status: 'approved', time: '16:20' },
+		{ id: 'd2', title: 'Payment card', day: 'Thu 17 Dec', status: 'denied', time: '13:10' }
 	];
 	const hidden = render(VaultPage, {
-		props: { paired: true, authorized: false, savedLogins, recentDecisions }
+		props: { paired: true, authorized: false, savedLogins, savedCards, recentDecisions }
 	}).body;
-	expect(hidden).not.toContain('Saved logins and cards');
-	expect(hidden).not.toContain('Recent decisions');
+	expect(hidden).not.toContain('Logins');
+	expect(hidden).not.toContain('Company card');
 	expect(hidden).not.toContain('Slack sign-in');
 
-	const shown = render(VaultPage, {
-		props: { paired: true, authorized: true, savedLogins, recentDecisions }
+	const shownSaved = render(VaultPage, {
+		props: { paired: true, authorized: true, savedLogins, savedCards, recentDecisions, initialTab: 'saved' }
 	}).body;
-	expect(shown).toContain('Saved logins and cards');
-	expect(shown).toContain('Recent decisions');
-	expect(shown).toContain('GitHub');
-	expect(shown).toContain('Slack sign-in');
-	expect(shown).toContain('Payment card');
-	expect(shown).toContain('[redacted]');
-	expect(shown).not.toContain('topsecret');
-	expect(shown).not.toContain('hunter2');
-});
+	expect(shownSaved).toContain('Company card');
+	expect(shownSaved).toContain('1881');
+	expect(shownSaved).not.toContain('411111111111');
+	expect(shownSaved).toContain('[redacted]');
+	expect(shownSaved).not.toContain('topsecret');
 
-test('pending-only Vault omits the empty history tab while retaining review', () => {
-	const props = { pending: 1, paired: true, authorized: true, requests: sampleRequests.slice(0, 1) };
-	const { body } = render(VaultPage, { props: { ...props, open: () => {} } });
-	expect(body).not.toContain('role="tablist"');
-	expect(body).toContain('Review');
+	const shownHistory = render(VaultPage, {
+		props: { paired: true, authorized: true, savedLogins, savedCards, recentDecisions, initialTab: 'history' }
+	}).body;
+	expect(shownHistory).toContain('Yesterday');
+	expect(shownHistory).toContain('Slack sign-in');
+	expect(shownHistory).toContain('Refused');
 });

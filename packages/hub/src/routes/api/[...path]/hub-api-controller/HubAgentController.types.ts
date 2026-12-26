@@ -7,6 +7,8 @@ import type { HubProjectionService } from '../hub-projection-service/HubProjecti
 
 /** Bound executors own repository mapping and run ownership. Deduplicate requestId per actor/project and reject conflicting payloads. */
 export interface HubAgentPort {
+	/** The one project a control-only connection is bound to. */
+	project?: string;
 	/** A control-only connection never starts or owns a process. The Worker owns durable reservations. */
 	control?(input: Parameters<HubAgentPort['execute']>[0], requestId: string): Promise<Response>;
 	/** Resolve the owned current run or reserved start from authenticated state.
