@@ -196,3 +196,21 @@ test.each([
 	expect(plan.shared).toContainEqual(expect.objectContaining({ name, path }));
 	expect(prototypeRendererPath('another', name)).toBeUndefined();
 });
+
+test('the Hub Computers plan keeps the prototype id and uses the installed page', async () => {
+	const { writeReferencePlanDocument } =
+		await import('../../../src/commands/planning-collaboration/design-command/prototypePlanArtifacts');
+	const dir = 'output/build-plans/prototypes/harness-hub-final/computers';
+	const plan = JSON.parse(readFileSync(join(dir, 'plan.json'), 'utf8'));
+	const manifest = JSON.parse(readFileSync(join(dir, 'reference-crops.json'), 'utf8'));
+	const source = { ...manifest.prototype, kind: 'html', html, assetDir: root };
+	const generated = writeReferencePlanDocument(root, source, manifest, plan.name);
+	const path = 'packages/hub/src/built/pages/HubComputersPage.svelte';
+	expect(readFileSync(path, 'utf8')).toContain('data-part="ComputersPage"');
+	expect(plan.sections).toEqual(JSON.parse(readFileSync(generated, 'utf8')).sections);
+	expect(plan.sections[0]).toMatchObject({
+		id: 'ComputersPage',
+		componentName: 'HubComputersPage',
+		path
+	});
+});
