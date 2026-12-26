@@ -181,3 +181,18 @@ test('the Hub plan resolves ambiguous Tasks adapters to their renderer only for 
 		expect(prototypeRendererPath('another', name)).toBeUndefined();
 	}
 });
+
+test.each([
+	['agents', 'ItemCard'],
+	['home-settings', 'Meter'],
+	['prototype', 'Picker']
+])('the Hub %s plan names the %s renderer before its first build', async (folder, name) => {
+	const { prototypeRendererPath } =
+		await import('../../../src/commands/planning-collaboration/design-command/prototypePlanArtifacts');
+	const file = join('output/build-plans/prototypes/harness-hub-final', folder, 'plan.json');
+	const plan = JSON.parse(readFileSync(file, 'utf8'));
+	const path = `packages/reports/src/components/projects-sessions/hub-home/${name}.svelte`;
+	expect(prototypeRendererPath(plan.prototype.artifact, name)).toBe(path);
+	expect(plan.shared).toContainEqual(expect.objectContaining({ name, path }));
+	expect(prototypeRendererPath('another', name)).toBeUndefined();
+});
