@@ -228,7 +228,7 @@ test('Quiet Hours binds one field and preserves a schedule edited on another dev
 		const record = engine.use('settings', 'me');
 		expect(record.quietHours).toBe(true);
 		expect(Object.keys(record)).toEqual(['quietHours', 'start', 'end']);
-		expect(() => engine.use('settings', OTHER)).toThrow();
+		expect(() => engine.use('settings', OTHER.id)).toThrow();
 		await expect(engine.update('settings', 'me', { start: '15:00' })).rejects.toThrow();
 		await expect(engine.update('settings', 'me', { unknown: true })).rejects.toThrow();
 		writable = false;
