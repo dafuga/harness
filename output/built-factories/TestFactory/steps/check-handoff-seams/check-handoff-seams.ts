@@ -58,34 +58,35 @@ if (Array.isArray(v)) { let itemSchema: NormSchema | undefined = undefined; if (
 return emptySchema(kind);
 }
 function collectCodes(raw: unknown, out: string[]): void {
-if (raw === null || raw === undefined || raw === false) return;
-if (raw === true) { out.push('error'); return; }
-if (typeof raw === 'string') { const s = raw.trim(); if (s.length > 0) out.push(s); return; }
-if (typeof raw === 'number') { out.push(String(raw)); return; }
-if (Array.isArray(raw)) { for (const el of raw) collectCodes(el, out); return; }
-if (isRecord(raw)) {
-const rec = raw as Record<string, unknown>;
-const direct: any = pickField(rec, ['code', 'errorCode', 'name', 'type', 'kind', 'id']);
-if (typeof direct === 'string' && direct.length > 0) { out.push(direct); return; }
-if (typeof direct === 'number') { out.push(String(direct)); return; }
-const before = out.length;
-const nested: any = pickField(rec, ['error', 'errors', 'cause', 'detail', 'details']);
-if (nested !== undefined) collectCodes(nested, out);
-if (out.length > before) return;
-const msg: any = rec['message'];
-if (typeof msg === 'string' && msg.length > 0) { out.push(msg); return; }
-const reason: any = rec['reason'];
-if (typeof reason === 'string' && reason.length > 0) out.push(reason);
+	if (Array.isArray(raw)) {
+		for (const item of raw) collectCodes(item, out);
+	} else if (isRecord(raw)) collectErrorRecord(raw, out);
+	else if (raw === true) out.push('error');
+	else if (typeof raw === 'number') out.push(String(raw));
+	else if (typeof raw === 'string') { const code = raw.trim(); if (code) out.push(code); }
 }
+function collectErrorRecord(error: Record<string, unknown>, out: string[]): void {
+	const direct = textId(pickField(error, ['code', 'errorCode', 'name', 'type', 'kind', 'id']));
+	if (direct !== undefined) { out.push(direct); return; }
+	const before = out.length;
+	collectCodes(pickField(error, ['error', 'errors', 'cause', 'detail', 'details']), out);
+	if (out.length > before) return;
+	const message = error.message;
+	if (typeof message === 'string' && message) { out.push(message); return; }
+	const reason = error.reason;
+	if (typeof reason === 'string' && reason) out.push(reason);
 }
 function extractDeclaredErrors(entry: unknown): string[] {
-const out: string[] = [];
-if (!isRecord(entry)) return out;
-const keys = ['errors', 'declaredErrors', 'errorCodes', 'allowedErrors', 'handledErrors', 'declaredErrorCodes', 'throws'];
-for (const k of keys) { if (!hasAny(entry, [k])) continue; const val: any = entry[k]; if (Array.isArray(val)) { for (const el of val) collectCodes(el, out); } else if (typeof val === 'string') collectCodes(val, out); else if (isRecord(val)) { for (const kk of Object.keys(val)) out.push(kk); } else if (val !== undefined && val !== null) collectCodes(val, out); }
-const dedup: string[] = [];
-for (const c of out) if (dedup.indexOf(c) < 0) dedup.push(c);
-return dedup;
+	if (!isRecord(entry)) return [];
+	const out: string[] = [], unique: string[] = [];
+	for (const key of ['errors', 'declaredErrors', 'errorCodes', 'allowedErrors', 'handledErrors', 'declaredErrorCodes', 'throws']) {
+		if (!hasAny(entry, [key])) continue;
+		const value = entry[key];
+		if (isRecord(value)) { for (const code of Object.keys(value)) out.push(code); }
+		else collectCodes(value, out);
+	}
+	for (const code of out) if (unique.indexOf(code) < 0) unique.push(code);
+	return unique;
 }
 function textId(v: unknown): string | undefined { if (typeof v === 'string' && v.length > 0) return v; if (typeof v === 'number') return String(v); return undefined; }
 function explicitStepId(obj: Record<string, unknown>): string | undefined { const v: any = pickField(obj, ['stepId', 'step_id', 'stepName', 'step']); return textId(v); }
@@ -148,24 +149,23 @@ const out: Record<string, unknown> = {};
 for (const kk of Object.keys(obj)) { if (meta.indexOf(kk) < 0) out[kk] = obj[kk]; }
 return out;
 }
-function unwrapStepEntry(el: unknown, fallback: string, forcedId: string | undefined, index: number): StepEntry {
-if (!isRecord(el)) return { stepId: forcedId || fallback, output: el, errorRaw: undefined, status: undefined, raw: el, index: index, wrapper: false };
-const obj = el as Record<string, unknown>;
 const outputKeys = ['output', 'outputs', 'result', 'results', 'outputValue', 'resultData', 'outputData', 'data', 'value', 'payload', 'body'];
-const hasOutput = hasAny(obj, outputKeys);
-const explicit = explicitStepId(obj);
-const statusRaw: any = pickField(obj, ['status', 'state', 'outcome']);
-const status = typeof statusRaw === 'string' ? statusRaw : undefined;
-const errorRawDirect: any = pickField(obj, ['error', 'errors', 'failure', 'exception', 'errorInfo']);
-if (forcedId) {
-if (hasOutput) return { stepId: forcedId, output: pickField(obj, outputKeys), errorRaw: errorRawDirect, status: status, raw: el, index: index, wrapper: true };
-if (explicit || hasAny(obj, ['status', 'state', 'error', 'errors'])) { const stripped = stripMetaOutput(obj); const outVal: unknown = Object.keys(stripped).length > 0 ? stripped : undefined; return { stepId: forcedId, output: outVal, errorRaw: errorRawDirect, status: status, raw: el, index: index, wrapper: true }; }
-return { stepId: forcedId, output: el, errorRaw: undefined, status: undefined, raw: el, index: index, wrapper: false };
-}
-if (hasOutput) { const sid = explicit || looseStepId(obj) || fallback; return { stepId: sid, output: pickField(obj, outputKeys), errorRaw: errorRawDirect, status: status, raw: el, index: index, wrapper: true }; }
-if (explicit) { const stripped2 = stripMetaOutput(obj); const outVal2: unknown = Object.keys(stripped2).length > 0 ? stripped2 : undefined; return { stepId: explicit, output: outVal2, errorRaw: errorRawDirect, status: status, raw: el, index: index, wrapper: true }; }
-if ((status !== undefined || errorRawDirect !== undefined) && hasAny(obj, ['id', 'name'])) { const stripped3 = stripMetaOutput(obj); const outVal3: unknown = Object.keys(stripped3).length > 0 ? stripped3 : undefined; const sid3 = looseStepId(obj) || fallback; return { stepId: sid3, output: outVal3, errorRaw: errorRawDirect, status: status, raw: el, index: index, wrapper: true }; }
-return { stepId: fallback, output: el, errorRaw: undefined, status: undefined, raw: el, index: index, wrapper: false };
+function unwrapStepEntry(raw: unknown, fallback: string, forcedId: string | undefined, index: number): StepEntry {
+	const plain = { stepId: forcedId || fallback, output: raw, errorRaw: undefined, status: undefined, raw, index, wrapper: false };
+	if (!isRecord(raw)) return plain;
+	const hasOutput = hasAny(raw, outputKeys);
+	const explicit = explicitStepId(raw);
+	const state = pickField(raw, ['status', 'state', 'outcome']);
+	const status = typeof state === 'string' ? state : undefined;
+	const errorRaw = pickField(raw, ['error', 'errors', 'failure', 'exception', 'errorInfo']);
+	const meta = { errorRaw, status, raw, index, wrapper: true };
+	if (hasOutput) return { stepId: forcedId || explicit || looseStepId(raw) || fallback, output: pickField(raw, outputKeys), ...meta };
+	const wrapped = explicit || (forcedId ? hasAny(raw, ['status', 'state', 'error', 'errors'])
+		: (status !== undefined || errorRaw !== undefined) && hasAny(raw, ['id', 'name']));
+	if (!wrapped) return plain;
+	const stripped = stripMetaOutput(raw);
+	const output = Object.keys(stripped).length ? stripped : undefined;
+	return { stepId: forcedId || explicit || looseStepId(raw) || fallback, output, ...meta };
 }
 function normalizeStepList(raw: unknown): StepEntry[] {
 if (Array.isArray(raw)) { const out: StepEntry[] = []; raw.forEach((el: any, i: number) => { out.push(unwrapStepEntry(el, 'step-' + String(i + 1), undefined, i)); }); return out; }
@@ -174,7 +174,7 @@ const obj = raw as Record<string, unknown>;
 const containerKeys = ['stepResults', 'steps', 'results', 'entries', 'items'];
 const objKeys = Object.keys(obj);
 if (objKeys.length === 1 && containerKeys.indexOf(objKeys[0]) >= 0) { const inner: any = obj[objKeys[0]]; if (Array.isArray(inner) || isRecord(inner)) return normalizeStepList(inner); }
-if (hasAny(obj, ['output', 'outputs', 'result', 'results', 'outputValue', 'resultData', 'outputData', 'data', 'value', 'payload', 'body']) || explicitStepId(obj)) return [unwrapStepEntry(obj, 'step-1', undefined, 0)];
+if (hasAny(obj, outputKeys) || explicitStepId(obj)) return [unwrapStepEntry(obj, 'step-1', undefined, 0)];
 const out2: StepEntry[] = [];
 Object.keys(obj).forEach((kk: string, i: number) => { out2.push(unwrapStepEntry(obj[kk], kk, kk, i)); });
 return out2;
