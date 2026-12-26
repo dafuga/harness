@@ -190,3 +190,28 @@
 	font-size: var(--hx-type-size-base);
 	line-height: var(--hx-style-leading-normal);
 }
+
+/* Only the loading grid follows the shared collection layout. */
+[data-part='PlansPage'][data-query] .plans-skel {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+[data-part='TasksPage'] .tasks-loading .task-skeleton,
+[data-part='PlansPage'][data-query] .plans-skel-card,
+[data-part='SchedulesPage'] .page :is(.skeleton, .compact-skeleton)[aria-hidden='true'] {
+	height: calc(var(--hx-space-96) + var(--hx-space-24));
+	border: 0;
+	border-radius: var(--hx-radius-sheet);
+	background: color-mix(in srgb, var(--hx-color-hub-text) 18%, transparent);
+	@media (prefers-reduced-motion: no-preference) {
+		animation: collection-pulse var(--hx-motion-skeleton) var(--hx-motion-ease-in-out) infinite
+			alternate;
+	}
+}
+[data-part='SchedulesPage'] .skeleton .skel-line {
+	display: none;
+}
+@keyframes collection-pulse {
+	to {
+		opacity: var(--hx-opacity-disabled);
+	}
+}

@@ -61,7 +61,12 @@ test('the engine reads the current workspace and keeps page actions local', () =
 	expect(html).toContain('1 of 4 steps');
 	expect(page([])).toContain('No plans yet');
 	expect(page(null)).toContain('Try again');
-	expect(page([record], true)).not.toContain('Live record');
+	const pending = page([record], true);
+	expect(pending).not.toContain('Live record');
+	expect(pending).toContain('aria-busy="true"');
+	expect(pending).toMatch(/class="plans-skel[^"]*"[^>]*aria-hidden="true"/);
+	expect(pending.match(/class="plans-skel-card\b/g)).toHaveLength(6);
+	expect(html).not.toMatch(/plans-skel-card|aria-busy="true"/);
 	expect(page(null, true)).toContain('Loading…');
 	const binding = plansCollection.bind({
 		items: { PlanCard: 1 },
