@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { timingSafeEqual } from 'node:crypto';
 import {
 	compareModelPolicyReceipt,
@@ -38,7 +39,7 @@ export type {
 	ModelsServerDeps
 } from './ModelsServerFactory.types';
 
-const HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+const { json: reply } = respond({ refusals: {} });
 const EFFORTS = new Set<string>(modelStatusEfforts);
 const ROUTES = new Set([
 	'GET /sync/model-status',
@@ -48,7 +49,6 @@ const ROUTES = new Set([
 	'POST /admin/job-owner'
 ]);
 
-const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: HEADERS });
 const excludedModels = (a: readonly string[], b?: readonly string[]) =>
 	new Set([...a, ...(b ?? [])].map((m) => m.trim().toLowerCase()).filter(Boolean));
 const routeTaskType = (q: { task_type?: ModelStatusTaskType; live_deploy?: boolean }) =>
@@ -78,12 +78,6 @@ function pickFallback(record: ModelStatusRecord, taskType: ModelStatusTaskType, 
 	return [...fromRoutes, ...fromLadder].find((c) => !skip.has(c.model.toLowerCase()));
 }
 
-function withHeaders(response: Response): Response {
-	const headers = new Headers(response.headers);
-	for (const [k, v] of Object.entries(HEADERS)) headers.set(k, v);
-	return new Response(response.body, { status: response.status, headers });
-}
-
 /** Server adapter around tracker-hub model-status validation, routing, fencing, and receipts. */
 export class ModelsServerFactory {
 	constructor(private readonly deps: ModelsServerDeps) {}
@@ -102,7 +96,7 @@ export class ModelsServerFactory {
 				body: input.body,
 				caller
 			});
-			return res ? withHeaders(res) : reply({ error: 'not-found' }, 404);
+			return res ?? reply({ error: 'not-found' }, 404);
 		} catch (err) {
 			return err instanceof TrackerHubInputError
 				? reply({ error: err.message }, err.status)

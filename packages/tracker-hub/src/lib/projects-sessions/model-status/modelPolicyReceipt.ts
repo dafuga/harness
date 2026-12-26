@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import type {
 	ExpectedModelPolicyDelivery,
 	ModelPolicyReceiptCheck,
@@ -7,6 +8,7 @@ import type {
 export const modelPolicyReceiptPath = '/sync/model-status/receipt';
 
 const statuses: readonly unknown[] = ['applied', 'rejected', 'unconfirmed'];
+const confirmPolicy = confirmReceipt({ outcomes: ['applied', 'rejected', 'unconfirmed'] });
 const nonEmpty = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
 const wholeNumber = (value: unknown, least: number) =>
 	Number.isSafeInteger(value) && Number(value) >= least;
@@ -58,17 +60,20 @@ export function compareModelPolicyReceipt(
 	expected: ExpectedModelPolicyDelivery
 ): ModelPolicyReceiptCheck {
 	const { version, hash, operation, node, generation } = expected;
-	if (
-		receipt.version !== version ||
-		receipt.hash !== hash ||
-		receipt.operation !== operation ||
-		receipt.node !== node
-	) {
-		return refuseModelPolicyReceipt(409, 'policy receipt identity mismatch');
-	}
+	const result = confirmPolicy(receipt, {
+		parse: (value) => (isModelPolicyReceipt(value) ? value : undefined),
+		match: (value) =>
+			value.version === version &&
+			value.hash === hash &&
+			value.operation === operation &&
+			value.node === node
+				? value.status
+				: undefined
+	});
+	if (!result.confirmed) return refuseModelPolicyReceipt(409, 'policy receipt identity mismatch');
 	if (generation !== undefined && receipt.generation !== generation) {
 		return refuseModelPolicyReceipt(409, 'stale fence generation');
 	}
-	const state = receipt.status;
+	const state = result.outcome;
 	return { ok: state === 'applied', state, status: 200, version, hash, verified: true };
 }
