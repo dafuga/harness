@@ -23,6 +23,8 @@ import {
 	trackerReminderTitle
 } from './launchEligibility';
 import type { TrackerDueLaunchPreview } from './launchIntent.types';
+import { blockedDecision } from './capabilityPreflight';
+import { importedIssueHold, importedModelHold, triageFailure } from './importedIssueAdmission';
 import { recoveryIntent, unattendedIntent } from './recoveryIntent';
 
 export function requestLaunch(
@@ -138,6 +140,8 @@ function dueIntent(
 	if (snapshot.runs.some((run) => run.auto_token === token))
 		return skip('conflict', 'launch token was already used');
 	const choice = selectDueLaunch(item, dueOwner(item, due, policy), policy);
+	if ('triage' in choice)
+		return blockedDecision(item, triageFailure(item, choice.reason), policy.node);
 	if (!choice.pick) return skip('held', choice.reason);
 	const decision = writeIntent({
 		token,
@@ -171,10 +175,14 @@ function selectDueLaunch(
 	item: TrackerDispatchItem,
 	owner: string | null,
 	policy: TrackerDispatchPolicy
-): TrackerDueLaunchPreview {
+): TrackerDueLaunchPreview | { reason: string; triage: true; pick?: undefined } {
+	const issue = importedIssueHold(item);
+	if (issue) return { reason: issue, triage: true };
 	const choice = chooseDueTarget(item, owner, policy);
 	if (!choice.node) return { reason: choice.why };
 	const pick = policy.pickModel(item, choice.node);
+	const model = importedModelHold(item, 'error' in pick ? null : pick.rung, choice.node, policy);
+	if (model) return { reason: model, triage: true };
 	if ('error' in pick) return { reason: pick.error };
 	const held =
 		choice.node === policy.node ? policy.providerHold?.(pick.rung.cli, pick.rung.model) : null;

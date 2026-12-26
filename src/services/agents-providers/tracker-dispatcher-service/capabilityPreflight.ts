@@ -9,6 +9,7 @@ import type {
 	TrackerLaunchRung,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
+import { importedIssueHold, importedModelHold, triageFailure } from './importedIssueAdmission';
 import { canonicalNode } from './launchEligibility';
 import { finishRun } from './runReceipt';
 
@@ -25,21 +26,20 @@ export function gateCapabilityPreflight(
 	now: number
 ): TrackerDispatchDecision {
 	const item = snapshot.item;
-	if (!item || !policy.preflightCapabilities) return decision;
+	if (!item) return decision;
 	const node = canonicalNode(policy.node, policy);
 	if (decision.result.status === 'start')
 		return gateStartDecision(snapshot, decision, { item, node, policy, now });
 	if (decision.result.status === 'recorded' && decision.result.retry)
 		return gateRetryDecision(decision, { item, node, policy });
-	if (
-		decision.result.status === 'requested' &&
-		decision.result.intent.source === 'recovery' &&
-		decision.result.intent.scheduledPick
-	) {
-		const failure = policy.preflightCapabilities(item, {
-			node,
-			rung: decision.result.intent.scheduledPick.rung
-		});
+	if (decision.result.status === 'requested') {
+		const { intent } = decision.result;
+		if (intent.source === 'automatic') {
+			const reason = importedIssueHold(item);
+			if (reason) return blockedDecision(item, triageFailure(item, reason), node);
+		}
+		if (intent.source !== 'recovery' || !intent.scheduledPick) return decision;
+		const failure = workerFailure(item, intent.scheduledPick.rung, node, policy);
 		return failure ? blockedDecision(item, failure, node) : decision;
 	}
 	return decision;
@@ -63,7 +63,7 @@ function gateStartDecision(
 		model: selection.model,
 		effort: selection.intelligence || undefined
 	};
-	const failure = policy.preflightCapabilities?.(item, { node, rung });
+	const failure = workerFailure(item, rung, node, policy);
 	if (!failure) return decision;
 	const prior = snapshot.runs.find((entry) => entry.node === run.node && entry.id === run.id);
 	const runs = prior
@@ -85,7 +85,7 @@ function gateRetryDecision(
 		model: retry.model,
 		effort: retry.effort ?? undefined
 	};
-	const failure = policy.preflightCapabilities?.(item, { node, rung });
+	const failure = workerFailure(item, rung, node, policy);
 	if (!failure) return decision;
 	const runs = (decision.writes?.runs ?? [run]).filter(
 		(entry) => !(entry.node === retry.node && entry.id === retry.id)
@@ -101,7 +101,32 @@ function gateRetryDecision(
 	};
 }
 
-function blockedDecision(
+function workerFailure(
+	item: TrackerDispatchItem,
+	rung: TrackerLaunchRung,
+	node: string,
+	policy: TrackerDispatchPolicy
+) {
+	const issue = item.launch?.source === 'manual' ? null : importedIssueHold(item);
+	const reason = issue ?? importedModelHold(item, rung, node, policy);
+	if (reason) return triageFailure(item, reason);
+	const text = [item.title, item.submittedTitle, item.brief, item.notes].join('\n');
+	const local = /\b(?:local resource admission|resource[- ]queue)\b/i.test(text);
+	const processes = /\b(?:process inspection|inspect (?:local )?processes|ps)\b/i.test(text);
+	if (!local || !processes) return policy.preflightCapabilities?.(item, { node, rung });
+	const demand = 'Required-capabilities: local-resource-admission, process-inspection';
+	if (!policy.preflightCapabilities)
+		return triageFailure(
+			item,
+			'Verify worker capabilities for local resource admission and process inspection'
+		);
+	return policy.preflightCapabilities(
+		{ ...item, brief: [item.brief, demand].join('\n') },
+		{ node, rung }
+	);
+}
+
+export function blockedDecision(
 	item: TrackerDispatchItem,
 	failure: TrackerCapabilityPreflightFailure,
 	node: string,

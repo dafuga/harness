@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-26T13:43:02.832Z","name":"tracker-imported-dispatch","goal":"Hold unapproved imports and incapable workers before dispatch while preserving eligible fixes.","template":"bug-fix","templateLineage":["bug-fix"]}
