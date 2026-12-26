@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="artboard-size" content="1440x900">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plan detail — pre-approval (Empty)</title>
+<style data-design-tokens>
+:root {
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-color-background: #f2f5fa;
+  --hx-color-surface: #ffffff;
+  --hx-color-surface-raised: #f8fafc;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-muted: #505c69;
+  --hx-color-border: #d5d9de;
+  --hx-color-primary: #755200;
+  --hx-color-primary-contrast: #ffffff;
+}
+:root[data-theme="dark"] {
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: #0d1a26;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh;
+  background: var(--hx-color-background); color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body); font-size: 14px; line-height: 1.45;
+  display: flex; justify-content: flex-end;
+}
+.backdrop { flex: 1; padding: 28px 32px; color: var(--hx-color-text-muted); }
+.backdrop h2 { margin: 0 0 8px; font-size: 18px; color: var(--hx-color-text); }
+.drawer {
+  width: min(460px, 100vw); min-height: 100vh;
+  background: var(--hx-color-surface); border-left: 1px solid var(--hx-color-border);
+  display: flex; flex-direction: column;
+}
+.head {
+  padding: 18px 20px; border-bottom: 1px solid var(--hx-color-border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.head h1 { margin: 0; font-size: 17px; font-weight: 700; }
+.sub { margin: 4px 0 0; font-size: 13px; color: var(--hx-color-text-muted); }
+.close-btn { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--hx-color-text-muted); font-size: 18px; }
+.body { padding: 20px; display: grid; gap: 16px; }
+.actions { display: flex; gap: 10px; }
+.btn-primary {
+  min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0;
+  background: var(--hx-color-primary); color: var(--hx-color-primary-contrast);
+  font: inherit; font-weight: 600;
+}
+.card {
+  border: 1px solid var(--hx-color-border); border-radius: 14px;
+  background: var(--hx-color-surface-raised); padding: 16px; display: grid; gap: 8px;
+}
+.card h2 { margin: 0; font-size: 14px; font-weight: 700; }
+.card p { margin: 0; font-size: 13px; color: var(--hx-color-text-muted); }
+.meta { font-size: 12px; color: var(--hx-color-text-muted); padding: 0 2px; }
+</style>
+</head>
+<body>
+  <div class="backdrop">
+    <h2>Plans</h2>
+    <p>Billing settings redesign · Ready for approval</p>
+  </div>
+  <aside class="drawer" role="dialog" aria-label="Billing settings redesign">
+    <header class="head">
+      <div>
+        <h1>Billing settings redesign</h1>
+        <p class="sub">Harness Hub · Waiting for approval</p>
+      </div>
+      <button class="close-btn" aria-label="Close">×</button>
+    </header>
+    <div class="body">
+      <div class="actions">
+        <button class="btn-primary" type="button">Approve plan</button>
+      </div>
+      <section class="card" aria-label="Plan approval steps">
+        <h2>On approval</h2>
+        <p>Not started yet. Approving this plan merges prototype rev 8f3c1a into the main prototype, records the new main version, and dispatches implementation tickets automatically.</p>
+      </section>
+      <p class="meta">Deterministic PlanApprovalFactory · no agent needed</p>
+    </div>
+  </aside>
+</body>
+</html>
