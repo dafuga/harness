@@ -68,6 +68,8 @@ export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispat
 	start?: string | null;
 	createdBy?: string;
 	adapterDueOwner?: string | null;
+	/** The current linked design has Daniel's matching versioned approval. */
+	prototypeApproved?: boolean;
 	recurring?: boolean;
 	scheduleOff?: boolean;
 	scheduleHoldReason?: string;

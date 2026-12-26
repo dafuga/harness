@@ -1,4 +1,5 @@
 // @harness-uid u_ksy76trvsj
+import { approvedDispatchDesign } from './dispatchApproval';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { readTrackerCheckout } from '../../../utils/projects-sessions/trackerCheckout';
 import {
@@ -57,6 +58,7 @@ export function dispatchItem(
 		sensitive: flag(row.sensitive),
 		createdBy: row.created_by ?? undefined,
 		adapterDueOwner: row.adapter_due_owner,
+		...(approvedDispatchDesign(row, clocks) && { prototypeApproved: true }),
 		recurring: Boolean(row.every),
 		scheduleOff: Boolean(hold),
 		...(hold && { scheduleHoldReason: describeTrackerScheduleHold(hold) }),
