@@ -99,7 +99,7 @@ test('an unplanned block without a future recheck still creates a retro', async 
 	expect(w.stallAlerts('real000001')).toHaveLength(1);
 });
 
-test('an expired park leaves overdue feedback work held until explicit resume', async () => {
+function feedbackRuntime() {
 	const db = new DatabaseSync(':memory:');
 	onTestFinished(() => db.close());
 	let clock = now;
@@ -120,6 +120,17 @@ test('an expired park leaves overdue feedback work held until explicit resume', 
 			runner: { start, observe: async () => undefined }
 		}
 	});
+	return {
+		runtime,
+		start,
+		advanceTo: (at: number) => {
+			clock = at;
+		}
+	};
+}
+
+test('an expired park leaves overdue feedback work held until explicit resume', async () => {
+	const { runtime, start, advanceTo } = feedbackRuntime();
 	const id = 'feedback01';
 	const reason = 'Awaiting design feedback. Chief of Staff can resume after review.';
 	const hour = 60 * 60_000;
@@ -138,7 +149,7 @@ test('an expired park leaves overdue feedback work held until explicit resume', 
 			schedule_hold_reason: reason
 		}
 	});
-	clock = Date.parse(due) + 5 * 60_000;
+	advanceTo(Date.parse(due) + 5 * 60_000);
 	const signal = new AbortController().signal;
 	await runtime.scheduler!.tick(signal);
 	expect(start).not.toHaveBeenCalled();
@@ -157,6 +168,10 @@ test('an expired park leaves overdue feedback work held until explicit resume', 
 		fields: trackerStallFields('overdue', 'No active run', 'feedback-check')
 	});
 	expect(await read('?status=all&parent=' + id)).toEqual([]);
+	const alerts = Object.values(readWatchdogAlerts(runtime.store));
+	expect(alerts.filter((alert) => alert.item_id === id && alert.kind === stallAlertKind)).toEqual(
+		[]
+	);
 	await trackerDueLaunchAction(runtime, id, 'schedule-on');
 	await runtime.scheduler!.tick(signal);
 	expect(start.mock.calls.map(([{ run }]) => [run.item_id, run.launch_source])).toEqual([
