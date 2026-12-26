@@ -34,10 +34,16 @@
 		{#if project}<hx-span class="metadata" data-field="project">{project}</hx-span>{/if}
 		<StatusLabel state={card.status} {label} />
 		{#if card.reviewCount}
-			<StatusLabel
-				state="in-review"
-				label={`${card.reviewCount} ${card.reviewCount === 1 ? 'build' : 'builds'} to review`}
-			/>
+			<hx-span class="review" data-field="reviews">
+				<StatusLabel
+					state="in-review"
+					label={`${card.reviewCount} ${card.reviewCount === 1 ? 'build' : 'builds'} to review`}
+				/>
+				<hx-svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+					<hx-svg-path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+					<hx-svg-circle cx="12" cy="12" r="2.8" />
+				</hx-svg>
+			</hx-span>
 		{/if}
 	</hx-span>
 	<hx-strong class="title">{plan.title}</hx-strong>
@@ -108,6 +114,21 @@
 	}
 	.meter {
 		gap: var(--hx-space-10);
+	}
+	.review {
+		display: inline-flex;
+		align-items: center;
+		position: relative;
+		color: var(--hx-color-warning);
+	}
+	.review :global(.pill) {
+		padding-inline-start: var(--hx-space-26);
+	}
+	.review svg {
+		position: absolute;
+		inset-inline-start: var(--hx-space-9);
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
 	}
 	.metadata {
 		padding: var(--hx-space-2) var(--hx-space-10);
