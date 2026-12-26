@@ -10,7 +10,7 @@ import { escalateMissedOverdueRechecks } from './trackerOverdueRecheckEscalation
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerCosRoundPorts } from './trackerCosDelivery.types';
-import { stallAlertKind, stallAlertWake } from './trackerStallEvents';
+import { landingBlockerKind, stallAlertKind, stallAlertWake } from './trackerStallEvents';
 
 const interval = 60_000;
 
@@ -43,7 +43,9 @@ export function trackerCosRound(
 	const watchStalls = watchStallWake(store, (signal) =>
 		enqueue(async () => {
 			signal.throwIfAborted();
-			const stalls = alerts().filter(({ kind }) => kind === stallAlertKind);
+			const stalls = alerts().filter(
+				({ kind }) => kind === stallAlertKind || kind === landingBlockerKind
+			);
 			const inbox = freshCosInbox(store, stalls, ports.now());
 			await sendWatchdogAlerts(store, driver, inbox.open, signal);
 			recordFoldedReceipts(store, inbox);

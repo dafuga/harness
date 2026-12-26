@@ -1,3 +1,8 @@
+import { trackerHubMessageDelivery } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages';
+import { hubSessionMessages } from '../../src/utils/projects-sessions/hubSessionMessages';
+import { expect } from 'vitest';
+import type { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { trackerAlertDisposition } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -120,4 +125,65 @@ export function readCosPrompts(root: string): string[] {
 		.split('\n')
 		.map((line) => JSON.parse(line).text)
 		.filter((text): text is string => typeof text === 'string');
+}
+
+export async function verifyReviewFallback(
+	runtime: TrackerNativeRuntimeService,
+	held: boolean,
+	raise: () => TrackerWatchdogAlert
+) {
+	const { store, now } = runtime;
+	const db = store.database;
+	const id = '8vhv564hv7';
+	const t0 = now();
+	db.prepare(
+		`INSERT INTO runs(id,item_id,rung,cli,model,state,queued_at,started_at,tmux)
+			VALUES (873,?,'sonnet','claude','claude-sonnet-5-5','running',?,?,'auto-873')`
+	).run(id, t0, t0);
+	const items = new TrackerItemReadRepository(db, now);
+	const thread = () => hubSessionMessages(items.getStored(id).notes_log);
+	const alert = raise();
+	expect(thread()).toHaveLength(1);
+	const [message] = thread();
+	expect(message.status).toBe('stored');
+
+	expect(alert.reason).toContain(message.id);
+	if (held) store.appendLocal({ itemId: id, fields: { schedule_off: 1 } });
+	const sent = await deliverFallback(store, now);
+	expect(sent).toHaveLength(held ? 0 : 1);
+	expect(thread()[0].status).toBe(held ? 'refused' : 'delivered');
+	expect(db.prepare('SELECT count(*) as n FROM runs').get()).toEqual({ n: 1 });
+	if (held) return;
+	expect(sent[0]).toContain('Tracker overdue review');
+	const reply = await runtime.items.handle(
+		new Request(`http://tracker.fixture/messages/${message.id}/reply`, {
+			method: 'POST',
+			body: JSON.stringify({ text: 'Review accepted' })
+		})
+	);
+	expect(reply.ok).toBe(true);
+	expect(thread()[0].status).toBe('acknowledged');
+
+	store.appendLocal({ itemId: id, fields: { 'note+': 'Resolved overdue review' } });
+	expect(trackerAlertDisposition(store, now())(alert)).toBe('newer-note');
+}
+async function deliverFallback(store: TrackerPersistenceService, now: () => number) {
+	const sent: string[] = [];
+	const deliver = trackerHubMessageDelivery({
+		store,
+		now,
+		driver: {
+			scan: async () => [],
+			send: async () => false,
+			nudge: async () => false,
+			deliver: async (input) => {
+				sent.push(input.message);
+				return 'delivered';
+			}
+		}
+	});
+	await deliver(new AbortController().signal);
+	await deliver(new AbortController().signal);
+
+	return sent;
 }

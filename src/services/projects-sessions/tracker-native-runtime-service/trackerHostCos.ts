@@ -9,11 +9,12 @@ import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 import { isChiefReviewAlert, isCosQuestion, isOutageAlert } from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
-import { stallAlertKind } from './trackerStallEvents';
+import { landingBlockerKind, stallAlertKind } from './trackerStallEvents';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 const batchSize = 8;
 const immediateAlertKinds = new Set([
+	landingBlockerKind,
 	urgentQueueAlertKind,
 	stallAlertKind,
 	trackerReplayFreezeAlertKind

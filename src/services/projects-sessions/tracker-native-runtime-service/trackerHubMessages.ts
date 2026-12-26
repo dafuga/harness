@@ -1,7 +1,9 @@
 // @harness-uid u_bl6xl2h4a3
+import { reviewActive } from './trackerOverdueRecheckEscalation';
 import {
 	formatHubDeliveredNote,
 	formatHubRefusedNote,
+	hubMessageLine,
 	hubPaneMessage
 } from '../../../utils/projects-sessions/hubSessionMessages';
 import type { HubThreadMessage } from '../../../utils/projects-sessions/hubSessionMessages.types';
@@ -61,6 +63,8 @@ async function deliverOneHubMessage(
 			});
 		return false;
 	}
+	const prompt = deliveryPrompt(store, itemId, message, now());
+	if (!prompt) return false;
 	if (!driver.deliver) return true;
 	const result = await trackerPaneDeliveryAttempt(
 		store,
@@ -69,25 +73,23 @@ async function deliverOneHubMessage(
 			at: now(),
 			identity: `hub:${message.id}`,
 			session: session.name,
-			message: hubPaneMessage(message.id, message.text),
+			message: prompt,
 			waitForIdle: session.expected.cli === 'codex',
 			expected: session.expected
 		},
 		signal
 	);
-	const endedDuringDelivery =
-		result === 'delivered'
-			? endedTargetAfterDelivery(store, message.target, session.name)
-			: undefined;
-	if (endedDuringDelivery) {
+	const ended =
+		result === 'delivered' ? endedTargetAfterDelivery(store, message.target, session.name) : null;
+	if (ended) {
 		// The run ended between send and confirmation: never receipt a terminal run as
 		// delivered. The refused receipt plus the brief preserve the handoff instead.
-		const reason = `run ${endedDuringDelivery.runId} on ${endedDuringDelivery.node} has ended; it was not sent to any other session`;
+		const reason = `run ${ended.runId} on ${ended.node} has ended; it was not sent to any other session`;
 		recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, reason));
 		surfaceUndeliveredHubMessage(store, {
 			itemId,
 			message,
-			endedRun: endedDuringDelivery,
+			endedRun: ended,
 			at: now()
 		});
 		return false;
@@ -181,4 +183,19 @@ function deliverySession(
 	if (!tmux || startedAt == null || !isAddressedTrackerCli(cli))
 		return { refused: `${label} has no supported terminal composer` };
 	return { name: tmux, expected: { startedAt, cli, key: recordedPaneKey(store, target.runId) } };
+}
+
+function deliveryPrompt(
+	store: TrackerPersistenceService,
+	itemId: string,
+	message: HubThreadMessage,
+	now: number
+) {
+	if (!message.text.startsWith(`Tracker overdue review ${message.id}. `))
+		return hubPaneMessage(message.id, message.text);
+	const row = store.database.prepare('SELECT * FROM items WHERE id = ?').get(itemId);
+	if (reviewActive(row, now))
+		return hubMessageLine(`${message.text} Reply with tracker reply ${message.id} "<progress>"`);
+	recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, 'Review closed or on hold'));
+	return undefined;
 }

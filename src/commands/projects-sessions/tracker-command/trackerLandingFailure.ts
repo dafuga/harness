@@ -50,3 +50,34 @@ function receiptFailureDetail(stdout: string): string | undefined {
 	}
 	return undefined;
 }
+
+/** Keep child logs local. Only forward known preflight outcomes, never arbitrary stderr. */
+export function landingRefusal(output: string) {
+	if (/Shared focused check entry point from tzd4cw/i.test(output))
+		return 'obsolete shared-check prerequisite';
+	if (
+		/exact (?:candidate |shared )?checks? (?:are |is )?(?:pending|queued|running)|queued behind |must be retried|CHANGE_UNREADABLE|temporarily unavailable|timed out/i.test(
+			output
+		)
+	)
+		return undefined;
+	if (
+		/Unit receipt does not match|unit receipt could not be read|Shared check produced invalid JSON receipt|did not verify the exact landing tree/i.test(
+			output
+		)
+	)
+		return 'invalid exact-check receipt';
+	if (
+		/validate-request:|CHANGE_NOT_LANDABLE|LandFactory returned no receipt|tracker land needs harness test units|Harness test units entry point is required|PR is a draft|PR must target the repository default branch|PR head must match the checked-out feature branch/im.test(
+			output
+		)
+	)
+		return 'preflight refused';
+	try {
+		const result = JSON.parse(output);
+		if (result?.status === 'refused') return 'preflight refused';
+	} catch {
+		// Normal land output is plain text.
+	}
+	return undefined;
+}
