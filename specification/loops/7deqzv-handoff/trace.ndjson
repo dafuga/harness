@@ -1,0 +1,5 @@
+{"event":"loop.created","timestamp":"2026-12-26T13:39:14.327Z","name":"7deqzv-handoff","goal":"Recheck existing intent after related exit without double dispatch","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-26T13:39:38.042Z","loop":"7deqzv-handoff","step":"spec","evidence":"Reassign queued #5315, observe related #5316 exit and expect one current-token start on dcnuc3."}
+{"event":"step.completed","timestamp":"2026-12-26T13:39:40.007Z","loop":"7deqzv-handoff","step":"coverage","evidence":"Managed adoption never combined a superseded queued retry with a related run or checked waiting_tokens immediately after release."}
+{"event":"step.completed","timestamp":"2026-12-26T13:42:24.803Z","loop":"7deqzv-handoff","step":"red","evidence":"94ae4f3fce lacked owner on #5316 wait"}
+{"event":"step.completed","timestamp":"2026-12-26T13:42:32.631Z","loop":"7deqzv-handoff","step":"implement","evidence":"bc5ad325fb cancels superseded retries first, reports owner and clears stale waits"}
