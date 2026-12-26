@@ -27,7 +27,9 @@ test('the pictures of the compared commit are read from Git', () => {
 		git('init', '-q');
 		git(...who, 'commit', '--allow-empty', '-qm', 'none');
 		const none = git('rev-parse', 'HEAD');
-		cpSync(join(root, referencePath), join(repo, referencePath), { recursive: true });
+		// Keep this legacy comparison on the original set where empty copies default.
+		for (const file of ['plan.json', 'reference-crops.json'])
+			cpSync(join(root, referencePath, file), join(repo, referencePath, file));
 		const path = join(repo, referencePath, 'reference-crops.json');
 		const now = readFileSync(path, 'utf8');
 		const id = 'page-SignInPage-empty-phone';
