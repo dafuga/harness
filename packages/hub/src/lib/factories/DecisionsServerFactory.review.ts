@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import type { TrackerHubOperation } from '../../../../tracker-hub/src/models/projects-sessions/TrackerHub.types';
 import {
 	trackerReviewer,
@@ -19,24 +20,20 @@ import type {
 	DecisionScope
 } from './DecisionsServerFactory.types';
 
+const confirmDecision = confirmReceipt({ outcomes: ['answer', 'publish'] });
 const reminderDelay = 30 * 60_000;
-
-function present(value: unknown): value is string {
-	return typeof value === 'string' && Boolean(value.trim());
-}
+const present = (v: unknown): v is string => typeof v === 'string' && Boolean(v.trim());
 
 /** Validate the host's review job identity before reading the decision queue. */
 export function canReadDecisions({ actor, authorizedScope }: DecisionScope): boolean {
 	return [actor, authorizedScope].every((value) => present(value) && !value.includes('*'));
 }
 
-function sameScope(a: DecisionScope, b: DecisionScope): boolean {
-	return a.actor === b.actor && a.authorizedScope === b.authorizedScope;
-}
+const sameScope = (a: DecisionScope, b: DecisionScope) =>
+	a.actor === b.actor && a.authorizedScope === b.authorizedScope;
 
-function validTime(value: number): boolean {
-	return Number.isSafeInteger(value) && value >= 0 && Number.isFinite(new Date(value).getTime());
-}
+const validTime = (value: number) =>
+	Number.isSafeInteger(value) && value >= 0 && Number.isFinite(new Date(value).getTime());
 
 function inScope(input: DecisionInput) {
 	const { question, chiefReview } = input;
@@ -100,18 +97,22 @@ function intent(key: DecisionKey, action: DecisionIntent['action']): DecisionPla
 
 /** Step 4. Only the host adapter supplies a receipt. Never return private content. */
 export function verifyDecisionReceipt(intent: DecisionIntent, receipt?: DecisionReceipt | null) {
-	if (
-		!receipt ||
-		receipt.trusted !== true ||
-		receipt.applied !== true ||
-		!sameScope(intent, receipt) ||
-		receipt.action !== intent.action ||
-		receipt.operationId !== intent.operationId ||
-		receipt.questionId !== intent.questionId ||
-		receipt.correlationId !== intent.correlationId
-	)
-		return { error: 'MISSING_HOST_RECEIPT' } as const;
-	return { answered: intent.action === 'answer', sentToDaniel: intent.action === 'publish' };
+	const result = confirmDecision(receipt, {
+		parse: (value) =>
+			value === receipt && receipt?.trusted === true && receipt.applied === true
+				? receipt
+				: undefined,
+		match: (host) =>
+			sameScope(intent, host) &&
+			host.action === intent.action &&
+			host.operationId === intent.operationId &&
+			host.questionId === intent.questionId &&
+			host.correlationId === intent.correlationId
+				? intent.action
+				: undefined
+	});
+	if (!result.confirmed) return { error: 'MISSING_HOST_RECEIPT' } as const;
+	return { answered: result.outcome === 'answer', sentToDaniel: result.outcome === 'publish' };
 }
 
 // The reviewed-asks job owns the database and fence. Its records predate Ember:
