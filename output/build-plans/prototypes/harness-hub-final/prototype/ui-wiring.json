@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "target": "harness-hub-prototype",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-m~=\"Picker\"][data-m~=\"PlatformPicker\"]",
+      "label": "Project platforms"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-a^=\"pvplat:\"]",
+      "label": "Select platform"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-m~=\"Picker\"][data-m~=\"PlatformPicker\"]",
+      "label": "Project platforms",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/Picker.svelte",
+      "prop": "platforms",
+      "factory": "PlatformsFactory",
+      "step": "load-records",
+      "port": "platforms",
+      "module": "output/built-factories/PlatformsFactory/steps/load-records/load-records.ts",
+      "moduleSha256": "82715cf734611da297164cfc68f80a505e91add249359cba3081d09d327612a0",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-a^=\"pvplat:\"]",
+      "label": "Select platform",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/Picker.svelte",
+      "prop": "onSelectPlatform",
+      "factory": "PlatformsFactory",
+      "step": "present-platforms",
+      "port": "chosenPlatform",
+      "module": "output/built-factories/PlatformsFactory/steps/present-platforms/present-platforms.ts",
+      "moduleSha256": "4759f454e3321bf15cb67712612c32ab21bc884556cdcbd4b5b29491aee3a215",
+      "definitionSha256": "00c07ef9c48a58102c3d1a9271668bcae14ad3ed573fce83b178386f7d974701"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/Picker.svelte",
+      "actions": [
+        "onSelectPlatform -> PlatformsFactory.present-platforms"
+      ],
+      "fields": [
+        "platforms -> PlatformsFactory.load-records"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Project platforms are loading",
+      "shows": "Show the loading message."
+    },
+    {
+      "name": "empty",
+      "when": "The project has no platforms",
+      "shows": "Hide the platform button."
+    },
+    {
+      "name": "error",
+      "when": "The project could not load",
+      "shows": "Show platforms unavailable."
+    },
+    {
+      "name": "populated",
+      "when": "The project has platforms",
+      "shows": "Show the selected platform and a menu with All platforms."
+    },
+    {
+      "name": "sheet-open",
+      "when": "The platform button is pressed",
+      "shows": "List the platform choices and mark the selection."
+    },
+    {
+      "name": "disabled",
+      "when": "A platform cannot be selected",
+      "shows": "Disable its menu entry."
+    },
+    {
+      "name": "offline",
+      "when": "The platform list is unavailable offline",
+      "shows": "Keep unavailable options disabled."
+    },
+    {
+      "name": "pending approval",
+      "notApplicable": "This control does not request approval."
+    }
+  ],
+  "issues": [],
+  "kind": "component"
+}

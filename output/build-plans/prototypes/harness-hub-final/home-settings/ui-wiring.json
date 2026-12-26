@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "target": "harness-hub-home-settings",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-m~=\"Meter\"][data-m~=\"QuotaMeter\"]",
+      "label": "Quota left"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-a=\"dlg:quota\"]",
+      "label": "Quota by subscription"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-m~=\"Meter\"][data-m~=\"QuotaMeter\"]",
+      "label": "Quota left",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/Meter.svelte",
+      "prop": "value",
+      "factory": "QuotaFactory",
+      "step": "compute-headline-number",
+      "port": "headline-number",
+      "module": "output/built-factories/QuotaFactory/steps/compute-headline-number/compute-headline-number.ts",
+      "moduleSha256": "f470e92ffb88303beb94daf488ea874971323aa8684ddb54f5b7bf7c9a2db2c8",
+      "definitionSha256": "ee2f0362218e271d8f585b7274ccf3d98852e928a927b7a542d1c9887b2caf15"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-a=\"dlg:quota\"]",
+      "label": "Quota by subscription",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/Meter.svelte",
+      "prop": "breakdown",
+      "factory": "QuotaFactory",
+      "step": "build-breakdown",
+      "port": "breakdown",
+      "module": "output/built-factories/QuotaFactory/steps/build-breakdown/build-breakdown.ts",
+      "moduleSha256": "5f9cc2faf793ad1bc533a123a48931e72ddae52679333642ed1567edca69354c",
+      "definitionSha256": "ee2f0362218e271d8f585b7274ccf3d98852e928a927b7a542d1c9887b2caf15"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/Meter.svelte",
+      "actions": [],
+      "fields": [
+        "value -> QuotaFactory.compute-headline-number",
+        "breakdown -> QuotaFactory.build-breakdown"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Quota readings are pending",
+      "shows": "Show the loading ring."
+    },
+    {
+      "name": "empty",
+      "when": "No subscription has a measurement",
+      "shows": "Show Not measured."
+    },
+    {
+      "name": "error",
+      "when": "The quota request failed",
+      "shows": "Show quota unavailable."
+    },
+    {
+      "name": "populated",
+      "when": "Fresh readings exist",
+      "shows": "Show the quota ring and reveal subscription bars on tap."
+    },
+    {
+      "name": "disabled",
+      "when": "There is no breakdown",
+      "shows": "Keep the ring read-only."
+    },
+    {
+      "name": "offline",
+      "when": "Fresh readings cannot be fetched",
+      "shows": "Do not present old quota as current."
+    },
+    {
+      "name": "pending approval",
+      "notApplicable": "This control does not request approval."
+    }
+  ],
+  "issues": [],
+  "kind": "component"
+}
