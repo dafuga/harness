@@ -24,8 +24,16 @@ export async function loadPrivateBrowserDriver(
 	const { agentUid, executorUid } = executorRoles(uid);
 	const driver = await readDriver(path, agentUid);
 	const peer = loadPeer(driver.peerBinary, agentUid);
-	const { agentSocket, deviceId, reviewedRead, cleanup, reviewedField, submitField, viewer } =
-		driver;
+	const {
+		agentSocket,
+		deviceId,
+		reviewedRead,
+		cleanup,
+		reviewedField,
+		submitField,
+		cardFormGuard,
+		viewer
+	} = driver;
 	validateAgentSocket(agentSocket, brokerSocket, executorUid);
 	const container = driver.protectedBrowser && new ProtectedBrowserAdapter(driver.protectedBrowser);
 	const viewers = viewersOf(driver.viewerRelay, container);
@@ -44,6 +52,7 @@ export async function loadPrivateBrowserDriver(
 				cleanup,
 				reviewedField,
 				submitField,
+				cardFormGuard,
 				viewer,
 				phonePort: driver.phonePort,
 				phoneSignIn: driver.phoneSignIn && { subject: driver.phoneSignIn.subject },

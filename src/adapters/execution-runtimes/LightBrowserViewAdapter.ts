@@ -5,6 +5,7 @@ import type {
 	RemoteBrowserSize
 } from '../../../packages/remote/src/models/networking-security/RemoteBrowser.types';
 import type { PrivateBrowserView } from '../../services/execution-runtimes/PrivateBrowserStreamService.types';
+import type { CardFormGuardHooks } from '../../utils/execution-runtimes/savedCardFormGuard.types';
 import type { LightBrowserAsk, LightBrowserViewConfig } from './LightBrowserViewAdapter.types';
 import { LineChannel } from './light-browser-view-adapter/LineChannel';
 
@@ -24,6 +25,20 @@ const statusReply = z.strictObject({
 	address: z.string(),
 	failed: z.boolean(),
 	field: z.strictObject({ secret: z.boolean(), top: part, bottom: part }).nullable()
+});
+const cardFormReply = z.strictObject({
+	pageUrl: z.string().max(2_048),
+	pageToken: z.string().min(1).max(256),
+	fields: z.array(
+		z.strictObject({
+			role: z.enum(['card-number', 'expiry-month', 'expiry-year', 'security-code']),
+			name: z.string().min(1).max(128),
+			inIframe: z.boolean(),
+			frameOrigin: z.string().max(2_048)
+		})
+	),
+	merchant: z.string().max(160).optional(),
+	amount: z.string().max(64).optional()
 });
 const reply = z.union([
 	z.strictObject({ ok: z.unknown() }),
@@ -54,6 +69,16 @@ export class LightBrowserViewAdapter implements PrivateBrowserView {
 		const answer = await this.ask('input', { page, events: [event] });
 		if ('error' in answer && answer.error === 'page-changed') return false;
 		return this.accept(answer) === null;
+	}
+
+	/** Reads the top-frame payment form snapshot from the light browser and clears fields on drift. */
+	cardFormGuard(): CardFormGuardHooks {
+		return {
+			readSnapshot: async () => cardFormReply.parse(await this.done('card-form')),
+			clearFields: async () => {
+				await this.done('clear-card-fields');
+			}
+		};
 	}
 
 	close(): void {

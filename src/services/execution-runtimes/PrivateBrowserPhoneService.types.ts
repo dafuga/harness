@@ -11,6 +11,8 @@ import type { PrivateBrowserGateService } from './PrivateBrowserGateService';
 export interface PrivateBrowserFieldScope {
 	executor: string;
 	origin: string;
+	/** Clean pathname without query or fragment, carried to the phone for saved-card fills. */
+	path?: string;
 	tabId: string;
 	field: string;
 	/** For a form with several fields, their fixed names in the expected fill order. */

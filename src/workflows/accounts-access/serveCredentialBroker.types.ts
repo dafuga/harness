@@ -42,6 +42,7 @@ export interface PrivateBrowserExecutorOptions {
 	cleanup: PrivateBrowserCleanup;
 	reviewedField(): PrivateBrowserFieldScope | undefined;
 	submitField: PrivateBrowserPhoneConfig['submitField'];
+	cardFormGuard?: PrivateBrowserPhoneConfig['cardFormGuard'];
 	viewer?: PrivateBrowserViewerDriver;
 	/** Optional loopback listener for the signed native device and private browser routes. */
 	phonePort?: number;
@@ -93,7 +94,7 @@ export interface PhoneSignInSetup {
 /** Default export from the operator-reviewed driver loaded by the installed CLI. */
 export interface PrivateBrowserDriver extends Pick<
 	PrivateBrowserExecutorOptions,
-	'cleanup' | 'reviewedField' | 'submitField' | 'viewer' | 'phonePort'
+	'cleanup' | 'reviewedField' | 'submitField' | 'cardFormGuard' | 'viewer' | 'phonePort'
 > {
 	peerBinary: string;
 	agentSocket: string;

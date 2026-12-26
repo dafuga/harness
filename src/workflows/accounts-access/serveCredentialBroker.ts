@@ -110,10 +110,20 @@ async function preparePrivateBrowser(
 	if (!(await gate.recover())) {
 		throw new ExpectedCliError('The private browser executor could not confirm browser recovery.');
 	}
+	const cardFormGuard =
+		options.cardFormGuard ??
+		(options.viewers && {
+			readSnapshot: () => {
+				if (!stream) throw new ExpectedCliError('Card form guard unavailable.');
+				return stream.cardFormGuard.readSnapshot();
+			},
+			clearFields: () => stream?.cardFormGuard.clearFields?.() ?? Promise.resolve()
+		});
 	const entry = new PrivateBrowserPhoneService({
 		devices,
 		signOffer,
 		gate,
+		cardFormGuard,
 		viewerGrant: viewerGrant(options, viewer?.grant, () => stream),
 		submitField: options.submitField
 	});

@@ -179,13 +179,14 @@ extension PrivateBrowserOffer {
         let sealed: SecretEnvelope
 
         enum CodingKeys: String, CodingKey {
-            case executor, origin, field, fields, action, requestId, expiresAt, tabId, recipeDigest, runnerFingerprint, sealed
+            case executor, origin, path, field, fields, action, requestId, expiresAt, tabId, recipeDigest, runnerFingerprint, sealed
         }
 
         func encode(to encoder: Encoder) throws {
             var fields = encoder.container(keyedBy: CodingKeys.self)
             try fields.encode(offer.executor, forKey: .executor)
             try fields.encode(offer.origin, forKey: .origin)
+            try fields.encodeIfPresent(offer.path, forKey: .path)
             try fields.encode(offer.field, forKey: .field)
             try fields.encodeIfPresent(offer.fields, forKey: .fields)
             try fields.encode(offer.action, forKey: .action)

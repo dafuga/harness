@@ -74,7 +74,10 @@ export class PrivateBrowserPhoneService {
 	async offerCard(
 		requestId: string,
 		deviceId: string,
-		scope: Omit<PrivateBrowserFieldScope, 'origin' | 'recipeDigest' | 'action' | 'field' | 'fields'>
+		scope: Omit<
+			PrivateBrowserFieldScope,
+			'origin' | 'path' | 'recipeDigest' | 'action' | 'field' | 'fields'
+		>
 	): Promise<PrivateBrowserPhoneOffer | undefined> {
 		const prepared = await prepareCardOffer(this.config.cardFormGuard, scope);
 		const offer = prepared && this.offer(requestId, deviceId, prepared.scope);
