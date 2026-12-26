@@ -85,8 +85,7 @@ else {
 	};
 }
 
-let server: ViteDevServer | undefined;
-let baseUrl = '';
+let server: ViteDevServer | undefined, baseUrl = '';
 test.beforeAll(async () => {
 	mkdirSync(ARTIFACT_DIR, { recursive: true });
 	server = await createServer({
@@ -145,11 +144,10 @@ for (const viewport of VIEWPORTS) {
 		await expect(first).toContainText('Agree the shared parts for every Hub page');
 		await expect(first).toContainText('4 of 9 tickets');
 		expect(await overflow(page), `overflow at ${viewport.id}`).toBeLessThanOrEqual(1);
-		const pageShot = await page.screenshot({ path: join(ARTIFACT_DIR, `PlansPage-${viewport.id}.png`) });
-		compareCrop(`page-PlansPage-default-${viewport.id}`, pageShot);
+		const pagePath = join(ARTIFACT_DIR, `PlansPage-${viewport.id}.png`);
+		compareCrop(`page-PlansPage-default-${viewport.id}`, await page.screenshot({ path: pagePath }));
 		const path = join(ARTIFACT_DIR, `PlanCard-${viewport.id}.png`);
-		const cardShot = await first.screenshot({ path });
-		compareCrop(`component-PlanCard-default-${viewport.id}`, cardShot);
+		compareCrop(`component-PlanCard-default-${viewport.id}`, await first.screenshot({ path }));
 		expect(errors).toEqual([]);
 	});
 }
@@ -207,6 +205,8 @@ for (const width of [390, 834, 1440]) {
 				if (state !== 'default') continue;
 				await expect.soft(cards.first()).toContainText('Opus 5.5 · needs you', { timeout: 500 });
 				await expect.soft(cards.nth(1)).toContainText('2 builds to review', { timeout: 500 });
+				await expect(cards.locator('[data-field="reviews"]')).toHaveCount(1);
+				await expect(cards.nth(1).locator('[data-field="reviews"] svg[aria-hidden="true"]')).toBeVisible();
 				await expect(cards.last()).not.toContainText('Opus');
 				const bars = cards.first().locator('[data-segment]');
 				await expect(bars).toHaveCount(9);
