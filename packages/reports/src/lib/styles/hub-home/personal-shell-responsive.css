@@ -52,8 +52,7 @@
 
 	.hs-page-head,
 	.hs-content {
-		padding-left: var(--hx-space-24);
-		padding-right: var(--hx-space-24);
+		padding-inline: var(--hx-space-20);
 	}
 }
 

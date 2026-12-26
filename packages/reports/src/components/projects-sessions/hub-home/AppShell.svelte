@@ -82,6 +82,7 @@
 		quota?: Snippet;
 	} = $props();
 
+	const searchHint = /Mac|iP/.test(globalThis.navigator?.platform ?? '') ? '⌘ K' : 'Ctrl K';
 	const names = $derived(account?.name?.trim().split(/\s+/).filter(Boolean) ?? []);
 	const initials = $derived(
 		names
@@ -303,7 +304,7 @@
 	>
 		{@render icon('search')}<hx-span class="hs-nav-label">Search</hx-span><hx-span
 			class="hs-shortcut"
-			aria-hidden="true">⌘ K</hx-span
+			aria-hidden="true">{searchHint}</hx-span
 		>
 	</hx-button>
 {/snippet}

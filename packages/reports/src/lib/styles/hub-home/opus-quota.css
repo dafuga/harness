@@ -31,7 +31,7 @@
 	width: 20px;
 	height: 20px;
 	border-radius: var(--hx-radius-round);
-	background: conic-gradient(var(--hx-color-primary) var(--q), var(--hx-color-border-strong) 0);
+	background: conic-gradient(var(--hx-color-primary) var(--q), var(--hx-color-hub-line-strong) 0);
 }
 .oq-ring::before {
 	content: '';
