@@ -10,7 +10,7 @@ import { migration, databasePlan, identifier, path, recordTable } from './record
 import { accountRecords, RecordPermissionError } from './accountRecords';
 import { recordDispatcher } from './recordDispatcher';
 import { d1Driver } from './recordDrivers';
-export { d1Driver, sqliteDriver, postgresDriver } from './recordDrivers';
+export { d1Driver, sqliteDriver, postgresDriver, pageShares } from './recordDrivers';
 export { databasePlan, databaseSchema } from './recordSchema';
 export type {
 	DatabasePlan,

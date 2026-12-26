@@ -32,13 +32,16 @@
 	const roles = $derived(
 		!actor ? null : page.data.viewer?.actor === actor ? page.data.viewer.roles : []
 	);
-	const permitted = $derived(canView(views.pages[id]!.permission, roles));
+	const seed = $derived(page.data.view);
+	const shared = $derived(
+		!!actor && seed?.page === id && seed.actor === actor && seed.shared === true
+	);
+	const permitted = $derived(shared || canView(views.pages[id]!.permission, roles));
 	const granted = $derived(
 		permitted && (access === 'offline' ? !!actor && actor === confirmed : access)
 	);
 	const Generated = $derived(generated[id]);
 	const plan = $derived(views.pages[id]!);
-	const seed = $derived(page.data.view);
 	let values = $derived(
 		granted && seed?.page === id && seed.actor === (actor ?? null) ? seed.data : null
 	);
@@ -86,7 +89,7 @@
 				async (event: unknown) => {
 					if (pending || !granted || !values || seed !== current) return;
 					const remote = !('local' in plan.actions[name]!);
-					if (remote && (!actor || access !== true)) return;
+					if (remote && (shared || !actor || access !== true)) return;
 					if (remote) pending = true;
 					failure = false;
 					try {

@@ -173,6 +173,36 @@ Preview changes with `harness plan configure WelcomePage --permission public` or
 
 Public pages render outside the private workspace. Every query must also appear under the page ID in `execution.publicReads` and must be a GET. Guest views skip private snapshots, account records and remote actions. Keep sensitive data out of static copy and public responses. Hiding a component only controls rendering. The server must separately enforce access to its data and operations.
 
+### Share a private page with one account
+
+Enable view-only sharing on a role-restricted standalone page. Keep the recipient out of the design. The component supplies a stable account ID when the owner selects someone. This example assumes the project registers the named components and the owner role.
+
+```json
+{
+  "report": {
+    "name": "ReportPage",
+    "permission": ["owner"],
+    "sharing": "view",
+    "actions": {
+      "invite": { "share": "grant", "recipient": "event.accountId" },
+      "remove": { "share": "revoke", "recipient": "event.accountId" }
+    },
+    "layout": [
+      { "component": "ReportSummary" },
+      {
+        "component": "SharingControls",
+        "permission": ["owner"],
+        "props": { "onGrant": "actions.invite", "onRevoke": "actions.remove" }
+      }
+    ]
+  }
+}
+```
+
+Both actions POST to the page endpoint with `page=report&operation=sharePage`. Only the verified workspace owner with page access can grant or revoke. If the platform has an explicit operation list, include `sharePage`. Use a server-selected workspace and owner when binding `pageShares(driver, workspace, owner)`. Apply the reviewed engine migration that creates `harness_page_shares` before enabling sharing. No share rows are needed for ordinary pages.
+
+A recipient signs in and opens the normal page URL. Both SSR and subsequent reads check the grant. Recipients retain their own roles. Only the fixed queries used in the layout and permitted to that recipient can run. Sharing never delegates a workspace snapshot, account records, writes or permission to reshare. A revoked recipient loses the grant on the next load or request. Content already displayed can remain visible until refresh. Revocation leaves independent role access intact. Sharing does not send a notification.
+
 ## Pages assembled from JSON
 
 See `designs/page-views.json` for QuietHoursPage. At `/?page=quiethours` the Hub resolves
