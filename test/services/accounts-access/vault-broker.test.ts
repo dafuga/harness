@@ -141,3 +141,43 @@ test('password generation requires one approved scope and executes once with a s
 	await expect(broker.generatePassword(ticket, sessionUid)).resolves.toBe('completed');
 	expect(execute).toHaveBeenCalledTimes(1);
 });
+
+test('history enforces approver role, preserves decision outcomes, and orders by decision time', () => {
+	const run = vaultBroker();
+	const fields = (request: string, site: string) => ({
+		request,
+		item: 'item-1',
+		site,
+		action: 'sign-in',
+		method: 'browser' as const,
+		recipeDigest: 'a'.repeat(64),
+		host: 'studio-box-2'
+	});
+	// Seed synthetic audit transitions directly via VaultAuditRepository + projectAuditHistory checks:
+	const e1 = run.audit.append(fields('1'.repeat(32), 'approved-then-expired'), 'approval');
+	run.audit.append(fields('1'.repeat(32), 'approved-then-expired'), 'expiry');
+	const e2 = run.audit.append(fields('2'.repeat(32), 'approved-then-revoked'), 'approval');
+	run.audit.append(fields('2'.repeat(32), 'approved-then-revoked'), 'revoke');
+	const e3 = run.audit.append(fields('3'.repeat(32), 'approved-then-failed'), 'approval');
+	run.audit.append(fields('3'.repeat(32), 'approved-then-failed'), 'password-failed');
+	const e4 = run.audit.append(fields('4'.repeat(32), 'person-refused'), 'denial');
+	const e5 = run.audit.append(fields('5'.repeat(32), 'unanswered-expired'), 'expiry');
+
+	const { nonce } = run.devices.issue(run.phone.deviceId);
+	const rows = run.broker.history(run.phone.prove(origin, '/v1/device/history', nonce));
+	const bySite = Object.fromEntries(rows.map((r) => [r.site, { outcome: r.outcome, time: r.time }]));
+	expect(bySite['approved-then-expired']).toEqual({ outcome: 'approved', time: e1.time });
+	expect(bySite['approved-then-revoked']).toEqual({ outcome: 'ended', time: e2.time });
+	expect(bySite['approved-then-failed']).toEqual({ outcome: 'failed', time: e3.time });
+	expect(bySite['person-refused']).toEqual({ outcome: 'refused', time: e4.time });
+	expect(bySite['unanswered-expired']).toEqual({ outcome: 'no-answer', time: e5.time });
+	expect(Object.keys(rows[0] ?? {}).sort()).toEqual(['action', 'host', 'id', 'item', 'method', 'outcome', 'site', 'time']);
+
+	// Non-approver (recovery) device must be refused.
+	run.devices.enroll({
+		id: 'recovery-phone-1',
+		signingKey: run.phone.signingKey,
+		role: 'recovery'
+	});
+	expect(() => run.devices.issue('recovery-phone-1')).toThrow('role does not allow approvals');
+});

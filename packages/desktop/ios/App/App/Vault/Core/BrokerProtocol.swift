@@ -30,6 +30,7 @@ public enum BrokerPath: String, Sendable {
     case challenge = "/v1/device/challenge"
     case decisionKey = "/v1/device/decision-key"
     case requests = "/v1/device/requests"
+    case history = "/v1/device/history"
     case decision = "/v1/device/decision"
     case imports = "/v1/device/imports"
     case importDecision = "/v1/device/import/decision"

@@ -7,6 +7,7 @@ import Observation
 @MainActor
 protocol DeviceBroker {
     func pending(publishing key: VaultAddKeyPublication?, sign: BrokerClient.Sign) async throws -> BrokerClient.Pending
+    func history(sign: BrokerClient.Sign) async throws -> [BrokerClient.HistoryEntry]
     func enrollDecisionKey(publicKey: Data, sign: BrokerClient.Sign, decisionSign: BrokerClient.Sign) async throws
     func decide(_ decision: BrokerClient.Decision, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws
     func decideVaultAdd(
@@ -47,6 +48,8 @@ final class VaultModel {
     var connections: [BrokerConnection]
     var importReceipts: [StoredImportReceipt] = []
     var entries: [EntryLabel] = []
+    var history: [BrokerClient.HistoryEntry] = []
+    var historyError: String?
     var recoveryBackup: RecoveryBackupMetadata?
     var showRecoverySetupPrompt = false
     var error: String?
@@ -110,6 +113,28 @@ final class VaultModel {
 
     func retryPoll() {
         connections.forEach { $0.retryPoll() }
+    }
+
+    func loadHistory() async {
+        let approvers = connections.filter { $0.configuration.role == .approver }
+        guard !approvers.isEmpty else {
+            history = []
+            historyError = nil
+            return
+        }
+        var collected: [BrokerClient.HistoryEntry] = []
+        var hadFailure = false
+        for connection in approvers {
+            do {
+                let api = try client(for: connection)
+                let rows = try await api.history(sign: signer(for: connection))
+                collected.append(contentsOf: rows)
+            } catch {
+                hadFailure = true
+            }
+        }
+        history = collected.sorted { $0.time > $1.time }
+        historyError = hadFailure ? "Could not load history" : nil
     }
 
     func signer(for connection: BrokerConnection) -> BrokerClient.Sign {
