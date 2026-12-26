@@ -74,6 +74,8 @@ export function buildReferenceCropsManifest(
 	return { ...body, manifestSha256: computeManifestSha256(body) };
 }
 
+const hubArtifact = 'Mkdmryjnj1QL6DHTYBZ91L';
+
 // Pin Hub renderers with same-named adapters or no source before the first build.
 const hubRenderers = new Set([
 	'AppShell',
@@ -86,8 +88,17 @@ const hubRenderers = new Set([
 ]);
 
 export function prototypeRendererPath(artifact: string, name: string) {
-	if (artifact !== 'Mkdmryjnj1QL6DHTYBZ91L' || !hubRenderers.has(name)) return undefined;
+	if (artifact !== hubArtifact || !hubRenderers.has(name)) return undefined;
 	return `packages/reports/src/components/projects-sessions/hub-home/${name}.svelte`;
+}
+
+function pageRenderer(artifact: string, name: string) {
+	if (artifact === hubArtifact && name === 'ComputersPage')
+		return {
+			componentName: 'HubComputersPage',
+			path: 'packages/hub/src/built/pages/HubComputersPage.svelte'
+		};
+	return { componentName: name };
 }
 
 function writePrototypeSnapshot(
@@ -134,7 +145,7 @@ export function writeReferencePlanDocument(
 		parts,
 		sections: pageParts.map((name) => ({
 			id: name,
-			componentName: name,
+			...pageRenderer(manifest.prototype.artifact, name),
 			...(parts.includes('AppShell') ? { layout: 'AppShell' } : {}),
 			content: `Approved prototype page ${name} from ${label}`,
 			referenceCrops: resolvePartReferenceCrops(manifest, name)
