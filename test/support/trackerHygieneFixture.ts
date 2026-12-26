@@ -84,9 +84,15 @@ function writeFixturePrograms({
 }
 
 function fixtureJob(root: string) {
+	const orphanScript =
+		"const { spawn } = require('node:child_process');" +
+		"const c = spawn(process.execPath, ['-e', \"process.on('SIGHUP',()=>{});process.on('SIGTERM',()=>{});setTimeout(()=>process.exit(0),90000)\"], { detached: true, stdio: 'ignore' });" +
+		'c.unref();' +
+		`require('node:fs').writeFileSync(${JSON.stringify(join(root, 'unregistered-pid'))}, String(c.pid));`;
 	return `#!/bin/sh
 set -eu
 "$HARNESS_EXECUTABLE" hygiene process -- /bin/sh -c '${sleep} 90 & echo $! > "$1"; wait' -- '${join(root, 'owned-pid')}'
+"${process.execPath}" -e ${JSON.stringify(orphanScript)}
 while [ ! -d '${join(root, 'release')}' ]; do
 	${sleep} 0.1
 done

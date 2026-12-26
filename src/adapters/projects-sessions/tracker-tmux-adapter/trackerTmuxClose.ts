@@ -11,7 +11,11 @@ import {
 import type { TrackerManagedReceipt } from './trackerManagedHostLauncher.types';
 import { trackerSocket } from './trackerManagedWorkerProcess';
 import { watchdogManualPrefix } from '../../../services/projects-sessions/WatchdogPaneService';
-import { snapshotPaneTree, terminateTrackedTree } from './trackerFinishedRunProcesses';
+import {
+	snapshotPaneTree,
+	terminateRunProcesses,
+	terminateTrackedTree
+} from './trackerFinishedRunProcesses';
 import type { TrackerTmuxClose, TrackerTmuxPane } from '../TrackerTmuxAdapter.types';
 import {
 	matchesTrackerTmuxPane,
@@ -144,6 +148,7 @@ async function stopManagedSocketSession(
 	);
 	if (result.code !== 0 || result.stdout.trim() !== 'tracker-session-stopped') return false;
 	await terminatePaneTrees(tracked);
+	await terminateRunProcesses({ runDir: path, hygieneDir: join(path, 'hygiene'), worker: 0 });
 	const after = await managedTmuxEnvironment(tmux, socket, name, signal);
 	const stopped = managedSessionAbsent(after, name);
 	if (stopped) requestResourceCleanup(path);
