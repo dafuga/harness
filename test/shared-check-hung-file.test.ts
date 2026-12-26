@@ -46,3 +46,23 @@ test('one hung file loses only itself and leaves no process behind', async () =>
 	const gone = () => expect(() => process.kill(worker, 0)).toThrow(/ESRCH/);
 	await vi.waitFor(gone, { timeout: 5000 });
 }, 60000);
+
+test('a platform-skipped Vitest file passes while an empty file still fails', async () => {
+	root = realpathSync(mkdtempSync(join(tmpdir(), 'harness-skipped-')));
+	symlinkSync(join(import.meta.dirname, '../node_modules'), join(root, 'node_modules'));
+	mkdirSync(join(root, 'test'));
+	writeFileSync(
+		join(root, 'test', 'skipped.test.ts'),
+		"import { test } from 'vitest';\ntest.skip('mac only', () => {});\n"
+	);
+	writeFileSync(join(root, 'test', 'empty.test.ts'), 'export const none = 1;\n');
+	writeFileSync(join(root, 'vitest.config.ts'), 'export default {};\n');
+	const jobs = ['skipped', 'empty'].map(
+		(id) => ({ id, testFile: `test/${id}.test.ts` }) as unknown as UnitJob
+	);
+	const rows = await runWorkspace(root, '', jobs, 1, { batchMs: 15000, fileMs: 10000 });
+	expect(rows.map((row) => [row.id, row.error])).toEqual([
+		['skipped', undefined],
+		['empty', 'Vitest failed: test/empty.test.ts']
+	]);
+}, 30000);
