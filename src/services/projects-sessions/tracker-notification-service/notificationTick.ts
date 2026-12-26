@@ -33,6 +33,7 @@ async function sendNext(
 	options: TrackerNotificationOptions,
 	plan: (state: TrackerNotificationState) => DeliveryAttempt | undefined
 ): Promise<boolean> {
+	if (options.queue.peek && !options.queue.peek((state) => plan(state))) return false;
 	const attempt = options.queue.update((state) => {
 		state.inFlight = plan(state);
 		return state.inFlight;

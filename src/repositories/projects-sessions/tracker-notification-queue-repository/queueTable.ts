@@ -34,6 +34,7 @@ export function writeQueueTable<Row, Stored>(
 	}
 	for (const [id, row] of draft) {
 		const before = previous.get(id);
+		if (before === row) continue;
 		const next = values(row);
 		if (before === undefined) {
 			const slots = Array.from({ length: next.length + 1 }, () => '?');

@@ -33,7 +33,7 @@ function reminderRows(
 	const { source } = options;
 	const reminders = [];
 	const today = localDay(now, source.tz);
-	for (const item of source.items()) {
+	for (const item of source.directReminderItems?.() ?? source.items()) {
 		const row = {
 			itemId: item.id,
 			status: 'active',

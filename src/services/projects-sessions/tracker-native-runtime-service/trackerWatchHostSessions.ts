@@ -69,7 +69,7 @@ async function scanHostSessions(
 		signal,
 		brain
 	);
-	const rows = options.readItems();
+	const rows = options.readItems(panes.map(({ name }) => name));
 	const now = options.now();
 	await sampleCodexRateLimits(hosts.store, options, now, signal);
 	finishObservedRuns(
