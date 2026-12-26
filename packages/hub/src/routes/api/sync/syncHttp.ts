@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { isScopeId } from './syncScope';
 
 /** Every answer is private, never stored and never cross-origin: no CORS header is ever written. */
@@ -8,9 +9,7 @@ const privateHeaders = {
 
 export const SYNC_PREFIX = '/api/sync/v1/';
 
-export function syncJson(body: unknown, status = 200): Response {
-	return Response.json(body, { status, headers: privateHeaders });
-}
+export const { json: syncJson } = respond({ refusals: {} });
 
 export function syncProblem(
 	status: number,

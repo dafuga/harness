@@ -1,3 +1,4 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { reserveLimit } from '@dafuga01/factory-runtime/modules/reserveLimit';
 import type {
@@ -154,29 +155,37 @@ export function checkSyncChainLink(input: SyncChainLinkInput): SyncResult<{ seq:
 		: refuse('MISSING_CHANGE_IN_CHAIN', 'Change is missing from the chain; catch up required.');
 }
 
-function isConfirmedStatus(status: number): boolean {
-	return status === 101 || (status >= 200 && status < 300);
-}
+const confirmHost = confirmReceipt({ outcomes: ['completed'] });
 
 /** Confirms a matching trusted host receipt before reporting a sync read or append as successful. */
 export function confirmSyncReceipt(
 	intent: SyncIntent,
 	receipt: SyncHostReceipt | null | undefined
 ): SyncResult<{ correlationId: string; status: number }> {
-	const matches =
-		receipt?.trusted === true &&
-		receipt.storeVerified === true &&
-		receipt.correlationId === intent.correlationId &&
-		receipt.accountId === intent.accountId &&
-		receipt.syncPath === intent.syncPath &&
-		receipt.operation === intent.operation;
-	if (!receipt || !matches || !isConfirmedStatus(receipt.status)) {
+	const result = confirmHost(receipt, {
+		parse: (value) => {
+			const row = value as SyncHostReceipt | null | undefined;
+			if (row?.trusted !== true || row.storeVerified !== true) return undefined;
+			const { correlationId, accountId, syncPath, operation, status } = row;
+			return { correlationId, accountId, syncPath, operation, status };
+		},
+		match: (row) =>
+			row.correlationId === intent.correlationId &&
+			row.accountId === intent.accountId &&
+			row.syncPath === intent.syncPath &&
+			row.operation === intent.operation &&
+			Number.isInteger(row.status) &&
+			(row.status === 101 || (row.status >= 200 && row.status < 300))
+				? 'completed'
+				: undefined
+	});
+	if (!result.confirmed) {
 		return refuse('HOST_RECEIPT_MISSING', 'Matching trusted sync host receipt is missing.');
 	}
 	return {
 		ok: true,
 		state: 'completed',
-		value: { correlationId: receipt.correlationId, status: receipt.status }
+		value: { correlationId: result.receipt.correlationId, status: result.receipt.status }
 	};
 }
 

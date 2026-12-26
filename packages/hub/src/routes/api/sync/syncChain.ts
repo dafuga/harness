@@ -1,3 +1,4 @@
+import { reserveChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import type { ChainRow } from './syncChain.types';
 import type { SyncCall } from './syncPolicy.types';
 import { chainHash } from './syncChainHash';
@@ -8,6 +9,7 @@ import {
 	utf8Bytes
 } from '../../../lib/factories/SyncServerFactory.storageLimit';
 
+const reserveEntry = reserveChangeOnce({ journalPrefix: '' });
 const entryBytes = 16 * 1024;
 const pageSize = 200;
 
@@ -67,7 +69,7 @@ export async function appendChain(call: SyncCall): Promise<Response> {
 	const serialized = JSON.stringify(entry);
 	const hold = await holdNonOwnerSyncBytes(call, utf8Bytes(serialized));
 	if (hold instanceof Response) return hold;
-	try {
+	const outcome = await reserveEntry(hash, async (entryHash) => {
 		const result = await call.deps.db
 			.prepare(
 				`INSERT INTO sealed_chain (account, seq, hash, entry, created_at)
@@ -75,15 +77,11 @@ export async function appendChain(call: SyncCall): Promise<Response> {
 				 WHERE (?2 = 0 AND NOT EXISTS (SELECT 1 FROM sealed_chain WHERE account = ?1))
 				    OR EXISTS (SELECT 1 FROM sealed_chain WHERE account = ?1 AND seq = ?2 - 1 AND hash = ?6)`
 			)
-			.bind(call.account, seq, hash, serialized, call.deps.now, entry.prev)
+			.bind(call.account, seq, entryHash, serialized, call.deps.now, entry.prev)
 			.run();
-		if (result.meta.changes !== 1) {
-			await settleNonOwnerSyncHold(call, hold.held, 0);
-			return syncProblem(409, 'chain-conflict');
-		}
-	} catch {
-		await settleNonOwnerSyncHold(call, hold.held, 0);
-		return syncProblem(409, 'chain-conflict');
-	}
-	return syncJson({ seq, hash }, 201);
+		return result.meta.changes === 1 ? 'new' : 'already there';
+	}).catch(() => null);
+	if (outcome === 'new') return syncJson({ seq, hash }, 201);
+	await settleNonOwnerSyncHold(call, hold.held, 0);
+	return syncProblem(409, 'chain-conflict');
 }
