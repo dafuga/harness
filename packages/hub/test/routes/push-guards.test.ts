@@ -3,7 +3,11 @@ import { hubSenderAuthorization } from '../../../../src/services/projects-sessio
 import { webPushBrowser } from '../../../../test/support/webPushBrowser';
 import { servePush } from '../../src/lib/factories/NotificationsServerFactory';
 import { servePush as legacyPolicy } from '../../src/routes/api/push/pushPolicy';
-import { listSubscriptions, saveSubscription } from '../../src/routes/api/push/pushStore';
+import {
+	listSubscriptions,
+	recordDelivery,
+	saveSubscription
+} from '../../src/routes/api/push/pushStore';
 import { ORIGIN } from '../support/authFixture';
 import { mac, pushHub } from '../support/pushFixture';
 import { NOW, OTHER } from '../support/trackerOverviewFixture';
@@ -23,7 +27,13 @@ test('signed reports affect only the configured owner and cannot restore a remov
 		expect(await (await hub.serve(hub.browser('GET', '', owner))).json()).toMatchObject({
 			browsers: [{ deliveredAt: null }]
 		});
-		expect((await report(NOW, [mac], [mac])).status).toBe(200);
+		const store = { db: hub.db, actor: hub.sessions.owner };
+		const repeated = { delivered: [mac, mac], gone: [] };
+		expect(await recordDelivery(store, repeated, NOW)).toBe(1);
+		expect(await recordDelivery(store, repeated, NOW)).toBe(0);
+		expect(await recordDelivery(store, repeated, NOW - 1)).toBe(0);
+		expect(await listSubscriptions(store)).toMatchObject([{ delivered_at: NOW }]);
+		expect((await report(NOW, [mac], [mac, mac])).status).toBe(200);
 		const view = await hub.serve(hub.sender(hubSenderAuthorization(hub.config, NOW)));
 		expect(await view.json()).toMatchObject({ subscriptions: [] });
 		expect(await listSubscriptions(other)).toMatchObject([{ delivered_at: null }]);
