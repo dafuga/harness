@@ -83,7 +83,7 @@ test.each(hiding)('no read of a real Tracker names a %s item', async (_name, cha
 		await note('chat1', `Hub message: ${text}`);
 	}
 	const everything = async () => {
-		const reads = createHomeReads(live.fetcher);
+		const reads = createHomeReads(live.fetcher, undefined, async () => []);
 		const answers = homeReadMethods.map((method) =>
 			reads[method]({ version: 1, ...(method === 'homeTaskDetail' && { itemId: 'work1' }) })
 		);
