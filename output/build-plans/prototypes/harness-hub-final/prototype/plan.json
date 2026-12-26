@@ -675,6 +675,7 @@
       ]
     },
     {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/Picker.svelte",
       "name": "Picker",
       "componentName": "Picker",
       "content": "Approved prototype component Picker from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",

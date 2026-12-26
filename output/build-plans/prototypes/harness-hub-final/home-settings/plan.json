@@ -2702,6 +2702,7 @@
       ]
     },
     {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/Meter.svelte",
       "name": "Meter",
       "componentName": "Meter",
       "content": "Approved prototype component Meter from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
