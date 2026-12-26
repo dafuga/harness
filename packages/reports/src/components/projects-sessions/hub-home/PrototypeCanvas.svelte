@@ -95,8 +95,8 @@
 		{/if}
 		{#if srcdoc}
 			<hx-iframe class="pc-frame" use:attach {title} sandbox="allow-scripts" referrerpolicy="no-referrer" {srcdoc}></hx-iframe>
-		{:else if !review.images.length}<hx-p>No design images published.</hx-p>
-		{:else if failed}<hx-p role="alert">This image is unavailable.</hx-p>
+		{:else if !review.images.length}<hx-p class="picture">No design images published.</hx-p>
+		{:else if failed}<hx-p class="picture" role="alert">This image is unavailable.</hx-p>
 		{:else if src && selected}
 			{#snippet picture()}
 				<hx-img class="pc-img" {src} alt={title + ' · ' + selected.state} draggable="false" onerror={() => (failed = true)} />
@@ -106,6 +106,6 @@
 				<hx-p>Select a spot to comment. Use arrow keys to adjust.</hx-p>
 				<hx-button class="picture" type="button" disabled={sending} aria-label={'Select a spot on ' + selected.state + ' · ' + selected.viewport} onclick={point} onkeydown={move}>{@render picture()}</hx-button>
 			{:else}<hx-div class="picture">{@render picture()}</hx-div>{/if}
-		{:else}<hx-p role="status">Loading image…</hx-p>{/if}
+		{:else}<hx-p class="picture" role="status">Loading image…</hx-p>{/if}
 	</PreviewPlatformFrame>
 </hx-div>
