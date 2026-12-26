@@ -13,6 +13,7 @@
 		ComputerModeAction
 	} from '../../lib/factories/ComputersFactory.types';
 	import {
+		type ComputerRunRow,
 		cardSubtitle,
 		computerRunRows,
 		derivedSummary,
@@ -35,6 +36,12 @@
 		onModeIntent
 	}: HubComputersPageProps = $props();
 
+	let now = $state(Date.now());
+	$effect(() => {
+		const timer = setInterval(() => (now = Date.now()), 10_000);
+		return () => clearInterval(timer);
+	});
+
 	let selectedId = $state<string | null>(null);
 	const selected = $derived(computers.find((c) => c.id === selectedId) ?? null);
 	const canShowAction = (card: ComputerCard) =>
@@ -54,7 +61,10 @@
 	];
 	const detailRows = (card: ComputerCard) => [
 		...(card.system ? [{ key: 'System', value: card.system }] : []),
-		{ key: 'Last seen', value: card.seenLabel || formatLastSeen(card.lastSeenAt) },
+		{
+			key: 'Last seen',
+			value: (card.seenLabel || formatLastSeen(card.lastSeenAt, now)).replace(/^(Last seen|Seen) /, '')
+		},
 		...(card.reasons?.length ? [{ key: 'Notes', value: card.reasons.join(' · ') }] : [])
 	];
 </script>
@@ -73,6 +83,16 @@
 			</svg>
 		{/if}
 	</span>
+{/snippet}
+
+{#snippet runRow(run: ComputerRunRow)}
+	<div class="hx-run-row">
+		{@render runIcon(run.lead)}
+		<div class="hx-run-copy">
+			<strong>{run.title}</strong><span class="hx-muted">{run.sub}</span>
+		</div>
+		{#if run.end}<span class="hx-muted">{run.end}</span>{/if}
+	</div>
 {/snippet}
 
 {#snippet modeButtons(card: ComputerCard)}
@@ -139,7 +159,7 @@
 							>
 								<h2>{card.id}</h2>
 							</button>
-							<p class="hx-muted">{cardSubtitle(card)}</p>
+							<p class="hx-muted">{cardSubtitle(card, now)}</p>
 						</div>
 						<span class="hx-pill" data-status={card.status}>{card.statusLabel}</span>
 					</div>
@@ -158,13 +178,7 @@
 						{#if rows.length > 0}
 							<div class="hx-runs">
 								{#each rows.slice(0, 4) as run (run.key)}
-									<div class="hx-run-row">
-										{@render runIcon(run.lead)}
-										<div class="hx-run-copy">
-											<strong>{run.title}</strong><span class="hx-muted">{run.sub}</span>
-										</div>
-										{#if run.end}<span class="hx-muted">{run.end}</span>{/if}
-									</div>
+									{@render runRow(run)}
 								{/each}
 							</div>
 						{:else}
@@ -198,7 +212,7 @@
 			<div class="hx-panel-head">
 				<div>
 					<h2>{selected.id}</h2>
-					<p class="hx-muted">{cardSubtitle(selected)}</p>
+					<p class="hx-muted">{cardSubtitle(selected, now)}</p>
 				</div>
 				<button type="button" class="hx-btn" onclick={() => (selectedId = null)}>Close</button>
 			</div>
@@ -230,13 +244,7 @@
 			{#if computerRunRows(selected).length > 0}
 				<div class="hx-box-list">
 					{#each computerRunRows(selected) as run (run.key)}
-						<div class="hx-run-row">
-							{@render runIcon(run.lead)}
-							<div class="hx-run-copy">
-								<strong>{run.title}</strong><span class="hx-muted">{run.sub}</span>
-							</div>
-							{#if run.end}<span class="hx-muted">{run.end}</span>{/if}
-						</div>
+						{@render runRow(run)}
 					{/each}
 				</div>
 			{/if}
@@ -384,7 +392,8 @@
 		height: 16px;
 	}
 	.hx-run-copy {
-		flex: 1 1 auto;
+		flex: 1 1 0;
+		overflow-wrap: anywhere;
 		gap: 0;
 	}
 	.hx-run-copy strong {
@@ -396,7 +405,8 @@
 		margin-top: var(--hx-space-2);
 	}
 	.hx-run-row > .hx-muted {
-		white-space: nowrap;
+		max-width: 35%;
+		text-align: right;
 	}
 	.hx-ldx {
 		padding: var(--hx-space-12) 0;

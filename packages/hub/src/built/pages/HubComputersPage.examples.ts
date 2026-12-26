@@ -10,18 +10,30 @@ export interface ComputerRunRow {
 }
 
 export const countLabel = (n: number, s: string) => `${n} ${n === 1 ? s : `${s}s`}`;
-export const formatLastSeen = (ts: number | null) =>
-	ts !== null && Number.isFinite(ts)
-		? `Last seen ${new Date(ts).toISOString().replace('T', ' ').slice(0, 16)} UTC`
-		: 'Last seen not recorded';
+export function formatLastSeen(ts: number | null, now = Date.now()): string {
+	const seen = new Date(ts ?? NaN);
+	if (ts === null || !Number.isFinite(seen.getTime())) return 'Last seen not recorded';
+	const today = new Date(now);
+	const seconds = Math.floor((now - ts) / 1000);
+	const time = seen.toTimeString().slice(0, 5);
+	if (seconds >= 0 && seconds < 10) return 'Seen just now';
+	if (seen.toDateString() === today.toDateString() && seconds >= 0) {
+		if (seconds < 60) return `Seen ${seconds} seconds ago`;
+		if (seconds < 3600) return `Seen ${countLabel(Math.floor(seconds / 60), 'minute')} ago`;
+		return `Last seen today ${time}`;
+	}
+	today.setDate(today.getDate() - 1);
+	if (seen.toDateString() === today.toDateString()) return `Last seen yesterday ${time}`;
+	return `Last seen ${seen.toLocaleDateString('en-GB')} ${time}`;
+}
 
 export function derivedSummary(list: readonly ComputerCard[], summary: string | null): string {
 	return summary ?? summarizeComputers(list);
 }
 
-export function cardSubtitle(card: ComputerCard): string {
-	const seen = card.seenLabel || formatLastSeen(card.lastSeenAt);
-	const parts = [card.description || card.project, seen].filter(Boolean);
+export function cardSubtitle(card: ComputerCard, now = Date.now()): string {
+	const seen = card.seenLabel || formatLastSeen(card.lastSeenAt, now);
+	const parts = [card.description?.trim(), seen].filter(Boolean);
 	return parts.join(' · ');
 }
 
@@ -45,6 +57,7 @@ export function idleCopy(card: ComputerCard): string {
 }
 
 export function computerRunRows(card: ComputerCard): ComputerRunRow[] {
+	if (!card.online) return [];
 	const rows: ComputerRunRow[] = [];
 	const w = card.workload;
 	for (const s of w.sessions)
