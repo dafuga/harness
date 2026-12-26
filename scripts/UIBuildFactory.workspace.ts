@@ -16,10 +16,7 @@ import {
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import registry from '../designs/page-operations.json';
-import {
-	pageAccess,
-	pageOperations
-} from '../packages/engine/src/lib/development-tooling/pageAccess';
+import { pageAccess, pageGateway } from '../packages/engine/src/lib/development-tooling/pageAccess';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -123,7 +120,7 @@ function describe(name: string) {
 		const operation = registry.operations[key as keyof typeof registry.operations];
 		return { key, ...operation, ...factoryRoute(HUB_API_FACTORY_BINDINGS, operation) };
 	});
-	const endpoint = '/api/hub-home';
+	const endpoint = registry.execution.endpoint;
 	const serverFactory = factoryRoute(HUB_API_FACTORY_BINDINGS, {
 		path: endpoint,
 		method: 'GET'
@@ -166,6 +163,7 @@ function describe(name: string) {
 		source: {
 			endpoint,
 			serverFactory,
+			execution: registry.execution,
 			resources,
 			triggers,
 			scope: spec?.permissions.read ?? scope,
@@ -361,9 +359,12 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 	if (process.cwd() !== fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, ''))
 		throw new ExpectedCliError('Run the engine target from the Harness checkout.');
 	const revision = stage === 'plan' ? undefined : hubRevision();
-	pageOperations(registry.operations);
 	const db = databasePlan(read('designs/database.json'));
-	pageAccess(pageRules, registry.sources, registry.operations, db.fields);
+	pageGateway(
+		registry.execution,
+		registry.operations,
+		pageAccess(pageRules, registry.sources, registry.operations, db.fields)
+	);
 	const registered = new Set<string>(registeredRecordFactories);
 	const missingFactories = db.triggers
 		.filter((t) => !registered.has(t.factory))
@@ -533,7 +534,7 @@ type Options = {
 	write?: string;
 	entry?: string;
 	scope?: string;
-	user?: string;
+	role?: string;
 	bind?: string;
 	route?: string;
 	method?: string;
@@ -542,8 +543,6 @@ type Options = {
 	on?: string;
 	factory?: string;
 	remove?: boolean;
-	roles?: string;
-	account?: string;
 };
 function check(ok: unknown, message: string): asserts ok {
 	if (!ok) throw new ExpectedCliError(message);
@@ -604,30 +603,6 @@ function save(files: ReturnType<typeof configFile>[], apply?: boolean) {
 export function configureDatabase(root: string, field: string | undefined, opts: Options) {
 	const file = configFile(root, 'database');
 	const data = file.data;
-	if (opts.account !== undefined || opts.roles !== undefined) {
-		check(
-			!field &&
-				opts.account &&
-				opts.roles &&
-				!opts.on &&
-				!opts.factory &&
-				!opts.read &&
-				!opts.write &&
-				!opts.remove,
-			'Specify only --account and --roles'
-		);
-		check(
-			!Object.hasOwn(Object.prototype, opts.account) && opts.account !== 'prototype',
-			'Invalid account'
-		);
-		(data.roles ??= {})[opts.account] = csv(opts.roles);
-		const checked = databasePlan(data);
-		return {
-			...save([file], opts.apply),
-			account: opts.account,
-			roles: checked.roles[opts.account]
-		};
-	}
 	if (!field) {
 		check(
 			!opts.on && !opts.factory && !opts.read && !opts.write && !opts.remove,
@@ -686,7 +661,7 @@ export function configurePage(root: string, name: string, opts: Options) {
 			opts.entry &&
 				/^[A-Z][a-zA-Z0-9]+Page$/.test(name) &&
 				kinds.every((k) => k === 'records' || opts[k] !== undefined) &&
-				!opts.user,
+				!opts.role,
 			'New pages require a design, entry and explicit permissions'
 		);
 		id = name.slice(0, -4).toLowerCase();
@@ -709,7 +684,7 @@ export function configurePage(root: string, name: string, opts: Options) {
 	check((!opts.route && !opts.method && !opts.params) || opts.bind, 'Expected --bind');
 	if (opts.bind) {
 		check(
-			!opts.user &&
+			!opts.role &&
 				safe(opts.bind) &&
 				!Object.hasOwn(operations, opts.bind) &&
 				!sources.includes(opts.bind),
@@ -745,17 +720,15 @@ export function configurePage(root: string, name: string, opts: Options) {
 			query: csv(opts.params ?? 'none')
 		};
 	}
-	const actor = opts.user;
-	const users = policy.data.users;
-	if (actor !== undefined) {
-		check(
-			/^[a-zA-Z0-9][\w.:-]{0,190}$/.test(actor) &&
-				!Object.hasOwn(Object.prototype, actor) &&
-				actor !== 'prototype',
-			'Invalid account'
-		);
+	const role = opts.role;
+	const roles = policy.data.roles;
+	if (role !== undefined) {
+		check(safe(role), 'Invalid role');
 		if (kinds.some((k) => opts[k] !== undefined)) {
-			const previous = users[actor]?.[id] ?? [];
+			if (roles[role] === 'all')
+				roles[role] = Object.fromEntries(Object.keys(policy.data.pages).map((id) => [id, 'all']));
+			const current = roles[role]?.[id];
+			const previous = current === 'all' ? kinds.flatMap((k) => grants[k] ?? []) : (current ?? []);
 			const values = kinds.flatMap((k) => {
 				const list =
 					opts[k] !== undefined
@@ -763,11 +736,11 @@ export function configurePage(root: string, name: string, opts: Options) {
 						: previous.filter((x: string) => (grants[k] ?? []).includes(x));
 				check(
 					list.every((x: string) => (grants[k] ?? []).includes(x)),
-					'User exceeds page policy'
+					'Role exceeds page policy'
 				);
 				return list;
 			});
-			(users[actor] ??= {})[id] = values;
+			(roles[role] ??= {})[id] = values;
 		}
 	} else for (const k of kinds) if (opts[k] !== undefined) grants[k] = csv(opts[k]!);
 	if (opts.bind)
@@ -775,18 +748,17 @@ export function configurePage(root: string, name: string, opts: Options) {
 			[...grants.queries, ...grants.write].includes(opts.bind),
 			'Grant the new operation in the same plan'
 		);
-	pageOperations(operations);
 	const db = databasePlan(configFile(root, 'database').data);
 	const access = pageAccess(policy.data, sources, operations, db.fields);
-	const result = actor ? access.authorize({ page: id }, { actor, owner: actor }) : grants;
+	pageGateway(routes.data.execution, operations, access);
+	const result = role ? access.grantsFor(id, [role]) : grants;
 	return {
 		...save([routes, policy], opts.apply),
 		page: id,
 		...(pages[id] ?? { name: extra[id].name, entry: viewFile, scope: 'workspace' }),
 		grants: result,
-		available: { read: sources, operations, records: db.fields },
-		...(actor
-			? { account: actor, otherPages: 'Only explicitly granted pages remain available.' }
-			: {})
+		available: { read: sources, operations, records: db.fields, execution: routes.data.execution },
+		roles: Object.keys(roles),
+		...(role ? { role } : {})
 	};
 }

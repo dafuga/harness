@@ -17,15 +17,6 @@ const permission = z.union([
 ]);
 export const model = z.strictObject({
 	version: z.literal(1),
-	roles: z
-		.record(
-			z
-				.string()
-				.regex(/^[a-zA-Z0-9][a-zA-Z0-9.:_-]{0,190}$/)
-				.refine((v) => !Object.hasOwn(Object.prototype, v) && v !== 'prototype'),
-			z.array(identifier)
-		)
-		.default({}),
 	fields: z.array(
 		z.strictObject({
 			collection: identifier,

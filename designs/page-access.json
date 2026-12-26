@@ -269,5 +269,8 @@
       ]
     }
   },
-  "users": {}
+  "roles": {
+    "owner": "all",
+    "signedIn": "all"
+  }
 }

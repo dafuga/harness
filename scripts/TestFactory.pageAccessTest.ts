@@ -9,12 +9,12 @@ import {
 } from '../packages/engine/src/lib/development-tooling/pageAccess';
 const sources = [...new Set(Object.values(policies.pages).flatMap((p) => p.read))];
 const endpoint = pageAccess(
-	{ ...policies, users: { alice: { plans: ['plans'], settings: ['providers'] } } },
+	{ ...policies, roles: { owner: 'all', reader: { plans: ['plans'], settings: ['providers'] } } },
 	sources,
 	registry.operations
 );
-const alice = { actor: 'alice', owner: 'alice' },
-	bob = { actor: 'bob', owner: 'bob' };
+const alice = { actor: 'alice', owner: 'alice', roles: ['reader'] },
+	bob = { actor: 'bob', owner: 'bob', roles: ['owner'] };
 let reads = 0;
 async function load(id: string) {
 	reads++;
@@ -45,7 +45,7 @@ assert.deepEqual((await endpoint.query({ page: 'plans' }, bob, load))?.data, {
 });
 assert.throws(() =>
 	pageAccess(
-		{ ...policies, users: { alice: { plans: ['providers'] } } },
+		{ ...policies, roles: { owner: 'all', reader: { plans: ['providers'] } } },
 		sources,
 		registry.operations
 	)
@@ -66,7 +66,7 @@ for (const file of files) {
 }
 console.log(
 	files.length +
-		' page policies, independent user grants, projection and refusal before reads passed.'
+		' page policies, independent role grants, projection and refusal before reads passed.'
 );
 
 const wire = pageOperations(registry.operations);
@@ -126,16 +126,17 @@ try {
 		factory: 'HomeServerFactory',
 		apply: true
 	});
-	configureDatabase(copy, undefined, { account: 'a', roles: 'editor', apply: true });
 	const original = readFileSync(join(copy, 'designs/page-access.json'), 'utf8');
 	configure('tasks', { records: 'read.tasks.status' });
 	assert.equal(readFileSync(join(copy, 'designs/page-access.json'), 'utf8'), original);
 	configure('tasks', { records: 'read.tasks.status,write.tasks.status', apply: true });
-	configure('tasks', { user: 'a', records: 'read.tasks.status', apply: true });
-	assert.throws(() => configure('tasks', { user: 'a', records: 'read.tasks.secret', apply: true }));
-	assert.throws(() => configure('tasks', { user: '__proto__', read: 'none', apply: true }));
-	assert.throws(() => configure('tasks', { user: 'a', read: 'notRegistered', apply: true }));
-	assert.equal(configure('settings', { user: 'a' }).grants, null);
+	configure('tasks', { role: 'reader', records: 'read.tasks.status', apply: true });
+	assert.throws(() =>
+		configure('tasks', { role: 'reader', records: 'read.tasks.secret', apply: true })
+	);
+	assert.throws(() => configure('tasks', { role: '__proto__', read: 'none', apply: true }));
+	assert.throws(() => configure('tasks', { role: 'reader', read: 'notRegistered', apply: true }));
+	assert.equal(configure('settings', { role: 'reader' }).grants, null);
 	const dir = join(copy, 'packages/hub/src/routes/api/example');
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(join(dir, '+server.ts'), 'export const GET = handler;');
@@ -226,7 +227,7 @@ try {
 			version: 1,
 			default: 'deny',
 			pages: { desk: grants },
-			users: { viewer: { desk: ['read.tasks.done'] } }
+			roles: { owner: 'all', viewer: { desk: ['read.tasks.done'] } }
 		},
 		[],
 		{},
@@ -252,7 +253,7 @@ try {
 				headers: { origin, 'content-type': 'application/json' },
 				body: JSON.stringify(body)
 			}),
-			{ actor, owner: actor }
+			{ actor, owner: actor, roles: [actor === 'owner' ? 'owner' : 'viewer'] }
 		);
 		if (!response?.ok) throw Error(response?.status === 409 ? 'conflict' : 'denied');
 		return response.json();

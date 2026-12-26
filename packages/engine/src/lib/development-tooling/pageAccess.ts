@@ -1,6 +1,6 @@
 import { routeTarget, requestEncoder } from './routeParameters';
-import type { PageIdentity } from './pageAccess.types';
-export type { PageIdentity } from './pageAccess.types';
+import type { PageIdentity, PageSession } from './pageAccess.types';
+export type { PageIdentity, PageSession } from './pageAccess.types';
 import { z } from 'zod';
 
 const key = z
@@ -24,9 +24,15 @@ const schema = z.strictObject({
 	version: z.literal(1),
 	default: z.literal('deny'),
 	pages: z.record(pageId, page),
-	users: z.record(
-		z.string().min(1),
-		z.record(pageId, z.array(z.union([key, recordGrant])).refine(uniqueNames))
+	roles: z.record(
+		key,
+		z.union([
+			z.literal('all'),
+			z.record(
+				pageId,
+				z.union([z.literal('all'), z.array(z.union([key, recordGrant])).refine(uniqueNames)])
+			)
+		])
 	)
 });
 const request = z.strictObject({ page: pageId });
@@ -38,7 +44,7 @@ export function projectFields<T extends object>(source: T, fields: readonly stri
 			.map((field) => [field, source[field as keyof T]])
 	) as Partial<T>;
 }
-// Compile project-owned JSON once on the server. A user entry is a complete allowlist.
+// Compile project-owned JSON once on the server. The host supplies current roles for the verified session.
 // Hosts resolve identity and record ownership. The wire request may only choose a page.
 export function pageAccess(
 	raw: unknown,
@@ -46,7 +52,7 @@ export function pageAccess(
 	operations: Record<string, { method: string }> = {},
 	database: readonly { collection: string; field: string }[] = []
 ) {
-	const { pages, users } = schema.parse(raw);
+	const { pages, roles } = schema.parse(raw);
 	for (const rule of Object.values(pages)) {
 		for (const grant of rule.records)
 			if (
@@ -65,39 +71,54 @@ export function pageAccess(
 		for (const field of rule.read)
 			if (!available.includes(field)) throw Error('Unregistered source ' + field);
 	}
-	for (const rules of Object.values(users))
+	for (const rules of Object.values(roles)) {
+		if (rules === 'all') continue;
 		for (const [id, fields] of Object.entries(rules)) {
 			if (
 				!Object.hasOwn(pages, id) ||
-				!fields.every((field) =>
-					[
-						...pages[id]!.read,
-						...pages[id]!.queries,
-						...pages[id]!.write,
-						...pages[id]!.records
-					].includes(field)
-				)
+				(fields !== 'all' &&
+					!fields.every((field) =>
+						[
+							...pages[id]!.read,
+							...pages[id]!.queries,
+							...pages[id]!.write,
+							...pages[id]!.records
+						].includes(field)
+					))
 			)
-				throw Error('User exceeds page policy ' + id);
+				throw Error('Role exceeds page policy ' + id);
 		}
-	function authorize(input: unknown, identity: PageIdentity | null) {
-		const result = request.safeParse(input);
-		if (!result.success || !identity?.actor || identity.actor !== identity.owner) return null;
-		const id = result.data.page;
+	}
+	function grantsFor(id: string, assigned: readonly string[]) {
 		if (!Object.hasOwn(pages, id)) return null;
 		const rule = pages[id]!;
-		const overrides = Object.hasOwn(users, identity.actor) ? users[identity.actor] : undefined;
-		if (overrides && !Object.hasOwn(overrides, id)) return null;
-		const allowed = (set: string[]) =>
-			set.filter((item) => !overrides || overrides[id]!.includes(item));
+		const grants = new Set<string>();
+		let all = false;
+		let matched = false;
+		for (const name of assigned) {
+			if (!Object.hasOwn(roles, name)) continue;
+			const role = roles[name]!;
+			if (role !== 'all' && !Object.hasOwn(role, id)) continue;
+			matched = true;
+			const permissions = role === 'all' ? role : role[id]!;
+			if (permissions === 'all') all = true;
+			else for (const item of permissions) grants.add(item);
+		}
+		if (!matched) return null;
+		const allowed = (set: string[]) => set.filter((item) => all || grants.has(item));
 		return {
 			page: id,
-			actor: identity.actor,
 			read: allowed(rule.read),
 			queries: allowed(rule.queries),
 			write: allowed(rule.write),
 			records: allowed(rule.records)
 		};
+	}
+	function authorize(input: unknown, identity: PageIdentity | null) {
+		const result = request.safeParse(input);
+		if (!result.success || !identity?.actor || identity.actor !== identity.owner) return null;
+		const grants = grantsFor(result.data.page, identity.roles ?? []);
+		return grants && { ...grants, actor: identity.actor };
 	}
 	async function query<T extends object>(
 		input: unknown,
@@ -109,11 +130,18 @@ export function pageAccess(
 		const row = access.read.length ? await load(access.actor) : null;
 		return { access, data: row ? projectFields(row, access.read) : null };
 	}
-	return { authorize, query };
+	function isPageQuery(id: string, operation: string) {
+		return Object.hasOwn(pages, id) && pages[id]!.queries.includes(operation);
+	}
+	return { authorize, query, isPageQuery, grantsFor };
 }
 
 // Only fixed, host-registered routes can be expressed on the wire. No caller supplies a URL.
 export function pageOperations(raw: unknown) {
+	const { decode, encode } = compileRoutes(raw);
+	return { decode, encode };
+}
+function compileRoutes(raw: unknown) {
 	const routes = z
 		.record(
 			key,
@@ -148,7 +176,7 @@ export function pageOperations(raw: unknown) {
 			return null;
 		return { page, operation, target: target + (query.size ? '?' + query : '') };
 	}
-	return { decode, encode: requestEncoder(routes, decode) };
+	return { routes, decode, encode: requestEncoder(routes, decode) };
 }
 
 // Resolve identity inside each request. Never hydrate a reply for another account or page.
@@ -166,4 +194,88 @@ export async function serverPage<
 	const result = await read(page);
 	const home = result.granted && result.actorId === actor && result.page === page ? result : null;
 	return { status, page, home };
+}
+
+// A platform comes from the host's verified session, never from wire parameters.
+const executionSchema = z.strictObject({
+	endpoint: z.string().regex(/^\/api\/[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*$/),
+	platforms: z.record(key, z.union([z.literal('all'), columns])),
+	publicReads: z.record(pageId, columns).default({}),
+	requiredQuery: z.record(key, z.record(key, z.string().max(2048))).default({})
+});
+
+export function pageGateway(
+	raw: unknown,
+	operations: unknown,
+	access: ReturnType<typeof pageAccess>
+) {
+	const { endpoint, platforms, publicReads, requiredQuery } = executionSchema.parse(raw);
+	const { decode, routes } = compileRoutes(operations);
+	for (const names of Object.values(platforms)) {
+		if (names !== 'all')
+			for (const name of names)
+				if (!Object.hasOwn(routes, name)) throw Error('Unknown platform operation ' + name);
+	}
+	for (const [page, names] of Object.entries(publicReads))
+		for (const name of names)
+			if (!access.isPageQuery(page, name) || routes[name]?.method !== 'GET')
+				throw Error('Invalid public query ' + name);
+	for (const [name, values] of Object.entries(requiredQuery)) {
+		const route = routes[name];
+		if (!route || !Object.keys(values).every((k) => route.query.includes(k)))
+			throw Error('Invalid required query ' + name);
+	}
+	async function handle(
+		request: Request,
+		resolve: (request: Request) => Promise<PageSession | null>,
+		send: typeof fetch
+	) {
+		const url = new URL(request.url);
+		if (url.pathname !== endpoint) return null;
+		const route = decode(url.searchParams, request.method);
+		if (!route) return null;
+		const { page, operation } = route;
+		const target = new URL(route.target, url.origin);
+		if (target.origin !== url.origin || target.pathname === endpoint) return null;
+		for (const [key, value] of Object.entries(requiredQuery[operation] ?? {}))
+			if (target.searchParams.get(key) !== value) return null;
+		const read = request.method === 'GET';
+		if (
+			!read &&
+			(request.headers.get('origin') !== url.origin ||
+				request.headers.get('content-type')?.split(';')[0]?.trim() !== 'application/json')
+		)
+			return null;
+		if (!publicReads[page]?.includes(operation)) {
+			const session = await resolve(request);
+			if (!session || !Object.hasOwn(platforms, session.platform)) return null;
+			const allowed = platforms[session.platform]!;
+			if (allowed !== 'all' && !allowed.includes(operation)) return null;
+			const grants = access.authorize({ page }, session);
+			if (!grants || !(read ? grants.queries : grants.write).includes(operation)) return null;
+		}
+		const response = await send(new Request(target, request), { redirect: 'manual' });
+		if (response.status >= 300 && response.status < 400) return null;
+		const headers = new Headers(response.headers);
+		headers.set('Cache-Control', 'private, no-store');
+		return new Response(response.body, { status: response.status, headers });
+	}
+	return { handle };
+}
+
+export function pageClient(raw: unknown, operations: unknown) {
+	const { endpoint } = executionSchema.parse(raw);
+	const { encode } = pageOperations(operations);
+	return (page: string, send: typeof fetch = fetch) => {
+		return (async (input: string | URL | Request, init?: RequestInit) => {
+			if (typeof input !== 'string') throw Error('Page requests must name a registered resource');
+			const params = encode(page, init?.method ?? 'GET', input);
+			return send(endpoint + '?' + params, {
+				...init,
+				credentials: 'same-origin',
+				redirect: 'error',
+				cache: 'no-store'
+			});
+		}) as typeof fetch;
+	};
 }
