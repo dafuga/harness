@@ -2,7 +2,12 @@
 # Idempotent zero-secret bootstrap for a fresh cloud Linux/macOS machine.
 # Installs Bun if missing, installs locked dependencies, exposes harness and
 # tracker shims in HARNESS_BIN_DIR (default ~/.local/bin), and runs a preflight.
-set -eu
+# Older /bin/sh implementations do not support pipefail.
+if (set -o pipefail) 2>/dev/null; then
+	set -euo pipefail
+else
+	set -eu
+fi
 
 usage() {
 	cat <<'EOF'
@@ -10,7 +15,7 @@ Usage: scripts/cloud-bootstrap.sh [--with-browser] [--bin-dir <dir>] [--help]
 
 Options:
   --with-browser   Also install Playwright's Chromium shell via scripts/cloud-setup.sh.
-  --bin-dir <dir>  Install harness and tracker shims into <dir> (default: $HOME/.local/bin).
+  --bin-dir <dir>  Install harness and tracker shims into <dir> (default: ~/.local/bin).
   -h, --help       Show this help text.
 EOF
 }
@@ -63,7 +68,11 @@ if ! bun_bin=$(find_bun); then
 	if [ -n "${HARNESS_BUN_INSTALL_CMD:-}" ]; then
 		sh -c "$HARNESS_BUN_INSTALL_CMD"
 	elif command -v curl >/dev/null 2>&1; then
-		curl -fsSL https://bun.sh/install | sh
+		# Finish the download before running any of its commands.
+		installer=$(curl -fsSL https://bun.sh/install)
+		sh <<EOF
+$installer
+EOF
 	else
 		printf 'cloud-bootstrap: bun not found and curl is unavailable to install it\n' >&2
 		exit 1
