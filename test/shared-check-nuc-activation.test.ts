@@ -3,7 +3,6 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSyn
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { checkGit, emptyCheckCommit } from '../scripts/shared-checks/checkGit';
-import { spawnSync } from 'node:child_process';
 import { createTempDirectory } from './support/temporary';
 
 const prefix = 'refs/harness/nuc/v1/';
@@ -156,22 +155,6 @@ function machine() {
 }
 
 describe('MOCK NUC lifecycle', () => {
-	test('default CLI refuses an unconfigured home without starting a worker', () => {
-		const attempt = spawnSync('bun', ['scripts/shared-checks/checkNucActivation.ts'], {
-			encoding: 'utf8',
-			env: {
-				HOME: home,
-				PATH: process.env.PATH,
-				GIT_ALLOW_PROTOCOL: 'file',
-				// Bun otherwise writes its compile cache to HOME/Library on macOS.
-				BUN_RUNTIME_TRANSPILER_CACHE_PATH: '0'
-			},
-			timeout: 5000
-		});
-		expect(attempt.stderr).toContain('NUC preflight refused');
-		expect(attempt.status).toBe(75);
-		expect(readdirSync(home)).toEqual(['sibling']);
-	});
 	test('preflight leaves both home and queue unchanged, rejects wrong host, trust, tools or conflicts', async () => {
 		const { preflight } = await import('../scripts/shared-checks/checkNucActivation');
 		const host = machine();

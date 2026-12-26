@@ -179,7 +179,9 @@ test('test:e2e runs headless chromium without the Electron spec, which only test
 		['test:e2e', 'chromium'],
 		['test:native', 'native']
 	] as const) {
-		expect(manifest.scripts[script]).toMatch(/^bun \.\.\/\.\.\/src\/index\.ts resources run /);
+		expect(manifest.scripts[script]).toMatch(
+			/^bun \.\.\/\.\.\/src\/(?:cli\/)?index\.ts resources run /
+		);
 		expect(manifest.scripts[script]).toContain(
 			`-- sh -c 'bun ../../src/index.ts test workspace desktop-${project === 'chromium' ? 'web' : 'electron'} -- "$@"' --`
 		);
