@@ -6675,15 +6675,8 @@
         "loading",
         "unavailable"
       ],
-      "AppWindow": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
       "BrowserBar": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "BuildBadge": [
         "empty",
@@ -6695,22 +6688,10 @@
         "loading",
         "unavailable"
       ],
-      "ChatWindow": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
       "ChoiceList": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "CommentBadge": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
-      "CommentList": [
         "empty",
         "loading",
         "unavailable"
@@ -6720,26 +6701,14 @@
         "loading",
         "unavailable"
       ],
-      "CommitDiffView": [
-        "empty",
-        "loading",
-        "unavailable",
+      "CompareView": [
         "compare-open"
       ],
-      "CompareView": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
       "DetailPanel": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "DraftCard": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "EmptyMessage": [
         "empty",
@@ -6752,20 +6721,8 @@
         "unavailable",
         "compare-open"
       ],
-      "ImageCard": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
-      "ListGroup": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
       "ListRow": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "LoadMeter": [
         "empty",
@@ -6773,14 +6730,10 @@
         "unavailable"
       ],
       "MessageBox": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "MessageBubble": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "NotificationList": [
         "empty",
@@ -6788,26 +6741,12 @@
         "unavailable"
       ],
       "NumberTile": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "PageHeader": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
-      "PageSpeed": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "PartCard": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
-      "PartContract": [
         "empty",
         "loading",
         "unavailable"
@@ -6838,28 +6777,13 @@
         "loading",
         "unavailable"
       ],
-      "PlatformMatrix": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
       "PlatformPicker": [
         "empty",
         "loading",
         "unavailable",
         "sheet-open"
       ],
-      "PrototypeCanvas": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
       "QuotaMeter": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
-      "ScheduleCalendar": [
         "empty",
         "loading",
         "unavailable"
@@ -6886,20 +6810,8 @@
         "loading",
         "unavailable"
       ],
-      "SearchWindow": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
       "SecretForm": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
-      "SecureBrowser": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "SettingRow": [
         "empty",
@@ -6912,36 +6824,21 @@
         "unavailable"
       ],
       "SpotPicker": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "StatusLabel": [
         "empty",
         "loading",
         "unavailable"
       ],
-      "StepList": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
       "TaskBoard": [
-        "empty",
-        "loading",
-        "unavailable"
+        "list"
       ],
       "TaskCard": [
         "empty",
-        "loading",
-        "unavailable"
+        "selected"
       ],
       "TimelineCard": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
-      "TimelinePlayer": [
         "empty",
         "loading",
         "unavailable"
@@ -6952,16 +6849,9 @@
         "unavailable"
       ],
       "VaultRequest": [
-        "empty",
-        "loading",
-        "unavailable"
+        "empty"
       ],
       "VersionPicker": [
-        "empty",
-        "loading",
-        "unavailable"
-      ],
-      "WayfinderMap": [
         "empty",
         "loading",
         "unavailable"
