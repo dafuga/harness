@@ -21,13 +21,13 @@ function reply(body: unknown, status = 200): Response {
 const signedIn = (actor: Actor): boolean => access({ actor, kind: 'browser' }).allowed;
 const sessionRequired = () => reply({ error: 'session-required' }, 401);
 
-/** Answers only with what was read or written for the project asked for. */
-function forProject<T>(value: T, projectId: string, named: (value: T) => string[], status = 200) {
-	const confirmed = receipt(value, {
+const unavailable = () => reply({ error: 'unavailable' }, 503);
+
+function matches<T>(value: T, expected: (row: T) => boolean) {
+	return receipt(value, {
 		parse: () => value,
-		match: () => (named(value).every((id) => id === projectId) ? 'matched' : undefined)
+		match: (row) => (expected(row) ? 'matched' : undefined)
 	}).confirmed;
-	return confirmed ? reply(value, status) : reply({ error: 'unavailable' }, 503);
 }
 
 export async function listProjects(runtime: HubApiRuntime, actor: Actor): Promise<Response> {
@@ -60,13 +60,18 @@ export async function collection(c: Pick<Context, 'api' | 'request' | 'actor'>) 
 		body.repositoryId < 1
 	)
 		return hubFail('invalid-input');
-	return reply(
-		await c.api.createProject(c.actor, {
-			name: body.name,
-			repositoryId: body.repositoryId
-		}),
-		201
+	const { name, repositoryId } = body;
+	const created = await c.api.createProject(c.actor, { name, repositoryId });
+	const confirmed = matches(
+		created,
+		(row) =>
+			Boolean(row.id.trim()) &&
+			row.ownerId === c.actor.id &&
+			row.role === 'owner' &&
+			row.name === name.trim() &&
+			row.sourceRepository.id === repositoryId
 	);
+	return confirmed ? reply(created, 201) : unavailable();
 }
 
 export async function readProject(c: Context, operation: string) {
@@ -74,13 +79,15 @@ export async function readProject(c: Context, operation: string) {
 	if (c.request.method !== 'GET') return reply({ error: 'method-denied' }, 405);
 	if (operation && operation !== 'members') return reply({ error: 'not-found' }, 404);
 	const { api, actor, projectId } = c;
-	if (operation === 'members')
-		return forProject(await api.listMembers(actor, projectId), projectId, (members) =>
-			members.map((member) => member.projectId)
-		);
+	if (operation === 'members') {
+		const members = await api.listMembers(actor, projectId);
+		return matches(members, (rows) => rows.every((member) => member.projectId === projectId))
+			? reply(members)
+			: unavailable();
+	}
 	const project = await api.getProject(actor, projectId);
-	const shown = { ...project, executionAvailable: await executable(c, project) };
-	return forProject(shown, projectId, ({ id }) => [id]);
+	if (!matches(project, (row) => row.id === projectId)) return unavailable();
+	return reply({ ...project, executionAvailable: await executable(c, project) });
 }
 export async function manageMembers(
 	c: Context,
@@ -113,7 +120,7 @@ async function acceptInvitation(
 		invitationId,
 		code: input.body.code
 	});
-	return forProject(accepted, c.projectId, ({ id }) => [id]);
+	return matches(accepted, (row) => row.id === c.projectId) ? reply(accepted) : unavailable();
 }
 
 async function invitation(c: Context, input: { parts: string[]; body: Record<string, unknown> }) {
@@ -131,7 +138,9 @@ async function invitation(c: Context, input: { parts: string[]; body: Record<str
 		email: body.email,
 		role: body.role
 	});
-	return forProject(invitation, projectId, (created) => [created.projectId], 201);
+	return matches(invitation, (row) => row.projectId === projectId)
+		? reply(invitation, 201)
+		: unavailable();
 }
 
 export async function executable(

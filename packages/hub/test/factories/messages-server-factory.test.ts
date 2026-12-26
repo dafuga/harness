@@ -96,6 +96,37 @@ test('edit invalidates approval and competing approvals deliver the reviewed rev
 	);
 });
 
+test('edit confirms the normalized recipients and subject but preserves body whitespace', async () => {
+	const { call, send } = fixture();
+	const message = { to: [' a@b.co '], cc: [' c@d.co '], subject: ' Review ', body: ' Text ' };
+	const action = { ...approval, action: 'edit', message };
+	const edited = {
+		channel: 'gmail',
+		account: 'fixture',
+		to: ['a@b.co'],
+		cc: ['c@d.co'],
+		subject: 'Review',
+		body: ' Text '
+	};
+	const respond = (change: Partial<typeof edited>) =>
+		call(action, async () =>
+			Response.json({
+				id,
+				revision: 2,
+				status: 'draft',
+				delivery: 'idle',
+				message: { ...edited, ...change }
+			})
+		);
+	expect((await respond({})).status).toBe(200);
+	for (const change of [{ to: ['c@d.co'] }, { cc: [] }, { subject: 'Else' }, { body: 'Text' }]) {
+		const response = await respond(change);
+		expect(response.status).toBe(503);
+		expect(await response.json()).toEqual({ error: 'drafts-unavailable' });
+	}
+	expect(send).not.toHaveBeenCalled();
+});
+
 test('discard prevents delivery', async () => {
 	const { call, send } = fixture();
 	expect(await (await call({ ...approval, action: 'discard' })).json()).toMatchObject({

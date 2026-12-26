@@ -69,7 +69,24 @@ function sendOutcome(revision: number, row: Draft) {
 	if (row.status === 'draft' && same && row.delivery === 'unconfirmed') return 'unconfirmed';
 }
 
+function sameRecipients(requested: string[], returned: string[]) {
+	return (
+		requested.length === returned.length &&
+		requested.every((entry, i) => entry.trim() === returned[i])
+	);
+}
+
+function matchesEdit(requested: z.infer<typeof fields>, returned: Draft['message']) {
+	return (
+		requested.body === returned.body &&
+		requested.subject?.trim() === returned.subject &&
+		sameRecipients(requested.to, returned.to) &&
+		sameRecipients(requested.cc, returned.cc)
+	);
+}
+
 function changeOutcome(action: Change, row: Draft) {
+	if (action.action === 'edit' && !matchesEdit(action.message, row.message)) return;
 	const expected = action.action === 'edit' ? 'draft' : 'discarded';
 	const revision = action.action === 'edit' ? action.revision + 1 : action.revision;
 	if (row.status === expected && row.revision === revision && row.delivery === 'idle')

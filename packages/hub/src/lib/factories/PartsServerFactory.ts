@@ -23,12 +23,15 @@ function reply(body: unknown, status = 200): Response {
 }
 
 /** Answers only with what was asked for; an answer for anything else is not passed on. */
-function asked<T>(value: T, matches: (value: T) => boolean): Response {
-	const confirmed = receipt(value, {
+function confirmed<T>(value: T, matches: (value: T) => boolean) {
+	return receipt(value, {
 		parse: () => value,
 		match: () => (matches(value) ? 'matched' : undefined)
 	}).confirmed;
-	return confirmed ? reply(value) : reply({ error: 'unavailable' }, 503);
+}
+
+function asked<T>(value: T, matches: (value: T) => boolean): Response {
+	return confirmed(value, matches) ? reply(value) : reply({ error: 'unavailable' }, 503);
 }
 
 /** Nothing of a project is read before this person can open it. */
@@ -36,7 +39,8 @@ async function mustOpen({ api, actor, projectId }: Context) {
 	const canOpen = checkCanOpenProject({
 		open: (actorId, project) => api.getProject({ ...actor, id: actorId }, project)
 	});
-	if (!(await canOpen(actor.id, projectId)).allowed) return hubFail('forbidden');
+	const access = await canOpen(actor.id, projectId);
+	if (!access.allowed || access.project.id !== projectId) return hubFail('forbidden');
 }
 
 const singleParams = ['commit', 'branch', 'entityId', 'path', 'version', 'sha256', 'page'];
@@ -74,11 +78,14 @@ async function readSnapshot(c: Context, params: URLSearchParams) {
 		commit
 	});
 	if (commit !== null && snapshot.revision.commit !== commit) return hubFail('revision-mismatch');
+	if (!confirmed(snapshot, (row) => row.project.id === projectId))
+		return reply({ error: 'unavailable' }, 503);
 	const timings = await pageTimings(c, snapshot);
-	const project = await api.getProject(actor, projectId),
-		agents = await executable(c, project);
+	const project = await api.getProject(actor, projectId);
+	if (project.id !== projectId) return hubFail('forbidden');
 	if (timings && JSON.stringify(project.sourceRepository) !== timings.repository)
 		return hubFail('forbidden');
+	const agents = await executable(c, project);
 	const entities = snapshot.entities.map((row) => {
 		if (row.category !== 'pages') return row;
 		const web = row.planned ? undefined : timings?.seconds.get(row.id);
@@ -90,7 +97,7 @@ async function readSnapshot(c: Context, params: URLSearchParams) {
 		writable: agents && !commit && snapshot.revision.atTip,
 		capabilities: hostedCapabilities({ ...project, executionAvailable: agents }, projectId)
 	};
-	return asked(shown, (answer) => answer.project.id === projectId);
+	return reply(shown);
 }
 
 function parseHistoryPage(raw: string | null): number {
@@ -126,5 +133,13 @@ async function readEntity(
 	if (operation === 'entity') return reply(await projection.entity(actor, projectId, q));
 	if (operation === 'messages') return reply(await projection.messages(actor, projectId, q));
 	const { entityId, commit } = q;
-	return reply(await api.listThreads(actor, { projectId, entityId, commit }));
+	const threads = await api.listThreads(actor, { projectId, entityId, commit });
+	return asked(threads, (rows) =>
+		rows.every(
+			(row) =>
+				row.projectId === projectId &&
+				row.anchor.entityId === entityId &&
+				row.anchor.commit === commit
+		)
+	);
 }

@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
 	collection,
 	listProjects,
@@ -20,7 +20,7 @@ function context(method = 'GET', as = actor) {
 		request: new Request(address, {
 			method,
 			headers: { 'content-type': 'application/json' },
-			...(method === 'POST' && { body: JSON.stringify({ name: 'New', repositoryId: 1 }) })
+			...(method === 'POST' && { body: JSON.stringify({ name: ' New ', repositoryId: 1 }) })
 		})
 	};
 }
@@ -48,7 +48,9 @@ test('a read answers privately and only for the project asked for', async () => 
 	expect(read.headers.get('referrer-policy')).toBe('no-referrer');
 	const other = { ...context(), projectId: '00000000-0000-4000-8000-000000000000' };
 	other.api = { ...other.api, getProject: () => context().api.getProject(actor, project.id) };
-	const refused = await readProject(other, '');
+	const executor = { available: vi.fn(), execute: vi.fn(), revoke: vi.fn() };
+	const refused = await readProject({ ...other, executor }, '');
+	expect(executor.available).not.toHaveBeenCalled();
 	expect(refused.status).toBe(503);
 	expect(await refused.json()).toEqual({ error: 'unavailable' });
 });
@@ -64,4 +66,29 @@ test('the role refusal of the store is passed through, also when the request is 
 	const remove = () => manageMembers(c, { parts: ['members', 'other'], body: {} });
 	await expect(remove()).rejects.toMatchObject({ code: 'forbidden' });
 	await expect(remove()).rejects.toMatchObject({ code: 'forbidden' });
+});
+
+test('project creation confirms the repository, owner and normalized name', async () => {
+	const result = await collection(context('POST'));
+	expect(result.status).toBe(201);
+	expect(await result.json()).toMatchObject({
+		name: 'New',
+		ownerId: actor.id,
+		role: 'owner',
+		sourceRepository: { id: 1 }
+	});
+	const created = { ...project, name: 'New' };
+	for (const change of [
+		{ id: ' ' },
+		{ ownerId: 'other' },
+		{ role: 'viewer' as const },
+		{ name: 'Other' },
+		{ sourceRepository: { ...project.sourceRepository, id: 2 } }
+	]) {
+		const c = context('POST');
+		c.api.createProject = async () => ({ ...created, ...change });
+		const response = await collection(c);
+		expect(response.status).toBe(503);
+		expect(await response.json()).toEqual({ error: 'unavailable' });
+	}
 });
