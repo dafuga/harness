@@ -70,7 +70,7 @@
 	);
 	const projectFetch = pageTransport('projects');
 	setContext('harness:page-fetch', pageTransport);
-	setContext('harness:comment-account', () => session.actor?.id);
+	setContext('harness:workspace-account', () => session.actor?.id);
 	$effect.pre(() => { void personal.load(); });
 	setContext('harness:page-data', (name: HubPageId | null) => {
 		selectedPage = name;

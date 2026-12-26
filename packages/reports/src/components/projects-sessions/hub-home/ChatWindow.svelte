@@ -1,20 +1,30 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script module lang="ts">
-	// Keep drafts across window closes only for the lifetime of this workspace.
+	import { openMessageEditor } from '../../../../../hub/src/lib/factories/chatFactory.unsent';
 	import { conversationKey } from './hubHomeMessages';
 
 	class RunDraft {
-		text = $state('');
+		private value = $state('');
+		private editor: ReturnType<typeof openMessageEditor>;
+		constructor(editor: ReturnType<typeof openMessageEditor>) {
+			this.editor = editor;
+			this.value = editor?.text ?? '';
+		}
+		get text() { return this.value; }
+		set text(next: string) {
+			this.value = next;
+			this.editor?.edit(next);
+		}
 	}
 
 	const byWorkspace = new WeakMap<object, Map<string, RunDraft>>();
-	export function runDraft(workspace: object, agent: Parameters<typeof conversationKey>[0]) {
-		const key = conversationKey(agent);
+	export function runDraft(workspace: object, agent: Parameters<typeof conversationKey>[0], account = '') {
+		const key = JSON.stringify([account, conversationKey(agent)]);
 		const drafts = byWorkspace.get(workspace) ?? new Map<string, RunDraft>();
 		const existing = drafts.get(key);
 		if (existing) return existing;
-		const draft = new RunDraft();
+		const draft = new RunDraft(openMessageEditor(account, agent, () => localStorage));
 		drafts.set(key, draft);
 		byWorkspace.set(workspace, drafts);
 		return draft;
@@ -22,6 +32,7 @@
 </script>
 
 <script lang="ts">
+	import { getContext } from 'svelte';
 	import HubPersonalChatOverlay from './HubPersonalChatOverlay.svelte';
 	import HubDockChat from './HubDockChat.svelte';
 	import { toOutgoingDraft } from './hubPersonalWorkspace';
@@ -49,6 +60,7 @@
 		onSwitch: (id: string) => void;
 		onClose: () => void;
 	} = $props();
+	const account = getContext<(() => string | undefined) | undefined>('harness:workspace-account');
 	const visible = $derived(filterByScope(agents, scope, (a) => a.area));
 	const live = $derived(view.agents?.find((a) => a.id === agent.id));
 	const scopedDrafts = $derived((personal?.drafts ?? []).filter((d) => d.agentId === agent.id));
@@ -111,7 +123,7 @@
 
 {#snippet thread()}
 	{#if live}
-		{#each [runDraft(actions, live)] as local (local)}
+		{#each [runDraft(actions, live, account?.())] as local (local)}
 			<HubDockChat
 				bind:draft={local.text}
 				agent={live}
