@@ -18,19 +18,21 @@
 	import type { AppEnvironmentItem } from './BrowserBar.types';
 	import type { BuildBadgeData, BuildProgressData, CommitStateInfo, CommitSummary } from './commitBuild.types';
 	import type { PreviewPlatformOption } from './previewHeader.types';
+	import type { TestStatusData } from './testRun.types';
+	import { loadPreviewBuilt, type PreviewBuiltSummary } from './previewBuiltRead';
 	import { loadPreviewPlatforms } from './previewPageReads';
 
 	let {
 		projectId, projectName, allowedHosts,
 		readApps = readProjectApps, readComments = readProjectAppComments, submitComment = submitProjectAppComment,
-		initialOpen = false, onClose, commit, commitState, build, buildProgress, pageName, platforms
+		initialOpen = false, onClose, commit, commitState, build, buildProgress, test, pageName, platforms
 	}: {
 		projectId: string; projectName: string; allowedHosts?: readonly string[];
 		readApps?: AppViewerReader; readComments?: AppCommentsReader; submitComment?: AppCommentWriter;
 		initialOpen?: boolean; onClose?: () => void;
 		commit?: CommitSummary | null; commitState?: CommitStateInfo | null;
-		build?: BuildBadgeData | null; buildProgress?: BuildProgressData | null; pageName?: string;
-		platforms?: readonly PreviewPlatformOption[];
+		build?: BuildBadgeData | null; buildProgress?: BuildProgressData | null;
+		test?: TestStatusData | null; pageName?: string; platforms?: readonly PreviewPlatformOption[];
 	} = $props();
 
 	const bridges = usePreview();
@@ -47,6 +49,7 @@
 	let commentsByEnvironment = $state<Readonly<Record<string, AppEnvironmentComments>>>({});
 	let commentsAuthorized = $state(false);
 	let openInSecureBrowser = $state(false);
+	let loadedBuilt = $state<PreviewBuiltSummary | null>(null);
 	let loadedPlatforms = $state<readonly PreviewPlatformOption[]>([]);
 	const effectivePlatforms = $derived(platforms?.length ? platforms : loadedPlatforms);
 	let seq = 0;
@@ -146,6 +149,7 @@
 		commentsByEnvironment = {};
 		commentsAuthorized = false;
 		openInSecureBrowser = false;
+		loadedBuilt = null;
 		loadedPlatforms = [];
 		onClose?.();
 	}
@@ -159,6 +163,11 @@
 		if (!platforms?.length && fetcher) {
 			void loadPreviewPlatforms(projectId, fetcher).then((items) => {
 				if (active) loadedPlatforms = items;
+			});
+		}
+		if ((!commit || !buildProgress || !test) && browserRead) {
+			void loadPreviewBuilt(projectId, pageName, browserRead).then((summary) => {
+				if (active) loadedBuilt = summary;
 			});
 		}
 		return () => {
@@ -199,7 +208,7 @@
 		<AppPage
 			{projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId}
 			{allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser}
-			{commit} {commitState} {build} {buildProgress} {pageName} platforms={effectivePlatforms}
+			commit={commit ?? loadedBuilt?.commit} commitState={commitState ?? loadedBuilt?.commitState} build={build ?? loadedBuilt?.build} buildProgress={buildProgress ?? loadedBuilt?.buildProgress} test={test ?? loadedBuilt?.test} {pageName} platforms={effectivePlatforms}
 			onPickEnvironment={(envId) => void load(envId)}
 			onReload={(envId) => void load(envId)}
 			onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined}
