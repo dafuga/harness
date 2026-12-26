@@ -9,6 +9,22 @@ import { design, componentSnapshot } from '../packages/engine/src/lib/developmen
 import { compose } from '../packages/engine/src/lib/development-tooling/compose';
 import { designCatalog } from './DesignFactory.component';
 
+const hub = designCatalog(join(import.meta.dirname, '..')).catalog;
+const props = {
+	draft: 'draft',
+	send: 'send',
+	discard: 'discard',
+	edit: 'edit',
+	onCopy: 'copy',
+	editedByUser: 'edited'
+};
+for (const role of ['HubSendCard', 'DraftCard']) {
+	const result = design(hub.items, [{ role, props }], './');
+	assert.equal(result.views?.[0]?.component, 'DraftCard');
+	assert.equal(result.catalog.DraftCard?.source, './projects-sessions/hub-home/DraftCard.svelte');
+	assert.deepEqual(result.views?.[0]?.props, props);
+}
+
 const root = mkdtempSync(join(tmpdir(), 'design-catalog-'));
 const path = join(root, 'designs/components.json');
 const cli = (...args: string[]) =>

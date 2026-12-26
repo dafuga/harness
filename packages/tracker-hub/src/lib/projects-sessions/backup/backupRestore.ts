@@ -1,7 +1,11 @@
-import { BackupServerFactory } from './backupVerify';
+import { BackupServerFactory } from './BackupServerFactory';
 import { importJournalOps, importMetaRows } from '../store/trackerHubImport';
 import { initializeTrackerHub } from '../store/trackerHubSchema';
-import { ensurePendingStateTable, exportHubSnapshot, readConsistentHubData } from './backupFormat';
+import {
+	ensurePendingStateTable,
+	exportHubSnapshot,
+	readConsistentHubData
+} from './BackupServerFactory.format';
 import type { RestoreHubBackupOptions } from './backupInternal.types';
 import type {
 	TrackerBackupBucket,
@@ -10,7 +14,7 @@ import type {
 	TrackerBackupSnapshot,
 	TrackerHubStateComparison
 } from './backupTypes';
-import { readLatestBackupPointer } from './backupWriter';
+import { readLatestBackupPointer } from './BackupServerFactory.writer';
 
 export type { RestoreHubBackupOptions };
 

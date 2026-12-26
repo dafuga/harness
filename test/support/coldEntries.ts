@@ -5,16 +5,9 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { expect } from 'vitest';
+import type { ColdRun } from './coldEntries.types';
 
 const run = promisify(execFile);
-
-type ColdRun = {
-	runtime: 'bun' | 'node';
-	target: string;
-	directory: string;
-	item: { entry: string; code: string };
-	expected: unknown;
-};
 
 async function runCold({ runtime, target, directory, item, expected }: ColdRun): Promise<void> {
 	const code = `const workspace = ${JSON.stringify(directory)}; const m = await import(${JSON.stringify(pathToFileURL(target).href)}); ${item.code}`;

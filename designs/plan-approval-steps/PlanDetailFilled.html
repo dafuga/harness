@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="artboard-size" content="1440x900">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plan detail — approval steps complete (Desktop)</title>
+<style data-design-tokens>
+:root {
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-color-background: #f2f5fa;
+  --hx-color-surface: #ffffff;
+  --hx-color-surface-raised: #f8fafc;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #33414f;
+  --hx-color-text-muted: #505c69;
+  --hx-color-border: #d5d9de;
+  --hx-color-border-strong: #a9b1bb;
+  --hx-color-primary: #755200;
+  --hx-color-primary-soft: #f6e7b4;
+  --hx-color-success: #1fa06e;
+  --hx-color-success-soft: #d2efe1;
+  --hx-color-success-ink: #0c6645;
+  --hx-color-info: #3a7fc0;
+  --hx-color-info-soft: #d7e7f8;
+  --hx-color-info-ink: #1b5a99;
+  --hx-color-error: #d9373f;
+  --hx-color-error-soft: #f8d6d7;
+  --hx-color-error-ink: #a1181f;
+}
+:root[data-theme="dark"] {
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-soft: color-mix(in srgb, #f3c33b 16%, transparent);
+  --hx-color-success: #34d399;
+  --hx-color-success-soft: color-mix(in srgb, #34d399 16%, transparent);
+  --hx-color-success-ink: #34d399;
+  --hx-color-info: #73b7ff;
+  --hx-color-info-soft: color-mix(in srgb, #73b7ff 16%, transparent);
+  --hx-color-info-ink: #73b7ff;
+  --hx-color-error: #f2545b;
+  --hx-color-error-soft: color-mix(in srgb, #f2545b 16%, transparent);
+  --hx-color-error-ink: #f2545b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  font-size: 14px;
+  line-height: 1.45;
+  display: flex;
+  justify-content: flex-end;
+}
+.backdrop {
+  flex: 1;
+  padding: 28px 32px;
+  color: var(--hx-color-text-muted);
+}
+.backdrop h2 { margin: 0 0 8px; font-size: 18px; color: var(--hx-color-text); }
+.drawer {
+  width: min(460px, 100vw);
+  min-height: 100vh;
+  background: var(--hx-color-surface);
+  border-left: 1px solid var(--hx-color-border);
+  display: flex;
+  flex-direction: column;
+}
+.head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--hx-color-border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.head h1 { margin: 0; font-size: 17px; font-weight: 700; }
+.sub { margin: 4px 0 0; font-size: 13px; color: var(--hx-color-text-muted); }
+.close-btn {
+  min-width: 44px; min-height: 44px;
+  border: 0; background: transparent; color: var(--hx-color-text-muted);
+  border-radius: 10px; font-size: 18px; cursor: pointer;
+}
+.body {
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-secondary {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--hx-color-border-strong);
+  background: var(--hx-color-surface-raised);
+  color: var(--hx-color-text);
+  font: inherit;
+  font-weight: 600;
+}
+.card {
+  border: 1px solid var(--hx-color-border);
+  border-radius: 14px;
+  background: var(--hx-color-surface-raised);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+.pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.pill--ok { background: var(--hx-color-success-soft); color: var(--hx-color-success-ink); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.step { display: flex; align-items: flex-start; gap: 12px; }
+.mark {
+  width: 20px; height: 20px; flex: none; margin-top: 2px;
+  border-radius: 999px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 700;
+}
+.mark--done { background: var(--hx-color-success-soft); color: var(--hx-color-success-ink); }
+.step-title { font-weight: 600; color: var(--hx-color-text); }
+.step-detail { font-size: 13px; color: var(--hx-color-text-muted); margin-top: 2px; }
+.meta { font-size: 12px; color: var(--hx-color-text-muted); padding: 0 2px; }
+</style>
+</head>
+<body>
+  <div class="backdrop">
+    <h2>Plans</h2>
+    <p>Billing settings redesign · Approved · 3 of 3 approval steps complete</p>
+  </div>
+  <aside class="drawer" role="dialog" aria-label="Billing settings redesign">
+    <header class="head">
+      <div>
+        <h1>Billing settings redesign</h1>
+        <p class="sub">Harness Hub · Approved · Main prototype rev 9b4d2e</p>
+      </div>
+      <button class="close-btn" aria-label="Close">×</button>
+    </header>
+    <div class="body">
+      <div class="actions">
+        <button class="btn-secondary" type="button">View main prototype (rev 9b4d2e)</button>
+        <button class="btn-secondary" type="button">Open tickets</button>
+      </div>
+      <section class="card" aria-label="Plan approval steps">
+        <div class="card-head">
+          <h2>3 of 3 steps done</h2>
+          <span class="pill pill--ok">Dispatched</span>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="mark mark--done" aria-hidden="true">✓</span>
+            <div>
+              <div class="step-title">Merge prototype into main</div>
+              <div class="step-detail">Merged plan rev 8f3c1a into main prototype · clean merge</div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="mark mark--done" aria-hidden="true">✓</span>
+            <div>
+              <div class="step-title">Record main prototype version</div>
+              <div class="step-detail">Pinned plan to main prototype rev 9b4d2e</div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="mark mark--done" aria-hidden="true">✓</span>
+            <div>
+              <div class="step-title">Dispatch implementation</div>
+              <div class="step-detail">Queued 4 implementation tickets via Plan/Build factories</div>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <p class="meta">Automated by PlanApprovalFactory · zero agent calls · completed 2m ago</p>
+    </div>
+  </aside>
+</body>
+</html>
