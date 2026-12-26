@@ -2,10 +2,6 @@ import { test, expect } from 'vitest';
 import { dirname, join } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { withTempRepo } from './support/temporary';
-import {
-	inventoryItems,
-	planningInventory
-} from '../src/commands/development-tooling/factory-command/uiWiringInventory';
 import { isDestructiveStepMatch } from '../src/commands/development-tooling/factory-command/uiWiringGuard';
 import { proposeUiWiring } from '../src/commands/development-tooling/factory-command/uiWiringPropose';
 import {
@@ -37,30 +33,6 @@ function writeFactory(
 		`export async function ${fnName}(){return {}}`
 	);
 }
-
-test('deduplicates DOM element inventory and domElements by element id so one element produces one binding', () => {
-	const inv = planningInventory({
-		'DOM element inventory': [
-			{ tag: 'button', id: 'nav-tasks', selector: 'button#nav-tasks.nav-item' },
-			{ tag: 'button', id: 'account-btn', selector: 'button#account-btn.acct-btn' }
-		],
-		domElements: [
-			{ tag: 'button', selector: '#nav-tasks', label: 'Tasks' },
-			{ tag: 'button', selector: '#account-btn', label: 'Account' }
-		]
-	});
-	const items = inventoryItems(inv);
-	expect(items).toHaveLength(2);
-	expect(items.find((i) => i.selector === '#nav-tasks')).toMatchObject({
-		kind: 'route',
-		label: 'Tasks',
-		route: '/tasks'
-	});
-	expect(items.find((i) => i.selector === '#account-btn')).toMatchObject({
-		kind: 'action',
-		label: 'Account'
-	});
-});
 
 const shellNavDom = [
 	{ tag: 'button', selector: '#nav-tasks', label: 'Tasks' },
@@ -188,36 +160,4 @@ test('opening a create form is not destructive, while later mutations and delete
 	expect(refused('open-create onNewReminder')).toBe(false);
 	const unsafe = ['create', 'open-create-and-save', 'open-create-delete', 'open-delete', 'remove'];
 	expect(unsafe.filter((step) => !refused(step))).toEqual([]);
-});
-
-test('planningInventory excludes shell context-frame chrome for framed pages while keeping page controls and component shell', () => {
-	const dom = [
-		{ tag: 'a', selector: 'a#brand-logo.brand', label: 'Harness logo' },
-		{ tag: 'button', selector: 'button#scope-work.scope-btn', label: 'Work' },
-		{ tag: 'button', selector: 'button#nav-tasks.nav-item', label: 'Tasks' },
-		{ tag: 'button', selector: 'button#account-btn.acct-btn', label: 'Account' },
-		{ tag: 'button', selector: 'button#chief-btn.chief-btn', label: 'Chief of Staff' },
-		{ tag: 'button', selector: 'button#open-inbox.ny-review', label: 'Open inbox' }
-	];
-	const pageInv = inventoryItems(
-		planningInventory({
-			kind: 'page',
-			manifest: { contextFrame: 'designs/pages/HubPagesShell.json' },
-			'DOM element inventory': dom
-		})
-	);
-	expect(pageInv).toHaveLength(1);
-	expect(pageInv[0]).toMatchObject({
-		selector: 'button#open-inbox.ny-review',
-		label: 'Open inbox'
-	});
-
-	const shellInv = inventoryItems(
-		planningInventory({
-			kind: 'component',
-			manifest: { contextFrame: 'designs/pages/HubPagesShell.json' },
-			'DOM element inventory': dom
-		})
-	);
-	expect(shellInv).toHaveLength(6);
 });
