@@ -46,9 +46,12 @@ class CleanupTests(FakeHome):
         (self.home / '.npm/_cacache/tmp/abcdef12').symlink_to(safe[-1])
         (self.home / '.cache').symlink_to(self.home / 'outside')
         with patch.object(keeper, 'active_ps', return_value=''):
-            keeper.clean(self.home, False, keeper.Counter())
+            planned, removed = keeper.Counter(), keeper.Counter()
+            keeper.clean(self.home, False, planned)
             self.assertTrue(all(x.exists() for x in trash))
-            keeper.clean(self.home, True, keeper.Counter())
+            keeper.clean(self.home, True, removed)
+        self.assertEqual(planned, {'tmp': 1, 'build': 1, 'closed-log': 1})
+        self.assertEqual(removed, planned)
         self.assertFalse(any(x.exists() for x in trash))
         self.assertTrue(all(x.read_text() == '0' for x in safe))
 
