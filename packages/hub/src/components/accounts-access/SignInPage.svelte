@@ -18,10 +18,15 @@
 
 <style>
 	.gate {
+		--hx-color-background: var(--hx-color-hub-background);
+		--hx-color-surface-raised: var(--hx-color-hub-surface);
+		--hx-color-text: var(--hx-color-hub-text);
+		--hx-color-text-muted: var(--hx-color-hub-text-quiet);
+		--hx-color-border-strong: var(--hx-color-hub-line-strong);
 		box-sizing: border-box;
 		min-height: 100dvh;
 		display: grid;
-		grid-template-rows: 1fr auto 3fr;
+		align-content: center;
 		justify-items: center;
 		font-family: var(--hx-font-family-body);
 		padding: max(var(--hx-space-16), env(safe-area-inset-top)) var(--hx-space-16)
@@ -37,7 +42,6 @@
 		box-sizing: border-box;
 		display: grid;
 		justify-items: center;
-		grid-row: 2;
 		gap: var(--hx-space-14);
 		width: min(500px, 100%);
 		min-width: 0;
@@ -45,7 +49,7 @@
 		text-align: center;
 		background: var(--hx-color-surface-raised);
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-		border-radius: var(--hx-radius-xlarge);
+		border-radius: var(--hx-radius-dialog);
 		box-shadow: var(--hx-shadow-float);
 	}
 	.logo {
@@ -56,6 +60,22 @@
 		color: var(--hx-color-primary);
 		background: var(--hx-color-background);
 		border-radius: var(--hx-radius-large);
+	}
+	/* The email step supplies its own heading and instructions inside LoginPanel. */
+	.card:has(:global(.email-proof)) > .title {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	.card:has(:global(.email-proof)) > .hint {
+		display: none;
+	}
+	.card:has(:global(.email-proof)) .logo {
+		width: var(--hx-space-44);
+		height: var(--hx-space-44);
+	}
+	.card:has(:global(.email-proof)) .logo :global(svg) {
+		width: var(--hx-space-26);
+		height: var(--hx-space-26);
 	}
 	.title {
 		margin: 0;
