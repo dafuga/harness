@@ -1,3 +1,4 @@
+import { listedComparison } from '../../src/lib/projects-sessions/hub-home/CompareFactory.last';
 import { describe, expect, it } from 'vitest';
 import {
 	buildPickerOptions,
@@ -180,6 +181,11 @@ describe('CompareFactory fallbacks and progress', () => {
 			'REVISION_CONFLICT'
 		);
 		expect(readLastComparison(saved.store, 'p', 'app')).toBe('b:2.14.2');
+		const sources = { environments: ENVS, builds: BUILDS, prototypeVersions: [] };
+		expect(listedComparison('b:2.14.2', sources)).toBe('b:2.14.2');
+		expect(listedComparison('e:production', sources)).toBe('e:production');
+		expect(listedComparison('e:removed', sources)).toBeNull();
+		expect(listedComparison('p:other:2', sources)).toBeNull();
 	});
 });
 

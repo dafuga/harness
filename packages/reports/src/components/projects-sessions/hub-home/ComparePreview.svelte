@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import { keepLastCompared, listedComparison, loadLastCompared } from '$reports/lib/projects-sessions/hub-home/CompareFactory.last';
 	import { comparisonAccess, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { type Snippet, onMount, untrack } from 'svelte';
 	import type { PrototypeRevisionRequest } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
@@ -57,7 +58,8 @@
 		const result = await loadComparison(projectId, prototypeSlug, nativeRequest, { fetcher });
 		if (!result) { failed = true; return; }
 		initial = result;
-		left = lastUsed.read(stored, projectId, rightKey);
+		const previous = lastUsed.read(stored, projectId, rightKey) ?? lastUsed.read(loadLastCompared(), projectId, rightKey);
+		left = listedComparison(previous, result);
 		tab = rightKey.startsWith('p:') ? 'proto' : 'env';
 	}
 	onMount(() => void load());
@@ -82,7 +84,10 @@
 	function choose(next: CompareKey) {
 		if (!source) return;
 		left = next; picker = menu = false; leftIndex = 0;
-		stored = lastUsed.record(stored, { authorized: true, projectId, subjectId: rightKey, leftKey: next, currentRevision: source.revision, expectedRevision: source.revision }).store;
+		const update = lastUsed.record({ ...stored, ...loadLastCompared() }, { authorized: true, projectId, subjectId: rightKey, leftKey: next, currentRevision: source.revision, expectedRevision: source.revision });
+		if (!update.saved) return;
+		stored = update.store;
+		if (!update.replayed) keepLastCompared(stored);
 	}
 	function receive(side: 'left' | 'right', value: PreviewMotion) {
 		if ('page' in value && (sync || side === 'right')) page = value.page;
