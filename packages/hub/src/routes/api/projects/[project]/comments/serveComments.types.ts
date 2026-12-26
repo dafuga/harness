@@ -15,6 +15,10 @@ export type CommentsRouteAction = 'list' | 'create' | 'reply' | 'resolve';
 export interface CommentsRouteStore {
 	getProject(projectId: string): Promise<CommentProjectRecord | null>;
 	listComments(projectId: string): Promise<readonly StoredCommentRecord[]>;
+	createOnce?(
+		comment: StoredCommentRecord,
+		bundle: CommentTaskBundle
+	): Promise<{ comment: StoredCommentRecord; bundle: CommentTaskBundle }>;
 	getBundle?(key: string): Promise<CommentTaskBundle | null>;
 	saveBundle?(bundle: CommentTaskBundle): Promise<void>;
 	saveComment?(comment: StoredCommentRecord): Promise<void>;

@@ -83,6 +83,10 @@ async function persistBundle(
 	if (body.sendToSession === true) {
 		return sendCommentBundleToTracker(record, bundle.data, body.compareVersion, ctx);
 	}
+	if (ctx.store.createOnce) {
+		const saved = await ctx.store.createOnce(record, bundle.data);
+		return commentsJson(saved, saved.bundle.replayed ? 200 : 202);
+	}
 	if (!bundle.data.replayed) {
 		await ctx.store.saveComment?.(record);
 		await ctx.store.saveBundle?.(bundle.data);

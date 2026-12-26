@@ -87,21 +87,41 @@ test('persists comments and typed-only intents across fresh owner store instance
 		host: 'hub.harbor.example',
 		idempotencyKey: 'persist-key-1'
 	};
-	const first = await serveCommentsServer(
-		new Request(`${ORIGIN}/api/projects/proj-harbor/comments`, {
-			method: 'POST',
-			headers: { origin: ORIGIN, 'content-type': 'application/json' },
-			body: JSON.stringify(body)
-		}),
-		'create',
-		{
-			ownerId: 'owner-1',
-			sessions: { resolve: async () => ownerSession('owner-1') },
-			store: createOwnerCommentsStore(bucket, 'owner-1')
-		},
-		{ project: 'proj-harbor' }
-	);
+	let writes = 0;
+	const counted: CommentsBucket = {
+		get: bucket.get,
+		put: (...args) => {
+			writes++;
+			return bucket.put(...args);
+		}
+	};
+	const create = (payload = body) =>
+		serveCommentsServer(
+			new Request(`${ORIGIN}/api/projects/proj-harbor/comments`, {
+				method: 'POST',
+				headers: { origin: ORIGIN, 'content-type': 'application/json' },
+				body: JSON.stringify(payload)
+			}),
+			'create',
+			{
+				ownerId: 'owner-1',
+				sessions: { resolve: async () => ownerSession('owner-1') },
+				store: createOwnerCommentsStore(counted, 'owner-1')
+			},
+			{ project: 'proj-harbor' }
+		);
+	const first = await create();
 	expect(first.status).toBe(202);
+	const original = (await first.json()) as { comment: object };
+	const replay = await create();
+	expect(replay.status).toBe(200);
+	expect(await replay.json()).toMatchObject({
+		comment: original.comment,
+		bundle: { replayed: true }
+	});
+	expect((await create({ ...body, body: 'Changed' })).status).toBe(409);
+	expect((await create({ ...body, idempotencyKey: 'persist-key-2' })).status).toBe(409);
+	expect(writes).toBe(1);
 
 	const otherOwner = await serveCommentsServer(
 		new Request(`${ORIGIN}/api/projects/proj-harbor/comments?host=hub.harbor.example`),
