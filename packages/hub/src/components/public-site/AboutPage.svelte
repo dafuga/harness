@@ -143,9 +143,9 @@
 		text-decoration: none;
 	}
 	.about-button.primary {
-		border-color: var(--hx-color-primary);
-		background: var(--hx-color-primary);
-		color: var(--hx-color-primary-contrast);
+		border-color: var(--hx-color-hub-gold);
+		background: var(--hx-color-hub-gold);
+		color: var(--hx-color-hub-on-gold);
 	}
 	.about-button.pending {
 		color: var(--hx-color-text-muted);
