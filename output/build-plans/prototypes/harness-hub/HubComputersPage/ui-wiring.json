@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HubComputersPage\"] [data-field=\"computerCards\"]",
+      "label": "computer-cards"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HubComputersPage\"] [data-field=\"whatRunsOnEach\"]",
+      "label": "what-runs-on-each"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HubComputersPage\"] [data-field=\"availability\"]",
+      "label": "availability"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HubComputersPage\"] [data-field=\"controlIntents\"]",
+      "label": "control-intents"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"HubComputersPage\"] [data-action=\"computers\"]",
+      "label": "computers"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HubComputersPage\"] [data-field=\"computerCards\"]",
+      "label": "computer-cards",
+      "component": "src/pages/HubComputersPage.svelte",
+      "prop": "computerCards",
+      "factory": "ComputersFactory",
+      "step": "assemble-computer-cards",
+      "port": "computer-cards",
+      "module": "output/built-factories/ComputersFactory/steps/assemble-computer-cards/assemble-computer-cards.ts",
+      "moduleSha256": "0763473fbba24156cd4a7765d6607b04295afd59eb7369287b0c5a211bed564f",
+      "definitionSha256": "6072a84141a5c467cdde6f2b544629390a39e9547b35cf4a1d275cadfb3b98fe"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HubComputersPage\"] [data-field=\"whatRunsOnEach\"]",
+      "label": "what-runs-on-each",
+      "component": "src/pages/HubComputersPage.svelte",
+      "prop": "whatRunsOnEach",
+      "factory": "ComputersFactory",
+      "step": "project-what-runs",
+      "port": "what-runs-on-each",
+      "module": "output/built-factories/ComputersFactory/steps/project-what-runs/project-what-runs.ts",
+      "moduleSha256": "cae0ecb84172004fecff68cdfd928366b542dd092e28bdf670a8d2a2da2af2d3",
+      "definitionSha256": "6072a84141a5c467cdde6f2b544629390a39e9547b35cf4a1d275cadfb3b98fe"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HubComputersPage\"] [data-field=\"availability\"]",
+      "label": "availability",
+      "component": "src/pages/HubComputersPage.svelte",
+      "prop": "availability",
+      "factory": "ComputersFactory",
+      "step": "determine-availability",
+      "port": "availability",
+      "module": "output/built-factories/ComputersFactory/steps/determine-availability/determine-availability.ts",
+      "moduleSha256": "dcd99d3649a94d9a060deb80d9dd4c07fc0b89f0d163ca67f9bb4d7cccda3d34",
+      "definitionSha256": "6072a84141a5c467cdde6f2b544629390a39e9547b35cf4a1d275cadfb3b98fe"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HubComputersPage\"] [data-field=\"controlIntents\"]",
+      "label": "control-intents",
+      "component": "src/pages/HubComputersPage.svelte",
+      "prop": "controlIntents",
+      "factory": "ComputersFactory",
+      "step": "prepare-control-intents",
+      "port": "control-intents",
+      "module": "output/built-factories/ComputersFactory/steps/prepare-control-intents/prepare-control-intents.ts",
+      "moduleSha256": "856cb21ddc896d3de31491e06c63643b6cd93c40e6c81548a850495967fd9a59",
+      "definitionSha256": "6072a84141a5c467cdde6f2b544629390a39e9547b35cf4a1d275cadfb3b98fe"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"HubComputersPage\"] [data-action=\"computers\"]",
+      "label": "computers",
+      "component": "src/pages/HubComputersPage.svelte",
+      "prop": "computers",
+      "factory": "ComputersFactory",
+      "step": "assemble-computer-cards",
+      "port": "computers",
+      "module": "output/built-factories/ComputersFactory/steps/assemble-computer-cards/assemble-computer-cards.ts",
+      "moduleSha256": "0763473fbba24156cd4a7765d6607b04295afd59eb7369287b0c5a211bed564f",
+      "definitionSha256": "6072a84141a5c467cdde6f2b544629390a39e9547b35cf4a1d275cadfb3b98fe"
+    }
+  ],
+  "components": [
+    {
+      "component": "src/pages/HubComputersPage.svelte",
+      "actions": [
+        "computers -> ComputersFactory.assemble-computer-cards"
+      ],
+      "fields": [
+        "computerCards -> ComputersFactory.assemble-computer-cards",
+        "whatRunsOnEach -> ComputersFactory.project-what-runs",
+        "availability -> ComputersFactory.determine-availability",
+        "controlIntents -> ComputersFactory.prepare-control-intents"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for HubComputersPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for HubComputersPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for HubComputersPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for HubComputersPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in HubComputersPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for HubComputersPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in HubComputersPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

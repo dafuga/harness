@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"validatedRequest\"]",
+      "label": "validatedRequest"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"serverSettings\"]",
+      "label": "serverSettings"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"gatewayDecision\"]",
+      "label": "gatewayDecision"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"rateLimitIntent\"]",
+      "label": "rateLimitIntent"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"rateLimitConfirmed\"]",
+      "label": "rateLimitConfirmed"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"routedRequestIntent\"]",
+      "label": "routedRequestIntent"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"answer\"]",
+      "label": "answer"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"SignInPage\"] [data-action=\"request\"]",
+      "label": "request"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"validatedRequest\"]",
+      "label": "validatedRequest",
+      "component": "src/pages/SignInPage.svelte",
+      "prop": "validatedRequest",
+      "factory": "GatewayServerFactory",
+      "step": "validate-request-and-scope",
+      "port": "validatedRequest",
+      "module": "output/built-factories/GatewayServerFactory/steps/validate-request-and-scope/validate-request-and-scope.ts",
+      "moduleSha256": "f3ca9d6aea9f54487a49fe578597209796e58061ceef37935bef914cfb1f07cd",
+      "definitionSha256": "fd74879b66b6065e3e1ddb2ef8ca5a71b1c35bc3156abc0bdb85da34c3f5f71d"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"serverSettings\"]",
+      "label": "serverSettings",
+      "component": "src/pages/SignInPage.svelte",
+      "prop": "serverSettings",
+      "factory": "GatewayServerFactory",
+      "step": "read-server-settings",
+      "port": "serverSettings",
+      "module": "output/built-factories/GatewayServerFactory/steps/read-server-settings/read-server-settings.ts",
+      "moduleSha256": "1d45179c1a8173f410fb0f38283ffa0e633a5939af23f69a9fa03541315f8a71",
+      "definitionSha256": "fd74879b66b6065e3e1ddb2ef8ca5a71b1c35bc3156abc0bdb85da34c3f5f71d"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"gatewayDecision\"]",
+      "label": "gatewayDecision",
+      "component": "src/pages/SignInPage.svelte",
+      "prop": "gatewayDecision",
+      "factory": "GatewayServerFactory",
+      "step": "check-rate-limit",
+      "port": "gatewayDecision",
+      "module": "output/built-factories/GatewayServerFactory/steps/check-rate-limit/check-rate-limit.ts",
+      "moduleSha256": "40cd74d331be8d83aa1b7f4c705d9356b54b423466004ac00f27502b1b93fb3b",
+      "definitionSha256": "fd74879b66b6065e3e1ddb2ef8ca5a71b1c35bc3156abc0bdb85da34c3f5f71d"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"rateLimitIntent\"]",
+      "label": "rateLimitIntent",
+      "component": "src/pages/SignInPage.svelte",
+      "prop": "rateLimitIntent",
+      "factory": "GatewayServerFactory",
+      "step": "check-rate-limit",
+      "port": "rateLimitIntent",
+      "module": "output/built-factories/GatewayServerFactory/steps/check-rate-limit/check-rate-limit.ts",
+      "moduleSha256": "40cd74d331be8d83aa1b7f4c705d9356b54b423466004ac00f27502b1b93fb3b",
+      "definitionSha256": "fd74879b66b6065e3e1ddb2ef8ca5a71b1c35bc3156abc0bdb85da34c3f5f71d"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"rateLimitConfirmed\"]",
+      "label": "rateLimitConfirmed",
+      "component": "src/pages/SignInPage.svelte",
+      "prop": "rateLimitConfirmed",
+      "factory": "GatewayServerFactory",
+      "step": "confirm-rate-limit-receipt",
+      "port": "rateLimitConfirmed",
+      "module": "output/built-factories/GatewayServerFactory/steps/confirm-rate-limit-receipt/confirm-rate-limit-receipt.ts",
+      "moduleSha256": "e0affa8d55a924d46657fddb693ec1b6a126542873b33a6203392fe9ae2bc32b",
+      "definitionSha256": "fd74879b66b6065e3e1ddb2ef8ca5a71b1c35bc3156abc0bdb85da34c3f5f71d"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"routedRequestIntent\"]",
+      "label": "routedRequestIntent",
+      "component": "src/pages/SignInPage.svelte",
+      "prop": "routedRequestIntent",
+      "factory": "GatewayServerFactory",
+      "step": "route-to-right-factory",
+      "port": "routedRequestIntent",
+      "module": "output/built-factories/GatewayServerFactory/steps/route-to-right-factory/route-to-right-factory.ts",
+      "moduleSha256": "1a09af3740b7a92c4907bff943dfd9a1417810de433c0ae5f612444c6a5d429a",
+      "definitionSha256": "fd74879b66b6065e3e1ddb2ef8ca5a71b1c35bc3156abc0bdb85da34c3f5f71d"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SignInPage\"] [data-field=\"answer\"]",
+      "label": "answer",
+      "component": "src/pages/SignInPage.svelte",
+      "prop": "answer",
+      "factory": "GatewayServerFactory",
+      "step": "confirm-answer-receipt",
+      "port": "answer",
+      "module": "output/built-factories/GatewayServerFactory/steps/confirm-answer-receipt/confirm-answer-receipt.ts",
+      "moduleSha256": "42d80c22f184eb5bf4c74ac419b2d63e407e144cbd05c5b343e3acd65404dcb1",
+      "definitionSha256": "fd74879b66b6065e3e1ddb2ef8ca5a71b1c35bc3156abc0bdb85da34c3f5f71d"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"SignInPage\"] [data-action=\"request\"]",
+      "label": "request",
+      "component": "src/pages/SignInPage.svelte",
+      "prop": "request",
+      "factory": "GatewayServerFactory",
+      "step": "validate-request-and-scope",
+      "port": "request",
+      "module": "output/built-factories/GatewayServerFactory/steps/validate-request-and-scope/validate-request-and-scope.ts",
+      "moduleSha256": "f3ca9d6aea9f54487a49fe578597209796e58061ceef37935bef914cfb1f07cd",
+      "definitionSha256": "fd74879b66b6065e3e1ddb2ef8ca5a71b1c35bc3156abc0bdb85da34c3f5f71d"
+    }
+  ],
+  "components": [
+    {
+      "component": "src/pages/SignInPage.svelte",
+      "actions": [
+        "request -> GatewayServerFactory.validate-request-and-scope"
+      ],
+      "fields": [
+        "validatedRequest -> GatewayServerFactory.validate-request-and-scope",
+        "serverSettings -> GatewayServerFactory.read-server-settings",
+        "gatewayDecision -> GatewayServerFactory.check-rate-limit",
+        "rateLimitIntent -> GatewayServerFactory.check-rate-limit",
+        "rateLimitConfirmed -> GatewayServerFactory.confirm-rate-limit-receipt",
+        "routedRequestIntent -> GatewayServerFactory.route-to-right-factory",
+        "answer -> GatewayServerFactory.confirm-answer-receipt"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for SignInPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for SignInPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for SignInPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for SignInPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in SignInPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for SignInPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in SignInPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

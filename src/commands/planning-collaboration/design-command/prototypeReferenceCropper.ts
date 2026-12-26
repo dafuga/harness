@@ -1,3 +1,4 @@
+import { saveReferencePlan } from '../../development-tooling/factory-command/UIPlanFactory/prototypePlanWiring';
 import { comparisonCss } from './prototypeComparisonMode';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
@@ -13,11 +14,7 @@ import {
 	captureHubViewport,
 	VIEWPORT_DIMENSIONS
 } from './prototypeCaptureFlows';
-import {
-	mergeLayout,
-	buildReferenceCropsManifest,
-	writeReferencePlanDocument
-} from './prototypePlanArtifacts';
+import { mergeLayout, buildReferenceCropsManifest } from './prototypePlanArtifacts';
 import type {
 	CaptureCollector,
 	CropViewport,
@@ -132,11 +129,8 @@ export async function renderPrototypeReferenceCrops(options: PrototypeCropOption
 			'Prototype must be approved before generating plan reference crops.'
 		);
 	}
-	const { manifest, source, outDir } = await captureReferences(options);
-	const manifestPath = join(outDir, 'reference-crops.json');
-	writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-	const planPath = writeReferencePlanDocument(outDir, source, manifest, options.planName);
-	return { outDir, manifestPath, planPath, manifest };
+	const { manifest, source, outDir, controls } = await captureReferences(options);
+	return saveReferencePlan(outDir, source, manifest, { ...options, controls });
 }
 
 export async function previewReferenceCrops(options: PrototypeCropOptions) {
@@ -171,7 +165,7 @@ async function captureReferences(
 					if (source.kind === 'bundle' && source.bundle) {
 						await captureBundleViewport(page, source.bundle, viewport, { options, collector });
 					} else {
-						await captureHubViewport(page, viewport, options, collector, source.html);
+						await captureHubViewport(page, viewport, { options, collector }, source.html);
 					}
 				} finally {
 					await page.context().close();
@@ -182,7 +176,7 @@ async function captureReferences(
 		await browser.close();
 	}
 	const manifest = buildReferenceCropsManifest(source, options, collector, FIXED_TIME);
-	return { manifest, source, outDir };
+	return { manifest, source, outDir, controls: collector.controls };
 }
 
 async function extendLayout(options: PrototypeCropOptions) {
@@ -213,8 +207,5 @@ async function extendLayout(options: PrototypeCropOptions) {
 	};
 	const captured = await captureReferences(opts, source);
 	const manifest = mergeLayout(dir, outDir, prior, captured.manifest);
-	const manifestPath = join(outDir, 'reference-crops.json');
-	writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-	const planPath = writeReferencePlanDocument(outDir, source, manifest, options.planName);
-	return { outDir, manifestPath, planPath, manifest };
+	return saveReferencePlan(outDir, source, manifest, options);
 }

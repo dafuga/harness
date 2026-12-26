@@ -156,6 +156,7 @@ export interface HubComponentScene {
 }
 
 export interface CaptureCollector {
+	controls?: Map<string, unknown[]>;
 	crops: Record<string, ReferenceCropEntry>;
 	missing: MissingReferenceCrop[];
 }

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"VaultPage\"] [data-field=\"requestsToShow\"]",
+      "label": "requestsToShow"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"VaultPage\"] [data-field=\"decisionIntent\"]",
+      "label": "decisionIntent"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"VaultPage\"] [data-action=\"requests\"]",
+      "label": "requests"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"VaultPage\"] [data-field=\"requestsToShow\"]",
+      "label": "requestsToShow",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte",
+      "prop": "requestsToShow",
+      "factory": "VaultFactory",
+      "step": "project-requests",
+      "port": "requestsToShow",
+      "module": "output/built-factories/VaultFactory/steps/project-requests/project-requests.ts",
+      "moduleSha256": "3e8eadb84ab96755e4eb15b213b456e2b16f458579e117f7f8ee04dac32fcbe2",
+      "definitionSha256": "9aeae524df59173ca5d1a12e76e4d4b077d0d36724137becf5e0978fd5459ac0"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"VaultPage\"] [data-field=\"decisionIntent\"]",
+      "label": "decisionIntent",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte",
+      "prop": "decisionIntent",
+      "factory": "VaultFactory",
+      "step": "build-decision-intent",
+      "port": "decisionIntent",
+      "module": "output/built-factories/VaultFactory/steps/build-decision-intent/build-decision-intent.ts",
+      "moduleSha256": "dd8622d4c52e7588f830a75d69f6716a6b5703e0de4d04738e9630472488bbaa",
+      "definitionSha256": "9aeae524df59173ca5d1a12e76e4d4b077d0d36724137becf5e0978fd5459ac0"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"VaultPage\"] [data-action=\"requests\"]",
+      "label": "requests",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte",
+      "prop": "requests",
+      "factory": "VaultFactory",
+      "step": "project-requests",
+      "port": "requests",
+      "module": "output/built-factories/VaultFactory/steps/project-requests/project-requests.ts",
+      "moduleSha256": "3e8eadb84ab96755e4eb15b213b456e2b16f458579e117f7f8ee04dac32fcbe2",
+      "definitionSha256": "9aeae524df59173ca5d1a12e76e4d4b077d0d36724137becf5e0978fd5459ac0"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte",
+      "actions": [
+        "requests -> VaultFactory.project-requests"
+      ],
+      "fields": [
+        "requestsToShow -> VaultFactory.project-requests",
+        "decisionIntent -> VaultFactory.build-decision-intent"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for VaultPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for VaultPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for VaultPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for VaultPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in VaultPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for VaultPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in VaultPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

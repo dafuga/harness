@@ -1,3 +1,4 @@
+import { collectPageControls } from '../../development-tooling/factory-command/UIPlanFactory/prototypePageControls';
 import type { Page } from '@playwright/test';
 import { hubComponentScenes, openHubScene, HUB_PAGE_RECIPES } from './prototypeHubScenes';
 import {
@@ -149,6 +150,7 @@ async function captureHubPageRecipe(
 			VIEWPORT_DIMENSIONS[ctx.viewport]
 		);
 		ctx.collector.crops[entry.id] = entry;
+		await collectPageControls(page, recipe.pageName, ctx.collector);
 	}
 }
 
@@ -196,10 +198,10 @@ async function captureHubScene(
 export async function captureHubViewport(
 	page: Page,
 	viewport: CropViewport,
-	options: PrototypeCropOptions,
-	collector: CaptureCollector,
+	context: { options: PrototypeCropOptions; collector: CaptureCollector },
 	html: string
 ): Promise<void> {
+	const { options, collector } = context;
 	const filters = buildFilters(options);
 	const ctx = { viewport, outDir: options.outDir, filters, collector };
 	for (const recipe of HUB_PAGE_RECIPES) {

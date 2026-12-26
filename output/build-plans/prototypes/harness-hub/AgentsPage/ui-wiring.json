@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AgentsPage\"] [data-field=\"agentSessions\"]",
+      "label": "agent-sessions"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AgentsPage\"] [data-field=\"agentCards\"]",
+      "label": "agent-cards"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AgentsPage\"] [data-field=\"classifiedAgents\"]",
+      "label": "classified-agents"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AgentsPage\"] [data-field=\"handoffPayloads\"]",
+      "label": "handoff-payloads"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"AgentsPage\"] [data-action=\"agentSessions\"]",
+      "label": "agent sessions"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AgentsPage\"] [data-field=\"agentSessions\"]",
+      "label": "agent-sessions",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AgentsPage.svelte",
+      "prop": "agentSessions",
+      "factory": "AgentsFactory",
+      "step": "read-agent-sessions",
+      "port": "agent-sessions",
+      "module": "output/built-factories/AgentsFactory/steps/read-agent-sessions/read-agent-sessions.ts",
+      "moduleSha256": "cd338ba75cb25efabe589efdba5d4e3a6abdaf698e3aed7c1694fbb6ddbe7127",
+      "definitionSha256": "cde989fb6e6155466aa1493c9eeff7e45ea2d3fb14145ff7edcf1bb6a5641598"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AgentsPage\"] [data-field=\"agentCards\"]",
+      "label": "agent-cards",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AgentsPage.svelte",
+      "prop": "agentCards",
+      "factory": "AgentsFactory",
+      "step": "format-agent-cards",
+      "port": "agent-cards",
+      "module": "output/built-factories/AgentsFactory/steps/format-agent-cards/format-agent-cards.ts",
+      "moduleSha256": "dbdf58c08a7d5fc8cc7848dad6244b9dfbe142a7f0543030929f4b24ff3c773a",
+      "definitionSha256": "cde989fb6e6155466aa1493c9eeff7e45ea2d3fb14145ff7edcf1bb6a5641598"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AgentsPage\"] [data-field=\"classifiedAgents\"]",
+      "label": "classified-agents",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AgentsPage.svelte",
+      "prop": "classifiedAgents",
+      "factory": "AgentsFactory",
+      "step": "classify-agent-status",
+      "port": "classified-agents",
+      "module": "output/built-factories/AgentsFactory/steps/classify-agent-status/classify-agent-status.ts",
+      "moduleSha256": "7f88e3fe8d9944159135f348bdf80f35e456b0d31b4f8f125103400a983e27f7",
+      "definitionSha256": "cde989fb6e6155466aa1493c9eeff7e45ea2d3fb14145ff7edcf1bb6a5641598"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AgentsPage\"] [data-field=\"handoffPayloads\"]",
+      "label": "handoff-payloads",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AgentsPage.svelte",
+      "prop": "handoffPayloads",
+      "factory": "AgentsFactory",
+      "step": "resolve-chat-handoff",
+      "port": "handoff-payloads",
+      "module": "output/built-factories/AgentsFactory/steps/resolve-chat-handoff/resolve-chat-handoff.ts",
+      "moduleSha256": "8ce8265ee40bb3c6db1c0c2bad95e8fdd937d00e419ddf2433bcb935aa25f023",
+      "definitionSha256": "cde989fb6e6155466aa1493c9eeff7e45ea2d3fb14145ff7edcf1bb6a5641598"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"AgentsPage\"] [data-action=\"agentSessions\"]",
+      "label": "agent sessions",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AgentsPage.svelte",
+      "prop": "agentSessions2",
+      "factory": "AgentsFactory",
+      "step": "format-agent-cards",
+      "port": "agent-sessions",
+      "module": "output/built-factories/AgentsFactory/steps/format-agent-cards/format-agent-cards.ts",
+      "moduleSha256": "dbdf58c08a7d5fc8cc7848dad6244b9dfbe142a7f0543030929f4b24ff3c773a",
+      "definitionSha256": "cde989fb6e6155466aa1493c9eeff7e45ea2d3fb14145ff7edcf1bb6a5641598"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AgentsPage.svelte",
+      "actions": [
+        "agentSessions2 -> AgentsFactory.format-agent-cards"
+      ],
+      "fields": [
+        "agentSessions -> AgentsFactory.read-agent-sessions",
+        "agentCards -> AgentsFactory.format-agent-cards",
+        "classifiedAgents -> AgentsFactory.classify-agent-status",
+        "handoffPayloads -> AgentsFactory.resolve-chat-handoff"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for AgentsPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for AgentsPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for AgentsPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for AgentsPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in AgentsPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for AgentsPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in AgentsPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

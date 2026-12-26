@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SchedulesPage\"] [data-field=\"todayAndLaterGroups\"]",
+      "label": "today-and-later-groups"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SchedulesPage\"] [data-field=\"calendarDays\"]",
+      "label": "calendar-days"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SchedulesPage\"] [data-field=\"typedIntents\"]",
+      "label": "typed-intents"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SchedulesPage\"] [data-field=\"refreshedReminders\"]",
+      "label": "refreshed-reminders"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"SchedulesPage\"] [data-action=\"reminders\"]",
+      "label": "reminders"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SchedulesPage\"] [data-field=\"todayAndLaterGroups\"]",
+      "label": "today-and-later-groups",
+      "component": "src/pages/SchedulesPage.svelte",
+      "prop": "todayAndLaterGroups",
+      "factory": "SchedulesFactory",
+      "step": "project-schedules",
+      "port": "today-and-later-groups",
+      "module": "output/built-factories/SchedulesFactory/steps/project-schedules/project-schedules.ts",
+      "moduleSha256": "d81fb8e99b587c5140005a3d728745b620d543bd184d14b3fa0fc784815cf4ce",
+      "definitionSha256": "b17333ea69312651301c0faab7deb52875dd8179b0168916f29217477f00f4fb"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SchedulesPage\"] [data-field=\"calendarDays\"]",
+      "label": "calendar-days",
+      "component": "src/pages/SchedulesPage.svelte",
+      "prop": "calendarDays",
+      "factory": "SchedulesFactory",
+      "step": "project-schedules",
+      "port": "calendar-days",
+      "module": "output/built-factories/SchedulesFactory/steps/project-schedules/project-schedules.ts",
+      "moduleSha256": "d81fb8e99b587c5140005a3d728745b620d543bd184d14b3fa0fc784815cf4ce",
+      "definitionSha256": "b17333ea69312651301c0faab7deb52875dd8179b0168916f29217477f00f4fb"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SchedulesPage\"] [data-field=\"typedIntents\"]",
+      "label": "typed-intents",
+      "component": "src/pages/SchedulesPage.svelte",
+      "prop": "typedIntents",
+      "factory": "SchedulesFactory",
+      "step": "validate-and-emit-intent",
+      "port": "typed-intents",
+      "module": "output/built-factories/SchedulesFactory/steps/validate-and-emit-intent/validate-and-emit-intent.ts",
+      "moduleSha256": "7fd472d8de1732175045393d3818eb651cff91a7b3228cbee8b6ace64a4bdd69",
+      "definitionSha256": "b17333ea69312651301c0faab7deb52875dd8179b0168916f29217477f00f4fb"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"SchedulesPage\"] [data-field=\"refreshedReminders\"]",
+      "label": "refreshed-reminders",
+      "component": "src/pages/SchedulesPage.svelte",
+      "prop": "refreshedReminders",
+      "factory": "SchedulesFactory",
+      "step": "refresh-handled-reminders",
+      "port": "refreshed-reminders",
+      "module": "output/built-factories/SchedulesFactory/steps/refresh-handled-reminders/refresh-handled-reminders.ts",
+      "moduleSha256": "a43890bd18b25b8538d949a082e806ba0bdf6e79b83a51a6a420478e441ba906",
+      "definitionSha256": "b17333ea69312651301c0faab7deb52875dd8179b0168916f29217477f00f4fb"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"SchedulesPage\"] [data-action=\"reminders\"]",
+      "label": "reminders",
+      "component": "src/pages/SchedulesPage.svelte",
+      "prop": "reminders",
+      "factory": "SchedulesFactory",
+      "step": "project-schedules",
+      "port": "reminders",
+      "module": "output/built-factories/SchedulesFactory/steps/project-schedules/project-schedules.ts",
+      "moduleSha256": "d81fb8e99b587c5140005a3d728745b620d543bd184d14b3fa0fc784815cf4ce",
+      "definitionSha256": "b17333ea69312651301c0faab7deb52875dd8179b0168916f29217477f00f4fb"
+    }
+  ],
+  "components": [
+    {
+      "component": "src/pages/SchedulesPage.svelte",
+      "actions": [
+        "reminders -> SchedulesFactory.project-schedules"
+      ],
+      "fields": [
+        "todayAndLaterGroups -> SchedulesFactory.project-schedules",
+        "calendarDays -> SchedulesFactory.project-schedules",
+        "typedIntents -> SchedulesFactory.validate-and-emit-intent",
+        "refreshedReminders -> SchedulesFactory.refresh-handled-reminders"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for SchedulesPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for SchedulesPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for SchedulesPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for SchedulesPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in SchedulesPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for SchedulesPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in SchedulesPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

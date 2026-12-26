@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HomePage\"] [data-field=\"overviewCounts\"]",
+      "label": "overview-counts"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HomePage\"] [data-field=\"statusChips\"]",
+      "label": "status-chips"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HomePage\"] [data-field=\"summaryTiles\"]",
+      "label": "summary-tiles"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HomePage\"] [data-field=\"homeOverview\"]",
+      "label": "home-overview"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"HomePage\"] [data-action=\"liveOverviewCounts\"]",
+      "label": "live overview counts"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HomePage\"] [data-field=\"overviewCounts\"]",
+      "label": "overview-counts",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte",
+      "prop": "overviewCounts",
+      "factory": "HomeFactory",
+      "step": "read-overview-counts",
+      "port": "overview-counts",
+      "module": "output/built-factories/HomeFactory/steps/read-overview-counts/read-overview-counts.ts",
+      "moduleSha256": "b7f50c811dfdd6935c19be19efa85ad9c9c2865cb420575274c1dd6b3fac74ef",
+      "definitionSha256": "da7797c0a074c651935240693f2f28d48153ea8b19593be76539350017a06e3c"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HomePage\"] [data-field=\"statusChips\"]",
+      "label": "status-chips",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte",
+      "prop": "statusChips",
+      "factory": "HomeFactory",
+      "step": "derive-status-chips",
+      "port": "status-chips",
+      "module": "output/built-factories/HomeFactory/steps/derive-status-chips/derive-status-chips.ts",
+      "moduleSha256": "16c533d16b7df4a27921ec9f9c6f630bd84d3c2b2a198e2189084eb2d7ca0d28",
+      "definitionSha256": "da7797c0a074c651935240693f2f28d48153ea8b19593be76539350017a06e3c"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HomePage\"] [data-field=\"summaryTiles\"]",
+      "label": "summary-tiles",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte",
+      "prop": "summaryTiles",
+      "factory": "HomeFactory",
+      "step": "format-summary-tiles",
+      "port": "summary-tiles",
+      "module": "output/built-factories/HomeFactory/steps/format-summary-tiles/format-summary-tiles.ts",
+      "moduleSha256": "e1acbe88e43ec336f155fe4efff227ac50cd20289bd7206d1829f4f8de8edd65",
+      "definitionSha256": "da7797c0a074c651935240693f2f28d48153ea8b19593be76539350017a06e3c"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"HomePage\"] [data-field=\"homeOverview\"]",
+      "label": "home-overview",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte",
+      "prop": "homeOverview",
+      "factory": "HomeFactory",
+      "step": "preserve-empty-offline-states",
+      "port": "home-overview",
+      "module": "output/built-factories/HomeFactory/steps/preserve-empty-offline-states/preserve-empty-offline-states.ts",
+      "moduleSha256": "c3d5566740e3298466590026cb0fee1d2149f26ed22119452f29117e5e138e0f",
+      "definitionSha256": "da7797c0a074c651935240693f2f28d48153ea8b19593be76539350017a06e3c"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"HomePage\"] [data-action=\"liveOverviewCounts\"]",
+      "label": "live overview counts",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte",
+      "prop": "liveOverviewCounts",
+      "factory": "HomeFactory",
+      "step": "read-overview-counts",
+      "port": "live-overview-counts",
+      "module": "output/built-factories/HomeFactory/steps/read-overview-counts/read-overview-counts.ts",
+      "moduleSha256": "b7f50c811dfdd6935c19be19efa85ad9c9c2865cb420575274c1dd6b3fac74ef",
+      "definitionSha256": "da7797c0a074c651935240693f2f28d48153ea8b19593be76539350017a06e3c"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte",
+      "actions": [
+        "liveOverviewCounts -> HomeFactory.read-overview-counts"
+      ],
+      "fields": [
+        "overviewCounts -> HomeFactory.read-overview-counts",
+        "statusChips -> HomeFactory.derive-status-chips",
+        "summaryTiles -> HomeFactory.format-summary-tiles",
+        "homeOverview -> HomeFactory.preserve-empty-offline-states"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for HomePage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for HomePage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for HomePage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for HomePage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in HomePage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for HomePage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in HomePage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

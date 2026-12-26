@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"comparisonTargets\"]",
+      "label": "comparison-targets"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"pickableVersionGroups\"]",
+      "label": "pickable-version-groups"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"matchingPage\"]",
+      "label": "matching-page"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"notInVersionFallback\"]",
+      "label": "not-in-version-fallback"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"unavailableFallback\"]",
+      "label": "unavailable-fallback"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"lastComparisonRecord\"]",
+      "label": "last-comparison-record"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"commentProgress\"]",
+      "label": "comment-progress"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"AppPage\"] [data-action=\"project\"]",
+      "label": "project"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"comparisonTargets\"]",
+      "label": "comparison-targets",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "prop": "comparisonTargets",
+      "factory": "CompareFactory",
+      "step": "prepare-comparison",
+      "port": "comparison-targets",
+      "module": "output/built-factories/CompareFactory/steps/prepare-comparison/prepare-comparison.ts",
+      "moduleSha256": "05bd71df2d1bd266c8a1075392cf4c5eff5d556cd253985d649070f2b266bf73",
+      "definitionSha256": "c3a0e7f4e9bd51c06c4cf225a4ae832d2c7ec43e44978377abe11db0f09daff3"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"pickableVersionGroups\"]",
+      "label": "pickable-version-groups",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "prop": "pickableVersionGroups",
+      "factory": "CompareFactory",
+      "step": "prepare-comparison",
+      "port": "pickable-version-groups",
+      "module": "output/built-factories/CompareFactory/steps/prepare-comparison/prepare-comparison.ts",
+      "moduleSha256": "05bd71df2d1bd266c8a1075392cf4c5eff5d556cd253985d649070f2b266bf73",
+      "definitionSha256": "c3a0e7f4e9bd51c06c4cf225a4ae832d2c7ec43e44978377abe11db0f09daff3"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"matchingPage\"]",
+      "label": "matching-page",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "prop": "matchingPage",
+      "factory": "CompareFactory",
+      "step": "match-synced-page",
+      "port": "matching-page",
+      "module": "output/built-factories/CompareFactory/steps/match-synced-page/match-synced-page.ts",
+      "moduleSha256": "200a00c10219e862ae179ba3d60fc3a66fdd2b2fb34b55522d7f96c721c3c846",
+      "definitionSha256": "c3a0e7f4e9bd51c06c4cf225a4ae832d2c7ec43e44978377abe11db0f09daff3"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"notInVersionFallback\"]",
+      "label": "not-in-version-fallback",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "prop": "notInVersionFallback",
+      "factory": "CompareFactory",
+      "step": "match-synced-page",
+      "port": "not-in-version-fallback",
+      "module": "output/built-factories/CompareFactory/steps/match-synced-page/match-synced-page.ts",
+      "moduleSha256": "200a00c10219e862ae179ba3d60fc3a66fdd2b2fb34b55522d7f96c721c3c846",
+      "definitionSha256": "c3a0e7f4e9bd51c06c4cf225a4ae832d2c7ec43e44978377abe11db0f09daff3"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"unavailableFallback\"]",
+      "label": "unavailable-fallback",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "prop": "unavailableFallback",
+      "factory": "CompareFactory",
+      "step": "fallback-unavailable-version",
+      "port": "unavailable-fallback",
+      "module": "output/built-factories/CompareFactory/steps/fallback-unavailable-version/fallback-unavailable-version.ts",
+      "moduleSha256": "a61c1f3ea2b09b58015f19aed3ed1c6852f6bd51e3e05fd9fe7e8f39deff52a9",
+      "definitionSha256": "c3a0e7f4e9bd51c06c4cf225a4ae832d2c7ec43e44978377abe11db0f09daff3"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"lastComparisonRecord\"]",
+      "label": "last-comparison-record",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "prop": "lastComparisonRecord",
+      "factory": "CompareFactory",
+      "step": "record-last-comparison",
+      "port": "last-comparison-record",
+      "module": "output/built-factories/CompareFactory/steps/record-last-comparison/record-last-comparison.ts",
+      "moduleSha256": "a713d662d56fae8833a458cf58cba19ec3dbd2c517a10462cfb364891652f21e",
+      "definitionSha256": "c3a0e7f4e9bd51c06c4cf225a4ae832d2c7ec43e44978377abe11db0f09daff3"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"AppPage\"] [data-field=\"commentProgress\"]",
+      "label": "comment-progress",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "prop": "commentProgress",
+      "factory": "CompareFactory",
+      "step": "track-comment-progress",
+      "port": "comment-progress",
+      "module": "output/built-factories/CompareFactory/steps/track-comment-progress/track-comment-progress.ts",
+      "moduleSha256": "ec1a2d1e588304076f7424d62974f141f025830ed9811e0d4c0e63e7723fb45c",
+      "definitionSha256": "c3a0e7f4e9bd51c06c4cf225a4ae832d2c7ec43e44978377abe11db0f09daff3"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"AppPage\"] [data-action=\"project\"]",
+      "label": "project",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "prop": "project",
+      "factory": "CompareFactory",
+      "step": "prepare-comparison",
+      "port": "project",
+      "module": "output/built-factories/CompareFactory/steps/prepare-comparison/prepare-comparison.ts",
+      "moduleSha256": "05bd71df2d1bd266c8a1075392cf4c5eff5d556cd253985d649070f2b266bf73",
+      "definitionSha256": "c3a0e7f4e9bd51c06c4cf225a4ae832d2c7ec43e44978377abe11db0f09daff3"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "actions": [
+        "project -> CompareFactory.prepare-comparison"
+      ],
+      "fields": [
+        "comparisonTargets -> CompareFactory.prepare-comparison",
+        "pickableVersionGroups -> CompareFactory.prepare-comparison",
+        "matchingPage -> CompareFactory.match-synced-page",
+        "notInVersionFallback -> CompareFactory.match-synced-page",
+        "unavailableFallback -> CompareFactory.fallback-unavailable-version",
+        "lastComparisonRecord -> CompareFactory.record-last-comparison",
+        "commentProgress -> CompareFactory.track-comment-progress"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for AppPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for AppPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for AppPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for AppPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in AppPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for AppPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in AppPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}

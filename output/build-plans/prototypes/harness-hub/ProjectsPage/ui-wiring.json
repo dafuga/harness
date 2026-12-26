@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "kind": "page",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"projectRecords\"]",
+      "label": "project-records"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"repositoryStatus\"]",
+      "label": "repository-status"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"projectCounts\"]",
+      "label": "project-counts"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"sortedProjects\"]",
+      "label": "sorted-projects"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"mainPageTiles\"]",
+      "label": "main-page-tiles"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"projectsListView\"]",
+      "label": "projects-list-view"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"ProjectsPage\"] [data-action=\"projectDataRequest\"]",
+      "label": "project data request"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"projectRecords\"]",
+      "label": "project-records",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "prop": "projectRecords",
+      "factory": "ProjectsFactory",
+      "step": "read-project-data",
+      "port": "project-records",
+      "module": "output/built-factories/ProjectsFactory/steps/read-project-data/read-project-data.ts",
+      "moduleSha256": "d7321d73eee546cb54d959e5448e6b39284cabd14a4ab105f0eacfb6b7a6422f",
+      "definitionSha256": "e96968e2668f0a2380c32e5b05e92a354609a2fa11614dd76d3e76cc3e890749"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"repositoryStatus\"]",
+      "label": "repository-status",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "prop": "repositoryStatus",
+      "factory": "ProjectsFactory",
+      "step": "read-project-data",
+      "port": "repository-status",
+      "module": "output/built-factories/ProjectsFactory/steps/read-project-data/read-project-data.ts",
+      "moduleSha256": "d7321d73eee546cb54d959e5448e6b39284cabd14a4ab105f0eacfb6b7a6422f",
+      "definitionSha256": "e96968e2668f0a2380c32e5b05e92a354609a2fa11614dd76d3e76cc3e890749"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"projectCounts\"]",
+      "label": "project-counts",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "prop": "projectCounts",
+      "factory": "ProjectsFactory",
+      "step": "compute-project-counts",
+      "port": "project-counts",
+      "module": "output/built-factories/ProjectsFactory/steps/compute-project-counts/compute-project-counts.ts",
+      "moduleSha256": "ece3402a3cdd5bf0fe64fec28633137793a288441dbc169557405517b45d181d",
+      "definitionSha256": "e96968e2668f0a2380c32e5b05e92a354609a2fa11614dd76d3e76cc3e890749"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"sortedProjects\"]",
+      "label": "sorted-projects",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "prop": "sortedProjects",
+      "factory": "ProjectsFactory",
+      "step": "sort-and-build-tiles",
+      "port": "sorted-projects",
+      "module": "output/built-factories/ProjectsFactory/steps/sort-and-build-tiles/sort-and-build-tiles.ts",
+      "moduleSha256": "3fee00dc8300f67782cb6048109daedc34ae7cf4485f0333189d8c9c4b9d5166",
+      "definitionSha256": "e96968e2668f0a2380c32e5b05e92a354609a2fa11614dd76d3e76cc3e890749"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"mainPageTiles\"]",
+      "label": "main-page-tiles",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "prop": "mainPageTiles",
+      "factory": "ProjectsFactory",
+      "step": "sort-and-build-tiles",
+      "port": "main-page-tiles",
+      "module": "output/built-factories/ProjectsFactory/steps/sort-and-build-tiles/sort-and-build-tiles.ts",
+      "moduleSha256": "3fee00dc8300f67782cb6048109daedc34ae7cf4485f0333189d8c9c4b9d5166",
+      "definitionSha256": "e96968e2668f0a2380c32e5b05e92a354609a2fa11614dd76d3e76cc3e890749"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"ProjectsPage\"] [data-field=\"projectsListView\"]",
+      "label": "projects-list-view",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "prop": "projectsListView",
+      "factory": "ProjectsFactory",
+      "step": "format-projects-states",
+      "port": "projects-list-view",
+      "module": "output/built-factories/ProjectsFactory/steps/format-projects-states/format-projects-states.ts",
+      "moduleSha256": "831a2d8fa6179982009d07e11264ae8001b9139cad57a41b4905dc8fd5c93502",
+      "definitionSha256": "e96968e2668f0a2380c32e5b05e92a354609a2fa11614dd76d3e76cc3e890749"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"ProjectsPage\"] [data-action=\"projectDataRequest\"]",
+      "label": "project data request",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "prop": "projectDataRequest",
+      "factory": "ProjectsFactory",
+      "step": "read-project-data",
+      "port": "project-data-request",
+      "module": "output/built-factories/ProjectsFactory/steps/read-project-data/read-project-data.ts",
+      "moduleSha256": "d7321d73eee546cb54d959e5448e6b39284cabd14a4ab105f0eacfb6b7a6422f",
+      "definitionSha256": "e96968e2668f0a2380c32e5b05e92a354609a2fa11614dd76d3e76cc3e890749"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "actions": [
+        "projectDataRequest -> ProjectsFactory.read-project-data"
+      ],
+      "fields": [
+        "projectRecords -> ProjectsFactory.read-project-data",
+        "repositoryStatus -> ProjectsFactory.read-project-data",
+        "projectCounts -> ProjectsFactory.compute-project-counts",
+        "sortedProjects -> ProjectsFactory.sort-and-build-tiles",
+        "mainPageTiles -> ProjectsFactory.sort-and-build-tiles",
+        "projectsListView -> ProjectsFactory.format-projects-states"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "Initial data for ProjectsPage page is loading",
+      "shows": "Loading placeholder and disabled actions"
+    },
+    {
+      "name": "empty",
+      "when": "No records are available for ProjectsPage page",
+      "shows": "Empty state message with primary action"
+    },
+    {
+      "name": "error",
+      "when": "A factory step fails for ProjectsPage page",
+      "shows": "Inline error notice with retry option"
+    },
+    {
+      "name": "populated",
+      "when": "Factory outputs are ready for ProjectsPage page",
+      "shows": "Rendered data fields and active controls"
+    },
+    {
+      "name": "disabled",
+      "when": "Controls are unavailable in ProjectsPage page",
+      "shows": "Disabled interactive controls"
+    },
+    {
+      "name": "offline",
+      "when": "Device or host is offline for ProjectsPage page",
+      "shows": "Offline banner and disabled mutations"
+    },
+    {
+      "name": "pending approval",
+      "when": "An action in ProjectsPage page awaits approval",
+      "shows": "Pending approval badge preventing duplicate submits"
+    }
+  ],
+  "issues": []
+}
