@@ -27,6 +27,7 @@
 	import PlansBeingBuilt from './PlansBeingBuilt.svelte';
 	import PlatformsPage from './PlatformsPage.svelte';
 	import ProjectCodeTab from './ProjectCodeTab.svelte';
+	import ProjectMetricsTiles from './ProjectMetricsTiles.svelte';
 	import ProjectModulesTab from './ProjectModulesTab.svelte';
 	import ProjectOverviewTab from './ProjectOverviewTab.svelte';
 	import ProjectPartsToolbar from './ProjectPartsToolbar.svelte';
@@ -34,16 +35,7 @@
 	import PrototypePage from './PrototypePage.svelte';
 	import { ProjectsCommitBuildController } from './projectsCommitBuild.svelte';
 
-	let {
-		view,
-		commitBuild,
-		commitBuildFetch,
-		readProject,
-		readExplorer,
-		readApps,
-		trustedAppHosts,
-		prototypeLivePages
-	}: ProjectsPageProps = $props();
+	let { view, commitBuild, commitBuildFetch, readProject, readExplorer, readApps, trustedAppHosts, prototypeLivePages }: ProjectsPageProps = $props();
 	providePreview(() => view.native);
 	const proto = new PrototypesFactory(pageFetch('prototype'));
  const platformFetch = pageFetch('platforms');
@@ -59,7 +51,8 @@
 	let chosen = $state<string>();
 	let tab = $state<PF.ProjectTab>('Pages');
 	let query = $state('');
-	let explorer = $state<PF.ProjectPart[] | null>(null);
+	let explorerData = $state<PF.ProjectCatalogData | null>(null);
+	const explorer = $derived(explorerData?.parts ?? null);
 	let failed = $state(false);
 	let retry = $state(0);
 	let onlyWork = $state(false);
@@ -80,8 +73,8 @@
 	});
 	const activeTab = $derived<PF.ProjectTab>(!parts?.length && (tracker || plan) && tab !== 'Platforms' ? 'Overview' : tab);
 	const category = $derived<PF.ProjectPart['category']>(activeTab === 'Components' || activeTab === 'Factories' ? activeTab : 'Pages');
-	const codeItems = $derived(snapshotCodeItems(snapshot));
 	const isCatalog = $derived(current?.key === 'catalog');
+	const codeItems = $derived(selected ? snapshotCodeItems(snapshot) : (explorerData?.code ?? []));
 	const appId = $derived(selected?.id ?? (isCatalog && view.owner ? 'harness' : undefined));
 	const work = $derived(isCatalog && view.owner && view.trackerConnected ? PF.projectPartWork(view.projectDirectory) : undefined);
 	const tagged = $derived(PF.partsWithWork(parts ?? [], work));
@@ -155,7 +148,11 @@
 		failed = false;
 		if (tracker || plan) return;
 		untrack(() => (id ? readProject?.(id) : grant ? readNativeCatalog(grant) : readExplorer?.()))?.then(
-			(result) => { if (active && Array.isArray(result)) explorer = result; },
+			(result) => {
+				if (!active || !result) return;
+				if (Array.isArray(result)) explorerData = { parts: result };
+				else if ('parts' in result && Array.isArray(result.parts)) explorerData = result;
+			},
 			() => { if (active && attempt === retry) failed = true; }
 		);
 		return () => { active = false; };
@@ -186,6 +183,7 @@
 	<hx-div class="strip" role="group" aria-label="Choose a project">
 		{#each choices as row (row.key)}<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}>{row.label}</hx-button>{/each}
 	</hx-div>
+	{#if isCatalog && explorerData?.summary}<ProjectMetricsTiles summary={explorerData.summary} />{/if}
 	{#if activeCommitBuild?.projectProgress}<BuildProgress data={activeCommitBuild.projectProgress} variant="card" />{/if}
 	<PlansBeingBuilt plans={building} />
 	{#if activeCommitBuild?.branches?.length}<OpenBranches branches={activeCommitBuild.branches} onOpen={(b) => { if (b.prNumber != null) activeCommitBuild?.onOpenPr?.(b.prNumber); }} />{/if}
@@ -193,7 +191,7 @@
 	{#if activeTab === 'Platforms'}
 		<PlatformsPage {projectId} commitBuild={activeCommitBuild} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info?.list ?? []} rows={info?.rows ?? []} loading={!info && !unavailable && !!projectId} error={unavailable || !projectId ? 'Platforms unavailable.' : null} onRetry={() => platformsRetry++} bind:selected={platform} onOpen={showPart} />
 	{:else if activeTab === 'Modules'}
-		<ProjectModulesTab {query} />
+		<ProjectModulesTab modules={explorerData?.modules} {query} />
 	{:else if activeTab === 'Code'}
 		<ProjectCodeTab items={codeItems} {query} />
 	{:else if plan || activeTab === 'Overview'}

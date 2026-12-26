@@ -22,6 +22,7 @@ import {
 	resolvePartScreenshots,
 	workspaceCaptures
 } from './readPartContractAndMedia';
+import { buildProjectCatalogExtras } from './readProjectCatalogData';
 
 const RETIRED_PAGE_FACTORY_RE = /^(?:HubPagesShellFactory|Hub[A-Z]\w*PageFactory)$/;
 const BUILD_PIPELINE_NAMES = new Set([
@@ -189,9 +190,12 @@ function readUiParts(root: string, specs: ExplorerFactorySummary[], gallery?: Wo
 		design ? [...shared, ...wrapperFiles, ...compFiles] : compFiles,
 		'component'
 	);
-	if (!design) return { pages, components, factories: specs };
+	if (!design) return { pages, components, factories: specs, usedBy: ctx.usedBy };
 	const old = [...entries(builtPages, 'page'), ...entries(compFiles, 'component')];
-	return catalogParts(root, { pages, components, old }, specs, ctx.usedBy, !!gallery);
+	return {
+		...catalogParts(root, { pages, components, old }, specs, ctx.usedBy, !!gallery),
+		usedBy: ctx.usedBy
+	};
 }
 
 /** Read live Harness project parts (pages, components, and active domain factories) from disk. */
@@ -202,19 +206,23 @@ export function readLiveProjectParts(
 	speed?: ReadPageSpeedOptions
 ): LiveProjectPartsSnapshot {
 	const root = findRepoRoot(startDir);
-	const specs = readFactories(root);
-	const { pages, components, factories } = byName(readUiParts(root, specs, gallery));
+	const raw = readUiParts(root, readFactories(root), gallery);
+	const { pages, components, factories } = byName(raw);
+	const extras = buildProjectCatalogExtras(root, raw.usedBy, { pages, components, factories });
 	return {
 		project,
 		source: 'live',
 		counts: {
 			pages: pages.length,
-			components: components.length,
-			factories: factories.length,
-			completeFactories: factories.filter((f) => f.status === 'Complete').length
+			components: extras.components.length,
+			factories: extras.factories.length,
+			completeFactories: extras.factories.filter((f) => f.status === 'Complete').length
 		},
 		pages: project === 'Harness' ? withPageSpeed(root, pages, speed) : pages,
-		components,
-		factories
+		components: extras.components,
+		factories: extras.factories,
+		summary: extras.summary,
+		modules: extras.modules,
+		code: extras.code
 	};
 }

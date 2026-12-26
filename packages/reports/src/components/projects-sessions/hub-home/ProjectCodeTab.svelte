@@ -51,7 +51,7 @@
 			</hx-div>
 		{:else}
 			<hx-p class="pct-empty"
-				>{items.length ? 'No match.' : 'No code items in this parts feed yet.'}</hx-p
+				>{items.length ? 'No match.' : 'No code items recorded for this project.'}</hx-p
 			>
 		{/if}
 	</hx-div>

@@ -1,4 +1,17 @@
 import type { PageSpeedData } from '$reports/lib/projects-sessions/hub-home/pageSpeedProjection.types';
+import type {
+	ExplorerCodeItemSummary,
+	ExplorerModulesCatalog,
+	ExplorerProjectSummary
+} from './readProjectCatalogData.types';
+export type {
+	ExplorerCodeItemSummary,
+	ExplorerCodeKind,
+	ExplorerDesignStepSummary,
+	ExplorerModulesCatalog,
+	ExplorerProjectSummary,
+	ExplorerSharedModuleSummary
+} from './readProjectCatalogData.types';
 
 export type ExplorerFactoryGroup = 'hub-operations' | 'build-pipeline';
 export type ExplorerPartStatus =
@@ -31,6 +44,7 @@ export interface ExplorerFactorySummary {
 	status: ExplorerPartStatus;
 	stepCount: number;
 	usedBy: string[];
+	pageConsumers?: string[];
 	contract?: ExplorerPartContract;
 }
 
@@ -42,6 +56,7 @@ export interface ExplorerUiPartSummary {
 	path: string;
 	status: ExplorerPartStatus;
 	usedBy: string[];
+	pageConsumers?: string[];
 	contract?: ExplorerPartContract;
 	screenshots?: ExplorerPartScreenshots;
 	captures?: { viewport: string; path: string; bytes: number; sha256: string; state: string }[];
@@ -73,6 +88,9 @@ export interface LiveProjectPartsSnapshot {
 	pages: ExplorerUiPartSummary[];
 	components: ExplorerUiPartSummary[];
 	factories: ExplorerFactorySummary[];
+	summary?: ExplorerProjectSummary;
+	modules?: ExplorerModulesCatalog;
+	code?: ExplorerCodeItemSummary[];
 }
 
 /** Local build inputs. Only the verified images are copied into the private server bundle. */
