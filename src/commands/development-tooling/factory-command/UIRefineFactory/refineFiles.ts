@@ -76,7 +76,7 @@ export async function refineReadStyles(_root: string, request: FactoryJsonRecord
 			});
 			const sources = files.map((file) => [file, pinned(root, file)] as const);
 			const styled = sources.filter(
-				([file, text]) => file.endsWith('.css') || /<style\b/.test(text)
+				([file, text]) => file.endsWith('.css') || (targets.includes(file) && /<style\b/.test(text))
 			);
 			return {
 				part,
