@@ -2,8 +2,9 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
 	import type { ViewPermission } from '../../../../engine/src/lib/development-tooling/contracts';
+	import { provideEngine } from '@harness/engine/components';
 	import { page } from '$app/state';
-	import { onMount, setContext, untrack } from 'svelte';
+	import { onMount, onDestroy, setContext, untrack } from 'svelte';
 	import { privateBrowserConnectKey } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer';
 	import type { PrivateBrowserConnect } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer.types';
 	import generated from 'virtual:harness-views';
@@ -57,6 +58,43 @@
 	let failure = $state(false);
 	let pending = $state(false);
 	let ready = $state(false);
+	let mounted = true;
+	onDestroy(() => {
+		mounted = false;
+	});
+
+	provideEngine(() => {
+		if (!mounted || !granted || !values) return null;
+		const current = seed;
+		const account = actor;
+		const active = () =>
+			mounted && current === seed && account === actor && granted && access === true;
+		return {
+			page: id,
+			plan,
+			data: values,
+			writable: !!actor && ready && !pending && !shared && access === true,
+			io: (query, body) => {
+				if (!active() || shared) throw Error('Page access changed');
+				return pageIO(api)(query, body);
+			},
+			pending(busy) {
+				if (busy) {
+					failure = false;
+				}
+				pending = busy;
+			},
+			unavailable() {
+				if (active()) values = null;
+			},
+			failed() {
+				if (active()) failure = true;
+			},
+			commit(data) {
+				if (active()) values = data;
+			}
+		};
+	});
 	onMount(() => {
 		ready = true;
 	});
@@ -94,7 +132,9 @@
 						if (pending || !granted || !values || seed !== current) return;
 						const remote = !('local' in handlers[name]!);
 						if (remote && (shared || !actor || access !== true)) return;
-						if (remote) pending = true;
+						if (remote) {
+							pending = true;
+						}
 						failure = false;
 						try {
 							const change = await run(name, event, values);

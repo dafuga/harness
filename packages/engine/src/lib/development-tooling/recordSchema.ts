@@ -15,7 +15,24 @@ const permission = z.union([
 	z.enum(['owner', 'never']),
 	z.string().regex(/^role\.[a-zA-Z][a-zA-Z0-9_]*$/)
 ]);
+// Account resources adapt an existing backend without creating a second copy of the data.
+export const resources = z.record(
+	identifier,
+	z
+		.strictObject({
+			roles: z.array(identifier).min(1),
+			read: identifier,
+			select: z.record(identifier, path),
+			write: z.record(identifier, identifier).default({})
+		})
+		.refine(
+			(r) => Object.keys(r.write).every((k) => Object.hasOwn(r.select, k)),
+			'Unknown writable field'
+		)
+);
+export type Resources = z.infer<typeof resources>;
 export const model = z.strictObject({
+	resources: resources.optional(),
 	version: z.literal(1),
 	fields: z.array(
 		z.strictObject({

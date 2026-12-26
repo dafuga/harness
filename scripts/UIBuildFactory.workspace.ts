@@ -16,7 +16,7 @@ import {
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import registry from '../designs/page-operations.json';
-import { viewCatalog } from '../packages/engine/src/lib/development-tooling/pageViews';
+import { viewsWithResources } from '../packages/engine/src/lib/development-tooling/pageViews';
 import { pageAccess, pageGateway } from '../packages/engine/src/lib/development-tooling/pageAccess';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -365,7 +365,7 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 	pageGateway(
 		registry.execution,
 		registry.operations,
-		pageAccess(pageRules, registry.sources, registry.operations, db.fields)
+		pageAccess(pageRules, registry.sources, registry.operations, db.fields, {}, db.resources)
 	);
 	const registered = new Set<string>(registeredRecordFactories);
 	const missingFactories = db.triggers
@@ -637,6 +637,8 @@ export function configurePage(root: string, name: string, opts: Options) {
 	const { pages, operations, sources } = routes.data;
 	const viewPath = join(root, viewFile);
 	const viewConfig = existsSync(viewPath) ? configFile(root, 'page-views') : null;
+	const db = databasePlan(configFile(root, 'database').data);
+	const viewCatalog = viewsWithResources(db.resources);
 	const extra = viewConfig ? viewCatalog.parse(viewConfig.data).pages : {};
 	let id = Object.keys({ ...pages, ...extra }).find(
 		(k) => (pages[k] ?? extra[k]).name === name || k === name
@@ -744,8 +746,7 @@ export function configurePage(root: string, name: string, opts: Options) {
 			[...grants.queries, ...grants.write].includes(opts.bind),
 			'Grant the new operation in the same plan'
 		);
-	const db = databasePlan(configFile(root, 'database').data);
-	const access = pageAccess(policy.data, sources, operations, db.fields, extra);
+	const access = pageAccess(policy.data, sources, operations, db.fields, extra, db.resources);
 	pageGateway(routes.data.execution, operations, access);
 	const result = role ? access.grantsFor(id, [role]) : grants;
 	return {

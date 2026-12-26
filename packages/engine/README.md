@@ -205,28 +205,40 @@ A recipient signs in and opens the normal page URL. Both SSR and subsequent read
 
 ## Pages assembled from JSON
 
-See `designs/page-views.json` for QuietHoursPage. At `/?page=quiethours` the Hub resolves
-the signed-in owner, reads the permitted operation, and hands only the selected values to
-the generated Svelte view. The same template hydrates in the browser. A local switch shows
-the schedule. The other switch saves only `quiet.enabled` through the shared endpoint
-and reloads the saved schedule. The separate Settings form can still edit the full schedule.
+QuietHoursPage at `/?page=quiethours` declares `"use":["settings"]` and includes
+`QuietHoursToggle` in its layout. The toggle reuses the shared SettingRow switch.
+The page has no save action. The component reads the server-rendered snapshot and
+updates one field through the engine.
 
-```json
-{
-  "component": "SettingRow",
-  "props": { "name": "copy.label", "help": "copy.help" },
-  "bind": "data.notifications.enabled"
+```ts
+import { useEngine } from '@harness/engine/components';
+
+const engine = useEngine();
+const settings = engine.use('settings', 'me');
+
+async function toggle() {
+  await engine.update('settings', 'me', { quietHours: !settings.quietHours });
 }
 ```
 
-The query name defaults to the registered read. A string binding supplies the component's
-`value` and `changed` props. The component receives the current value and calls `changed` with the next scalar.
-For another callback use `"bind":{"checked":{"field":"data.task.done","event":"onCheck"}}`.
-A local target such as `local.expanded` stays in memory.
-A query target needs `"write":{"enabled":"changeNotifications"}` on the query and
-`"writeFields":{"changeNotifications":["quiet.enabled"]}` alongside the page's write grant.
-The server accepts a single allowed field per request for that operation on this page.
-The selected response path doubles as the write path. No page action is needed.
+Call `useEngine()` during component initialization. The host calls `provideEngine` once
+per page instance. Read properties directly from the returned object so changes remain
+reactive. The host disables writes on the server, during a pending request, and for
+anonymous, offline and shared sessions. The server checks the session independently.
+
+- `designs/database.json` maps the existing settings service to named fields and owner
+  access. The page also needs grants for the read and write in `designs/page-access.json`.
+  `writeFields` limits this page to a single `quiet.enabled` value. The separate Settings
+  form can still save the entire schedule. Both use the same D1 row.
+- `me` refers to the authenticated session. The request carries no account identity.
+  Ordinary account records use the declared source name and record ID. Their updates
+  include the revision, and the database enforces field permissions and triggers.
+- The engine reloads the saved data after an update. Visible standalone resource pages
+  also reload on focus, on return to the tab and every 30 seconds.
+- `engine.run(name, inputs)` sends scalar inputs to a registered POST operation through
+  the same page endpoint. A component cannot provide an arbitrary URL or server function.
+- For simple controls, `"bind":"local.expanded"` connects `value` and `changed` locally.
+  A named callback uses `"bind":{"checked":{"field":"data.task.done","event":"onCheck"}}`.
 
 1. Add a unique page key and name under `pages` in that file. Bind an existing component's
    props and slots to `copy`, `local`, `data` and `actions`. The layout is a tree of existing

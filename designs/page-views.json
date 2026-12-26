@@ -62,12 +62,7 @@
         "blank": ""
       },
       "local": { "expanded": false },
-      "queries": {
-        "notifications": {
-          "select": { "enabled": "quiet.enabled", "start": "quiet.start", "end": "quiet.end" },
-          "write": { "enabled": "changeNotifications" }
-        }
-      },
+      "use": ["settings"],
       "layout": [
         {
           "component": "ListGroup",
@@ -75,9 +70,8 @@
           "slots": {
             "children": [
               {
-                "component": "SettingRow",
-                "props": { "name": "copy.label", "help": "copy.help" },
-                "bind": "data.notifications.enabled"
+                "component": "QuietHoursToggle",
+                "props": { "name": "copy.label", "help": "copy.help" }
               },
               {
                 "component": "SettingRow",
@@ -87,12 +81,12 @@
               {
                 "component": "SettingRow",
                 "when": "local.expanded",
-                "props": { "name": "copy.start", "help": "copy.blank", "value": "data.notifications.start" }
+                "props": { "name": "copy.start", "help": "copy.blank", "value": "data.settings.start" }
               },
               {
                 "component": "SettingRow",
                 "when": "local.expanded",
-                "props": { "name": "copy.end", "help": "copy.blank", "value": "data.notifications.end" }
+                "props": { "name": "copy.end", "help": "copy.blank", "value": "data.settings.end" }
               }
             ]
           }

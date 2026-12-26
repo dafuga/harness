@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { identifier, path } from './recordSchema';
+import { identifier, path, resources as resourceSchema, type Resources } from './recordSchema';
 import type { View, ViewPermission } from './contracts';
 
 export const viewPermission = z.union([
@@ -89,6 +89,7 @@ const binding = z.strictObject({
 		.default({})
 });
 const view = binding.extend({
+	use: z.array(identifier).optional(),
 	sharing: z.literal('view').optional(),
 	permission: viewPermission.optional(),
 	prototype: z
@@ -101,11 +102,30 @@ const view = binding.extend({
 	copy: z.record(identifier, z.json()).default({}),
 	layout: z.array(node).min(1)
 });
-export const viewCatalog = z.strictObject({
-	version: z.literal(1),
-	pages: z.record(identifier, view),
-	bindings: z.record(identifier, binding).default({})
-});
+export function viewsWithResources(input: Resources = {}) {
+	const resources = resourceSchema.parse(input);
+	return z.strictObject({
+		version: z.literal(1),
+		pages: z.record(
+			identifier,
+			view.transform((plan) => {
+				for (const name of plan.use ?? []) {
+					if (
+						!Object.hasOwn(resources, name) ||
+						Object.hasOwn(plan.queries, name) ||
+						Object.hasOwn(plan.records, name)
+					)
+						throw Error('Unknown or duplicate page resource ' + name);
+					const { read, select, write } = resources[name]!;
+					plan.queries[name] = { operation: read, select, write };
+				}
+				return plan;
+			})
+		),
+		bindings: z.record(identifier, binding).default({})
+	});
+}
+export const viewCatalog = viewsWithResources();
 export type PageBindings = z.infer<typeof binding>;
 export type PageView = z.infer<typeof view>;
 export type ViewState = Record<string, Record<string, unknown>>;

@@ -153,6 +153,7 @@ try {
 }
 
 import {
+	viewsWithResources,
 	viewCatalog,
 	loadView,
 	pageActions,
@@ -166,14 +167,15 @@ import {
 } from '../packages/engine/src/lib/development-tooling/recordEvents';
 import { Database } from 'bun:sqlite';
 import definitions from '../designs/page-views.json';
-const views = viewCatalog.parse(definitions);
+import { resources } from '../designs/database.json';
+const views = viewsWithResources(resources).parse(definitions);
 const sample = views.pages.quiethours!;
 assert.throws(() => checkBindings(sample, { queries: ['notifications'], write: [] }), /grant/);
 assert.throws(
 	() =>
 		viewComponents({
 			...sample,
-			layout: [{ component: 'SettingRow', props: { value: 'data.notifications.unknown' } }]
+			layout: [{ component: 'SettingRow', props: { value: 'data.settings.unknown' } }]
 		}),
 	/Unknown/
 );

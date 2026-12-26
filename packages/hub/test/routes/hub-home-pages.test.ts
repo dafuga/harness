@@ -2,6 +2,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { componentEngine } from '@harness/engine/components';
 import { compose } from '../../../engine/src/lib/development-tooling/compose';
 import { compilePage } from '../../../engine/src/lib/development-tooling/compiler';
 import type { ViewPermission } from '../../../engine/src/lib/development-tooling/contracts';
@@ -491,4 +492,77 @@ test('a component can bind a named callback to a revision-checked record field',
 		[query, undefined]
 	]);
 	expect(result.data?.task).toEqual({ checked: true, $revision: 5 });
+});
+
+test('component engine isolates snapshots, checks revisions and calls only a granted factory', async () => {
+	const plan = viewCatalog.parse({
+		version: 1,
+		pages: {
+			tasks: {
+				name: 'TasksPage',
+				records: { task: { collection: 'tasks', id: 'one', fields: { checked: 'done' } } },
+				layout: [{ component: 'Check' }]
+			}
+		}
+	}).pages.tasks!;
+	const policy = pageAccess(
+		{
+			version: 1,
+			default: 'deny',
+			pages: { tasks: { read: [], write: ['testConnection'] } },
+			roles: { owner: 'all', reader: { tasks: [] } }
+		},
+		[],
+		{ testConnection: { method: 'POST' } }
+	);
+	const gateway = pageGateway(
+		{ endpoint: '/api/hub-home', platforms: { web: 'all' } },
+		{ testConnection: { method: 'POST', path: '/api/check', query: [] } },
+		policy
+	);
+	const calls: unknown[] = [];
+	function session(actor: string, role: string, checked: boolean) {
+		let data: import('../../../engine/src/lib/development-tooling/pageActions').ViewState = {
+			task: { checked, $revision: 4 }
+		};
+		return componentEngine(() => ({
+			page: 'tasks',
+			plan,
+			data,
+			writable: true,
+			commit(next) {
+				data = next;
+			},
+			io: async (query, body) => {
+				if (query.collection) {
+					if (body) {
+						calls.push(body);
+						return { applied: true };
+					}
+					return { revision: 5, data: { done: true } };
+				}
+				const response = await gateway.handle(
+					homeRequest('POST', {}, '?' + new URLSearchParams(query), body),
+					async () => ({ actor, owner: actor, roles: [role], platform: 'web' }),
+					(async (req: Request) => {
+						calls.push(await req.json());
+						return Response.json({ ok: true });
+					}) as unknown as typeof fetch
+				);
+				if (!response) throw Error('Denied');
+				return response.json();
+			}
+		}));
+	}
+	const one = session('one', 'owner', false),
+		two = session('two', 'reader', false);
+	const task = one.use('task', 'one');
+	await one.update('task', 'one', { checked: true });
+	expect(task.checked).toBe(true);
+	expect(two.use('task', 'one').checked).toBe(false);
+	await expect(one.update('task', 'two', { checked: true })).rejects.toThrow();
+	expect(await one.run('testConnection', { connectionId: 'abc' })).toEqual({ ok: true });
+	await expect(two.run('testConnection', { connectionId: 'abc' })).rejects.toThrow(/Denied/);
+	await expect(one.run('unknown')).rejects.toThrow();
+	expect(calls).toEqual([{ revision: 4, changes: { done: true } }, { connectionId: 'abc' }]);
 });

@@ -1,11 +1,11 @@
 import { join } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { viewPlugin } from '../packages/engine/src/lib/development-tooling/compiler';
 import { compose } from '../packages/engine/src/lib/development-tooling/compose';
 import {
 	checkBindings,
 	checkViewPermissions,
-	viewCatalog,
+	viewsWithResources,
 	viewComponents
 } from '../packages/engine/src/lib/development-tooling/pageViews';
 import { designCatalog } from './DesignFactory.component';
@@ -13,7 +13,10 @@ import { designCatalog } from './DesignFactory.component';
 export function projectViews(root: string) {
 	const read = (file: string) =>
 		JSON.parse(readFileSync(join(root, 'designs', file + '.json'), 'utf8'));
-	const catalog = viewCatalog.parse(read('page-views'));
+	const resources = existsSync(join(root, 'designs', 'database.json'))
+		? read('database').resources
+		: undefined;
+	const catalog = viewsWithResources(resources).parse(read('page-views'));
 	const { pages: policies, roles } = read('page-access');
 	const { pages, operations, execution } = read('page-operations');
 	function operation(name: string, method: string) {
@@ -72,8 +75,8 @@ export function generateViews(root: string) {
 }
 
 export function pageViewsPlugin(root: string) {
-	const inputs = ['page-views', 'page-access', 'page-operations', 'components'].map((file) =>
-		join(root, 'designs', file + '.json')
+	const inputs = ['page-views', 'database', 'page-access', 'page-operations', 'components'].map(
+		(file) => join(root, 'designs', file + '.json')
 	);
 	return viewPlugin(join(root, 'packages/hub/src'), inputs, () => generateViews(root));
 }
