@@ -2,17 +2,18 @@
 	container: app / inline-size;
 	position: relative;
 	width: 100%;
-	height: 100%;
+	height: auto;
 	min-width: 0;
-	min-height: 480px;
+	min-height: 0;
+	max-width: 140px;
 }
 .cv-root {
 	position: relative;
 	width: 100%;
-	height: 100%;
-	min-height: 480px;
-	background: var(--hx-color-background);
-	color: var(--hx-color-text);
+	height: auto;
+	min-height: 0;
+	background: var(--hx-color-hub-background);
+	color: var(--hx-color-hub-text);
 	overflow: hidden;
 }
 .cv-bar {
@@ -23,8 +24,8 @@
 	align-items: center;
 	gap: var(--hx-space-8);
 	padding: 0 var(--hx-space-12);
-	background: var(--hx-color-surface);
-	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-hub-surface);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-hub-line);
 	z-index: var(--hx-layer-raised-top);
 	box-sizing: border-box;
 }
@@ -53,7 +54,7 @@
 }
 .cv-right-bar,
 .cv-right-pane {
-	border-left: var(--hx-border-thick) solid var(--hx-color-border-strong);
+	border-left: var(--hx-border-thin) solid var(--hx-color-hub-line-strong);
 }
 .cv-pins {
 	position: absolute;
@@ -186,13 +187,13 @@ button.cvn:hover {
 	flex: none;
 }
 .axoff {
-	margin: auto;
-	width: min(460px, 100%);
-	padding: var(--hx-space-32) var(--hx-space-16);
+	margin: 0;
+	width: min(140px, 100%);
+	padding: var(--hx-space-8);
 	display: grid;
 	gap: var(--hx-space-14);
-	text-align: center;
-	justify-items: center;
+	text-align: left;
+	justify-items: start;
 	box-sizing: border-box;
 }
 .axoff h2 {

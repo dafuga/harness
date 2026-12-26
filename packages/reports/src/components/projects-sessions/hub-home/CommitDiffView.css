@@ -3,6 +3,11 @@
 	gap: var(--hx-space-12);
 	color: var(--hx-color-text);
 	min-width: 0;
+	max-width: 439px;
+	padding: var(--hx-space-18) var(--hx-space-20) 0;
+	margin: 0;
+	height: auto;
+	justify-content: flex-start;
 }
 .cd-head {
 	display: grid;

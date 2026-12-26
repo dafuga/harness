@@ -1,20 +1,21 @@
 .vr-card {
 	display: grid;
-	gap: var(--hx-space-14);
+	gap: var(--hx-space-8);
 	min-width: 0;
-	padding: var(--hx-space-20);
+	padding: var(--hx-space-8);
 	border-radius: var(--hx-radius-xlarge);
-	border: var(--hx-border-thin) solid var(--hx-color-border);
-	background: var(--hx-color-surface);
-	color: var(--hx-color-text);
+	border: var(--hx-border-thin) solid var(--hx-color-hub-line);
+	background: var(--hx-color-hub-surface);
+	color: var(--hx-color-hub-text);
 	box-sizing: border-box;
+	max-width: 399px;
 }
 .vr-eyebrow {
 	font-size: var(--hx-type-size-compact);
 	font-weight: var(--hx-style-weight-semibold);
 	color: var(--hx-color-text);
-	padding-bottom: var(--hx-space-12);
-	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+	padding-bottom: var(--hx-space-8);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-hub-line);
 }
 .vr-head {
 	display: flex;
@@ -46,8 +47,8 @@
 .vr-box {
 	padding: var(--hx-space-16);
 	border-radius: var(--hx-radius-large);
-	background: var(--hx-color-surface-raised);
-	border: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-hub-raised);
+	border: var(--hx-border-thin) solid var(--hx-color-hub-line);
 }
 .vr-card .vr-grid {
 	display: grid;

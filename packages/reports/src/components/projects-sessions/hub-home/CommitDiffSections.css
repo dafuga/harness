@@ -14,7 +14,7 @@
 	display: block;
 	padding: 0 var(--hx-space-12);
 	white-space: pre;
-	min-width: max-content;
+	min-width: 0;
 }
 .cd-diff-file,
 .cd-line-hunk {
