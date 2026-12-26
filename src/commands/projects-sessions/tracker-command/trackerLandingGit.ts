@@ -12,6 +12,7 @@ import { runLandingCheck } from './trackerLandingCheck';
 import type { LandingOptions } from './trackerLandingRemote.types';
 import { isConnectionLost } from './trackerLandingRemoteRetry';
 import { describeCommandFailure } from './trackerLandingFailure';
+import { guardWorkflowEditsBeforePush } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerWorkflowPushGuard';
 const exec = promisify(execFile);
 const oid = z.string().regex(/^[a-f0-9]{40}$/);
 const pull = z.object({
@@ -52,7 +53,7 @@ export function trackerLandingGit(cwd: string, signal: AbortSignal, options?: La
 				sha: oid.parse(await git('rev-parse', 'HEAD'))
 			};
 		},
-		...landingGitRefs(git),
+		...landingGitRefs(git, cwd),
 		...landingCommands(runner, options)
 	};
 }
@@ -61,7 +62,7 @@ function fetchOriginBranch(git: (...args: string[]) => Promise<string>, branch: 
 	return git('fetch', '--no-tags', 'origin', `refs/heads/${branch}:refs/remotes/origin/${branch}`);
 }
 
-function landingGitRefs(git: (...args: string[]) => Promise<string>) {
+function landingGitRefs(git: (...args: string[]) => Promise<string>, cwd: string) {
 	return {
 		async defaultBranch() {
 			const output = await git('ls-remote', '--symref', 'origin', 'HEAD');
@@ -94,13 +95,15 @@ function landingGitRefs(git: (...args: string[]) => Promise<string>) {
 			return oid.parse(await git('rev-parse', 'HEAD'));
 		},
 		async publish(branch: string, expected: string, head: string) {
-			if (head !== expected)
-				await git(
-					'push',
-					`--force-with-lease=refs/heads/${branch}:${expected}`,
-					'origin',
-					`${head}:refs/heads/${branch}`
-				);
+			if (head === expected) return;
+			const guard = await guardWorkflowEditsBeforePush({ cwd, base: expected, head });
+			if (!guard.allowed) throw new ExpectedCliError(guard.reason);
+			await git(
+				'push',
+				`--force-with-lease=refs/heads/${branch}:${expected}`,
+				'origin',
+				`${head}:refs/heads/${branch}`
+			);
 		},
 		async verifyMerged(sha: string, base: string, head: string, branch = 'main') {
 			await fetchOriginBranch(git, branch);

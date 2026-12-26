@@ -26,7 +26,14 @@ const now = () => 1780000000000;
 export const qaTitle = 'BF: feed live QA rounds export into qa:snapshot';
 export const mapQaTitle = `buildflexity#4715: ${qaTitle}`;
 
-function createQaStore(root: string, node: string, title: string, model: string | null) {
+function createQaStore(input: {
+	root: string;
+	node: string;
+	title: string;
+	model: string | null;
+	notes?: string;
+}) {
+	const { root, node, title, model, notes } = input;
 	const db = new DatabaseSync(':memory:');
 	onTestFinished(() => db.close());
 	const statusFile = join(root, 'model-status.md');
@@ -39,6 +46,7 @@ function createQaStore(root: string, node: string, title: string, model: string 
 		itemId: sampleId,
 		fields: {
 			title,
+			...(notes ? { notes } : {}),
 			kind: 'task',
 			status: 'open',
 			project: 'buildflexity',
@@ -55,13 +63,14 @@ export function qaSnapshotDispatch(
 	options: {
 		node?: string;
 		title?: string;
+		notes?: string;
 		model?: string | null;
 		capabilities?: TrackerWorkerCapabilityProfile;
 	} = {}
 ) {
-	const { node = primary, title = qaTitle, model = 'gemini-4-neon:medium' } = options;
+	const { node = primary, title = qaTitle, notes, model = 'gemini-4-neon:medium' } = options;
 	let active = options.capabilities ?? {};
-	const { store, statusFile } = createQaStore(root, node, title, model);
+	const { store, statusFile } = createQaStore({ root, node, title, model, notes });
 	const repo = new TrackerDispatchRepository(store, {
 		due: () => ({ enabled: true, paused: false })
 	});

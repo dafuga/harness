@@ -30,18 +30,10 @@ import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './tracker
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { hasLocalMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
 import { trackerHostModelPolicy } from './trackerHostModelPick';
-import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
-import {
-	dockerDaemonCapability,
-	preflightTrackerCapabilities,
-	trackerTaskNeedsDockerDaemon
-} from './trackerWorkerCapabilities';
-import {
-	cachedDockerDaemonProbe,
-	dockerProbeProfilePatch,
-	probeDockerDaemon
-} from './trackerDockerDaemonProbe';
 import type { CachedDockerDaemonProbe } from './trackerDockerDaemonProbe.types';
+import type { CachedWorkflowPushProbe } from './trackerWorkflowPushProbe.types';
+import { workflowPushCapacityFields } from './trackerWorkflowPushGuard';
+import { hostCapabilityProbes, hostPreflightCapabilities } from './trackerHostCapabilityProbes';
 import { approvedRoute, chooseTrackerHost } from './trackerHostRouteApproval';
 const verifyFor =
 	(repositories: ReadonlyMap<string, TrackerHostRepository>) =>
@@ -63,7 +55,7 @@ export function trackerHostLaunch(
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
-	const { dockerProbe, advertisesDocker } = dockerProbeFor(effects, config);
+	const probes = hostCapabilityProbes(effects, config, repositories);
 	const host = hostRunnerFor({ store, driver, routeFor, config, effects, node, repositories });
 	const adapterDue = effects.adapter?.scheduleDue === true;
 	return {
@@ -72,7 +64,8 @@ export function trackerHostLaunch(
 			hostResources,
 			routeFor,
 			now: effects.now,
-			...(advertisesDocker && { dockerProbe })
+			...(probes.advertisesDocker && { dockerProbe: probes.dockerProbe }),
+			workflowPushProbe: probes.workflowPushProbe
 		}),
 		sessions: host.sessions,
 		policy: {
@@ -90,19 +83,11 @@ export function trackerHostLaunch(
 				checkoutBusy: driver.checkoutBusy
 			}),
 			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
-			preflightCapabilities: hostPreflightCapabilities(effects, config, dockerProbe),
+			preflightCapabilities: hostPreflightCapabilities(effects, config, probes),
 			...trackerHostModelPolicy(store, config, { ...effects, routeFor })
 		},
 		scheduleDue: config.due !== false || adapterDue,
 		due: () => ({ enabled: config.due !== false, paused: false, localDue: true, adapterDue })
-	};
-}
-
-function dockerProbeFor(effects: TrackerHostLaunchEffects, config: TrackerHostLaunchConfig) {
-	return {
-		dockerProbe: cachedDockerDaemonProbe(effects.dockerProbe ?? (() => probeDockerDaemon({}))),
-		advertisesDocker:
-			Boolean(effects.dockerProbe) || ('managed' in config && Boolean(config.managed.docker))
 	};
 }
 
@@ -127,22 +112,6 @@ function hostRunnerFor(input: {
 	});
 }
 
-function hostPreflightCapabilities(
-	effects: TrackerHostLaunchEffects,
-	config: TrackerHostLaunchConfig,
-	dockerProbe: CachedDockerDaemonProbe
-): TrackerDispatchPolicy['preflightCapabilities'] {
-	return (item, target) => {
-		const base = effects.capabilities ?? config.capabilities;
-		if (!trackerTaskNeedsDockerDaemon(item))
-			return preflightTrackerCapabilities(item, target, base);
-		return preflightTrackerCapabilities(item, target, {
-			...base,
-			...dockerProbeProfilePatch(dockerProbe.read(), dockerDaemonCapability, base?.hostCapabilities)
-		});
-	};
-}
-
 function trackerLaunchTmux(config: TrackerHostLaunchConfig, node: string, configured?: string) {
 	const executable = configured ?? ('managed' in config ? config.managed.tmux : undefined);
 	return executable ? new TrackerTmuxAdapter({ executable, node }) : undefined;
@@ -158,9 +127,10 @@ function trackerCapacityRunner(
 		hostResources?: TrackerHostResources;
 		now?: () => number;
 		dockerProbe?: CachedDockerDaemonProbe;
+		workflowPushProbe?: CachedWorkflowPushProbe;
 	}
 ) {
-	const { repositories, hostResources, routeFor, now = Date.now, dockerProbe } = deps;
+	const { hostResources, routeFor, now = Date.now, dockerProbe, workflowPushProbe } = deps;
 	const agy = 'managed' in config ? config.managed.native?.agy : undefined;
 	const refreshQuota = trackerAntigravityQuotaRefresh(store, agy, {
 		now,
@@ -173,21 +143,42 @@ function trackerCapacityRunner(
 			await Promise.all([
 				hostResources?.refresh?.(),
 				dockerProbe?.refresh(),
+				workflowPushProbe?.refresh(),
 				refreshQuota(tick[0])
 			]);
 			await host.runner.refresh(...tick);
 		},
-		capacity: () => ({
-			freeSlots: freeHostSessionSlots(store, config, hostResources),
-			...('managed' in config && config.managed.native
-				? { museReady: trackerManagedMuseHold(now()) === null }
-				: {}),
-			projects: adapterProjectCapacity(config, repositories),
-			capabilities: {
-				museKey: hasLocalMuseKey(),
-				...(dockerProbe && { dockerDaemon: dockerProbe.read().state === 'ok' })
-			}
-		})
+		capacity: () => hostCapacitySnapshot(store, config, deps)
+	};
+}
+
+function hostCapacitySnapshot(
+	store: TrackerPersistenceService,
+	config: TrackerHostLaunchConfig,
+	deps: {
+		repositories: ReadonlyMap<string, TrackerHostRepository>;
+		hostResources?: TrackerHostResources;
+		now?: () => number;
+		dockerProbe?: CachedDockerDaemonProbe;
+		workflowPushProbe?: CachedWorkflowPushProbe;
+	}
+) {
+	const { repositories, hostResources, now = Date.now, dockerProbe, workflowPushProbe } = deps;
+	const baseProjects = adapterProjectCapacity(config, repositories);
+	const wf = workflowPushProbe
+		? workflowPushCapacityFields(workflowPushProbe.read(), baseProjects)
+		: { projects: baseProjects, workflowPush: undefined };
+	return {
+		freeSlots: freeHostSessionSlots(store, config, hostResources),
+		...('managed' in config && config.managed.native
+			? { museReady: trackerManagedMuseHold(now()) === null }
+			: {}),
+		projects: wf.projects,
+		capabilities: {
+			museKey: hasLocalMuseKey(),
+			...(dockerProbe && { dockerDaemon: dockerProbe.read().state === 'ok' }),
+			...(wf.workflowPush && { workflowPush: wf.workflowPush })
+		}
 	};
 }
 
