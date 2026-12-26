@@ -29,6 +29,7 @@ export function redacted(text: string, secrets: string[]): string {
 }
 
 export const privatePreview = 'https://proof-0zrebk.dafuga-harness.pages.dev';
+const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
 export function managedPreview(
 	node: string,
@@ -38,12 +39,9 @@ export function managedPreview(
 ) {
 	return (
 		node === 'daniel-primary-mbp' &&
-		/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(resource) &&
+		uuidPattern.test(resource) &&
 		devices.some(
-			(device) =>
-				device.udid === udid &&
-				device.name === 'Harness run ' + resource &&
-				device.state === 'Booted'
+			(d) => d.udid === udid && d.name === 'Harness run ' + resource && d.state === 'Booted'
 		)
 	);
 }
@@ -203,14 +201,11 @@ export async function packet(fd: number) {
 }
 
 export function activeReceipt(resource: string) {
-	if (
-		typeof resource !== 'string' ||
-		!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(resource)
-	)
+	if (typeof resource !== 'string' || !uuidPattern.test(resource))
 		throw new Error('Invalid managed resource.');
-	const root = hygieneDirectory();
-	const entry = resolve(root, resource);
-	const receipt = readResource(entry);
+	const root = hygieneDirectory(),
+		entry = resolve(root, resource),
+		receipt = readResource(entry);
 	if (
 		isClosing(root) ||
 		isClosing(entry) ||

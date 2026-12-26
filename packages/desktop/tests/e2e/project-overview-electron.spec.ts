@@ -73,12 +73,22 @@ async function setViewport(app: ElectronApplication, page: Page, width: number, 
 }
 
 /** Records the page once its fonts settle, only when screenshots were requested. */
-async function captureOverview(page: Page, name: string) {
+async function checkViewport(
+	app: ElectronApplication,
+	page: Page,
+	viewport: { name: string; width: number; height: number }
+) {
+	await setViewport(app, page, viewport.width, viewport.height);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+		viewport.width
+	);
 	if (process.env.TAKE_SCREENSHOT !== 'true') return;
 	await page.evaluate(() => document.fonts.ready);
 	const directory = resolve(desktopRoot, 'test-results');
 	await mkdir(directory, { recursive: true });
-	await page.screenshot({ path: join(directory, `project-overview-electron-${name}.png`) });
+	await page.screenshot({
+		path: join(directory, `project-overview-electron-${viewport.name}.png`)
+	});
 }
 
 function expectOwnerReads(hub: HubSpy) {
@@ -109,11 +119,13 @@ async function overviewHub(ready: boolean) {
 	return startHubSpy(ready ? await readProjectOverview(fetcher as typeof fetch, now) : undefined);
 }
 
-test('the built app opens the owner overview through the signed-in Hub account', async ({
-	browserErrors
-}) => {
+async function withOverviewPage(
+	ready: boolean,
+	browserErrors: { watch(context: unknown): void },
+	run: (app: ElectronApplication, page: Page, hub: HubSpy) => Promise<void>
+) {
 	const temp = await mkdtemp(join(tmpdir(), 'harness-overview-'));
-	const hub = await overviewHub(true);
+	const hub = await overviewHub(ready);
 	let app: ElectronApplication | undefined;
 	try {
 		app = await launchBuilt(temp, hub);
@@ -123,6 +135,18 @@ test('the built app opens the owner overview through the signed-in Hub account',
 			.getByRole('link', { name: 'Project Overview', exact: true })
 			.click();
 		await expect(page).toHaveURL(/\/projects$/);
+		await run(app, page, hub);
+	} finally {
+		await app?.close();
+		await hub.close();
+		await rm(temp, { recursive: true, force: true });
+	}
+}
+
+test('the built app opens the owner overview through the signed-in Hub account', async ({
+	browserErrors
+}) => {
+	await withOverviewPage(true, browserErrors, async (app, page, hub) => {
 		for (const agent of cardAgents) {
 			await expect(page.getByText(agent, { exact: true }).first()).toBeVisible();
 		}
@@ -145,37 +169,14 @@ test('the built app opens the owner overview through the signed-in Hub account',
 		);
 		expect(bridgeKeys.filter((key) => /token|callback|secret/i.test(key))).toEqual([]);
 		expectOwnerReads(hub);
-		await setViewport(app, page, viewports[0].width, viewports[0].height);
-		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-			viewports[0].width
-		);
-		await captureOverview(page, viewports[0].name);
-		await setViewport(app, page, viewports[1].width, viewports[1].height);
-		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-			viewports[1].width
-		);
-		await captureOverview(page, viewports[1].name);
-	} finally {
-		await app?.close();
-		await hub.close();
-		await rm(temp, { recursive: true, force: true });
-	}
+		for (const viewport of viewports) await checkViewport(app, page, viewport);
+	});
 });
 
 test('an open item shows read-only detail and writes nothing to the tracker', async ({
 	browserErrors
 }) => {
-	const temp = await mkdtemp(join(tmpdir(), 'harness-overview-'));
-	const hub = await overviewHub(true);
-	let app: ElectronApplication | undefined;
-	try {
-		app = await launchBuilt(temp, hub);
-		browserErrors.watch(app.context());
-		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
-		await (await openHomeProjects(page))
-			.getByRole('link', { name: 'Project Overview', exact: true })
-			.click();
-		await expect(page).toHaveURL(/\/projects$/);
+	await withOverviewPage(true, browserErrors, async (_app, page, hub) => {
 		await page.getByRole('button', { name: 'Open item', exact: true }).first().click();
 		const detail = page.getByRole('dialog');
 		await expect(detail).toBeVisible();
@@ -187,25 +188,11 @@ test('an open item shows read-only detail and writes nothing to the tracker', as
 		await page.keyboard.press('Escape');
 		await expect(detail).toHaveCount(0);
 		expectOwnerReads(hub);
-	} finally {
-		await app?.close();
-		await hub.close();
-		await rm(temp, { recursive: true, force: true });
-	}
+	});
 });
 
 test('an unavailable Hub overview shows no project data', async ({ browserErrors }) => {
-	const temp = await mkdtemp(join(tmpdir(), 'harness-overview-'));
-	const hub = await overviewHub(false);
-	let app: ElectronApplication | undefined;
-	try {
-		app = await launchBuilt(temp, hub);
-		browserErrors.watch(app.context());
-		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
-		await (await openHomeProjects(page))
-			.getByRole('link', { name: 'Project Overview', exact: true })
-			.click();
-		await expect(page).toHaveURL(/\/projects$/);
+	await withOverviewPage(false, browserErrors, async (_app, page, hub) => {
 		await expect(
 			page.getByText('The tracker could not be reached from this host, so no projects are shown.', {
 				exact: true
@@ -215,9 +202,5 @@ test('an unavailable Hub overview shows no project data', async ({ browserErrors
 			await expect(page.getByText(agent, { exact: true })).toHaveCount(0);
 		}
 		expectOwnerReads(hub);
-	} finally {
-		await app?.close();
-		await hub.close();
-		await rm(temp, { recursive: true, force: true });
-	}
+	});
 });

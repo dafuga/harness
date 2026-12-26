@@ -55,16 +55,14 @@ darwin(
 	20_000
 );
 
-// Compile the plugin's actual simulator branches without UIKit. Substitute only
-// launch inputs, network and remote teardown. A Keychain read must fail the test.
-function previewChecks() {
+function extractPreviewPlugin() {
 	const source = readFileSync(
 		new URL('../../ios/App/App/Account/HarnessAccountPlugin.swift', import.meta.url),
 		'utf8'
 	);
 	const portion = (from: string, to: string) =>
 		source.slice(source.indexOf(from), source.indexOf(to));
-	const plugin = [
+	return [
 		portion('static let sharedSession', 'private static var hubOrigin'),
 		portion('static func storedSubject', 'private var session:'),
 		portion('struct PreviewVault', 'func previewStatus')
@@ -76,6 +74,12 @@ function previewChecks() {
 			'vault: PreviewVault()',
 			'vault: PreviewVault(), transport: FakeAccountHub("request")'
 		);
+}
+
+// Compile the plugin's actual simulator branches without UIKit. Substitute only
+// launch inputs, network and remote teardown. A Keychain read must fail the test.
+function previewChecks() {
+	const plugin = extractPreviewPlugin();
 	return String.raw`
 enum TrackerRefresh {
 	static let session = TrackerRefreshProbe()

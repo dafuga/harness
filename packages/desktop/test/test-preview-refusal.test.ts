@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, expect, test } from 'vitest';
 import manifest from '../package.json' with { type: 'json' };
 import playwright from '../playwright.config';
+import type { WebServerConfig } from './test-preview-refusal.test.types';
 
 /**
  * An ordinary browser run owns its preview. The real configuration is run here against a port
@@ -48,8 +49,6 @@ function ordinaryRun(port?: string, spec = 'ui-hosted.spec.ts') {
 	});
 }
 const browsers = (agents: string[]) => agents.filter((agent) => /Mozilla|Chrome/.test(agent));
-
-type WebServerConfig = { command: string; url: string; reuseExistingServer: boolean };
 
 /** Read the Playwright webServer config with no port named, as concurrent shared checks do. */
 function readUnnamedConfig() {

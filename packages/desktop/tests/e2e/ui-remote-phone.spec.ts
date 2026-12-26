@@ -53,8 +53,7 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 	await panel.getByRole('button', { name: `Connect to ${hostName}`, exact: true }).click();
 	await expect(page.getByRole('status').filter({ hasText: 'Loading Harness' })).toBeVisible();
 	await remoteEvidence(page, testInfo, 'phone-connecting');
-	await expect(panel).toHaveCount(0);
-	await expect(projects(page)).toHaveCount(0);
+	for (const hidden of [panel, projects(page)]) await expect(hidden).toHaveCount(0);
 	expect(await made(page, 'native.scan')).toEqual([]);
 	expect(await made(page, 'native.connectAccountComputer')).toHaveLength(1);
 	await announce(page, 'online');
@@ -66,15 +65,14 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 	await page.keyboard.press('Escape');
 	await expect(connection).toHaveCount(0);
 	await openHomeProjects(page);
-	await expect(page.getByRole('button', { name: 'Open Alpha', exact: true })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Open Beta', exact: true })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Open Gamma', exact: true })).toHaveCount(0);
-	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toHaveCount(0);
+	for (const name of ['Open Alpha', 'Open Beta'])
+		await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+	for (const name of ['Open Gamma', 'Open project'])
+		await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
 	expect(await fits(page)).toBe(true);
 	await announce(page, 'revoked');
 	await expect(panel.getByText(/access was removed on the computer/)).toBeVisible();
-	await expect(home(page)).toHaveCount(0);
-	await expect(projects(page)).toHaveCount(0);
+	for (const hidden of [home(page), projects(page)]) await expect(hidden).toHaveCount(0);
 	await remoteEvidence(page, testInfo, 'phone-revoked');
 	await panel.getByRole('button', { name: 'Back to computers', exact: true }).click();
 	expect(await made(page, 'native.disconnect')).toHaveLength(1);
@@ -82,9 +80,8 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 	await panel.getByRole('button', { name: 'Connect to Studio Mac', exact: true }).click();
 	await announce(page, 'online');
 	await expect(home(page)).toBeVisible();
-	await expect(
-		(await openConnection(page)).getByRole('heading', { name: 'Connected to Studio Mac' })
-	).toBeVisible();
+	const studio = await openConnection(page);
+	await expect(studio.getByRole('heading', { name: 'Connected to Studio Mac' })).toBeVisible();
 });
 for (const width of [320, 390]) {
 	test.describe(`connected at ${width}px`, () => {
@@ -97,9 +94,8 @@ for (const width of [320, 390]) {
 			await announce(page, 'online');
 			await expect(home(page)).toBeVisible();
 			await expect(computer(page)).toHaveCount(0);
-			await expect(page.getByText(/^Key /)).toHaveCount(0);
-			await expect(page.getByText(`This phone: ${deviceName}`)).toHaveCount(0);
-			await expect(page.getByText('Signed in with Google')).toHaveCount(0);
+			for (const hidden of [/^Key /, `This phone: ${deviceName}`, 'Signed in with Google'])
+				await expect(page.getByText(hidden)).toHaveCount(0);
 			await openHomeProjects(page);
 			await expect(projects(page).first()).toBeVisible();
 			expect(await fits(page)).toBe(true);
@@ -111,20 +107,20 @@ for (const width of [320, 390]) {
 			await expect(
 				dialog.getByRole('heading', { name: `Connected to ${hostName}`, exact: true })
 			).toBeVisible();
-			await expect(
-				dialog.getByText(/Computer awake · works while its screen is locked/)
-			).toBeVisible();
-			await expect(dialog.getByText('2 projects · Plan and Change allowed')).toBeVisible();
-			await expect(dialog.getByText(`This phone: ${deviceName}`)).toBeVisible();
-			await expect(dialog.getByText(/^Key /)).toBeVisible();
-			await expect(dialog.getByRole('button', { name: 'Disconnect', exact: true })).toBeVisible();
-			await expect(dialog.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
-			expect(
-				await dialog.evaluate(
-					(el, maxWidth) => el.scrollWidth <= el.clientWidth && el.clientWidth <= maxWidth,
-					width
-				)
-			).toBe(true);
+			const expectedText = [
+				/Computer awake · works while its screen is locked/,
+				'2 projects · Plan and Change allowed',
+				`This phone: ${deviceName}`,
+				/^Key /
+			];
+			for (const shown of expectedText) await expect(dialog.getByText(shown)).toBeVisible();
+			for (const name of ['Disconnect', 'Sign out'])
+				await expect(dialog.getByRole('button', { name, exact: true })).toBeVisible();
+			const fitsDialog = await dialog.evaluate(
+				(el, maxWidth) => el.scrollWidth <= el.clientWidth && el.clientWidth <= maxWidth,
+				width
+			);
+			expect(fitsDialog).toBe(true);
 			if (width >= 390) expect(await fits(page)).toBe(true);
 			await remoteEvidence(page, testInfo, 'phone-connection-dialog');
 			await dialog.getByRole('button', { name: 'Disconnect', exact: true }).click();
@@ -164,13 +160,14 @@ test('a paired phone shows the same workspace through the native adapter', async
 	const heading = await page.locator('.entity-heading').boundingBox();
 	const summary = await page.locator('.entity-heading p').boundingBox();
 	expect(summary!.width).toBeGreaterThanOrEqual(heading!.width * 0.9);
-	for (const name of ['Conversation']) {
-		const action = await page.getByRole('button', { name, exact: true }).boundingBox();
-		expect(action!.y).toBeGreaterThanOrEqual(summary!.y + summary!.height);
-	}
+	const action = await page
+		.getByRole('button', { name: 'Conversation', exact: true })
+		.boundingBox();
+	expect(action!.y).toBeGreaterThanOrEqual(summary!.y + summary!.height);
 	await page.getByRole('button', { name: 'Conversation', exact: true }).click();
-	const modes = page.getByRole('group', { name: 'Request mode' });
-	const plan = modes.getByRole('button', { name: 'Plan', exact: true });
+	const plan = page
+		.getByRole('group', { name: 'Request mode' })
+		.getByRole('button', { name: 'Plan', exact: true });
 	await plan.click();
 	await captured(page, testInfo, `phone-plan-${process.env.SCREENSHOT_LABEL}`);
 	await expect(plan).toHaveAttribute('aria-pressed', 'true');
@@ -186,8 +183,7 @@ test('a paired phone shows the same workspace through the native adapter', async
 	await message(page).clear();
 	const asked = (await made(page, 'native.request')).map((call) => call.method);
 	expect(asked).toEqual(expect.arrayContaining(['snapshot', 'entity', 'image', 'providers']));
-	expect(asked).not.toContain('openProject');
-	expect(asked).not.toContain('selectProject');
+	for (const hidden of ['openProject', 'selectProject']) expect(asked).not.toContain(hidden);
 	expect(await fits(page)).toBe(true);
 	await remoteEvidence(page, testInfo, 'phone-workspace');
 });
@@ -218,7 +214,6 @@ test('a lost computer is an explicit read-only cached view, and a disconnect lea
 	await page.getByRole('button', { name: 'Close conversation', exact: true }).click();
 	await status.getByRole('button', { name: 'Disconnect', exact: true }).click();
 	await expect(page).toHaveURL(/\/$/);
-	await expect(home(page)).toHaveCount(0);
-	await expect(page.getByText(/Alpha/)).toHaveCount(0);
+	for (const hidden of [home(page), page.getByText(/Alpha/)]) await expect(hidden).toHaveCount(0);
 	await expect(computer(page).getByRole('heading', { name: 'Connect to computer' })).toBeVisible();
 });

@@ -41,14 +41,11 @@ async function isolation(app: ElectronApplication, page: Page) {
 		};
 	});
 	expect(preferences).toEqual({ sandbox: true, contextIsolation: true, nodeIntegration: false });
-	expect(
-		await page.evaluate(() => typeof (window as unknown as { require: unknown }).require)
-	).toBe('undefined');
-	expect(
-		await page.evaluate(
-			() => typeof (window as unknown as { harness: DesktopBridge }).harness.openProject
-		)
-	).toBe('function');
+	const globals = await page.evaluate(() => ({
+		requireType: typeof (window as unknown as { require: unknown }).require,
+		openProjectType: typeof (window as unknown as { harness: DesktopBridge }).harness.openProject
+	}));
+	expect(globals).toEqual({ requireType: 'undefined', openProjectType: 'function' });
 }
 /** Seed the review fixture through the real facade; creation now belongs to the agent flow. */
 async function openDraftThroughUi(page: Page, root: string) {
