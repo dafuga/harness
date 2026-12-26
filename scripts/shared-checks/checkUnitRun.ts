@@ -6,9 +6,9 @@ import { checkGit } from './checkGit';
 import { gateRows } from './checkUnitGateRun';
 import { recordRun } from './TestFactory.testRuns';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
-import { unitJobs } from './checkUnitJobs';
+import { unitJobs } from './TestFactory/checkUnitReads';
 import { startSweep, type SweepOptions } from './TestFactory/checkUnitSweep';
-import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
+import { changedFiles, chosenJobs, isPartial, lightOnly } from './TestFactory/checkUnitSelection';
 import type { UnitRunOptions, UnitSelection } from './checkUnitProtocol.types';
 import { finishRows, knownRows, reusedRows, runPending } from './TestFactory/checkUnitPending';
 import { prototypeReport, readGaps, withGaps } from './TestFactory/prototypeStates';
@@ -47,7 +47,7 @@ export function selectUnits(root: string, options: UnitSelection) {
 						(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
 				);
 	if (!jobs.length && changed?.length !== 0) throw Error('No matching unit');
-	return { state, jobs, base: changed ? base : undefined, partial };
+	return { state, jobs: lightOnly(jobs, options), base: changed ? base : undefined, partial };
 }
 
 export async function runSelection(root: string, options: SweepOptions) {

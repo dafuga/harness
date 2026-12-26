@@ -1,12 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { ActiveWarmPoolRecord, PoolStatusPayload } from './checkUnitPoolState.types';
-
-const activePoolFile = () =>
-	join(homedir(), '.local/state/harness/test-units/active-warm-pool.json');
+import { activePoolFile } from './TestFactory/checkUnitPoolLog';
 
 export function sendPoolControl(
 	socket: string,

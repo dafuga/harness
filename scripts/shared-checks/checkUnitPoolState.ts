@@ -11,16 +11,10 @@ import {
 	shutdownPoolSocket,
 	unregisterActivePool
 } from './checkUnitPoolRegistry';
+import { closePoolOutput, poolOutput, withPoolOutput } from './TestFactory/checkUnitPoolLog';
 import type { LocalChannelState, PoolStatusPayload } from './checkUnitPoolState.types';
 
-export {
-	readActivePoolRecord,
-	readSocketStatus,
-	registerActivePool,
-	sendPoolControl,
-	shutdownPoolSocket,
-	unregisterActivePool
-};
+export * from './checkUnitPoolRegistry';
 
 export function poolIdleTimeoutMs(env: Record<string, string | undefined> = process.env): number {
 	const parsed = Number(env.HARNESS_UNIT_POOL_IDLE_MS);
@@ -117,20 +111,22 @@ export async function spawnDetachedPool(
 	if (opts.trial) args.push('--trial');
 	if (opts.dev) args.push('--dev', ...(opts.needPreview === false ? ['--later-preview'] : []));
 	const ephemeral = opts.ephemeral || process.env.HARNESS_UNIT_POOL_EPHEMERAL === '1';
+	const output = poolOutput(root, ephemeral);
 	const child = Bun.spawn(args, {
 		cwd: root,
 		env: { ...process.env, ...(ephemeral ? { HARNESS_UNIT_POOL_EPHEMERAL: '1' } : {}) },
 		stdin: 'ignore',
-		stdout: 'ignore',
-		stderr: ephemeral ? 'inherit' : 'ignore',
+		stdout: output === 'inherit' ? 'ignore' : output,
+		stderr: output,
 		detached: !ephemeral
 	});
+	closePoolOutput(output);
 	if (!ephemeral) child.unref();
 	try {
 		await waitForPoolReady(probe, head, opts.trial, child);
 	} catch (error) {
 		child.kill('SIGTERM');
-		throw error;
+		throw withPoolOutput(root, error);
 	}
 	if (!ephemeral) return undefined;
 	return async () => {

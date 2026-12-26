@@ -1,6 +1,6 @@
 import { poolSlots } from './checkUnitCapacity';
-import { runSelection, selectUnits } from './checkUnitRun';
-import { parseArgs } from 'node:util';
+import { selectUnits } from './checkUnitRun';
+import { runScoped } from './TestFactory/checkUnitScopeRun';
 import { checkGit } from './checkGit';
 import { buildHub, buildPreview, poolTemporaryDirectory, syncSharedHub } from './checkUnitBuild';
 import { servePool } from './checkUnitBroker';
@@ -8,7 +8,7 @@ import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
 import { chosenUnits } from './TestFactory/checkUnitSelection';
-import { unitFlags } from './TestFactory/checkUnitFlags';
+import { parseUnitArgs } from './TestFactory/checkUnitFlags';
 import type { UnitFlags } from './TestFactory/checkUnitSelection.types';
 
 async function printUnitStatus(root: string, state: ReturnType<typeof branchState>) {
@@ -48,15 +48,12 @@ function handleSpecialUnitFlag(
 }
 
 export async function runUnits(args: string[], root = process.cwd()) {
-	const { values } = parseArgs({
-		args,
-		options: unitFlags
-	});
+	const { values, positionals } = parseUnitArgs(args);
 	const state = branchState(root);
 	const special = handleSpecialUnitFlag(root, values, state);
 	if (special) return special;
 	const units = chosenUnits(values['units-file']);
-	const result = await runSelection(root, { ...values, units });
+	const result = await runScoped(root, { ...values, units }, positionals);
 	console.log(JSON.stringify(result));
 	return result.completed ? 0 : 1;
 }
