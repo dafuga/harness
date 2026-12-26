@@ -6,7 +6,9 @@
 
 	class RunDraft {
 		private value = $state('');
-		constructor(private editor: ReturnType<typeof openMessageEditor>) {
+		private editor: ReturnType<typeof openMessageEditor>;
+		constructor(editor: ReturnType<typeof openMessageEditor>) {
+			this.editor = editor;
 			this.value = editor?.text ?? '';
 		}
 		get text() { return this.value; }
