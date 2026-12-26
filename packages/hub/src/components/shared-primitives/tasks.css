@@ -569,6 +569,9 @@
 			display: flex;
 		}
 		.task-panel {
+			position: fixed;
+			inset: 0;
+			z-index: var(--hx-layer-fullscreen);
 			width: 100%;
 			border: 0;
 		}
