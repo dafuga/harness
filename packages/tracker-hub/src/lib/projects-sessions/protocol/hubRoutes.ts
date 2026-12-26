@@ -1,3 +1,5 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
+import { z } from 'zod';
 import type {
 	TrackerHubOperation,
 	TrackerHubStore
@@ -6,8 +8,15 @@ import { trackerHubResponse } from './hubHttp';
 import { TrackerHubInputError } from './TrackerHubInputError';
 import type { TrackerHubPolls } from './TrackerHubPolls';
 
+const confirmPush = confirmReceipt({ outcomes: ['recorded'] });
+const journalReceipt = z.object({
+	applied: z.int().nonnegative(),
+	db_id: z.string().min(1),
+	last: z.int().nonnegative()
+});
+
 export function receiveJournalPush(
-	store: TrackerHubStore,
+	store: Pick<TrackerHubStore, 'applyOps' | 'dbId' | 'maxSeq'>,
 	body: string,
 	scopedNode?: string
 ): Response {
@@ -20,8 +29,21 @@ export function receiveJournalPush(
 	) {
 		return trackerHubResponse(403, { error: 'operation belongs to another node' });
 	}
+	const db_id = store.dbId;
 	const applied = store.applyOps(operations);
-	return trackerHubResponse(200, { ok: true, applied, db_id: store.dbId, last: store.maxSeq() });
+	const result = confirmPush(
+		{ applied, db_id: store.dbId, last: store.maxSeq() },
+		{
+			parse: (value) => journalReceipt.safeParse(value).data,
+			match: (row) =>
+				row.db_id === db_id && row.applied <= operations.length && row.applied <= row.last
+					? 'recorded'
+					: undefined
+		}
+	);
+	return result.confirmed
+		? trackerHubResponse(200, { ok: true, ...result.receipt })
+		: trackerHubResponse(503, { error: 'unconfirmed journal push' });
 }
 
 export async function readJournalPage(

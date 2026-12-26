@@ -1,3 +1,4 @@
+import { receiveJournalPush } from '../src/lib/projects-sessions/protocol/hubRoutes';
 import { phaseFiveFixture } from './support/phaseFiveFixture';
 import { expect, test, vi } from 'vitest';
 import { startHubWorker } from './support/hubWorkerFixture';
@@ -23,6 +24,11 @@ function pullPage(ops: unknown[], last: number, max: number) {
 test('push receipt, duplicate retry, bounded pull, and rewind match TrackerHubSyncService', async () => {
 	const hub = await startHubWorker({ node: 'fixture-hub', dbId: 'fixture-db' });
 	try {
+		for (const [applied, last] of [[3, 3], [2, 1], [0, -1]] as const) {
+			const store = { dbId: 'fixture-db', applyOps: () => applied, maxSeq: () => last };
+			const body = JSON.stringify({ ops: [operation, operation] });
+			await expectJson(receiveJournalPush(store, body), 503, { error: 'unconfirmed journal push' });
+		}
 		const next = { ...operation, op_id: 'spoke:2', seq: 80 };
 		const push = {
 			method: 'POST' as const,
