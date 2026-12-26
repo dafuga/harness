@@ -70,7 +70,13 @@ test('reads this computer when the managed launcher runs sessions on it', () =>
 				const runtime = new TrackerNativeRuntimeService(database, trackerNodeRuntime(loaded));
 				runtime.store.appendLocal({
 					itemId: 'real000001',
-					fields: { title: 'Synthetic work', status: 'open', kind: 'task', project: 'Harness' }
+					fields: {
+						title: 'Synthetic work',
+						status: 'open',
+						kind: 'task',
+						project: 'Harness',
+						model: 'claude-sonnet-5-5'
+					}
 				});
 				expect((await managedTrackerItemRequest(runtime, 'real000001', 'launch')).ok).toBe(true);
 				await runtime.scheduler!.tick(new AbortController().signal);

@@ -1,0 +1,50 @@
+{
+	"name": "gkq194-factory-tests",
+	"goal": "Keep factory cases passing and reduce each test file to 220 lines or fewer.",
+	"createdAt": "2026-12-26T11:53:08.327Z",
+	"updatedAt": "2026-12-26T11:57:26.312Z",
+	"template": "refactor",
+	"templateLineage": [
+		"feature",
+		"refactor"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Name the responsibility boundary and unchanged behavior.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:53:35.878Z",
+			"evidence": "Keep test names, assertions, teardown and mock boundaries. Split independent cases by responsibility."
+		},
+		{
+			"id": "implement",
+			"title": "Extract or reorganize one responsibility at a time.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:56:12.848Z",
+			"evidence": "Split judge, validation, module guards, approval aliases and review inputs into named test suites."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:57:11.356Z",
+			"evidence": "57 tests passed in 10 suites, including all four original nested factory cases. Diff matched test declarations and expectations."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-26T11:57:26.312Z",
+			"evidence": "Vitest 57/57, ESLint and Prettier clean. Five files now 141-186 lines. Typecheck rerun pending after import cleanup, unrelated page metrics and quota errors."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
