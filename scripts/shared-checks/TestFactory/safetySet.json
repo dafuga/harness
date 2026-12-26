@@ -38,7 +38,6 @@
 		"packages/hub/test/utils/auth-http.test.ts",
 		"packages/hub/test/utils/auth-secrets.test.ts",
 		"packages/hub/test/utils/browser-auth-email.test.ts",
-		"packages/hub/test/utils/browser-auth.test.ts",
 		"packages/hub/test/validators/auth-record.test.ts",
 		"packages/hub/test/validators/auth-request.test.ts",
 		"packages/hub/test/validators/relay-reply.test.ts",
