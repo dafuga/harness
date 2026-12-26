@@ -2,7 +2,7 @@ import type { ProjectPreviewRequest } from '$reports/lib/projects-sessions/hub-h
 import type { AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
 import type { Snippet } from 'svelte';
 import type { ProjectCommitBuildContext } from './partCommitBuild.types';
-import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+import type { ExplorerResult } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 import type {
 	PrototypeRequest,
 	ReviewReader
@@ -92,7 +92,7 @@ export type ProjectsPageProps = {
 	commitBuild?: ProjectCommitBuildContext;
 	commitBuildFetch?: typeof fetch;
 	readProject?: ReadHomeProject;
-	readExplorer?: () => Promise<ProjectPart[]>;
+	readExplorer?: () => Promise<ExplorerResult>;
 	prototypeLivePages?: Partial<Record<string, Snippet>>;
 };
 

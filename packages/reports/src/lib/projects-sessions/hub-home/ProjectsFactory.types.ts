@@ -1,9 +1,19 @@
 import type { PageSpeedData } from './pageSpeedProjection.types';
 import type { Review } from './prototypeReview.types';
-import type { ExplorerPartContract } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
+import type {
+	ExplorerCodeItemSummary,
+	ExplorerModulesCatalog,
+	ExplorerPartContract,
+	ExplorerProjectSummary
+} from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
+export type {
+	ExplorerCodeItemSummary,
+	ExplorerModulesCatalog,
+	ExplorerProjectSummary
+} from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 
 export type ProjectCategory = 'Pages' | 'Components' | 'Factories';
-export type ProjectTab = ProjectCategory | 'Platforms' | 'Overview';
+export type ProjectTab = ProjectCategory | 'Modules' | 'Code' | 'Platforms' | 'Overview';
 
 export type PageMeasurements = PageSpeedData;
 
@@ -19,11 +29,21 @@ export type ProjectPart = {
 	status: string;
 	summary: string;
 	usedBy?: string[];
+	pageConsumers?: string[];
 	image?: string;
 	thumbnail?: () => Promise<string>;
 	published?: Review;
 	contract?: ExplorerPartContract & { reads?: string[]; saves?: string[] };
 };
+
+export interface ProjectCatalogData {
+	parts: ProjectPart[];
+	summary?: ExplorerProjectSummary;
+	modules?: ExplorerModulesCatalog;
+	code?: ExplorerCodeItemSummary[];
+}
+
+export type ExplorerResult = ProjectPart[] | ProjectCatalogData;
 
 export interface ProjectOverviewTask {
 	id: string;

@@ -11,14 +11,8 @@ import type {
 	LiveProjectPartsSnapshot
 } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type { ProjectSnapshot } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
-import type {
-	ProjectOverviewData,
-	ProjectOverviewTask,
-	ProjectPart,
-	ProjectTab
-} from './ProjectsFactory.types';
-
-export type { ProjectOverviewData, ProjectOverviewTask, ProjectPart, ProjectTab };
+import type { ExplorerResult, ProjectCatalogData, ProjectOverviewData, ProjectOverviewTask, ProjectPart, ProjectTab } from './ProjectsFactory.types';
+export type { ExplorerResult, ProjectCatalogData, ProjectOverviewData, ProjectOverviewTask, ProjectPart, ProjectTab };
 export { categories, projectTabs } from './projectsView';
 
 function partCategory(value: string) {
@@ -98,6 +92,7 @@ function explorerPart(
 		status: row.status,
 		summary: 'summary' in row ? row.summary : '',
 		usedBy: row.usedBy,
+		pageConsumers: row.pageConsumers,
 		contract: row.contract,
 		published: 'screenshots' in row ? publishedReview(row) : undefined,
 		image
