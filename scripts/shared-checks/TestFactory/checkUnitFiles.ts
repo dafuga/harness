@@ -24,10 +24,21 @@ function workerShare(
 	free: number
 ) {
 	if (slowBatch(batch)) return Math.min(batch.length, free);
-	const next = queue.find(
-		(group) => workspaceOf(group) !== workspaceOf(batch) && eligible(group, active)
-	);
-	return Math.min(batch.length, free - Math.min(next?.length ?? 0, Math.floor(free / 2)));
+	// Allocate one worker per runnable workspace per round. Short batches give up
+	// their remaining turns, and later batches in the same workspace wait.
+	const demand = new Map([[workspaceOf(batch), batch.length]]);
+	for (const group of queue) {
+		if (demand.size >= free) break;
+		const name = workspaceOf(group);
+		if (!demand.has(name) && eligible(group, active)) demand.set(name, group.length);
+	}
+	let share = 1;
+	while (share < batch.length) {
+		for (const files of demand.values()) if (files >= share) free--;
+		if (free <= 0) break;
+		share++;
+	}
+	return share;
 }
 
 function orderedRows(jobs: UnitJob[], rows: Receipt[]) {
@@ -42,7 +53,10 @@ async function runWorkspaces(
 	cap: () => number,
 	run: (batch: UnitJob[], limit: () => number) => Promise<void>
 ) {
-	const active = new Map<UnitJob[], Promise<{ batch: UnitJob[]; share: number } | { error: unknown }>>();
+	const active = new Map<
+		UnitJob[],
+		Promise<{ batch: UnitJob[]; share: number } | { error: unknown }>
+	>();
 	let busy = 0;
 	async function waitForSlot() {
 		const done = await Promise.race(active.values());
@@ -59,7 +73,11 @@ async function runWorkspaces(
 			}
 			const batch = queue[index]!;
 			const name = workspaceOf(batch);
-			if (!active.size && !slowBatch(batch) && queue.every((group) => workspaceOf(group) === name)) {
+			if (
+				!active.size &&
+				!slowBatch(batch) &&
+				queue.every((group) => workspaceOf(group) === name)
+			) {
 				await run(queue.shift()!, cap);
 				continue;
 			}

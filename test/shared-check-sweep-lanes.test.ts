@@ -149,3 +149,13 @@ test('a queued slow group keeps priority when the worker budget is uneven', asyn
 	expect(busy.files.slice(0, 6)).toEqual(jobs.slice(0, 6).map(({ id }) => id));
 	expect(rows).toHaveLength(jobs.length);
 });
+
+test('six slots admit six workspaces before assigning a second worker to any', async () => {
+	root = mkdtempSync(join(tmpdir(), 'harness-lanes-'));
+	const jobs = ['a', 'b', 'c', 'd', 'e', 'f'].flatMap((name) =>
+		Array.from({ length: 4 }, (_, i) => job('packages/' + name + '/' + i))
+	);
+	const rows = await runVitestFiles(root, jobs);
+	expect(busy.peaks).toEqual([1, 2, 3, 4, 5, 6]);
+	expect(rows.map(({ id }) => id)).toEqual(jobs.map(({ id }) => id));
+});
