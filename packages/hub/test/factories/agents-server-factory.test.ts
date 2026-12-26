@@ -20,6 +20,11 @@ const scope = {
 } as const;
 const body = { ...target, correlation: 'operation', action: 'pause' };
 const ack = { ...body, state: 'paused', position: 7 };
+const unreadable = Object.defineProperty({ ...ack }, 'position', {
+	get() {
+		throw new Error('unreadable position');
+	}
+});
 
 test('AgentsServerFactory design spec is valid and covers the seven contracted steps', () => {
 	const spec = JSON.parse(
@@ -110,6 +115,9 @@ test.each([
 });
 
 test('never report success on missing, failed or unavailable receipts', async () => {
+	expect(await AgentsServerFactory(body, scope, async () => unreadable)).toEqual({
+		status: 'unconfirmed'
+	});
 	expect(await AgentsServerFactory(body, scope, async () => null)).toEqual({
 		status: 'unconfirmed'
 	});
@@ -139,6 +147,9 @@ test('replays stored receipt after state transition or offline without IO', asyn
 	});
 	expect(await AgentsServerFactory(body, { ...paused, allowed: [] }, host)).toEqual({
 		status: 'denied'
+	});
+	expect(await AgentsServerFactory(body, { ...paused, receipt: unreadable }, host)).toEqual({
+		status: 'unconfirmed'
 	});
 	expect(await AgentsServerFactory(body, { ...paused, receipt: null }, host)).toEqual({
 		status: 'unconfirmed'
