@@ -5,33 +5,188 @@ type CodeError = Error & { code: string }; function makeError(code: string, mess
 	return steps.every((s) => isRecord(s) && s.operation === undefined && s.action === undefined && (typeof s.kind === 'string' || typeof s.placement === 'string'));
 }
 
-export async function executeRunTargetSteps(input: Record<string, unknown>, deps: { 'read-target-files': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; 'run-target-factory'?: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> { if (!isRecord(input)) throw makeError('CONTRACT_VALIDATION_FAILED', 'Input object is missing.'); const targetContract = input.targetContract; const sampleInput = input.sampleInput; const environmentGuard = input.environmentGuard; if (targetContract === undefined || targetContract === null) throw makeError('CONTRACT_VALIDATION_FAILED', 'Missing targetContract.'); if (sampleInput === undefined) throw makeError('CONTRACT_VALIDATION_FAILED', 'Missing sampleInput.'); if (environmentGuard === undefined || environmentGuard === null) throw makeError('CONTRACT_VALIDATION_FAILED', 'Missing environmentGuard.'); let guardRecord: Record<string, unknown> = {}; if (typeof environmentGuard === 'string') guardRecord = { mode: environmentGuard }; else if (isRecord(environmentGuard)) guardRecord = environmentGuard; else throw makeError('CONTRACT_VALIDATION_FAILED', 'environmentGuard must be an object or mode text.'); if (guardRecord.ready === false || guardRecord.prepared === false || guardRecord.satisfied === false) throw makeError('SEAM_CHECK_FAILED', 'environmentGuard is not satisfied yet.'); let failurePolicy = textField(guardRecord, 'failurePolicy') ?? 'stop'; if (failurePolicy !== 'continue') failurePolicy = 'stop'; let inlineContract: Record<string, unknown> = {}; let contractPath: string | undefined; if (typeof targetContract === 'string') { if (targetContract.length === 0) throw makeError('CONTRACT_VALIDATION_FAILED', 'targetContract path is empty.'); contractPath = targetContract; } else if (isRecord(targetContract)) { inlineContract = targetContract; contractPath = textField(targetContract, 'path') ?? textField(targetContract, 'contractPath') ?? textField(targetContract, 'file') ?? textField(targetContract, 'targetPath'); } else throw makeError('CONTRACT_VALIDATION_FAILED', 'targetContract must be text or an object.'); assertGuardAllows(guardRecord, [inlineContract, sampleInput]); let loadedContract: Record<string, unknown> | undefined; if (contractPath !== undefined && !contractHasFlow(inlineContract)) { const reader = deps ? deps['read-target-files'] : undefined; if (typeof reader !== 'function') throw makeError('TARGET_LOAD_FAILED', 'Target file reader is not available.'); let reply: Record<string, unknown>; try { reply = await reader('read', { path: contractPath }); } catch { throw makeError('TARGET_LOAD_FAILED', 'Target contract file could not be loaded.'); } if (!isRecord(reply) || typeof reply.content !== 'string' || reply.content.length === 0) throw makeError('TARGET_LOAD_FAILED', 'Target contract file returned no content.'); let parsed: unknown; try { parsed = JSON.parse(reply.content); } catch { throw makeError('TARGET_LOAD_FAILED', 'Target contract file is not valid contract data.'); } if (!isRecord(parsed)) throw makeError('CONTRACT_VALIDATION_FAILED', 'Loaded target contract must be an object.'); loadedContract = parsed; } const contract: Record<string, unknown> = {}; for (const k of Object.keys(inlineContract)) contract[k] = deepCopy(inlineContract[k]); if (loadedContract !== undefined) { for (const k of Object.keys(loadedContract)) contract[k] = deepCopy(loadedContract[k]); } const contractPolicy = textField(contract, 'failurePolicy'); if (contractPolicy === 'continue' || contractPolicy === 'stop') failurePolicy = contractPolicy; assertGuardAllows(guardRecord, [contract, sampleInput]); const modeHint = textField(contract, 'mode') ?? textField(contract, 'runner') ?? textField(contract, 'kind') ?? ''; const stepsRaw = contract.steps ?? contract.flow; const judgeRaw = contract.judgeRows ?? contract.rows ?? contract.testRows; const hasSteps = Array.isArray(stepsRaw) && stepsRaw.length > 0; const hasJudge = Array.isArray(judgeRaw) && judgeRaw.length > 0; const judgeMode = (modeHint === 'judgeRows' || modeHint === 'factoryBuildJudge' || modeHint === 'judge') || (hasJudge && !hasSteps); if (!judgeMode) {
-	if (!hasSteps) throw makeError('CONTRACT_VALIDATION_FAILED', 'Target contract needs steps for factoryRunRunner.');
-	const steps = stepsRaw as unknown[];
-	const runner = deps ? deps['run-target-factory'] : undefined;
-	if (typeof runner === 'function' && isRealFactoryContract(contract, steps)) {
-		const modeStr = textField(guardRecord, 'mode') ?? textField(guardRecord, 'environment') ?? 'mock';
-		const isMockRun = modeStr === 'mock' || modeStr === 'local-fake' || modeStr === 'local' || modeStr === 'fake' || guardRecord.refusePaidCalls === true;
-		const budgetCap = numField(guardRecord, 'budgetCap') ?? numField(guardRecord, 'maxBudget') ?? numField(guardRecord, 'budgetLimit');
-		const maxModel = textField(guardRecord, 'maxModel');
-		const flowName = textField(guardRecord, 'flow') ?? textField(contract, 'flowName');
-		const factoryName = textField(contract, 'name') ?? textField(inlineContract, 'name');
-		const runReply = await runner('run', {
-			...(factoryName ? { name: factoryName } : {}),
-			...(contractPath ? { planPath: contractPath } : {}),
-			mock: isMockRun,
-			inputs: isRecord(sampleInput) ? sampleInput : {},
-			...(budgetCap !== undefined ? { budgetUsd: budgetCap } : {}),
-			...(maxModel ? { maxModel } : {}),
-			...(flowName ? { flow: flowName } : {})
-		});
-		const realStepResults = Array.isArray(runReply.stepResults) ? (runReply.stepResults as Record<string, unknown>[]) : [];
-		const realTargetOutputs = isRecord(runReply.targetOutputs) ? runReply.targetOutputs : { result: deepCopy(runReply) };
-		if (runReply.ok === false && failurePolicy === 'stop') {
-			const failedStep = realStepResults.find((s) => s.status === 'failed');
-			const reason = failedStep && typeof failedStep.error === 'string' ? failedStep.error : 'A real target factory step failed.';
-			throw makeError('TEST_FAILED', reason);
-		}
-		return { stepResults: realStepResults, targetOutputs: realTargetOutputs };
+type Fields = Record<string, unknown>;
+type Adapter = (action: string, request: Fields) => Promise<Fields>;
+type Dependencies = { 'read-target-files': Adapter; 'run-target-factory'?: Adapter };
+
+function invalid(message: string): never {
+	throw makeError('CONTRACT_VALIDATION_FAILED', message);
+}
+
+function validateRequest(input: Fields) {
+	if (!isRecord(input)) invalid('Input object is missing.');
+	const { targetContract, sampleInput, environmentGuard } = input;
+	if (targetContract === undefined || targetContract === null) invalid('Missing targetContract.');
+	if (sampleInput === undefined) invalid('Missing sampleInput.');
+	if (environmentGuard === undefined || environmentGuard === null) invalid('Missing environmentGuard.');
+	const guard = typeof environmentGuard === 'string' ? { mode: environmentGuard } : environmentGuard;
+	if (!isRecord(guard)) invalid('environmentGuard must be an object or mode text.');
+	if (guard.ready === false || guard.prepared === false || guard.satisfied === false)
+		throw makeError('SEAM_CHECK_FAILED', 'environmentGuard is not satisfied yet.');
+	const policy = textField(guard, 'failurePolicy') === 'continue' ? 'continue' : 'stop';
+	return { targetContract, sampleInput, guard, policy };
+}
+
+function contractSource(target: unknown): { inline: Fields; path?: string } {
+	if (typeof target === 'string') {
+		if (!target.length) invalid('targetContract path is empty.');
+		return { inline: {}, path: target };
 	}
-	let current: unknown = deepCopy(sampleInput); const stepResults: Record<string, unknown>[] = []; for (let i = 0; i < steps.length; i++) { const stepUnknown = steps[i]; if (!isRecord(stepUnknown)) throw makeError('CONTRACT_VALIDATION_FAILED', 'Each factory step must be an object.'); const stepId = textField(stepUnknown, 'id') ?? textField(stepUnknown, 'name') ?? ('step-' + String(i + 1)); if (stepUnknown.shouldFail === true) { if (failurePolicy === 'stop') throw makeError('TEST_FAILED', 'A step failed and failurePolicy is stop.'); stepResults.push({ id: stepId, status: 'failed', output: deepCopy(current) }); continue; } current = applyStep(current, stepUnknown); stepResults.push({ id: stepId, status: 'passed', output: deepCopy(current) }); } const targetOutputs: Record<string, unknown> = isRecord(current) ? (deepCopy(current) as Record<string, unknown>) : { result: deepCopy(current) }; return { stepResults, targetOutputs }; } if (!hasJudge) throw makeError('CONTRACT_VALIDATION_FAILED', 'Judge mode needs judgeRows built by factoryBuildRows.'); const rows = judgeRaw as unknown[]; const stepResults: Record<string, unknown>[] = []; const rowOutputs: unknown[] = []; let allPassed = true; for (let i = 0; i < rows.length; i++) { const rowUnknown = rows[i]; if (!isRecord(rowUnknown)) throw makeError('CONTRACT_VALIDATION_FAILED', 'Each judge row must be an object.'); const rowId = textField(rowUnknown, 'id') ?? textField(rowUnknown, 'name') ?? ('row-' + String(i + 1)); let actual: unknown; if (Object.prototype.hasOwnProperty.call(rowUnknown, 'input')) actual = deepCopy(rowUnknown.input); else if (Object.prototype.hasOwnProperty.call(rowUnknown, 'sampleInput')) actual = deepCopy(rowUnknown.sampleInput); else if (Object.prototype.hasOwnProperty.call(rowUnknown, 'args')) actual = deepCopy(rowUnknown.args); else actual = deepCopy(sampleInput); const rowStepsRaw = rowUnknown.steps ?? rowUnknown.flow; const effectiveSteps: unknown[] = Array.isArray(rowStepsRaw) && rowStepsRaw.length > 0 ? rowStepsRaw : (hasSteps ? (stepsRaw as unknown[]) : []); for (const stepUnknown of effectiveSteps) { if (!isRecord(stepUnknown)) throw makeError('CONTRACT_VALIDATION_FAILED', 'Each factory step must be an object.'); actual = applyStep(actual, stepUnknown); } let expectedOut: unknown; let hasExpected = false; if (Object.prototype.hasOwnProperty.call(rowUnknown, 'expected')) { hasExpected = true; expectedOut = rowUnknown.expected; } else if (Object.prototype.hasOwnProperty.call(rowUnknown, 'expectedOutput')) { hasExpected = true; expectedOut = rowUnknown.expectedOutput; } else if (Object.prototype.hasOwnProperty.call(rowUnknown, 'output')) { hasExpected = true; expectedOut = rowUnknown.output; } const passed = hasExpected ? deepEqual(actual, expectedOut) : true; if (!passed) allPassed = false; const result: Record<string, unknown> = { id: rowId, status: passed ? 'passed' : 'failed', output: deepCopy(actual) }; if (hasExpected) result.expected = deepCopy(expectedOut); stepResults.push(result); rowOutputs.push(deepCopy(actual)); if (!passed && failurePolicy === 'stop') throw makeError('TEST_FAILED', 'A judge row failed.'); } const moduleName = textField(contract, 'module') ?? textField(contract, 'name') ?? 'module'; const targetOutputs: Record<string, unknown> = { module: moduleName, verdict: allPassed ? 'pass' : 'fail', outputs: rowOutputs }; return { stepResults, targetOutputs }; }
+	if (!isRecord(target)) invalid('targetContract must be text or an object.');
+	const path = textField(target, 'path') ?? textField(target, 'contractPath') ??
+		textField(target, 'file') ?? textField(target, 'targetPath');
+	return { inline: target, path };
+}
+
+async function readContract(path: string, deps: Dependencies): Promise<Fields> {
+	const reader = deps?.['read-target-files'];
+	if (typeof reader !== 'function') throw makeError('TARGET_LOAD_FAILED', 'Target file reader is not available.');
+	let reply: Fields;
+	try {
+		reply = await reader('read', { path });
+	} catch {
+		throw makeError('TARGET_LOAD_FAILED', 'Target contract file could not be loaded.');
+	}
+	if (!isRecord(reply) || typeof reply.content !== 'string' || reply.content.length === 0)
+		throw makeError('TARGET_LOAD_FAILED', 'Target contract file returned no content.');
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(reply.content);
+	} catch {
+		throw makeError('TARGET_LOAD_FAILED', 'Target contract file is not valid contract data.');
+	}
+	if (!isRecord(parsed)) invalid('Loaded target contract must be an object.');
+	return parsed;
+}
+
+function runnerOptions(guard: Fields) {
+	const mode = textField(guard, 'mode') ?? textField(guard, 'environment') ?? 'mock';
+	const mock = ['mock', 'local-fake', 'local', 'fake'].includes(mode) || guard.refusePaidCalls === true;
+	const budgetUsd = numField(guard, 'budgetCap') ?? numField(guard, 'maxBudget') ?? numField(guard, 'budgetLimit');
+	const maxModel = textField(guard, 'maxModel');
+	return { mock, budgetUsd, maxModel };
+}
+
+function runnerRequest(guard: Fields, contract: Fields, source: ReturnType<typeof contractSource>, sample: unknown) {
+	const { mock, budgetUsd, maxModel } = runnerOptions(guard);
+	const flow = textField(guard, 'flow') ?? textField(contract, 'flowName');
+	const name = textField(contract, 'name') ?? textField(source.inline, 'name');
+	return {
+		...(name ? { name } : {}),
+		...(source.path ? { planPath: source.path } : {}),
+		mock,
+		inputs: isRecord(sample) ? sample : {},
+		...(budgetUsd !== undefined ? { budgetUsd } : {}),
+		...(maxModel ? { maxModel } : {}),
+		...(flow ? { flow } : {})
+	};
+}
+
+function runnerResult(reply: Fields, stop: boolean) {
+	const stepResults = Array.isArray(reply.stepResults) ? reply.stepResults as Fields[] : [];
+	const targetOutputs = isRecord(reply.targetOutputs) ? reply.targetOutputs : { result: deepCopy(reply) };
+	if (reply.ok === false && stop) {
+		const failed = stepResults.find((step) => step.status === 'failed');
+		const reason = failed && typeof failed.error === 'string' ? failed.error : 'A real target factory step failed.';
+		throw makeError('TEST_FAILED', reason);
+	}
+	return { stepResults, targetOutputs };
+}
+
+function requireStep(step: unknown): Fields {
+	if (!isRecord(step)) invalid('Each factory step must be an object.');
+	return step;
+}
+
+function runLocalSteps(steps: unknown[], sample: unknown, stop: boolean) {
+	let current = deepCopy(sample);
+	const stepResults: Fields[] = [];
+	for (let i = 0; i < steps.length; i++) {
+		const step = requireStep(steps[i]);
+		const id = textField(step, 'id') ?? textField(step, 'name') ?? 'step-' + String(i + 1);
+		const failed = step.shouldFail === true;
+		if (failed && stop) throw makeError('TEST_FAILED', 'A step failed and failurePolicy is stop.');
+		if (!failed) current = applyStep(current, step);
+		stepResults.push({ id, status: failed ? 'failed' : 'passed', output: deepCopy(current) });
+	}
+	const targetOutputs = isRecord(current) ? deepCopy(current) : { result: deepCopy(current) };
+	return { stepResults, targetOutputs };
+}
+
+function firstOwnKey(row: Fields, keys: string[]) {
+	return keys.find((key) => Object.prototype.hasOwnProperty.call(row, key));
+}
+
+function judgeRow(row: unknown, index: number, sample: unknown, steps: unknown[]) {
+	if (!isRecord(row)) invalid('Each judge row must be an object.');
+	const id = textField(row, 'id') ?? textField(row, 'name') ?? 'row-' + String(index + 1);
+	const inputKey = firstOwnKey(row, ['input', 'sampleInput', 'args']);
+	let actual = deepCopy(inputKey ? row[inputKey] : sample);
+	const override = row.steps ?? row.flow;
+	const effective = Array.isArray(override) && override.length > 0 ? override : steps;
+	for (const step of effective) actual = applyStep(actual, requireStep(step));
+	const key = firstOwnKey(row, ['expected', 'expectedOutput', 'output']);
+	const expected = key && row[key];
+	const passed = !key || deepEqual(actual, expected);
+	const result: Fields = { id, status: passed ? 'passed' : 'failed', output: deepCopy(actual) };
+	if (key) result.expected = deepCopy(expected);
+	return { result, actual, passed };
+}
+
+function runJudgeRows(rows: unknown[], steps: unknown[], sample: unknown, stop: boolean) {
+	if (!rows.length) invalid('Judge mode needs judgeRows built by factoryBuildRows.');
+	const stepResults: Fields[] = [];
+	const outputs: unknown[] = [];
+	let verdict = 'pass';
+	for (let i = 0; i < rows.length; i++) {
+		const { result, actual, passed } = judgeRow(rows[i], i, sample, steps);
+		if (!passed) verdict = 'fail';
+		stepResults.push(result);
+		outputs.push(deepCopy(actual));
+		if (!passed && stop) throw makeError('TEST_FAILED', 'A judge row failed.');
+	}
+	return { stepResults, verdict, outputs };
+}
+
+function executionPlan(contract: Fields) {
+	const mode = textField(contract, 'mode') ?? textField(contract, 'runner') ?? textField(contract, 'kind') ?? '';
+	const flow = contract.steps ?? contract.flow;
+	const judges = contract.judgeRows ?? contract.rows ?? contract.testRows;
+	const steps: unknown[] = Array.isArray(flow) && flow.length ? flow : [];
+	const rows: unknown[] = Array.isArray(judges) && judges.length ? judges : [];
+	const judge = ['judgeRows', 'factoryBuildJudge', 'judge'].includes(mode) || (rows.length > 0 && !steps.length);
+	return { steps, rows, judge };
+}
+
+function stopOnFailure(contract: Fields, policy: string) {
+	const override = textField(contract, 'failurePolicy');
+	if (override === 'continue' || override === 'stop') return override === 'stop';
+	return policy === 'stop';
+}
+
+export async function executeRunTargetSteps(input: Fields, deps: Dependencies): Promise<Fields> {
+	const { targetContract, sampleInput, guard, policy } = validateRequest(input);
+	const source = contractSource(targetContract);
+	assertGuardAllows(guard, [source.inline, sampleInput]);
+	const loaded = source.path !== undefined && !contractHasFlow(source.inline)
+		? await readContract(source.path, deps) : undefined;
+	const contract = copyRecord(source.inline);
+	if (loaded) {
+		for (const key of Object.keys(loaded)) contract[key] = deepCopy(loaded[key]);
+	}
+	const stop = stopOnFailure(contract, policy);
+	assertGuardAllows(guard, [contract, sampleInput]);
+	const { steps, rows, judge } = executionPlan(contract);
+	if (judge) {
+		const { stepResults, verdict, outputs } = runJudgeRows(rows, steps, sampleInput, stop);
+		const module = textField(contract, 'module') ?? textField(contract, 'name') ?? 'module';
+		return { stepResults, targetOutputs: { module, verdict, outputs } };
+	}
+	if (!steps.length) invalid('Target contract needs steps for factoryRunRunner.');
+	const runner = deps?.['run-target-factory'];
+	if (typeof runner === 'function' && isRealFactoryContract(contract, steps)) {
+		const request = runnerRequest(guard, contract, source, sampleInput);
+		return runnerResult(await runner('run', request), stop);
+	}
+	return runLocalSteps(steps, sampleInput, stop);
+}
