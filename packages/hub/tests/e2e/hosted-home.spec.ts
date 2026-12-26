@@ -176,3 +176,44 @@ async function layout(page: Page, wide: boolean) {
 		expect(steps[index].y).toBeGreaterThanOrEqual(steps[index - 1].y + steps[index - 1].height);
 	await expect(bar.getByRole('link', { name: 'How it works' })).toBeHidden();
 }
+
+test('Home states fit the loading grid and reveal the greeting on arrival', async ({ page }) => {
+	const fixture = await hubHomeFixture(page, 'loading');
+	await page.goto('/?page=home');
+	const cards = page.locator('[data-part="HomePage"] .oh-skel-card');
+	await expect(cards).toHaveCount(6);
+	for (const [width, columns] of [
+		[1440, 3],
+		[834, 2],
+		[390, 1]
+	]) {
+		await page.setViewportSize({ width, height: 900 });
+		const positions = await cards.evaluateAll((nodes) =>
+			nodes.map((n) => n.getBoundingClientRect().x)
+		);
+		expect(new Set(positions).size).toBe(columns);
+	}
+	fixture.release();
+	await expect(page.getByRole('heading', { name: /^Good / })).toBeVisible();
+	await expect(cards).toHaveCount(0);
+});
+
+test('Home states distinguish an empty board from a failed read', async ({ page }) => {
+	await hubHomeFixture(page, 'empty');
+	await page.goto('/?page=home');
+	await expect(page.getByRole('heading', { name: 'Nothing to do' })).toBeVisible();
+	await expect(page.locator('[data-part="HomePage"] .oh-heading p')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+});
+
+test('Home states let the owner retry a failed read', async ({ page }) => {
+	const fixture = await hubHomeFixture(page, 'unavailable');
+	await page.goto('/?page=home');
+	const error = page.getByRole('alert').filter({ hasText: 'This page could not load' });
+	await expect(error).toBeVisible();
+	await expect(page.locator('[data-part="HomePage"] .oh-heading p')).toBeVisible();
+	fixture.release();
+	await error.getByRole('button', { name: 'Try again' }).click();
+	await expect(page.getByRole('heading', { name: /^Good / })).toBeVisible();
+	await expect(error).toHaveCount(0);
+});
