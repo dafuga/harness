@@ -47,9 +47,9 @@ function listFindings(
 	kind: 'logic' | 'ui',
 	found: readonly string[],
 	allowed: HubAllowList,
-	base: HubAllowList | undefined,
-	firstCounted: ReadonlySet<string>
+	lists: { base?: HubAllowList; firstCounted: ReadonlySet<string> }
 ): AuditFinding[] {
+	const { base, firstCounted } = lists;
 	const label = kind === 'ui' ? 'UI' : 'LOGIC';
 	const listed = new Set(allowed[kind]);
 	const violating = new Set(found);
@@ -111,6 +111,12 @@ function commandFindings(
 	];
 }
 
+function firstWorkerFiles(sources: HubSources, base?: HubAllowList): Set<string> {
+	if (!base || base.workers) return new Set();
+	const app = new Set(runFiles(sources, [APP_ENTRY]));
+	return new Set(workerFiles(sources).filter((path) => !app.has(path)));
+}
+
 /**
  * @pure Holds the report to the allow-list and to the allow-list already on main. `previous` is the
  * list of the branch this one goes into: none of its command files may drop out of the check.
@@ -123,16 +129,13 @@ export function checkHubArchitecture(
 ): HubArchitectureCheck {
 	const report = hubArchitectureReport(sources);
 	// Once: files only a Worker runs may join the lists until main's list counts the Workers.
-	const app = new Set(base && !base.workers ? runFiles(sources, [APP_ENTRY]) : []);
-	const first = new Set(
-		base && !base.workers ? workerFiles(sources).filter((path) => !app.has(path)) : []
-	);
+	const firstCounted = firstWorkerFiles(sources, base);
 	return {
 		...report,
 		findings: [
 			...(base?.workers && !allowed.workers ? [workersRemoved] : []),
-			...listFindings('logic', report.logic, allowed, base, first),
-			...listFindings('ui', report.ui, allowed, base, first),
+			...listFindings('logic', report.logic, allowed, { base, firstCounted }),
+			...listFindings('ui', report.ui, allowed, { base, firstCounted }),
 			...publicAccessFindings(sources),
 			...commandFindings(sources, report.commands, allowed.commands ?? {}, {
 				base: base?.commands,

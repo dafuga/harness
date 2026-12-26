@@ -61,32 +61,36 @@ function typeOnlyImport(node: ts.ImportDeclaration): boolean {
 	return named.elements.length > 0 && named.elements.every((element) => element.isTypeOnly);
 }
 
+function resolvePackageExport(sources: HubSources, head: string, tail: string): string | undefined {
+	const owner = sources.packages.get(head);
+	const target = owner && exportTarget(owner.exports, tail ? `./${tail}` : '.');
+	return owner && target ? posix.join(owner.folder, target) : undefined;
+}
+
 function aliasBase(sources: HubSources, from: string, specifier: string): string | undefined {
+	if (specifier.startsWith('.')) return posix.join(posix.dirname(from), specifier);
 	const segments = specifier.split('/');
 	// A scoped package is named by its first two parts.
 	const [head, ...rest] = specifier.startsWith('@')
 		? [segments.slice(0, 2).join('/'), ...segments.slice(2)]
 		: segments;
 	const tail = rest.join('/');
-	if (specifier.startsWith('.')) return posix.join(posix.dirname(from), specifier);
 	if (head === '$reports') return posix.join('packages/reports/src', tail);
 	if (head === '$desktop') return posix.join('packages/desktop/src', tail);
 	if (head === '$shared') return posix.join('packages/reports/src/components', tail);
 	if (head === '$lib') return posix.join(from.split('/').slice(0, 2).join('/'), 'src/lib', tail);
-	const owner = sources.packages.get(head);
-	const target = owner && exportTarget(owner.exports, tail ? `./${tail}` : '.');
-	return owner && target ? posix.join(owner.folder, target) : undefined;
+	return resolvePackageExport(sources, head, tail);
 }
 
 /** A package export by its exact key, else by a `./folder/*` pattern. */
 function exportTarget(exports: Record<string, string>, key: string): string | undefined {
 	if (exports[key]) return exports[key];
 	for (const [pattern, target] of Object.entries(exports)) {
-		const [start, end, more] = pattern.split('*');
+		const [start = '', end, more] = pattern.split('*');
 		if (end === undefined || more !== undefined) continue;
-		if (key.length < start!.length + end.length) continue;
-		if (key.startsWith(start!) && key.endsWith(end))
-			return target.replace('*', key.slice(start!.length, key.length - end.length));
+		if (key.length < start.length + end.length) continue;
+		if (key.startsWith(start) && key.endsWith(end))
+			return target.replace('*', key.slice(start.length, key.length - end.length));
 	}
 	return undefined;
 }

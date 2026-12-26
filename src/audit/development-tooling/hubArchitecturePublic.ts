@@ -24,8 +24,18 @@ function closedCall(node: ts.Node): boolean {
 	const who = settings.properties.filter(
 		(next) => next.name?.getText().replace(/['"]/g, '') === 'who'
 	) as ts.PropertyAssignment[];
-	const value = who.length === 1 ? who[0]!.initializer : undefined;
+	const value = who.length === 1 ? who[0]?.initializer : undefined;
 	return !!value && ts.isStringLiteral(value) && ['owner', 'signed-in'].includes(value.text);
+}
+
+function isDisallowedImport(node: ts.ImportDeclaration): boolean {
+	const clause = node.importClause;
+	const bindings = clause?.namedBindings;
+	if (!bindings || clause?.isTypeOnly) return false;
+	if (ts.isNamespaceImport(bindings)) return node.moduleSpecifier.getText().includes('checkAccess');
+	if (ts.isNamedImports(bindings))
+		return bindings.elements.some((next) => next.propertyName?.text === 'checkAccess');
+	return false;
 }
 
 /** Every use of the imported guard is a closed call; an alias, namespace or re-export is not. */
@@ -33,14 +43,7 @@ function onlyClosedUses(tree: ts.SourceFile, isModule: (name: string) => boolean
 	let closed = true;
 	const visit = (node: ts.Node) => {
 		if (ts.isImportDeclaration(node)) {
-			const clause = node.importClause;
-			const bindings = clause?.namedBindings;
-			if (!clause?.isTypeOnly && bindings && ts.isNamespaceImport(bindings)) {
-				if (node.moduleSpecifier.getText().includes('checkAccess')) closed = false;
-			} else if (bindings && ts.isNamedImports(bindings)) {
-				for (const next of bindings.elements)
-					if (next.propertyName?.text === 'checkAccess') closed = false;
-			}
+			if (isDisallowedImport(node)) closed = false;
 			return;
 		}
 		// `export * from` the module would hand the guard on under another path.
