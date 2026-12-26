@@ -16,10 +16,11 @@ export function trackerLaunchOverlap(
 		const history = runs.list({ itemId: match.id });
 		const active = history.find((run) => liveLaunchRun(run, node, now));
 		if (match.id === itemId && reusesLaunch(match, startToken)) continue;
+		const owner = match.owner || 'Chief of Staff';
 		if (active)
-			return `Item ${match.id} already has run #${active.id} (${active.state}) on ${active.node}`;
+			return `Item ${match.id} already has run #${active.id} (${active.state}) on ${active.node}. Owner: ${owner}`;
 		if (match.id !== itemId && pendingLaunchBefore(match, history, Boolean(startToken)))
-			return `Item ${match.id} already has a pending launch`;
+			return `Item ${match.id} already has a pending launch. Owner: ${owner}`;
 	}
 	return undefined;
 }
@@ -40,7 +41,7 @@ export function liveLaunchRun(run: TrackerListedRun, node: string, now: number) 
 function launchRelations(database: SqliteDatabase, itemId: string) {
 	return database
 		.prepare(
-			`SELECT related.id, related.auto, related.status,
+			`SELECT related.id, related.owner, related.auto, related.status,
 			coalesce(json_extract(related.clocks, '$.auto'), '') || related.id
 				< coalesce(json_extract(item.clocks, '$.auto'), '') || item.id AS first
 		FROM items item JOIN items related ON related.deleted = 0 AND
@@ -48,7 +49,13 @@ function launchRelations(database: SqliteDatabase, itemId: string) {
 			OR (item.parent != '' AND substr(related.id, 1, length(item.parent)) = item.parent))
 		WHERE item.id = ? ORDER BY related.id`
 		)
-		.all(itemId) as { id: string; auto: string | null; status: string | null; first: number }[];
+		.all(itemId) as {
+		id: string;
+		owner: string | null;
+		auto: string | null;
+		status: string | null;
+		first: number;
+	}[];
 }
 
 function pendingLaunchBefore(

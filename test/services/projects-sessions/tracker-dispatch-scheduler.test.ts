@@ -1,3 +1,4 @@
+import { proveQueuedHandoff } from '../../support/trackerHandoffFixture';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test, vi } from 'vitest';
@@ -46,6 +47,7 @@ test('adopts an uncertain start after restart without releasing the attempt twic
 			await proveManagedAdoption(root);
 			await provePriorityAndPacing();
 			await proveRetryAdmission();
+			await proveQueuedHandoff();
 			await proveTickRecovery();
 		})
 	));

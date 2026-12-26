@@ -41,12 +41,16 @@ export async function reconcileManagedRuns(
 		// A newly answered block needs fresh session evidence before we can reopen it.
 		if (run.outcome === 'blocked' && inspected && !inspected.has(run.id)) continue;
 		signal.throwIfAborted();
-		if (run.state === 'queued' && run.dispatch_at === undefined) {
-			queued.push(run);
-			continue;
-		}
 		const attempt = { id: run.item_id, token: run.auto_token, waits, signal };
-		await failures.isolate(attempt, (lifetime) => reconcileRun(context, run, lifetime));
+		await failures.isolate(attempt, async (lifetime) => {
+			if (run.state !== 'queued' || run.dispatch_at !== undefined)
+				return reconcileRun(context, run, lifetime);
+			// Retire superseded retries before manual work can occupy this tick's only start.
+			if (repository.readSnapshot(run.item_id).item?.launch?.token === run.auto_token)
+				queued.push(run);
+			else await context.dispatcher.record(run.item_id, run, { type: 'never-started' });
+			return true;
+		});
 	}
 	return queued;
 }
