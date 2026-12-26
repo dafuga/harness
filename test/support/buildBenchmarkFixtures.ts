@@ -114,3 +114,19 @@ export const fullTelemetry = (req: {
 		metrics: FULL_MOD
 	}))
 });
+
+export const pr2696Row = (commit: string, pageId: string, over: Record<string, unknown> = {}) => {
+	const { callMs: _c, ...fields } = over;
+	void _c;
+	return historyRow({
+		commit,
+		pageId,
+		calls: [{ kind: 'api', name: 'api/projects/:id/plans', durationMs: 18 }],
+		...fields
+	});
+};
+
+export const rawPr2696Row = (commit: string, pageId: string) => {
+	const { loadMs: _l, renderMs: _r, bundleBytes: _b, ...rest } = pr2696Row(commit, pageId);
+	return (void [_l, _r, _b], rest);
+};
