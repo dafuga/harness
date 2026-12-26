@@ -127,17 +127,6 @@ function exchangeTests(name: string, create: () => Promise<AuthStore>): void {
 		});
 	});
 
-	test(`${name}: refuse ends only a pending typed-code request that is still open`, async () => {
-		const { exchanges } = await create();
-		await exchanges.create(exchangeRecord());
-		expect(await exchanges.refuse('handoff-a', 5000)).toBe(false);
-		expect(await exchanges.refuse('handoff-a', 2000)).toBe(true);
-		expect(await exchanges.refuse('handoff-a', 2000)).toBe(false);
-		expect(await exchanges.find('handoff-a')).toMatchObject({ status: 'consumed' });
-		expect((await exchanges.find('handoff-a'))?.failedAttempts ?? 0).toBe(0);
-		await exchanges.create(exchangeRecord({ id: 'handoff-b', callback: 'ios' }));
-		expect(await exchanges.refuse('handoff-b', 2000)).toBe(false);
-	});
 	test(`${name}: an approved exchange is consumed by exactly one caller`, async () => {
 		const store = await create();
 		await store.exchanges.create(exchangeRecord());
@@ -155,6 +144,29 @@ function exchangeTests(name: string, create: () => Promise<AuthStore>): void {
 		expect(await store.exchanges.approve(late)).toBe(false);
 		await store.exchanges.approve({ ...approval, parentHash: 'session-a' });
 		expect(await store.exchanges.claim('handoff-a', 5000)).toBeNull();
+	});
+}
+
+function refusalTests(name: string, create: () => Promise<AuthStore>): void {
+	test(`${name}: refuse ends only a pending typed-code request that is still open`, async () => {
+		const { exchanges } = await create();
+		await exchanges.create(exchangeRecord());
+		expect(await exchanges.refuse('handoff-a', 5000)).toBe(false);
+		expect(await exchanges.refuse('handoff-a', 2000)).toBe(true);
+		expect(await exchanges.refuse('handoff-a', 2000)).toBe(false);
+		expect(await exchanges.find('handoff-a')).toMatchObject({ status: 'consumed' });
+		expect((await exchanges.find('handoff-a'))?.failedAttempts ?? 0).toBe(0);
+		await exchanges.create(exchangeRecord({ id: 'handoff-b', callback: 'ios' }));
+		expect(await exchanges.refuse('handoff-b', 2000)).toBe(false);
+	});
+
+	test(`${name}: refusal cannot undo an approval`, async () => {
+		const { exchanges } = await create();
+		await exchanges.create(exchangeRecord());
+		const approval = { id: 'handoff-a', codeHash: 'code-hash', subject: actor.id, now: 2000 };
+		expect(await exchanges.approve({ ...approval, parentHash: 'session-a' })).toBe(true);
+		expect(await exchanges.refuse(approval.id, approval.now)).toBe(false);
+		expect(await exchanges.claim(approval.id, approval.now)).toMatchObject({ subject: actor.id });
 	});
 }
 
@@ -182,5 +194,6 @@ export function authStoreContract(name: string, create: () => Promise<AuthStore>
 	oneTimeTests(name, create);
 	sessionTests(name, create);
 	exchangeTests(name, create);
+	refusalTests(name, create);
 	purgeTests(name, create);
 }
