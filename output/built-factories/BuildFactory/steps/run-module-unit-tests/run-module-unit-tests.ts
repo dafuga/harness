@@ -35,7 +35,7 @@ function readGeneratedPart(input: Record<string, unknown>): string | Record<stri
     if (!part.trim()) throw makeError('INVALID_REQUEST', 'generated-part is missing');
     return part;
   }
-  if (typeof part !== 'object') throw makeError('INVALID_REQUEST', 'generated-part has invalid shape');
+  if (part === null || typeof part !== 'object') throw makeError('INVALID_REQUEST', 'generated-part has invalid shape');
   if (Array.isArray(part) || Object.keys(part).length === 0)
     throw makeError('INVALID_REQUEST', 'generated-part is missing');
   return part as Record<string, unknown>;
