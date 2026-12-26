@@ -190,6 +190,9 @@ body:has(.hs-shell .opus-tasks) {
 	}
 }
 @media (max-width: 640px) {
+	.hs-shell:has(.opus-tasks .task-panel) .oh-actions {
+		visibility: hidden;
+	}
 	body:has(.hs-shell .opus-tasks) {
 		--hs-actions-bottom: calc(var(--hs-tabbar-height) + var(--hx-space-24));
 		/* The list runs under the launchers and tabs; the Tasks page pads its own end. */
