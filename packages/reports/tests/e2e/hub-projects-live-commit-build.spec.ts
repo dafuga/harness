@@ -234,6 +234,7 @@ for (const viewport of VIEWPORTS) {
 		);
 		await page.setViewportSize({ width: viewport.width, height: viewport.height });
 		await page.goto(`${baseUrl}/__projects_live_commit_build__`, { waitUntil: 'networkidle' });
+		await page.getByRole('button', { name: /Tasks, plans and schedules/ }).click();
 		await page.locator('[data-part="PartCard"]').first().locator('button.pc-open').click();
 		const dialog = page.getByRole('dialog', { name: 'Plans' });
 		const box = dialog.locator('[data-harness-component="needs-review-box"]');
@@ -312,6 +313,7 @@ for (const viewport of VIEWPORTS) {
 		await expect(
 			page.getByText('58 of 122 pages, components and factories are used by the real app.')
 		).toBeVisible();
+		await page.getByRole('button', { name: /Tasks, plans and schedules/ }).click();
 		await expect(page.locator('[data-part="CommitBadge"]').first()).toContainText('23e1b99');
 		await expect(page.locator('[data-part="BuildBadge"]').first()).toContainText('Built, differs');
 

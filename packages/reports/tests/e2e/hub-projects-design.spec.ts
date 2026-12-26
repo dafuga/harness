@@ -111,6 +111,7 @@ for (const viewport of VIEWPORTS) {
 		await page.goto(`${baseUrl}/__projects_design__`, { waitUntil: 'networkidle' });
 
 		await expect(page.getByText('Harness Hub: 46% built')).toBeVisible();
+		await page.getByRole('button', { name: /Tasks, plans and schedules/ }).click();
 		await expect(page.locator('[data-part="PartCard"]').first()).toContainText('Tasks');
 		await expect(page.locator('[data-part="PartCard"] img').first()).toBeVisible();
 		const ov = await overflow(page);

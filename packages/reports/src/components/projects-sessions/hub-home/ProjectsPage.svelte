@@ -21,11 +21,11 @@
 	import BuildProgress from './BuildProgress.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import OpenBranches from './OpenBranches.svelte';
-	import PartCard from './PartCard.svelte';
 	import PartDetailSheet from './PartDetailSheet.svelte';
 	import PlansBeingBuilt from './PlansBeingBuilt.svelte';
 	import PlatformsPage from './PlatformsPage.svelte';
 	import ProjectOverviewTab from './ProjectOverviewTab.svelte';
+	import ProjectPartGroups from './ProjectPartGroups.svelte';
 	import ProjectPartsToolbar from './ProjectPartsToolbar.svelte';
 	import ProjectsPageSkeleton from './ProjectsPageSkeleton.svelte';
 	import PrototypePage from './PrototypePage.svelte';
@@ -195,7 +195,7 @@
 		{#if failed}<EmptyMessage kind="error" title="This page could not load" text={parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'} retry={() => retry++} />{/if}
 		{#if parts}
 			{#if visible.length}
-				<hx-div class="cards">{#each visible as part (part.id)}{@const meta = activeCommitBuild?.parts?.[part.id]}<PartCard {part} commit={meta?.commit} build={meta?.build} selected={detailPart?.id === part.id} onOpen={(trigger) => showPart(part, trigger)} />{/each}</hx-div>
+				<ProjectPartGroups parts={visible} {category} {isCatalog} autoOpen={!!(query.trim() || (onlyWork && work))} commitBuild={activeCommitBuild} selectedId={detailPart?.id} onOpen={showPart} />
 			{:else}<EmptyMessage title={onlyWork ? 'No queued work' : query.trim() ? 'No matching parts' : `No ${category.toLowerCase()} yet`} text={emptyText} />{/if}
 		{:else if !failed && placeholder.kind === 'loading'}<ProjectsPageSkeleton label={placeholder.text} />
 		{:else if !failed}<EmptyMessage kind={placeholder.kind} title="No projects yet" text={placeholder.text} />{/if}
