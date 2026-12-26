@@ -11,7 +11,7 @@ import { enter, openPlatforms } from '../e2e/hub-catalog-flow';
 export async function prepare(
 	page: Page,
 	baseURL: string,
-	viewport: string,
+	device: string,
 	mode: Parameters<typeof fixture>[2],
 	route?: string
 ) {
@@ -34,8 +34,8 @@ export async function prepare(
 	);
 	await routePreviewReads(page, projection.data);
 	const directory = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
-	// The sample Home picture exists for phone and desktop only.
-	const file = 'home-' + (viewport === 'phone' ? 'phone' : 'desktop') + '.png';
+	const viewport = device === 'phone' ? 'phone' : 'desktop';
+	const file = 'home-' + viewport + '.png';
 	const body = readFileSync(join(directory, file));
 	await publishHome(
 		page,
