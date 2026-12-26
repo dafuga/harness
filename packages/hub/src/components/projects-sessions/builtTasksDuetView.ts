@@ -59,7 +59,7 @@ function askToDuetTask(ask: HomeOpenAsk, now: number, lookups: EnrichmentLookups
 		section: 'important',
 		state: 'needs-input',
 		stateLabel: 'Needs input',
-		modelLabel: resolveModelLabel(lookups.models, ask.itemId, 'planned'),
+		modelLabel: formatTaskModelMeta(lookups.models.get(ask.itemId)?.model, 'needs you'),
 		nextStep: ask.question,
 		timeLabel: ago,
 		updatedLabel: ago ? `Asked ${ago} ago` : 'Needs your input',
