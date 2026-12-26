@@ -1,3 +1,9 @@
+import { DatabaseSync } from 'node:sqlite';
+import { stallRetroRuntime } from '../../support/trackerStallRetrosFixture';
+import { trackerCosRound } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
+import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
+import { cosReceiptReference } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos';
+import { landingRefusal } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingFailure';
 import { execFileSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -103,5 +109,58 @@ test('trackerLandingGit names the exit code and stderr when a git landing comman
 		);
 	} finally {
 		rmSync(fx.folder, { recursive: true, force: true });
+	}
+});
+
+test('run #873 reports each obsolete prerequisite once and leaves pending exact checks alone', async () => {
+	const db = new DatabaseSync(':memory:');
+	const controller = new AbortController();
+	try {
+		const now = () => Date.UTC(2026, 11, 26, 5, 26);
+		const { store } = stallRetroRuntime(db, now);
+		const itemId = '8vhv564hv7';
+		store.appendLocal({
+			itemId,
+			fields: { title: 'Replay', status: 'in_progress', kind: 'task', project: 'harness' }
+		});
+		const local = () => Object.values(readWatchdogAlerts(store));
+		const sent: string[] = [];
+		const round = trackerCosRound(
+			store,
+			{
+				scan: async () => [],
+				nudge: async () => false,
+				send: async (batch) => {
+					sent.push(...batch.map((a) => a.reason));
+					return true;
+				}
+			},
+			{ local, now }
+		);
+		await round.run(controller.signal, false);
+		const legacy = 'Shared focused check entry point from tzd4cw is required before landing';
+		expect(landingRefusal(legacy)).toBe('obsolete shared-check prerequisite');
+		expect(landingRefusal('Exact checks pending')).toBeUndefined();
+		expect(landingRefusal('read-change: Exact checks pending')).toBeUndefined();
+		expect(landingRefusal('Unit receipt does not match the landing candidate')).toBe(
+			'invalid exact-check receipt'
+		);
+		for (const pr of [3283, 3283, 3287]) {
+			store.appendLocal({ itemId, fields: { 'note+': `Tracker land #${pr} exited 1: ${legacy}` } });
+		}
+		store.appendLocal({
+			itemId,
+			fields: { 'note+': 'Tracker land #3287 exited 1: Exact checks pending' }
+		});
+		await new Promise((resolve) => setImmediate(resolve));
+		expect(sent).toHaveLength(2);
+		for (const pr of [3283, 3287])
+			expect(sent.find((text) => text.includes('#' + pr))).toContain('Receipt absent');
+		expect(local()).toHaveLength(2);
+		expect(round.acknowledge(cosReceiptReference(local()[0]))).toBe(true);
+		expect(round.alerts()).toHaveLength(1);
+	} finally {
+		controller.abort();
+		db.close();
 	}
 });

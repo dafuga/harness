@@ -1,6 +1,6 @@
 // @harness-uid u_r7qgepnoax
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,6 +10,7 @@ import {
 } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { fetchNativeTracker } from './fetchNativeTracker';
+import { landingRefusal } from './trackerLandingFailure';
 import { trackerLandingRepository } from './trackerLandingGit';
 
 export function isTrackerCoordinationCommand(verb: string) {
@@ -33,7 +34,7 @@ export async function runTrackerCoordination(args: string[], config: TrackerNode
 			console.log(reply.reason);
 			return reply.allowed ? 0 : 1;
 		}
-		return await land(id, words);
+		return await land(config, id, words);
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : 'Tracker coordination failed');
 		return 1;
@@ -121,7 +122,7 @@ async function replay(config: TrackerNodeConfig, action: string, words: string[]
 const replayUsage = 'Usage: tracker replay freeze ITEM SHA | tracker replay thaw ITEM SHA TICKET';
 
 /** The checkout's own Harness lands it: the tracker program does not carry the factory steps. */
-async function land(id: string, words: string[]) {
+async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 	if (!words.length)
 		throw new ExpectedCliError('Usage: tracker land ITEM PR [any harness land option]');
 	const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
@@ -130,5 +131,52 @@ async function land(id: string, words: string[]) {
 	const args = ['src/cli/index.ts', 'land', ...words, '--item', id];
 	const path = `${process.env.PATH ?? ''}:${dirname(process.execPath)}`;
 	const env = { ...process.env, PATH: path };
-	return spawnSync('bun', args, { cwd: root, env, stdio: 'inherit' }).status ?? 1;
+	const { status, output } = await runLanding(args, root, env);
+	const pr = words[0].replace(/^#/, '');
+	const refusal = status === 1 && landingRefusal(output);
+	if (refusal && /^\d+$/.test(pr)) {
+		const base = revision(root, 'origin/main');
+		const head = revision(root, 'HEAD');
+		const text = `Tracker land #${pr} exited 1: ${refusal}. Local base ${base} head ${head}`;
+		try {
+			const reply = await fetchNativeTracker(
+				config,
+				{
+					method: 'POST',
+					path: '/items/' + encodeURIComponent(id) + '/note',
+					body: { text }
+				},
+				config.node
+			);
+			if (!reply.ok) throw new Error();
+		} catch {
+			console.error('Could not report landing blocker to Tracker:', text);
+		}
+	}
+	return status;
+}
+
+function revision(root: string, ref: string) {
+	const result = spawnSync('git', ['rev-parse', '--verify', ref], { cwd: root, encoding: 'utf8' });
+	return result.status === 0 ? result.stdout.trim() : 'unknown';
+}
+
+function runLanding(args: string[], cwd: string, env: NodeJS.ProcessEnv) {
+	return new Promise<{ status: number; output: string }>((resolve, reject) => {
+		const child = spawn('bun', args, { cwd, env, stdio: ['inherit', 'pipe', 'pipe'] });
+		let stdout = '',
+			stderr = '';
+		child.stdout.on('data', (data: Buffer) => {
+			process.stdout.write(data);
+			stdout = (stdout + data).slice(-16384);
+		});
+		child.stderr.on('data', (data: Buffer) => {
+			process.stderr.write(data);
+			stderr = (stderr + data).slice(-16384);
+		});
+		child.once('error', reject);
+		child.once('close', (code) =>
+			resolve({ status: code ?? 1, output: args.includes('--json') ? stdout || stderr : stderr })
+		);
+	});
 }

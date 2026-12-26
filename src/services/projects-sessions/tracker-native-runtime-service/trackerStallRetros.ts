@@ -16,6 +16,7 @@ import {
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import {
 	readTrackerStall,
+	recordLandingBlocker,
 	recordReplicatedPaneDeliveryAlert,
 	stallCause,
 	stallDigest
@@ -71,6 +72,7 @@ function applyStallOperation(
 	launch: TrackerRetroLaunch,
 	op: TrackerSequencedOperation
 ) {
+	recordLandingBlocker(store, items, op, recordWatchdogAlert);
 	if (recordReplicatedPaneDeliveryAlert(store, items, op, recordWatchdogAlert)) return;
 	const event = readTrackerStall(op);
 	if (!event) return;

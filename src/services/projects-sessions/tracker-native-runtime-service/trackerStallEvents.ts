@@ -182,3 +182,44 @@ function isTrackerStall(value: object): value is TrackerStallEvent {
 		value.identity.length <= 200
 	);
 }
+
+export const landingBlockerKind = 'landing-blocker';
+
+/** Consume both pre-factory land exit notes and current, bounded preflight reports. */
+export function recordLandingBlocker(
+	store: TrackerPersistenceService,
+	items: TrackerItemReadRepository,
+	op: TrackerSequencedOperation,
+	recordAlert: typeof recordWatchdogAlert
+) {
+	const note = op.fields['note+'];
+	if (typeof note !== 'string') return;
+	const match =
+		/^Tracker land #(\d+) exited 1: (Shared focused check entry point from tzd4cw is required before landing|obsolete shared-check prerequisite|invalid exact-check receipt|preflight refused)\.?(?: Local base ([a-f0-9]{40}|unknown) head ([a-f0-9]{40}|unknown))?$/i.exec(
+			note.trim()
+		);
+	if (!match || !activeAlertItem(items, op.item_id)) return;
+	const [, pr, detail, base = 'unknown', head = 'unknown'] = match;
+	const obsolete = /tzd4cw|obsolete/i.test(detail);
+	const receipt = detail.startsWith('invalid') ? 'invalid' : 'absent';
+	const identity = `pr-${pr}:${base}:${head}:${receipt}:${obsolete}`;
+	const reason =
+		`Landing blocker PR #${pr}. Local base ${base} head ${head}. Receipt ${receipt}. ` +
+		(obsolete
+			? 'Obsolete tzd4cw prerequisite. Update the landing tooling. '
+			: 'Preflight refused. Inspect the candidate. ') +
+		`Owner: Chief of Staff. After repair run tracker land ${op.item_id} ${pr}.`;
+	recordAlert(
+		store,
+		{
+			itemId: op.item_id,
+			kind: landingBlockerKind,
+			host: op.node,
+			identity,
+			key: `${op.item_id}:${landingBlockerKind}:${identity}`,
+			reason,
+			persist: () => store.writeMeta({ [stallAlertWake]: op.op_id })
+		},
+		store.now()
+	);
+}
