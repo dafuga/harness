@@ -1,12 +1,43 @@
 import SwiftUI
 
+/// App design palette matching HarnessAppearance and Hub --hx-* tokens in dark and light mode.
+@available(iOS 17.0, *)
+enum VaultTheme {
+    static func canvas(_ scheme: ColorScheme) -> Color {
+        scheme == .light
+            ? Color(red: 242 / 255, green: 241 / 255, blue: 235 / 255)
+            : Color(red: 13 / 255, green: 26 / 255, blue: 38 / 255)
+    }
+
+    static func card(_ scheme: ColorScheme) -> Color {
+        scheme == .light ? Color.white : Color(red: 21 / 255, green: 36 / 255, blue: 50 / 255)
+    }
+
+    static func primary(_ scheme: ColorScheme) -> Color {
+        scheme == .light
+            ? Color(red: 184 / 255, green: 134 / 255, blue: 11 / 255)
+            : Color(red: 242 / 255, green: 201 / 255, blue: 76 / 255)
+    }
+
+    static func primaryContrast(_ scheme: ColorScheme) -> Color {
+        scheme == .light ? Color.white : Color(red: 13 / 255, green: 26 / 255, blue: 38 / 255)
+    }
+
+    static func border(_ scheme: ColorScheme) -> Color {
+        scheme == .light ? Color.black.opacity(0.09) : Color.white.opacity(0.11)
+    }
+}
+
 /// The Vault screens of the Harness app. Secrets stay in these native views: the web view only
 /// asks for them to be shown and never receives a request, an entry or a decision.
 @available(iOS 17.0, *)
 struct VaultRootView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var scheme
     @State var model = VaultModel.make()
     @State var tab = Tab.requests
+    @State var didPickInitialTab = false
+    @State var showSettings = false
     @State var requestToOpen: BrokerPushTarget?
     @State var notificationReview: InboxItem?
     @AppStorage("vault-request-notifications") var alertsEnabled = false
@@ -14,17 +45,44 @@ struct VaultRootView: View {
     var invite: PairingOffer?
     let close: () -> Void
 
+    private var pendingCount: Int {
+        model.connections
+            .filter { $0.configuration.role == .approver }
+            .reduce(0) { total, conn in
+                let liveOffer = conn.privateOffer.map { conn.live($0) ? 1 : 0 } ?? 0
+                return total
+                    + conn.requests.filter(conn.live).count
+                    + conn.adds.filter(conn.live).count
+                    + conn.imports.filter(conn.live).count
+                    + liveOffer
+            }
+    }
+
     var body: some View {
-        TabView(selection: $tab) {
-            RequestsView(model: model, notificationReview: $notificationReview, close: close)
-                .tabItem { Label("Requests", systemImage: "checkmark.shield") }
-                .tag(Tab.requests)
-            EntriesView(model: model)
-                .tabItem { Label("Vault", systemImage: "lock") }
-                .tag(Tab.entries)
+        VStack(spacing: 0) {
+            topHeader
+            tabChips
+            Group {
+                switch tab {
+                case .requests:
+                    RequestsView(model: model, notificationReview: $notificationReview, close: nil)
+                case .entries:
+                    EntriesView(model: model)
+                case .history:
+                    VaultHistoryPlaceholderView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(VaultTheme.canvas(scheme).ignoresSafeArea())
+        .onAppear {
+            if !didPickInitialTab {
+                didPickInitialTab = true
+                tab = pendingCount > 0 ? .requests : .entries
+            }
+        }
+        .sheet(isPresented: $showSettings) {
             BrokerSettingsView(model: model, alertsEnabled: $alertsEnabled)
-                .tabItem { Label("Settings", systemImage: "gear") }
-                .tag(Tab.settings)
         }
         .onChange(of: notifications.tappedRequest, initial: true) { _, target in
             guard let target else { return }
@@ -62,6 +120,74 @@ struct VaultRootView: View {
         }
     }
 
+    private var topHeader: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 12) {
+                Text("Vault")
+                    .font(.title2.bold())
+                Spacer()
+                Button(action: model.retryPoll) {
+                    Image(systemName: "arrow.clockwise")
+                        .frame(minWidth: 36, minHeight: 36)
+                }
+                .accessibilityLabel("Refresh requests")
+                Button(action: { showSettings = true }) {
+                    Image(systemName: "gearshape")
+                        .frame(minWidth: 36, minHeight: 36)
+                }
+                .accessibilityLabel("Vault settings")
+                .accessibilityIdentifier("vault-settings")
+                Button("Done", action: close)
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityIdentifier("close-vault")
+            }
+            Text(pendingCount > 0
+                 ? "\(pendingCount) \(pendingCount == 1 ? "request" : "requests") waiting · secrets stay hidden"
+                 : "Secrets stay hidden on this iPhone")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 10)
+    }
+
+    private var tabChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(pendingCount > 0 ? "Requests \(pendingCount)" : "Requests", value: .requests, id: "vault-tab-requests")
+                chip("Passwords and cards", value: .entries, id: "vault-tab-saved")
+                chip("History", value: .history, id: "vault-tab-history")
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 10)
+        }
+    }
+
+    private func chip(_ label: String, value: Tab, id: String) -> some View {
+        let active = tab == value
+        return Button { tab = value } label: {
+            Text(label)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(active ? VaultTheme.primary(scheme) : Color.primary)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 38)
+                .background(
+                    Capsule().fill(
+                        active ? VaultTheme.primary(scheme).opacity(0.14) : VaultTheme.card(scheme)
+                    )
+                )
+                .overlay(
+                    Capsule().stroke(
+                        active ? VaultTheme.primary(scheme) : VaultTheme.border(scheme),
+                        lineWidth: 1
+                    )
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
     private func register() async {
         guard scenePhase == .active else { return }
         let enabled = alertsEnabled
@@ -73,7 +199,7 @@ struct VaultRootView: View {
     }
 
     enum Tab {
-        case requests, entries, settings
+        case requests, entries, history
     }
 
     private struct RegistrationScope: Equatable {
@@ -84,5 +210,27 @@ struct VaultRootView: View {
     private struct PollScope: Equatable {
         let phase: ScenePhase
         let generation: Int
+    }
+}
+
+@available(iOS 17.0, *)
+private struct VaultHistoryPlaceholderView: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("No history yet")
+                    .font(.headline)
+                Text("Completed Vault requests will appear here.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
+            .padding(16)
+        }
     }
 }

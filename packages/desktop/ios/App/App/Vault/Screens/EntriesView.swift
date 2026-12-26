@@ -4,98 +4,56 @@ import SwiftUI
 struct EntriesView: View {
     let model: VaultModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var scheme
+    @State private var query = ""
     @State private var showCard = false
+    @State private var hasSavedCard = false
     @State private var editing: VaultEntry?
     @State private var deleting: EntryLabel?
     @State private var showRecoverySetup = false
     @State private var showRecoveryRestore = false
 
+    private var filteredEntries: [EntryLabel] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !needle.isEmpty else { return model.entries }
+        return model.entries.filter { $0.service.lowercased().contains(needle) }
+    }
+
     var body: some View {
-        NavigationStack {
-            Group {
-                if model.entries.isEmpty {
-                    ContentUnavailableView {
-                        Label("Your vault is empty", systemImage: "lock")
-                    } description: {
-                        Text("Add a credential using the service name your broker requests.")
-                    } actions: {
-                        if !model.connections.isEmpty {
-                            Button("Restore with recovery key") { showRecoveryRestore = true }
-                                .buttonStyle(.bordered)
-                                .accessibilityIdentifier("empty-restore-recovery-key")
-                        }
-                    }
-                } else {
-                    List {
-                        if model.shouldOfferRecoverySetup {
-                            Section {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Label("Set up an offline recovery key", systemImage: "key.fill")
-                                        .font(.headline)
-                                    Text("Protect your existing logins in case you lose this iPhone or reset Face ID.")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                    Button("Set up recovery key") { showRecoverySetup = true }
-                                        .buttonStyle(.borderedProminent)
-                                        .accessibilityIdentifier("offer-recovery-key-setup")
-                                        .padding(.top, 2)
-                                }
-                                .padding(.vertical, 4)
-                            }
-                        }
-                        Section {
-                            ForEach(model.entries) { label in
-                                Button {
-                                    Task {
-                                        if let entry = await model.read(label), scenePhase != .background {
-                                            editing = entry
-                                        }
-                                    }
-                                } label: {
-                                    Label(label.service, systemImage: "lock")
-                                }
-                                .swipeActions {
-                                    Button("Delete", role: .destructive) { deleting = label }
-                                }
-                            }
-                        }
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                searchField
+                if model.shouldOfferRecoverySetup {
+                    recoveryBanner
+                }
+                loginsCard
+                cardsCard
+            }
+            .padding(16)
+        }
+        .onAppear { hasSavedCard = (try? model.vault.hasCard()) == true }
+        .sheet(isPresented: $showCard, onDismiss: {
+            hasSavedCard = (try? model.vault.hasCard()) == true
+        }) { CardEditor(model: model) }
+        .sheet(item: $editing) { entry in
+            EntryEditor(model: model, entry: entry)
+        }
+        .sheet(isPresented: $showRecoverySetup) {
+            RecoveryKeySetupView(model: model)
+        }
+        .sheet(isPresented: $showRecoveryRestore) {
+            NavigationStack {
+                BackupBrokerSelection(connections: model.connections) { connection in
+                    RestoreWithRecoveryKeyView(model: model, connection: connection)
                 }
             }
-            .navigationTitle("Vault")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Payment card", systemImage: "creditcard") { showCard = true }
-                        .accessibilityIdentifier("vault-card")
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add entry", systemImage: "plus") {
-                        editing = VaultEntry(service: "", username: "", password: "")
-                    }
-                    .accessibilityIdentifier("add-entry")
-                }
-            }
-            .sheet(isPresented: $showCard) { CardEditor(model: model) }
-            .sheet(item: $editing) { entry in
-                EntryEditor(model: model, entry: entry)
-            }
-            .sheet(isPresented: $showRecoverySetup) {
-                RecoveryKeySetupView(model: model)
-            }
-            .sheet(isPresented: $showRecoveryRestore) {
-                NavigationStack {
-                    BackupBrokerSelection(connections: model.connections) { connection in
-                        RestoreWithRecoveryKeyView(model: model, connection: connection)
-                    }
-                }
-            }
-            .confirmationDialog("Delete this vault entry?", isPresented: Binding(
-                get: { deleting != nil },
-                set: { if !$0 { deleting = nil } }
-            ), presenting: deleting) { label in
-                Button("Delete", role: .destructive) { Task { await model.delete(label) } }
-                    .accessibilityIdentifier("confirm-delete-entry")
-            }
+        }
+        .confirmationDialog("Delete this vault entry?", isPresented: Binding(
+            get: { deleting != nil },
+            set: { if !$0 { deleting = nil } }
+        ), presenting: deleting) { label in
+            Button("Delete", role: .destructive) { Task { await model.delete(label) } }
+                .accessibilityIdentifier("confirm-delete-entry")
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
@@ -104,6 +62,146 @@ struct EntriesView: View {
                 deleting = nil
             }
         }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Find a login or card", text: $query)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("vault-search")
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 42)
+        .background(Capsule().fill(VaultTheme.card(scheme)))
+        .overlay(Capsule().stroke(VaultTheme.border(scheme), lineWidth: 1))
+    }
+
+    private var recoveryBanner: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Set up an offline recovery key", systemImage: "key.fill").font(.headline)
+            Text("Protect your existing logins in case you lose this iPhone or reset Face ID.")
+                .font(.subheadline).foregroundStyle(.secondary)
+            Button("Set up recovery key") { showRecoverySetup = true }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("offer-recovery-key-setup")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
+    }
+
+    private var loginsCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Logins").font(.headline)
+                Spacer()
+                Button {
+                    editing = VaultEntry(service: "", username: "", password: "")
+                } label: {
+                    Label("Add login", systemImage: "plus")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 12).frame(minHeight: 36)
+                        .background(Capsule().fill(VaultTheme.canvas(scheme)))
+                        .overlay(Capsule().stroke(VaultTheme.border(scheme), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("add-entry")
+            }
+            if filteredEntries.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(query.isEmpty ? "Your vault is empty" : "No matching logins")
+                        .font(.subheadline.weight(.semibold))
+                    Text(query.isEmpty
+                         ? "Add a credential using the service name your broker requests."
+                         : "Try another service name.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if query.isEmpty, !model.connections.isEmpty {
+                        Button("Restore with recovery key") { showRecoveryRestore = true }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("empty-restore-recovery-key")
+                    }
+                }
+            } else {
+                ForEach(Array(filteredEntries.enumerated()), id: \.element.id) { index, label in
+                    if index > 0 { Divider() }
+                    HStack(spacing: 12) {
+                        Button {
+                            Task {
+                                if let entry = await model.read(label), scenePhase != .background {
+                                    editing = entry
+                                }
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(label.service).font(.subheadline.weight(.semibold))
+                                Text(label.twoFactorEveryTime ? "Face ID + 2FA every time" : "Saved on this iPhone")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        Button(role: .destructive) { deleting = label } label: {
+                            Image(systemName: "trash").font(.footnote)
+                                .frame(minWidth: 36, minHeight: 36)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Delete \(label.service)")
+                    }
+                }
+            }
+            Text("Passwords stay hidden. Agents never see a password.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
+    }
+
+    private var cardsCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Cards").font(.headline)
+                Spacer()
+                Button { showCard = true } label: {
+                    Label(hasSavedCard ? "Manage card" : "Add card", systemImage: hasSavedCard ? "creditcard" : "plus")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 12).frame(minHeight: 36)
+                        .background(Capsule().fill(VaultTheme.canvas(scheme)))
+                        .overlay(Capsule().stroke(VaultTheme.border(scheme), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("vault-card")
+            }
+            if hasSavedCard {
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Payment card").font(.subheadline.weight(.semibold))
+                        Text("Saved on this iPhone · Face ID").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Text("On this iPhone")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(Color.secondary.opacity(0.16)))
+                }
+            } else {
+                Text("No saved card yet. Add a card on this iPhone to fill payment forms with Face ID.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            Text("Full card numbers are never shown. Cards stay on this iPhone behind Face ID.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 16).fill(VaultTheme.card(scheme)))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(VaultTheme.border(scheme), lineWidth: 1))
     }
 }
 
@@ -143,9 +241,7 @@ struct EntryEditor: View {
             .navigationTitle("Vault entry")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         Task {
