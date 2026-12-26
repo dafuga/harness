@@ -31,3 +31,39 @@ test('Home shows agent status as unavailable without asking the factory', () => 
 	expect(spy).not.toHaveBeenCalled();
 	expect(html).toMatch(/data-home-tile="agents"[^]*?Unavailable/);
 });
+
+test('Home joins review, model and Wayfinder counts by work item only', () => {
+	const ask = {
+		itemId: 'review',
+		agentId: 'harness',
+		agentName: 'harness',
+		title: 'Inspect changes',
+		question: 'Review the plan (abcdef123456)?',
+		options: [],
+		since: '2026-12-20T00:00:00Z',
+		attachments: [{ kind: 'doc', title: 'Plan', id: 'a'.repeat(64), bytes: 1 }]
+	};
+	const row = {
+		itemId: ask.itemId,
+		title: ask.title,
+		model: 'gpt-6.3-astra:medium',
+		map: 'https://github.com/example/project/issues/1',
+		mapProgress: { done: 3, total: 8, working: 1, blocked: 0 }
+	};
+	const liveOverview = { projects: [], board: { cards: [{ row }] } };
+	const source = {
+		...view,
+		openAsks: [ask, { ...ask, itemId: 'another', attachments: [] }],
+		trackerConnected: true,
+		computers: { snapshot: { agents: [], liveOverview } }
+	} as unknown as typeof view;
+	const html = render(HomePage, { props: { ...props, view: source, scope: 'work' } }).body;
+	expect(html).toContain('Harness · Astra · needs you');
+	expect(html).toContain('Harness · needs you');
+	expect(html.match(/Needs review/g)).toHaveLength(1);
+	expect(html.match(/data-field="map-progress"/g)).toHaveLength(1);
+	expect(html).toContain('3 of 8 tickets done');
+	expect(html).toContain('Open board');
+	const personal = render(HomePage, { props: { ...props, view: source, scope: 'personal' } }).body;
+	expect(personal).not.toMatch(/Inspect changes|Astra|Needs review|tickets done/);
+});

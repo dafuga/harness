@@ -1,3 +1,7 @@
+import { chooseTheme } from '../../../../test/support/chooseTheme';
+import { boardAnswer } from './hub-home-board-fixture';
+import { hubHomeFixture } from './hub-home-fixture';
+import { capture } from './hosted-home';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '../../../../test/support/browserTest';
 import { design, mockAskDesign, openAskDesign } from './hub-home-ask-design';
@@ -171,4 +175,42 @@ for (const item of ['ct7cts', 'knjaz8'] as const) {
 			await shot(page, `hub-${item}-${size}`);
 		});
 	}
+}
+
+for (const theme of ['dark', 'light'] as const) {
+	test(`Home shows the linked map and opens the matching review in ${theme}`, async ({ page }) => {
+		await chooseTheme(page, theme);
+		const { snapshot } = await hubHomeFixture(page, 'default');
+		const { liveOverview, openAsks } = boardAnswer({});
+		const ask = openAsks!.find((item) => item.itemId === 'catalogue')!;
+		const card = liveOverview.board!.cards.find((item) => item.row.itemId === ask.itemId)!;
+		card.row.model = 'gpt-6.3-astra';
+		card.map = 'https://github.com/example/garden/issues/1';
+		card.mapProgress = {
+			done: 3,
+			total: 8,
+			working: 1,
+			blocked: 0,
+			checkedAt: liveOverview.readAt,
+			error: null,
+			failedAt: null
+		};
+		snapshot.liveOverview = liveOverview;
+		snapshot.openAsks = [
+			{ ...ask, question: 'Review the design (abcdef123456)?', attachments: [design] }
+		];
+		await page.goto('/');
+		const row = page.locator('[data-task-id="catalogue"]');
+		const review = row.getByRole('button', { name: 'Review', exact: true });
+		for (const width of [390, 834, 1440]) {
+			await page.setViewportSize({ width, height: 940 });
+			await expect(row).toContainText('Astra · needs you');
+			await expect(row).toContainText('Needs review');
+			await expect(row.getByRole('img', { name: '3 of 8 tickets done' })).toBeVisible();
+			await expect(review).toBeInViewport();
+			await capture(page, `home-review-${theme}-${width}`);
+		}
+		await review.click();
+		await expect(page.getByRole('button', { name: 'Review design' })).toBeVisible();
+	});
 }
