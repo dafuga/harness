@@ -1,7 +1,7 @@
 // @harness-uid u_thrlgr4nxc
 import { constants } from 'node:fs';
 import { open, readdir, stat as statPath } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import type { FileHandle } from 'node:fs/promises';
 import type { QuotaTranscriptFileStamp } from './readQuotaTranscriptUsage.types';
@@ -34,34 +34,72 @@ async function listEntries(root: string, signal?: AbortSignal) {
 	return entries;
 }
 
-function isPastQuotaDateDir(parent: string, name: string, cutoff: number): boolean {
-	if (/^\d{4}$/.test(name)) return Date.UTC(Number(name) + 1, 0, 1) + dateDirMarginMs <= cutoff;
+function dateDirEndMs(parent: string, name: string): number | undefined {
+	if (/^\d{4}$/.test(name)) return Date.UTC(Number(name) + 1, 0, 1);
 	const parts = parent.split(/[\\/]/);
 	const prev = parts.at(-1) ?? '';
 	if (/^\d{4}$/.test(prev) && /^(0[1-9]|1[0-2])$/.test(name))
-		return Date.UTC(Number(prev), Number(name), 1) + dateDirMarginMs <= cutoff;
+		return Date.UTC(Number(prev), Number(name), 1);
 	const year = parts.at(-2) ?? '';
-	if (
-		/^\d{4}$/.test(year) &&
-		/^(0[1-9]|1[0-2])$/.test(prev) &&
-		/^(0[1-9]|[12]\d|3[01])$/.test(name)
-	)
-		return Date.UTC(Number(year), Number(prev) - 1, Number(name) + 1) + dateDirMarginMs <= cutoff;
-	return false;
+	if (/^\d{4}$/.test(year) && /^(0[1-9]|1[0-2])$/.test(prev) && /^(0[1-9]|[12]\d|3[01])$/.test(name))
+		return Date.UTC(Number(year), Number(prev) - 1, Number(name) + 1);
+	return undefined;
 }
 
-function shouldWalkDir(
+async function shouldWalkDir(
 	entry: { isDirectory(): boolean; name: string },
 	depth: number,
 	root: string,
 	cutoff?: number
 ) {
 	if (!entry.isDirectory() || depth >= 4) return false;
-	return cutoff === undefined || !isPastQuotaDateDir(root, entry.name, cutoff);
+	if (cutoff === undefined) return true;
+	const dateEnd = dateDirEndMs(root, entry.name);
+	if (dateEnd !== undefined) return dateEnd + dateDirMarginMs > cutoff;
+	const st = await statPath(join(root, entry.name)).catch(() => undefined);
+	return !st || st.mtimeMs > cutoff;
+}
+
+async function freshFixedTranscript(path: string, cutoff?: number): Promise<string | undefined> {
+	const st = await statPath(path).catch(() => undefined);
+	return st?.isFile() && (cutoff === undefined || st.mtimeMs > cutoff) ? path : undefined;
+}
+
+async function brainTranscriptFiles(root: string, signal?: AbortSignal, cutoff?: number) {
+	const entries = await listEntries(root, signal);
+	const files: string[] = [];
+	for (const entry of entries) {
+		signal?.throwIfAborted();
+		if (!entry.isDirectory()) continue;
+		const fixed = await freshFixedTranscript(
+			join(root, entry.name, '.system_generated', 'logs', 'transcript.jsonl'),
+			cutoff
+		);
+		if (fixed) files.push(fixed);
+	}
+	return files;
 }
 
 const isQuotaJsonl = (entry: { isFile(): boolean; name: string }) =>
 	entry.isFile() && /\.jsonl$/.test(entry.name) && entry.name !== 'transcript_full.jsonl';
+
+async function collectQuotaEntry(
+	entry: { isDirectory(): boolean; isFile(): boolean; name: string },
+	ctx: { root: string; depth: number; signal?: AbortSignal; cutoff?: number; files: string[] }
+) {
+	const path = join(ctx.root, entry.name);
+	if (entry.isDirectory() && entry.name === '.system_generated') {
+		const fixed = await freshFixedTranscript(join(path, 'logs', 'transcript.jsonl'), ctx.cutoff);
+		if (fixed) ctx.files.push(fixed);
+		return;
+	}
+	if (await shouldWalkDir(entry, ctx.depth, ctx.root, ctx.cutoff)) {
+		for (const file of await quotaTranscriptFiles(path, ctx.depth + 1, ctx.signal, ctx.cutoff))
+			ctx.files.push(file);
+		return;
+	}
+	if (isQuotaJsonl(entry)) ctx.files.push(path);
+}
 
 export async function quotaTranscriptFiles(
 	root: string,
@@ -69,18 +107,11 @@ export async function quotaTranscriptFiles(
 	signal?: AbortSignal,
 	cutoff?: number
 ): Promise<string[]> {
-	// Large provider roots can contain hundreds of thousands of directories.
-	// Walk depth first and skip expired YYYY/MM/DD date folders before listing them.
+	// Gemini brain roots can hold 250k+ subdirs; read fixed transcript paths with one readdir.
+	if (depth === 0 && basename(root) === 'brain') return brainTranscriptFiles(root, signal, cutoff);
 	const entries = await listEntries(root, signal);
 	const files: string[] = [];
-	for (const entry of entries) {
-		const path = join(root, entry.name);
-		if (shouldWalkDir(entry, depth, root, cutoff)) {
-			for (const file of await quotaTranscriptFiles(path, depth + 1, signal, cutoff))
-				files.push(file);
-		}
-		if (isQuotaJsonl(entry)) files.push(path);
-	}
+	for (const entry of entries) await collectQuotaEntry(entry, { root, depth, signal, cutoff, files });
 	return files;
 }
 
