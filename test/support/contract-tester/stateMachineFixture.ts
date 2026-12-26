@@ -1,4 +1,9 @@
-import type { NodeCase, Provider } from '../../../scripts/contract-tester/caseSchema.types';
+import { buildLaneMutants } from './stateMachineMutants';
+import type {
+	Interaction,
+	NodeCase,
+	Provider
+} from '../../../scripts/contract-tester/caseSchema.types';
 
 export const stateMachineSource = `export function transitionOrder(state, event, clock) {
 	if (state === 'draft' && event === 'submit') return 'pending';
@@ -155,7 +160,17 @@ export function flowReplayCase(source: string): NodeCase {
 	};
 }
 
-import { buildLaneMutants } from './stateMachineMutants';
+function charge(source: string, order: string, amount: number, expect: Interaction['expect']) {
+	return {
+		target: { source, export: 'OrderFlowRunner', method: 'pay' },
+		construct: [{ fake: 'fixture.billing' }, { clock: true as const }],
+		args: [{ value: order }, { value: amount }],
+		fakes: [
+			{ provider: 'fixture.billing', operation: 'Billing.charge', args: [order, amount], expect }
+		],
+		providers: [billingProvider]
+	};
+}
 
 export function failureCases(source: string): NodeCase[] {
 	return [
@@ -163,63 +178,26 @@ export function failureCases(source: string): NodeCase[] {
 			id: 'charge-error',
 			kind: 'failure',
 			fault: 'error',
-			target: { source, export: 'OrderFlowRunner', method: 'pay' },
-			construct: [{ fake: 'fixture.billing' }, { clock: true }],
-			args: [{ value: 'ord-err' }, { value: 19 }],
-			fakes: [
-				{
-					provider: 'fixture.billing',
-					operation: 'Billing.charge',
-					args: ['ord-err', 19],
-					expect: { throws: { class: 'Error', message: 'card declined' } }
-				}
-			],
-			providers: [billingProvider],
+			...charge(source, 'ord-err', 19, { throws: { class: 'Error', message: 'card declined' } }),
 			expect: { value: { status: 'declined', reason: 'card declined' } }
 		},
 		{
 			id: 'charge-timeout',
 			kind: 'failure',
 			fault: 'timeout',
-			target: { source, export: 'OrderFlowRunner', method: 'pay' },
-			construct: [{ fake: 'fixture.billing' }, { clock: true }],
 			clock: { startMs: 0 },
-			args: [{ value: 'ord-to' }, { value: 25 }],
-			fakes: [
-				{
-					provider: 'fixture.billing',
-					operation: 'Billing.charge',
-					args: ['ord-to', 25],
-					expect: { timeout: { message: 'gateway timeout', afterMs: 3000 } }
-				}
-			],
-			providers: [billingProvider],
+			...charge(source, 'ord-to', 25, { timeout: { message: 'gateway timeout', afterMs: 3000 } }),
 			expect: { value: { status: 'timeout', retryable: true } }
 		},
-		duplicateChargeCase(source)
+		{
+			id: 'charge-duplicate',
+			kind: 'failure',
+			fault: 'duplicate',
+			repeat: 2,
+			...charge(source, 'ord-dup', 50, { value: { id: 'rcpt-dup' } }),
+			expect: { value: { status: 'paid', receiptId: 'rcpt-dup' } }
+		}
 	];
-}
-
-function duplicateChargeCase(source: string): NodeCase {
-	return {
-		id: 'charge-duplicate',
-		kind: 'failure',
-		fault: 'duplicate',
-		target: { source, export: 'OrderFlowRunner', method: 'pay' },
-		construct: [{ fake: 'fixture.billing' }, { clock: true }],
-		args: [{ value: 'ord-dup' }, { value: 50 }],
-		repeat: 2,
-		fakes: [
-			{
-				provider: 'fixture.billing',
-				operation: 'Billing.charge',
-				args: ['ord-dup', 50],
-				expect: { value: { id: 'rcpt-dup' } }
-			}
-		],
-		providers: [billingProvider],
-		expect: { value: { status: 'paid', receiptId: 'rcpt-dup' } }
-	};
 }
 
 export const laneMutants = buildLaneMutants(stateMachineSource);

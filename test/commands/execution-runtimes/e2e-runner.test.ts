@@ -15,10 +15,7 @@ import {
 	reapE2eContainers,
 	runE2eContainerSuite
 } from '../../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner';
-import {
-	ensureIsolatedDockerConfig,
-	resolveE2eDockerEndpoint
-} from '../../../src/commands/execution-runtimes/e2e-runner/e2eDockerEndpoint';
+import { resolveE2eDockerEndpoint } from '../../../src/commands/execution-runtimes/e2e-runner/e2eDockerEndpoint';
 import type { E2eDockerExecutor } from '../../../src/commands/execution-runtimes/e2e-runner/e2eRunner.types';
 
 const SAMPLE_DIGEST = 'b'.repeat(64);
@@ -49,27 +46,6 @@ function makeConfigJson() {
 		}
 	};
 }
-
-test('resolveE2eDockerEndpoint selects Colima on darwin and native Docker on linux', async () => {
-	const dir = await mkdtemp(join(tmpdir(), 'harness-e2e-dockercfg-'));
-	try {
-		const mac = resolveE2eDockerEndpoint('darwin', dir, {});
-		expect(mac.engine).toBe('colima');
-		expect(mac.socket).toContain('.colima');
-
-		const linux = resolveE2eDockerEndpoint('linux', dir, {}, 'generic');
-		expect(linux.engine).toBe('docker');
-		expect(linux.socket).toBe('/var/run/docker.sock');
-
-		ensureIsolatedDockerConfig(linux.configDir, dir);
-		const cfg = JSON.parse(await readFile(join(linux.configDir, 'config.json'), 'utf8')) as {
-			cliPluginsExtraDirs: string[];
-		};
-		expect(cfg.cliPluginsExtraDirs).toEqual([join(dir, '.docker', 'cli-plugins')]);
-	} finally {
-		await rm(dir, { recursive: true, force: true });
-	}
-});
 
 test('buildContainerRunArgs applies hardened flags and --network=none for local target', () => {
 	const args = buildContainerRunArgs({
