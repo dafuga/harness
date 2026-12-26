@@ -14,7 +14,7 @@ import {
 	unregisterActivePool
 } from '../scripts/shared-checks/checkUnitPoolState';
 import { moveTo, showPreviews } from '../scripts/shared-checks/TestFactory/warmPool';
-import { uiTreeHash } from '../scripts/shared-checks/checkUnitBuild';
+import { ensureHubConfig, uiTreeHash } from '../scripts/shared-checks/checkUnitBuild';
 import type { LocalChannelState } from '../scripts/shared-checks/checkUnitPoolState.types';
 import { createCandidateQueue } from '../scripts/shared-checks/checkUnitCandidate';
 
@@ -76,14 +76,22 @@ function makeTestPoolServer(socket: string, onStop: () => void) {
 
 test('warm pool local channel supports /repin, /shutdown, and reuse without restart', async () => {
 	const dir = mkdtempSync(join(tmpdir(), 'warm-pool-'));
-	const socket = join(dir, 'pool.sock');
+	const hub = join(dir, 'packages/hub');
+	const socket = join(hub, '.cache/unit-pool.sock');
 	const registry = join(dir, 'active.json');
 	let stopped = false;
 	const server = makeTestPoolServer(socket, () => {
 		stopped = true;
 	});
-	await new Promise<void>((resolve) => server.listen(socket, resolve));
 	try {
+		mkdirSync(join(hub, '.svelte-kit'), { recursive: true });
+		writeFileSync(join(hub, '.svelte-kit/tsconfig.json'), '{}');
+		await ensureHubConfig(dir);
+		expect(existsSync(dirname(socket))).toBe(true);
+		await new Promise<void>((resolve, reject) => {
+			server.once('error', reject);
+			server.listen(socket, resolve);
+		});
 		await registerActivePool(
 			{ pid: process.pid, socket, root: dir, liveDev: true, trial: false },
 			registry
