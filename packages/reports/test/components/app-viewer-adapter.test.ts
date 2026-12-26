@@ -53,7 +53,9 @@ describe('readProjectApps happy path and ordering', () => {
 		});
 		expect(fetcher).toHaveBeenCalledWith('/api/projects/proj%2Falpha/apps', {
 			method: 'GET',
-			credentials: 'same-origin'
+			credentials: 'same-origin',
+			redirect: 'error',
+			cache: 'no-store'
 		});
 		expect(res.ok).toBe(true);
 		if (!res.ok) return;
@@ -186,13 +188,19 @@ test('rejects tampered receipts and mismatched readback scope', async () => {
 			fetcher: tampered
 		})
 	).rejects.toThrow('receipt verification failed');
+	const readback = vi.fn(async () =>
+		Response.json({ comments: [{ ...COMMENT_ROW, projectId: 'proj-other' }], replies: [] })
+	);
 	const leaked = await readProjectAppComments({
 		projectId: 'proj-alpha',
 		environment: STAGING_ITEM,
 		allowedHosts: ['staging.example.test'],
-		fetcher: async () =>
-			Response.json({ comments: [{ ...COMMENT_ROW, projectId: 'proj-other' }], replies: [] })
+		fetcher: readback
 	});
+	expect(readback).toHaveBeenCalledWith(
+		expect.stringContaining('/api/projects/proj-alpha/comments?'),
+		{ method: 'GET', credentials: 'same-origin', redirect: 'error', cache: 'no-store' }
+	);
 	expect(leaked).toMatchObject({
 		ok: false,
 		reason: 'invalid-response',

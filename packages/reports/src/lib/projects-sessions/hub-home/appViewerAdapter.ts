@@ -1,3 +1,4 @@
+import { readAppViewer } from './appViewerRead';
 import { z } from 'zod';
 import {
 	AppsFactoryError,
@@ -73,15 +74,14 @@ function hasEmptyAllowlistConflict(
 	);
 }
 
-function checkResponseStatus(response: Response): AppViewerLoadResult | null {
-	if (response.ok) return null;
-	if (response.status === 404) {
+function statusFailure(status: number): AppViewerLoadResult {
+	if (status === 404) {
 		return fail('not-found', 'App environments not found for this project.', 404);
 	}
-	if (response.status === 401 || response.status === 403) {
-		return fail('unauthorized', 'You do not have access to this app.', response.status);
+	if (status === 401 || status === 403) {
+		return fail('unauthorized', 'You do not have access to this app.', status);
 	}
-	return fail('unavailable', 'App environments are currently unavailable.', response.status);
+	return fail('unavailable', 'App environments are currently unavailable.', status);
 }
 
 function runAppsProjection(
@@ -163,19 +163,13 @@ function projectFromPayload(
 export async function readProjectApps(options: AppViewerLoadOptions): Promise<AppViewerLoadResult> {
 	const projectId = options.projectId.trim();
 	if (!projectId) return fail('missing-project', 'No project selected.');
-	const fetcher = options.fetcher ?? fetch;
 	const trustedHosts = normalizeHosts(options.allowedHosts);
 	const url = `/api/projects/${encodeURIComponent(projectId)}/apps`;
-	let response: Response;
 	try {
-		response = await fetcher(url, { method: 'GET', credentials: 'same-origin' });
-	} catch {
-		return fail('unavailable', 'App environments are currently unavailable.');
-	}
-	const statusFailure = checkResponseStatus(response);
-	if (statusFailure) return statusFailure;
-	try {
-		const parsed = APPS_LIST_SCHEMA.safeParse(await response.json());
+		const reply = await readAppViewer(url, options.fetcher);
+		if (!reply) return fail('unavailable', 'App environments are currently unavailable.');
+		if (!reply.ok) return statusFailure(reply.status);
+		const parsed = APPS_LIST_SCHEMA.safeParse(reply.data);
 		if (!parsed.success) return fail('invalid-response', 'Environment response was invalid.');
 		return projectFromPayload(parsed.data, options, trustedHosts);
 	} catch {

@@ -1,3 +1,4 @@
+import { readAppViewer } from './appViewerRead';
 import { scopeCommentTarget } from '../../../../../hub/src/lib/factories/CommentsFactory';
 import { sanitizeAppUrl } from '../../../components/projects-sessions/hub-home/BrowserBar';
 import type { AppEnvironmentItem } from '../../../components/projects-sessions/hub-home/BrowserBar.types';
@@ -107,18 +108,13 @@ export async function readProjectAppComments(
 	if (!scope.ok) return failComments(options.environment, scope.reason, 'Scope is not allowed.');
 	const query = buildListQuery(scope, options);
 	const url = `/api/projects/${encodeURIComponent(scope.projectId)}/comments?${query}`;
-	let response: Response;
 	try {
-		response = await (options.fetcher ?? fetch)(url, {
-			method: 'GET',
-			credentials: 'same-origin'
-		});
-	} catch {
-		return failComments(options.environment, 'unavailable', 'Comments are currently unavailable.');
-	}
-	if (!response.ok) return mapStatusFailure(options.environment, response.status);
-	try {
-		const parsed = LIST_COMMENTS_SCHEMA.safeParse(await response.json());
+		const reply = await readAppViewer(url, options.fetcher);
+		if (!reply) {
+			return failComments(options.environment, 'unavailable', 'Comments are currently unavailable.');
+		}
+		if (!reply.ok) return mapStatusFailure(options.environment, reply.status);
+		const parsed = LIST_COMMENTS_SCHEMA.safeParse(reply.data);
 		const projected = parsed.success
 			? projectAppCommentMessages(parsed.data, scope, options)
 			: null;
