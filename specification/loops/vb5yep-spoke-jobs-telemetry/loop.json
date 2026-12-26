@@ -1,0 +1,67 @@
+{
+	"name": "vb5yep-spoke-jobs-telemetry",
+	"goal": "Stop primary Mac spoke telemetry from overwriting active jobs telemetry with disabled on the hub, and report first dispatch tick immediately",
+	"createdAt": "2026-12-26T02:25:58.262Z",
+	"updatedAt": "2026-12-26T02:42:35.334Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-26T02:42:03.186Z",
+			"evidence": "Primary Mac spoke with jobs ran outer spoke telemetry (scheduler undefined -> enabled:false) concurrently with inner jobs telemetry, overwriting hub machine state to disabled; first dispatch tick also stayed stale until 60s poll."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-26T02:42:05.506Z",
+			"evidence": "tracker-jobs-ownership.test.ts only ran jobs.run() instead of full service.run() and never checked hub /sync/machine reports."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-26T02:42:27.472Z",
+			"evidence": "Recorded red at 74d9112562 on tracker-jobs-ownership.test.ts."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-26T02:42:30.870Z",
+			"evidence": "Skipped outer spoke telemetry while jobs lease is active, sourced fleet/machines from active jobs runtime in status(), and tracked Boolean(last_tick_at) in launchSampleRevision at f8f8632bb3."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-26T02:42:35.334Z",
+			"evidence": "Recorded green at f8f8632bb3 on unchanged tracker-jobs-ownership.test.ts."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
