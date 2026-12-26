@@ -13,9 +13,12 @@
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
 	import SchedulesCalendar from './SchedulesCalendar.svelte';
 	import SchedulesJobs from './SchedulesJobs.svelte';
-	import { jobCommand, projectSchedules } from '../../lib/factories/SchedulesFactory';
-	import { projectSchedulesCalendar } from '../../lib/factories/SchedulesFactory.calendar';
-	import { projectSchedulesJobs } from '../../lib/factories/SchedulesFactory.jobs';
+	import { jobCommand } from '../../lib/factories/SchedulesFactory';
+	import {
+		prepareSchedule,
+		scheduleTabs as tabs,
+		type ScheduleTab
+	} from '../../lib/factories/SchedulesFactory.prepare';
 	import type { BuiltReminderItem, BuiltRemindersInput } from './builtRemindersView.types';
 	import '../shared-primitives/tasks.css';
 	import '../shared-primitives/schedules.css';
@@ -42,8 +45,7 @@
 		actionable: (item: BuiltReminderItem) => boolean;
 		sessionFor?: (item: BuiltReminderItem) => { agent: string; start: () => void } | undefined;
 	} = $props();
-	const tabs = ['Reminders', 'Repeating jobs', 'Calendar'];
-	let tab = $state('Reminders');
+	let tab = $state<ScheduleTab>('Reminders');
 	$effect(() => {
 		const hit = host?.target();
 		if (!hit || hit.kind === 'task') return;
@@ -55,25 +57,9 @@
 	});
 	let selected = $state<string>();
 	let filter = $state<BuiltRemindersInput['scope']>();
-	const scope = $derived(filter ?? input.scope);
-	const model = $derived(projectSchedules({ ...input, scope, runs, timeZone, selected }));
-	const compact = $derived(tab === tabs[0] && !model.reminders.length && input.scope === 'both' && scope === 'both' && !runs?.length && !input.stored.length);
-	const calendarView = $derived(
-		projectSchedulesCalendar({ ...input, scope, runs, timeZone, selected, loading })
+	const view = $derived(
+		prepareSchedule({ ...input, runs, timeZone, selected, loading }, tab, filter)
 	);
-	const jobsView = $derived(
-		projectSchedulesJobs({ ...input, scope, runs, timeZone, selected, loading })
-	);
-	const summary = $derived(
-		tab === tabs[1]
-			? jobsView.state === 'error'
-				? 'Repeating jobs unavailable'
-				: jobsView.state === 'loading'
-					? 'Loading…'
-					: jobsView.active + ' repeating jobs on · ' + jobsView.pausedCount + ' paused'
-			: model.due + ' due now · ' + (model.reminders.length - model.due) + ' coming up'
-	);
-	const areas = $derived(scope === 'both' ? ['work', 'personal'] : [scope]);
 	function pick(day: string) {
 		selected = day;
 	}
@@ -97,7 +83,7 @@
 	}
 </script>
 
-{#snippet list(title: string, rows: typeof model.selectedRows, empty: string)}
+{#snippet list(title: string, rows: (typeof view.areas)[number]['rows'], empty: string)}
 	{@const due = rows.filter((row) => row.item?.dueNow).length}
 	<hx-section class="card">
 		<hx-div class="sec"
@@ -111,11 +97,23 @@
 				>{#if item}
 					<ListRow
 						title={item.title}
-						quietLine={[item.dueLabel, item.sourceLabel, session ? session.agent + ' can do this' : ''].filter(Boolean).join(' · ')}
+						quietLine={[
+							item.dueLabel,
+							item.sourceLabel,
+							session ? session.agent + ' can do this' : ''
+						]
+							.filter(Boolean)
+							.join(' · ')}
 						dotColor={item.dueNow ? 'warn' : undefined}
 						open={(event) => open(item, event)}
-						buttons={actionable(item) ? [{ label: 'Snooze' }, session ? { label: 'Start session' } : { label: 'Done', tone: 'ok' }] : []}
-						buttonTapped={(index, event) => (index === 0 ? open(item, event) : session ? session.start() : done(item))}
+						buttons={actionable(item)
+							? [
+									{ label: 'Snooze' },
+									session ? { label: 'Start session' } : { label: 'Done', tone: 'ok' }
+								]
+							: []}
+						buttonTapped={(index, event) =>
+							index === 0 ? open(item, event) : session ? session.start() : done(item)}
 					/>
 				{/if}</hx-div
 			>
@@ -130,27 +128,39 @@
 	data-harness-component="schedules-page"
 >
 	<hx-main class="page">
-		{#if !compact}
-			<PageHeader title="Schedules" {summary}>
-				<ScopeSwitch scope={scope === 'both' ? 'all' : scope} onChange={(value) => (filter = value === 'all' ? 'both' : value)} />
+		{#if !view.compact}
+			<PageHeader title="Schedules" summary={view.summary}>
+				<ScopeSwitch
+					scope={view.scope === 'both' ? 'all' : view.scope}
+					onChange={(value) => (filter = value === 'all' ? 'both' : value)}
+				/>
 			</PageHeader>
 			<hx-div class="row controls">
 				<hx-div class="seg" role="group" aria-label="Schedule view">
-					{#each tabs as name (name)}<hx-button type="button" class={tab === name ? 'on' : ''} aria-pressed={tab === name} onclick={() => (tab = name)}>{name}</hx-button>{/each}
+					{#each tabs as name (name)}<hx-button
+							type="button"
+							class={tab === name ? 'on' : ''}
+							aria-pressed={tab === name}
+							onclick={() => (tab = name)}>{name}</hx-button
+						>{/each}
 				</hx-div>
 			</hx-div>
 		{:else}
 			<hx-div class="compact-head">
 				<hx-h1 class="compact-title">Schedules</hx-h1>
 				<hx-div class="compact-nav" role="group" aria-label="Schedule view">
-					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[1])}>Repeating jobs</hx-button>
-					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[2])}>Calendar</hx-button>
+					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[1])}
+						>Repeating jobs</hx-button
+					>
+					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[2])}
+						>Calendar</hx-button
+					>
 				</hx-div>
 			</hx-div>
 		{/if}
 		{#if tab === tabs[2]}
 			<SchedulesCalendar
-				view={calendarView}
+				view={view.calendar}
 				{timeZone}
 				onDayPicked={pick}
 				onMonthChanged={pick}
@@ -162,37 +172,53 @@
 				onJobChoose={choose}
 			/>
 		{:else if tab === tabs[1]}
-			<SchedulesJobs view={jobsView} interactive={!!jobTapped} {jobDisabled} onChoose={choose} />
+			<SchedulesJobs view={view.jobs} interactive={!!jobTapped} {jobDisabled} onChoose={choose} />
+		{:else if view.list === 'compact-loading'}
+			<hx-p class="sub compact-loading" role="status">Loading…</hx-p>
+			<hx-div class={view.scope === 'both' ? 'two' : ''}>
+				{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section
+						class="card skeleton compact-skeleton"
+						aria-hidden="true"
+					></hx-section>{/each}
+			</hx-div>
+		{:else if view.list === 'compact-unavailable'}
+			<hx-section class="card compact-unavailable"
+				><hx-h2>This page could not load</hx-h2><hx-p class="sub">Live reminders unavailable.</hx-p
+				><hx-button type="button" class="btn compact-retry" onclick={() => location.reload()}
+					>Try again</hx-button
+				></hx-section
+			>
+		{:else if view.list === 'compact-empty'}
+			<hx-section class="card center compact-empty"
+				><hx-h2>Nothing scheduled</hx-h2><hx-p class="sub"
+					>Ask an agent to remind you, or to do something every day.</hx-p
+				></hx-section
+			>
+		{:else if view.list === 'loading'}
+			<hx-p class="sub" role="status">Loading…</hx-p>
+			<hx-div class={view.scope === 'both' ? 'two' : ''}>
+				{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section class="card skeleton" aria-hidden="true"
+						><hx-div class="skel-line"></hx-div><hx-div class="skel-line short"
+						></hx-div></hx-section
+					>{/each}
+			</hx-div>
+		{:else if view.list === 'unavailable'}
+			<hx-section class="card center"
+				><hx-h2>This page could not load</hx-h2><hx-p class="sub">Live reminders unavailable.</hx-p
+				><hx-button type="button" class="btn" onclick={() => location.reload()}>Try again</hx-button
+				></hx-section
+			>
+		{:else if view.list === 'empty'}
+			<hx-section class="card center"
+				><hx-h2>No reminders</hx-h2><hx-p class="sub">Keep a date or a repeating task here.</hx-p
+				></hx-section
+			>
 		{:else}
-			{#if compact && loading}
-				<hx-p class="sub compact-loading" role="status">Loading…</hx-p>
-				<hx-div class={scope === 'both' ? 'two' : ''}>
-					{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section class="card skeleton compact-skeleton" aria-hidden="true"></hx-section>{/each}
-				</hx-div>
-			{:else if compact && input.live === null}
-				<hx-section class="card compact-unavailable"><hx-h2>This page could not load</hx-h2><hx-p class="sub">Live reminders unavailable.</hx-p><hx-button type="button" class="btn compact-retry" onclick={() => location.reload()}>Try again</hx-button></hx-section>
-			{:else if compact}
-				<hx-section class="card center compact-empty"><hx-h2>Nothing scheduled</hx-h2><hx-p class="sub">Ask an agent to remind you, or to do something every day.</hx-p></hx-section>
-			{:else if loading && !model.reminders.length}
-				<hx-p class="sub" role="status">Loading…</hx-p>
-				<hx-div class={scope === 'both' ? 'two' : ''}>
-					{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section class="card skeleton" aria-hidden="true"><hx-div class="skel-line"></hx-div><hx-div class="skel-line short"></hx-div></hx-section>{/each}
-				</hx-div>
-			{:else if input.live === null && !model.reminders.length}
-				<hx-section class="card center"><hx-h2>This page could not load</hx-h2><hx-p class="sub">Live reminders unavailable.</hx-p><hx-button type="button" class="btn" onclick={() => location.reload()}>Try again</hx-button></hx-section>
-			{:else if !model.reminders.length}
-				<hx-section class="card center"><hx-h2>No reminders</hx-h2><hx-p class="sub">Keep a date or a repeating task here.</hx-p></hx-section>
-			{:else}
-				<hx-div class={scope === 'both' ? 'two' : ''}>
-					{#each areas as area (area)}
-						{@render list(
-							area === 'work' ? 'Work' : 'Personal',
-							model.reminders.filter((row) => row.area === area),
-							'No reminders here.'
-						)}
-					{/each}
-				</hx-div>
-			{/if}
+			<hx-div class={view.scope === 'both' ? 'two' : ''}>
+				{#each view.areas as area (area.title)}
+					{@render list(area.title, area.rows, 'No reminders here.')}
+				{/each}
+			</hx-div>
 		{/if}
 		<hx-dialog bind:this={confirmation} aria-labelledby="job-title" onclose={() => (chosen = null)}>
 			{#if chosen}
