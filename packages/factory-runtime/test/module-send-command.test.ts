@@ -30,3 +30,14 @@ describe('send-command', () => {
 		expect(() => sendCommand({ rejected: [200] })).toThrow('Invalid send-command settings');
 	});
 });
+
+it('passes on an accepted status that is not 200, and names it', async () => {
+	const send = sendCommand({ rejected: [], accepted: [200, 202] });
+	const data = { status: 'pending' };
+	expect(await send(async () => Response.json(data, { status: 202 }))).toEqual({
+		kind: 'reply',
+		data,
+		status: 202
+	});
+	expect(await send(async () => Response.json(data))).toEqual({ kind: 'reply', data });
+});

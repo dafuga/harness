@@ -161,3 +161,34 @@ test('Tracker preserves account-scope settings.preferredProvider records alongsi
 		payload: preferredProvider
 	});
 });
+
+test('Tracker surfaces the Hub sync storage limit message on 507 while keeping reads working', async ({
+	onTestFinished
+}) => {
+	const keys = await sealedScopeKeys(newScopeKeys());
+	const database = new DatabaseSync(':memory:');
+	onTestFinished(() => database.close());
+	new TrackerSchemaAdapter(database).initialize();
+	const journal = new TrackerSealedJournal(database, 'limit-log');
+	const limitMessage =
+		'Shared sync storage limit reached. Your data was not stored and no charge was made.';
+	const service = new TrackerSealedSyncService({
+		origin: new URL('https://tracker.example'),
+		deviceId: 'guest-device',
+		currentKeys: keys,
+		keysAt: () => keys,
+		store: journal,
+		request: (async (_url: URL, init: RequestInit) => {
+			if (init.method === 'POST') {
+				return Response.json(
+					{ error: 'storage-limit-reached', message: limitMessage },
+					{ status: 507 }
+				);
+			}
+			return Response.json({ ops: [], next: 0, more: false });
+		}) as typeof fetch
+	});
+	await service.stage(1, operation);
+	await expect(service.push()).rejects.toThrow(limitMessage);
+	await expect(service.pull()).resolves.toBe(false);
+});

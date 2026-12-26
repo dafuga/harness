@@ -7,13 +7,14 @@ import type {
 const expiry = 2 * 60 * 1000;
 const retain = 24 * 60 * 60 * 1000;
 
-export async function queueChat(
+/** The one conditional write: true when this call queued the message. */
+export async function insertChat(
 	db: D1Database,
 	actor: string,
 	message: HomeChatInput,
 	now: number
 ) {
-	await db
+	const written = await db
 		.prepare(
 			`INSERT OR IGNORE INTO hub_home_chat (actor_id, id, payload, created_at, status)
 			SELECT ?, ?, ?, ?, 'queued' WHERE (
@@ -22,6 +23,16 @@ export async function queueChat(
 		)
 		.bind(actor, message.id, JSON.stringify(message), now, actor, now - expiry)
 		.run();
+	return written.meta.changes === 1;
+}
+
+export async function queueChat(
+	db: D1Database,
+	actor: string,
+	message: HomeChatInput,
+	now: number
+) {
+	await insertChat(db, actor, message, now);
 	return await chatReceipt(db, actor, message.id, now);
 }
 

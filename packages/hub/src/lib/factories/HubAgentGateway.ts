@@ -1,3 +1,6 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
+import { sendCommand } from '@dafuga01/factory-runtime/modules/sendCommand';
 import { z } from 'zod';
 import { TrackerSyncAuth } from '../../../../tracker-hub/src/lib/projects-sessions/auth/trackerSyncAuth';
 import type { HubAgentPort } from '../../controllers/HubAgentController';
@@ -22,6 +25,11 @@ const stale = () => hubHttp({ error: 'request-conflict' }, 409);
 const unavailable = () => hubHttp({ error: 'executor-offline' }, 503);
 const unconfirmed = () => hubHttp({ error: 'unconfirmed' }, 502);
 const denied = () => hubHttp({ error: 'forbidden' }, 403);
+/** 202: the tracker holds the command and the computer has not answered yet. */
+const ownerAccess = checkAccess({ who: 'owner', allow: [{ resource: 'projects' }] });
+const send = sendCommand({ accepted: [200, 202], rejected: [403, 409] });
+const confirm = confirmReceipt({ outcomes: ['pending', 'applied', 'failed'] });
+const receiptFields = z.record(z.string(), z.unknown());
 
 function transport(config: z.infer<typeof binding>, fetcher: typeof fetch) {
 	const { origin, key, access } = config;
@@ -70,6 +78,7 @@ export function hubAgentGateway(
 	const available: HubAgentPort['available'] = async (project) =>
 		project.id === config.project && project.role === 'owner' && project.ownerId === owner;
 	return {
+		project: config.project,
 		available,
 		// This port never launches runs. Authorization is checked again before each reservation.
 		async revoke() {},
@@ -77,24 +86,19 @@ export function hubAgentGateway(
 			throw new Error('control-only');
 		},
 		async control(input, requestId) {
-			if (input.actor.id !== owner || !(await available(input.project))) return denied();
+			const guard = ownerAccess(
+				{ actor: input.actor, kind: 'browser', resource: 'projects' },
+				owner
+			);
+			if (!guard.allowed || input.actor.id !== owner || !(await available(input.project)))
+				return denied();
 			const { runId, position: expected } = input.payload as { runId: string; position?: number };
 			const target = resolveTarget(runId, config.host, projectId);
 			if (!target) return denied();
 			const current = await readState(post, target);
 			if (current instanceof Response) return current;
 			if (input.method === 'runStatus') return report(current, runId);
-			const action = actions.get(input.method);
-			if (!action) return denied();
-			const at = expected ?? current.position;
-			if (!canReserve(current, at, action)) return stale();
-			await input.authorize();
-			const command = { ...target, action, position: at, requestId };
-			try {
-				return await receipt(await post('reserve', command), { ...command, actor: owner }, runId);
-			} catch {
-				return unavailable();
-			}
+			return reserveControl({ post, target, current, input, expected, requestId, owner, runId });
 		}
 	};
 }
@@ -109,6 +113,28 @@ const actions = new Map([
 	['pauseRun', 'pause'],
 	['resumeRun', 'resume']
 ]);
+
+async function reserveControl(args: {
+	post: NonNullable<ReturnType<typeof transport>>;
+	target: { project: string; host: string; run: number };
+	current: z.infer<typeof state>;
+	input: Parameters<HubAgentPort['execute']>[0];
+	expected?: number;
+	requestId: string;
+	owner: string;
+	runId: string;
+}) {
+	const action = actions.get(args.input.method);
+	if (!action) return denied();
+	const at = args.expected ?? args.current.position;
+	if (!canReserve(args.current, at, action)) return stale();
+	await args.input.authorize();
+	const command = { ...args.target, action, position: at, requestId: args.requestId };
+	const reply = await send(async () => bounded(await args.post('reserve', command)));
+	if (reply.kind === 'rejected') return reply.status === 409 ? stale() : denied();
+	if (reply.kind === 'lost') return unavailable();
+	return receipt(reply, { ...command, actor: args.owner }, args.runId);
+}
 
 // The Worker replays an identical durable receipt before checking the new position.
 // Never report an older command after another terminal command has superseded it.
@@ -137,20 +163,30 @@ function report(current: z.infer<typeof state>, runId: string) {
 	const status = current.pending ? 'pending' : last;
 	return hubHttp({ status, position: current.position, runId }, current.pending ? 202 : 200);
 }
-async function receipt(
-	response: Response,
+/** A reply over 4 KiB is not read: the command then counts as lost. */
+async function bounded(response: Response) {
+	if (response.status !== 200 && response.status !== 202) return response;
+	return Response.json(await readSyncJson(response, 4096), { status: response.status });
+}
+
+/** Paused or running is said only for an applied receipt of this exact command. */
+function receipt(
+	reply: { data: unknown; status?: number },
 	expected: Record<string, string | number>,
 	runId: string
 ) {
-	if (response.status !== 200 && response.status !== 202) return failure(response);
-	const value = await readSyncJson(response, 4096);
-	const fields = z.record(z.string(), z.unknown()).safeParse(value).data;
-	if (!fields) return unconfirmed();
-	if (!Object.entries(expected).every(([key, item]) => fields[key] === item)) return unconfirmed();
-	const { status, position } = fields;
-	if (response.status === 202)
-		return status === 'pending' ? hubHttp({ status, position, runId }, 202) : unconfirmed();
-	if (status === 'failed') return hubHttp({ status, position, runId }, 409);
-	if (status !== 'applied') return unconfirmed();
+	const proof = confirm(reply.data, {
+		parse: (value) => receiptFields.safeParse(value).data,
+		match: (fields) => {
+			if (!Object.entries(expected).every(([key, item]) => fields[key] === item)) return;
+			const { status } = fields;
+			if (reply.status === 202) return status === 'pending' ? status : undefined;
+			return status === 'applied' || status === 'failed' ? status : undefined;
+		}
+	});
+	if (!proof.confirmed) return unconfirmed();
+	const { position } = proof.receipt;
+	if (proof.outcome === 'pending') return hubHttp({ status: 'pending', position, runId }, 202);
+	if (proof.outcome === 'failed') return hubHttp({ status: 'failed', position, runId }, 409);
 	return hubHttp({ status: expected.action === 'pause' ? 'paused' : 'running', position, runId });
 }

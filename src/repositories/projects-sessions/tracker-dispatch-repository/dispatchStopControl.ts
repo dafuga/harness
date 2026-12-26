@@ -44,8 +44,8 @@ export function trackerStopControl(
 					launch_source: null,
 					launch_pick: null,
 					'note+': run
-						? `stop requested for run #${run.id}; automatic launch paused for 24 hours`
-						: 'launch stopped; automatic launch paused for 24 hours'
+						? `stop requested for run #${run.id}; automatic launch paused until explicitly re-enabled`
+						: 'launch stopped; automatic launch paused until explicitly re-enabled'
 				}
 			});
 			return { item: items.getStored(itemId), run, missing };

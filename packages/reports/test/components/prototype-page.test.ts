@@ -153,15 +153,15 @@ test('the header identifies a shared build once and distinct states stay visible
 	expect(labels()).toEqual([version + ' · desktop', version + ' · phone', 'After · tablet']);
 });
 
-test('the loading viewer has a single Back action and keeps the Hub page title and switcher visible', () => {
+test('the loading viewer uses PreviewTopBar with Back and title-integrated Hub page switcher', () => {
 	const props = { selection, read: vi.fn(), close: vi.fn() };
 	const html = render(PrototypePage, { props }).body;
+	expect(html).toContain('data-part="PreviewTopBar"');
 	expect(html).toContain('Loading design…');
 	expect(html).toContain('Every Hub page from one set of parts');
-	expect(html).toContain('aria-label="Hub page"');
-	expect(html.match(/<option\b[^>]*>([^<]+)<\/option>/g)).toHaveLength(9);
-	expect(html).toContain('Schedules');
-	expect(html.match(/<button\b[^>]*>/g)).toEqual([expect.stringContaining('aria-label="Back"')]);
+	expect(html).toContain('aria-label="Page: Home. Show all pages"');
+	expect(html).not.toContain('<select');
+	expect(html).toContain('aria-label="Back"');
 });
 
 test('published regions stay on the preview, receipt and thread through a reply', async () => {

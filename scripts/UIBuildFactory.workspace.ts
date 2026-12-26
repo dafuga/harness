@@ -28,6 +28,7 @@ import pageRules from '../designs/page-access.json';
 import { collection } from '../packages/engine/src/lib/development-tooling/collection';
 import { ExpectedCliError } from '../src/core/errors';
 import { engineParts } from '../src/commands/development-tooling/factory-command/UIPlanFactory/pageParts';
+import type { Options } from './UIBuildFactory.workspace.types';
 
 const manifest = 'designs/engine-pages/plans.json';
 
@@ -346,8 +347,15 @@ export async function testPage(
 		await workspacePage('test', page ?? 'HubPages');
 		return;
 	}
+	if (page && !isKnownBuiltPage(page)) throw new ExpectedCliError(`unknown command '${page}'`);
 	const { testBuiltPages } = await import('./UIBuildFactory.workflow');
 	await testBuiltPages(page, options.database);
+}
+
+function isKnownBuiltPage(page: string): boolean {
+	if (page === 'Plans' || existsSync(join('designs/pages', `${page}.json`))) return true;
+	if (Object.values(registry.pages).some((p) => p.name === page)) return true;
+	return generateViews(process.cwd()).some((row) => row.plan.name === page);
 }
 
 export async function workspacePage(stage: 'plan' | 'build' | 'test', name: string) {
@@ -519,25 +527,6 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 	writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + '\n');
 	return receipt;
 }
-type Options = {
-	read?: string;
-	queries?: string;
-	records?: string;
-	write?: string;
-	entry?: string;
-	scope?: string;
-	user?: string;
-	bind?: string;
-	route?: string;
-	method?: string;
-	params?: string;
-	apply?: boolean;
-	on?: string;
-	factory?: string;
-	remove?: boolean;
-	roles?: string;
-	account?: string;
-};
 function check(ok: unknown, message: string): asserts ok {
 	if (!ok) throw new ExpectedCliError(message);
 }

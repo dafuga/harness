@@ -48,7 +48,12 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	ProjectsFactory: ['HubProjectsPage'],
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
 	FeedbackFactory: [],
-	AgentsServerFactory: ['HubAgentController', '/api/hub-home/agents'],
+	AgentsServerFactory: [
+		'HubAgentController',
+		'/api/hub-home/agents',
+		'/api/runs/[id]/pause',
+		'/api/runs/[id]/resume'
+	],
 	DecisionsServerFactory: ['reviewedAsksJob'],
 	AppsFactory: ['serveAppsGuard'],
 	ComputersFactory: ['HubHome', 'HubComputersPage'],

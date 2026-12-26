@@ -53,16 +53,21 @@ for (const [name, width, height] of [
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByText('Every Hub page from one set of parts')).toBeVisible();
 
-		const switcher = dialog.getByRole('combobox', { name: 'Hub page' });
-		await expect(switcher).toBeVisible();
-		const options = await switcher.locator('option').allTextContents();
+		const pageButton = dialog.getByRole('button', { name: /^Page: .*Show all pages$/ });
+		await expect(pageButton).toBeVisible();
+		await pageButton.click();
+		const menu = dialog.getByRole('menu', { name: 'Hub page' });
+		await expect(menu).toBeVisible();
+		const options = await menu.getByRole('menuitemradio').allTextContents();
 		expect(options).toEqual(expectedPages.map(([, label]) => label));
+		await pageButton.click();
 
 		const folder = join('output/prototype-live');
 		await mkdir(folder, { recursive: true });
 
 		for (const [id, label, selector] of expectedPages) {
-			await switcher.selectOption(id);
+			await pageButton.click();
+			await dialog.getByRole('menuitemradio', { name: label, exact: true }).click();
 			await expect(dialog.getByRole('heading', { name: label, exact: true }).first()).toBeVisible();
 			await expect(dialog.getByText(`No live render for ${label} yet.`)).toHaveCount(0);
 
@@ -81,11 +86,11 @@ for (const [name, width, height] of [
 			);
 
 			const headerOverlap = await dialog.evaluate((el) => {
-				const head = el.querySelector('.hx-detail-panel-head');
+				const head = el.querySelector('[data-part="PreviewTopBar"]');
 				if (!head) return false;
-				const back = head.querySelector('.hx-detail-panel-icon')?.getBoundingClientRect();
-				const titles = head.querySelector('.hx-detail-panel-titles')?.getBoundingClientRect();
-				const actions = head.querySelector('.hx-detail-panel-actions')?.getBoundingClientRect();
+				const back = head.querySelector('.pvb-ib')?.getBoundingClientRect();
+				const titles = head.querySelector('.pvb-pg-wrap')?.getBoundingClientRect();
+				const actions = head.querySelector('.pvb-actions')?.getBoundingClientRect();
 				const overlaps = (a?: DOMRect, b?: DOMRect) =>
 					!!a &&
 					!!b &&

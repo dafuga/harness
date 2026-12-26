@@ -1,11 +1,11 @@
 import { runVitestFiles } from '../checkUnitThread';
-import type { Receipt, UnitJob, UnitSelection } from '../checkUnitProtocol.types';
+import type { Receipt, UnitJob } from '../checkUnitProtocol.types';
 import { scoreHost } from '../checkUnitScores';
 import { earlyCompare } from './checkUnitEarly';
 import { sweep } from './checkUnitEvents';
 import { unitProgress } from './checkUnitProgress';
-
-export type SweepOptions = UnitSelection & { workers?: string };
+import type { Sweep } from './checkUnitSweep.types';
+export type { SweepOptions } from './checkUnitSweep.types';
 
 /** A full sweep runs a fixed number of Vitest workers: 4 on the Mac, 6 on the NUC. */
 export const sweepWorkers = (platform = process.platform) => (platform === 'darwin' ? 4 : 6);
@@ -16,14 +16,6 @@ export function fixedWorkers(value: string | undefined, full = false) {
 	if (!Number.isInteger(workers) || workers < 1) throw Error('Invalid worker count');
 	return workers;
 }
-
-type Sweep = {
-	root: string;
-	home: string;
-	tree: string;
-	jobs: UnitJob[];
-	options: SweepOptions;
-};
 
 /** One run's saved results, progress lines and early comparison with main. */
 export function startSweep({ root, home, tree, jobs, options }: Sweep) {

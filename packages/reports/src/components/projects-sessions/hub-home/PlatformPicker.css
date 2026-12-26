@@ -12,7 +12,7 @@
 	padding: 0 var(--hx-space-14);
 	border-radius: var(--hx-radius-pill);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
-	background: var(--hx-color-surface);
+	background: var(--hx-color-surface-raised);
 	color: var(--hx-color-text);
 	font: inherit;
 	font-size: var(--hx-type-size-compact);

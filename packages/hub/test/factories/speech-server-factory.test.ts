@@ -84,3 +84,37 @@ test('rejects blank transcripts, mismatched usage totals, and invalid usage coun
 	for (const invalidUsed of [-1, 1.5, NaN, Infinity])
 		expect(() => factory.usage(invalidUsed)).toThrow('Invalid speech usage');
 });
+
+test('non-owner pool uses reserveLimit while owner bypasses it', () => {
+	const nonOwner = SpeechServerFactory.authorize(session, now, 100, { ownerId: 'owner-1' })!;
+	expect(nonOwner.isOwner).toBe(false);
+	expect(nonOwner.nonOwnerLimit).toBe(1800);
+	expect(nonOwner.nonOwnerReservation(30)).toEqual({
+		usageDay: '2026-12-31',
+		seconds: 30,
+		limit: 1800,
+		now
+	});
+	expect(nonOwner.nonOwnerHeld({ allowed: true, usedSeconds: 30 }, 30)).toBe(true);
+	expect(nonOwner.nonOwnerHeld({ allowed: false, usedSeconds: 1800 }, 30)).toBe(false);
+	expect(nonOwner.nonOwnerUsage(1800)).toMatchObject({
+		sharedDailyLimitSeconds: 1800,
+		sharedUsedSeconds: 1800,
+		sharedRemainingSeconds: 0
+	});
+
+	const owner = SpeechServerFactory.authorize(session, now, 100, { ownerId: 'account' })!;
+	expect(owner.isOwner).toBe(true);
+	expect(owner.nonOwnerLimit).toBeNull();
+	expect(owner.nonOwnerReservation(30)).toBeNull();
+	expect(owner.nonOwnerUsage(0)).toBeNull();
+
+	for (const bad of [0, -1, 1.5, NaN, 36001]) {
+		expect(
+			SpeechServerFactory.authorize(session, now, 100, {
+				ownerId: 'owner-1',
+				nonOwnerDailyLimitSeconds: bad
+			})
+		).toBeNull();
+	}
+});

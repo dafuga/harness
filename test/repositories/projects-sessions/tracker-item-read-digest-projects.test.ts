@@ -25,7 +25,7 @@ test('every agent gets one line with its counts, soonest ETA and latest human no
 		expect.objectContaining({
 			id: 'pj0005',
 			reason: 'Legacy automatic launch pause',
-			until: '2026-07-02T08:00:00.000Z'
+			until: null
 		})
 	]);
 	expect(projects.map(({ project }) => project)).toEqual([

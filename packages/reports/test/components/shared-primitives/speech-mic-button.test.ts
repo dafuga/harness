@@ -159,6 +159,72 @@ test('startSpeechDictation releases browser microphone tracks when MediaRecorder
 	}
 });
 
+test('startSpeechDictation surfaces the shared non-owner daily limit message without recording', async () => {
+	let recorderCalls = 0;
+	const error = await new Promise<string | undefined>((resolve) => {
+		startSpeechDictation(
+			{
+				onRecording: () => {},
+				onTranscribing: () => {},
+				onTranscript: () => {},
+				onDone: resolve
+			},
+			{
+				fetchImpl: async () =>
+					Response.json({
+						available: true,
+						remainingSeconds: 0,
+						sharedLimitReached: true
+					}),
+				createRecorder: async () => {
+					recorderCalls += 1;
+					return null;
+				}
+			}
+		);
+	});
+	expect(error).toBe(
+		'Shared daily dictation limit reached. Try again tomorrow. No charge was made.'
+	);
+	expect(recorderCalls).toBe(0);
+});
+
+test('startSpeechDictation surfaces shared-limit-reached on POST refusal', async () => {
+	let handlers: Parameters<SpeechDictationRecorder['start']>[0] | null = null;
+	const error = await new Promise<string | undefined>((resolve) => {
+		const session = startSpeechDictation(
+			{
+				onRecording: () => {
+					handlers?.onData(new Blob([new Uint8Array([1, 2])], { type: 'audio/webm' }));
+					session.stop();
+				},
+				onTranscribing: () => {},
+				onTranscript: () => {},
+				onDone: resolve
+			},
+			{
+				fetchImpl: async (_input, init) => {
+					if ((init?.method ?? 'GET') === 'GET') {
+						return Response.json({ available: true, remainingSeconds: 30 });
+					}
+					return Response.json({ error: 'shared-limit-reached' }, { status: 429 });
+				},
+				createRecorder: async () => ({
+					start(next) {
+						handlers = next;
+					},
+					stop() {
+						handlers?.onStop();
+					}
+				})
+			}
+		);
+	});
+	expect(error).toBe(
+		'Shared daily dictation limit reached. Try again tomorrow. No charge was made.'
+	);
+});
+
 test('SpeakButton renders an accessible non-submitting mic button', () => {
 	const { body } = render(SpeakButton, {
 		props: { label: 'Dictate to Chief of Staff', onTranscript: () => {} }

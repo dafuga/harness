@@ -230,8 +230,10 @@
       "queries": [
         "apps",
         "builds",
+        "built",
         "comments",
-        "imports"
+        "imports",
+        "platforms"
       ]
     },
     "prototype": {
@@ -247,8 +249,10 @@
       "queries": [
         "apps",
         "builds",
+        "built",
         "comments",
         "imports",
+        "platforms",
         "review"
       ]
     },

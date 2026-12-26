@@ -475,7 +475,11 @@ async function checkDialogAccess(page, origin, key, spec) {
 	const { role, name } = spec.openDialog[0].control;
 	const row = await page.getByRole(role, { name }).elementHandle();
 	const label = await row.textContent();
-	await checkInteractions(page, spec.openDialog);
+	// Only the Hub's connector asks this. Without one, the viewer looks like a lost connection.
+	await Promise.all([
+		page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/status'),
+		checkInteractions(page, spec.openDialog)
+	]);
 	const dialog = await page.getByRole('dialog').elementHandle();
 	const viewer = await page
 		.getByRole('dialog')
@@ -575,7 +579,8 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 			const screen = spec.viewports?.[viewport] ?? size;
 			await page.setViewportSize(screen);
 			if (spec.fromHome) {
-				await page.goto(origin);
+				// A click before the page's scripts run is lost.
+				await page.goto(origin, { waitUntil: 'networkidle' });
 				const tabs = page.getByRole('navigation', { name: 'Main tabs' });
 				if (await tabs.isVisible()) await tabs.getByText('More', { exact: true }).click();
 				await checkInteractions(page, spec.fromHome);

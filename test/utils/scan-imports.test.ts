@@ -28,7 +28,7 @@ test('scanImports records HTTP requests without reading URL-looking text as call
 test(
 	'scanImports reads static, type, side-effect, re-export, dynamic, require and URL references',
 	() =>
-		measureWorkload('function.scan-imports', 'scan-supported-module-references', () => {
+		measureWorkload('function.scan-imports', 'scan-supported-module-references', async () => {
 			const code = [
 				"import defaultValue, { a,\n\tb } from './multi';",
 				"import type { T } from './types';",
@@ -54,7 +54,7 @@ test(
 				{ specifier: './asset.wasm', via: 'url', typeOnly: false },
 				{ specifier: 'node:path', via: 'import', typeOnly: false }
 			]);
-			assertColdEntries(
+			await assertColdEntries(
 				[
 					'src/utils/scanImports.ts',
 					'src/utils/development-tooling/scanImports.ts',

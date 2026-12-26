@@ -1,5 +1,6 @@
 import type { Installed } from './console-scale.e2e.test.types';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { runHarness } from './support/cli';
@@ -61,6 +62,28 @@ beforeAll(async () => {
 afterAll(async () => {
 	await worker?.stop();
 	await target?.dispose();
+});
+
+test('one scale record adds 27 screenshots and one clip to a copy of the index', async () => {
+	const root = await mkdtemp(join(tmpdir(), 'console-scale-'));
+	try {
+		const source = join(root, 'source');
+		const copy = join(root, 'copy');
+		await mkdir(source);
+		const manifest = JSON.stringify({ revisions: [] });
+		await writeFile(join(source, 'index.json'), manifest);
+		const names = await withRecordedMedia(source, copy, 1);
+		expect(await readdir(source)).toEqual(['index.json']);
+		expect(await readFile(join(copy, 'index.json'), 'utf8')).toBe(manifest);
+		expect(names.filter((name) => name.endsWith('.png'))).toHaveLength(27);
+		expect(names.filter((name) => name.endsWith('.wav'))).toHaveLength(1);
+		expect(await weighed(join(copy, 'media'))).toEqual({
+			files: 28,
+			bytes: (9 * (300 + 180 + 90) + 88) * 1024
+		});
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
 });
 
 scaled(

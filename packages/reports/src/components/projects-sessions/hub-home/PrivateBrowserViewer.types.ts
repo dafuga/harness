@@ -72,6 +72,10 @@ export interface PrivateBrowserViewerProps extends PrivateBrowserTarget {
 	statechanged?: (state: PrivateBrowserViewerState) => void;
 	closed?: (value: '') => void;
 	ended?: (saved: boolean) => void;
+	canUseSavedCard?: boolean;
+	cardStatus?: string;
+	onUseSavedCard?: () => void;
+	onHandBack?: () => void;
 	/** How to reach the computer. A page leaves this out; pictures and tests give their own. */
 	connect?: PrivateBrowserConnect;
 }

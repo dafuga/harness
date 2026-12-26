@@ -57,6 +57,10 @@ export interface TrackerNotificationSource {
 	createdAt: number;
 	items(): readonly TrackerNotificationItem[];
 	scheduledItems?(through: number): readonly TrackerNotificationItem[];
+	directReminderItems?(): readonly TrackerNotificationItem[];
+	callbackItems?(): readonly TrackerNotificationItem[];
+	flaggedItems?(): readonly TrackerNotificationItem[];
+	dueItems?(): readonly TrackerNotificationItem[];
 	item(id: string): TrackerNotificationItem | undefined;
 	agent(
 		name: string
@@ -73,6 +77,8 @@ export interface TrackerNotificationSource {
 }
 
 export interface TrackerNotificationQueue {
+	/** Read the current committed queue state without cloning or writing. */
+	peek?<T>(inspect: (state: Readonly<TrackerNotificationState>) => T): T;
 	/** Atomically persist mutations to the draft or keep the previous state on error. */
 	update<T>(change: (draft: TrackerNotificationState) => T): T;
 	/** Serialize workers sharing this durable queue, across the send and outcome commit. */

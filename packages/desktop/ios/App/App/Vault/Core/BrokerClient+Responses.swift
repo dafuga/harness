@@ -28,6 +28,7 @@ extension BrokerClient {
 public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
     public let executor: String
     public let origin: String
+    public var path: String? = nil
     public let field: String
     public let fields: [String]?
     public let action: String
@@ -39,6 +40,55 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
     let runnerFingerprint: String
 
     var profileRequest: Bool { action == "unlock-profile" || field == "profile-key" }
+    /// Version 2 lets Harness reopen the page once more in the session. The screen has to say so.
+    var mayReopen: Bool { recipeDigest == Self.profileRecipe(2) }
+
+    private static let profile = "harness-browser-google-slack"
+    private static func profileRecipe(_ version: Int) -> String {
+        BrokerProtocol.fingerprint(Data("unlock-profile/v\(version)/\(profile)".utf8))
+    }
+
+    /// Fixed allowlist of (paired broker origin -> pinned executor) permitted for saved-card fill.
+    /// Changing this list requires Chief of Staff review. An empty list means no fill.
+    enum SavedCardAllowlist {
+        static let brokersToExecutors: [String: String] = [:]
+    }
+
+    /// Canonical origin + path (never query or fragment) shown on the iPhone approval screen.
+    var shopAddress: String {
+        guard let cleanPath = Self.cleanPath(path) else { return origin }
+        return origin + cleanPath
+    }
+
+    static func cleanPath(_ raw: String?) -> String? {
+        let value = raw ?? "/"
+        guard value.hasPrefix("/"), !value.contains("?"), !value.contains("#"),
+              value.utf8.count <= 256 else { return nil }
+        return value
+    }
+
+    /// Phone-side check for saved-card fill: accepts only a paired broker & executor on the fixed
+    /// allowlist, computes the recipe digest itself from origin+path and fields, 60s max lifetime.
+    /// Merchant and amount ("The page says") are display-only and never used to decide.
+    func permitsPinnedSavedCard(
+        broker: String,
+        now: Int64,
+        allowlist: [String: String] = SavedCardAllowlist.brokersToExecutors
+    ) -> Bool {
+        guard let expectedExecutor = allowlist[broker], !expectedExecutor.isEmpty,
+              executor == expectedExecutor,
+              let cleanPath = Self.cleanPath(path),
+              action == "fill-card",
+              field == "payment-details",
+              fields == ["card-number", "expiry-month", "expiry-year", "security-code"],
+              UUID(uuidString: tabId)?.uuidString.lowercased() == tabId,
+              expiresAt - now <= 60_000,
+              (try? BrokerProtocol.origin(origin)) != nil,
+              (try? recipient(now: now)) != nil
+        else { return false }
+        let expectedRecipe = "v1|\(expectedExecutor)|\(origin)\(cleanPath)|fill-card|payment-details|card-number,expiry-month,expiry-year,security-code|no-submit"
+        return recipeDigest == BrokerProtocol.fingerprint(Data(expectedRecipe.utf8))
+    }
 
     func permitsPayPalCard(broker: String, now: Int64) -> Bool {
         let recipe = "v1|paypal-card-mb2|https://www.paypal.com/myaccount/money/cards/new|fill-card|payment-details|cc-number,cc-exp,cc-csc|MM/YY|no-submit"
@@ -51,11 +101,10 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
     }
 
     func checkProfile(now: Int64) throws {
-        let profile = "harness-browser-google-slack"
-        let digest = BrokerProtocol.fingerprint(Data("unlock-profile/v1/\(profile)".utf8))
+        let profile = Self.profile
         guard action == "unlock-profile", field == "profile-key", fields == nil,
               origin == "https://profile.harness.invalid", tabId == profile, executor == profile,
-              recipeDigest == digest, expiresAt > now, expiresAt - now <= 60_000
+              recipeDigest == Self.profileRecipe(1) || mayReopen, expiresAt > now, expiresAt - now <= 60_000
         else { throw BrokerError.invalidRequest }
         _ = try recipient(now: now)
     }
@@ -89,7 +138,9 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
               BrokerProtocol.fingerprint(key) == runnerFingerprint else { throw BrokerError.invalidRequest }
         return try Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)
     }
+}
 
+extension PrivateBrowserOffer {
     /// The caller pins the reviewed destination and recipe before requesting biometric access.
     func sealCard(
         _ record: Data, now: Int64, agreement: (P256.KeyAgreement.PublicKey) throws -> SharedSecret
@@ -128,13 +179,14 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
         let sealed: SecretEnvelope
 
         enum CodingKeys: String, CodingKey {
-            case executor, origin, field, fields, action, requestId, expiresAt, tabId, recipeDigest, runnerFingerprint, sealed
+            case executor, origin, path, field, fields, action, requestId, expiresAt, tabId, recipeDigest, runnerFingerprint, sealed
         }
 
         func encode(to encoder: Encoder) throws {
             var fields = encoder.container(keyedBy: CodingKeys.self)
             try fields.encode(offer.executor, forKey: .executor)
             try fields.encode(offer.origin, forKey: .origin)
+            try fields.encodeIfPresent(offer.path, forKey: .path)
             try fields.encode(offer.field, forKey: .field)
             try fields.encodeIfPresent(offer.fields, forKey: .fields)
             try fields.encode(offer.action, forKey: .action)

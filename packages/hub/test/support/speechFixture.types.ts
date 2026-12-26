@@ -10,6 +10,8 @@ export interface SpeechHubOptions {
 	groqModel?: string;
 	apiKey?: string;
 	dailyLimitSeconds?: number;
+	ownerId?: string;
+	nonOwnerDailyLimitSeconds?: number;
 }
 
 export interface AudioPostFields {

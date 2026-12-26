@@ -22,12 +22,18 @@ public class HarnessAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticat
         #if DEBUG && targetEnvironment(simulator)
         if previewLaunch {
             let preview = HubAccountSession(origin: hubOrigin, vault: PreviewVault())
-            preview.accountEnded = { TrackerRefresh.session.endAccount() }
+            preview.accountEnded = {
+                TrackerRefresh.session.endAccount()
+                TrackerRefresh.viewerSession.endAccount()
+            }
             return preview
         }
         #endif
         let session = HubAccountSession(origin: hubOrigin)
-        session.accountEnded = { TrackerRefresh.session.endAccount() }
+        session.accountEnded = {
+            TrackerRefresh.session.endAccount()
+            TrackerRefresh.viewerSession.endAccount()
+        }
         return session
     }()
 

@@ -59,8 +59,10 @@ export function describeUrlRejection(reason: AppUrlRejectionReason): string {
 	return REJECTION_MESSAGES[reason];
 }
 
+const UNKNOWN_BADGE = { state: 'unknown', label: 'Unknown' };
+
 export function environmentBadge(env: AppEnvironmentItem): { state: string; label: string } {
-	if (env.state !== 'ready') return STATE_BADGE[env.state];
+	if (env.state !== 'ready') return STATE_BADGE[env.state] ?? UNKNOWN_BADGE;
 	return (env.health && HEALTH_BADGE[env.health]) || STATE_BADGE.ready;
 }
 

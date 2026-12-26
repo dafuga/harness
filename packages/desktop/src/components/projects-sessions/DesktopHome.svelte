@@ -21,6 +21,13 @@
 	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+	import BrowserSessionWindow from '$reports/components/projects-sessions/hub-home/BrowserSessionWindow.svelte';
+	import {
+		createTakeOverController,
+		type ResolvedTakeOver
+	} from '$reports/components/projects-sessions/hub-home/vaultTakeOverBridge';
+	import type { BrowserFacts } from '../../../../remote/src/models/networking-security/RemoteBrowser.types';
+	import type { PrivateBrowserListItem } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer.types';
 	import {
 		nativePersonalActions,
 		openNativeVault,
@@ -31,6 +38,7 @@
 		provideHomeCosChat
 	} from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import { hubSpecDocumentKey } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
+	import { privateBrowserConnectKey } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
 	import type { DesktopHomeProps } from '../../utils/projects-sessions/desktopHomeView.types';
@@ -51,6 +59,9 @@
 			inbox: workspace.bridge?.trackerInbox
 		}));
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
+	if (account?.environment?.connectPrivateBrowser) {
+		setContext(privateBrowserConnectKey, account.environment.connectPrivateBrowser);
+	}
 	if (!homeCosChat())
 		provideHomeCosChat(
 			() => void source.sync(),
@@ -66,7 +77,23 @@
 	let vaultIssue = $state('');
 	let vaultPending = $state<number>();
 	let resolvedPreviewHost = $state<string>();
+	let takeOverSessions = $state<(PrivateBrowserListItem & BrowserFacts)[]>([]);
+	let activeTakeOver = $state<ResolvedTakeOver | null>(null);
 	let opener: HTMLElement | null = null;
+	const takeOver = createTakeOverController({
+		isSignedIn: () => account.signedIn,
+		getSessions: () => takeOverSessions,
+		openViewer: (resolved) => {
+			vaultIssue = '';
+			activeTakeOver = resolved;
+		},
+		closeViewer: () => {
+			activeTakeOver = null;
+		},
+		openVaultRequest: (requestId) => {
+			void openVault(requestId);
+		}
+	});
 	const canOpenVault = $derived(Boolean(workspace.remote.phone?.openVault));
 	$effect(() => {
 		if (!account.signedIn) {
@@ -108,9 +135,13 @@
 	const refreshVault = () =>
 		workspace.remote.phone?.openVault &&
 		void readVaultPendingCount().then((n) => (vaultPending = n));
-	const openVault = async () => {
+	const openVault = async (requestId?: string) => {
 		vaultIssue = '';
-		vaultIssue = await openNativeVault(workspace.remote.phone?.openVault);
+		vaultIssue = await openNativeVault(
+			workspace.remote.phone?.openVault
+				? () => workspace.remote.phone!.openVault!(requestId)
+				: undefined
+		);
 		refreshVault();
 	};
 	const open = (section: HomeSection, id?: string) => {
@@ -127,9 +158,31 @@
 	onMount(() => {
 		const leave = source.showSchemePage();
 		const stop = shared ? (void source.sync(), undefined) : source.start();
+		const stopTakeOver = workspace.remote.phone?.onVaultTakeOver?.((wish) => {
+			const read = workspace.bridge?.browserSessions;
+			if (!account.signedIn || !read) {
+				activeTakeOver = null;
+				vaultIssue = 'That browser session is no longer open.';
+				return;
+			}
+			void read()
+				.catch(() => [] as (PrivateBrowserListItem & BrowserFacts)[])
+				.then((sessions) => {
+					takeOverSessions = sessions;
+					if (!takeOver.handleWish(wish)) {
+						activeTakeOver = null;
+						vaultIssue = 'That browser session is no longer open.';
+					}
+				});
+		});
 		refreshVault();
 		window.addEventListener('focus', refreshVault);
-		return () => (window.removeEventListener('focus', refreshVault), leave(), stop?.());
+		return () => (
+			window.removeEventListener('focus', refreshVault),
+			stopTakeOver?.(),
+			leave(),
+			stop?.()
+		);
 	});
 </script>
 
@@ -161,6 +214,20 @@
 	</hx-div>
 	<!-- prettier-ignore -->
 	{#if selected}<HubHomeDialogs {selected} {view} {agentId} {open} send={source.send} receipt={source.receipt} reload={() => { void source.sync(); void workspace.loadProjects(); }} {close} />{/if}
+	{#if activeTakeOver}
+		<BrowserSessionWindow
+			sessions={takeOverSessions}
+			selected={activeTakeOver.sessionId}
+			canUseSavedCard={activeTakeOver.canUseSavedCard}
+			onHandBack={() => takeOver.handBack()}
+			onUseSavedCard={activeTakeOver.canUseSavedCard ? () => takeOver.useSavedCard() : undefined}
+			closed={() => {
+				activeTakeOver = null;
+			}}
+			statechanged={() => {}}
+			ended={() => {}}
+		/>
+	{/if}
 </hx-div>
 {#snippet builtComputers()}
 	<HubComputersPage

@@ -32,6 +32,7 @@ import {
 import { parsePreviewNativeReply, projectPreviewCall } from './projectPreviewCall';
 import { readPreviewHost } from './projectPreviewValidation';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
+import { readBrowserSessions } from './browserSessionsCall';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 const changed = 'The account on this phone changed. Reload and try again.';
@@ -95,6 +96,7 @@ function accountBrowserBridge(
 		...browserBridge(browserApiOf(send)),
 		homeAskDesign: async ({ id }) =>
 			json(await send({ method: 'GET', path: '/api/hub-home/design', query: { id } })),
+		browserSessions: () => readBrowserSessions(send),
 		prototypeRequest: async (input) => json(await send(prototypeImportCall(input))),
 		projectPreviewRequest: async (input) => preview(projectPreviewCall(input))
 	};
