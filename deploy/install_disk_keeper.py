@@ -14,9 +14,12 @@ def definitions(home, mac):
     env = f'{home}/.local/bin:{home}/.bun/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin'
     if mac:
         path = home / 'Library/LaunchAgents' / (LABEL + '.plist')
-        yield path, plistlib.dumps({'Label': LABEL, 'StartInterval': 3600,
-                                        'EnvironmentVariables': {'PATH': env},
-                                        'ProgramArguments': [PYTHON, '-I', str(script), '--apply']})
+        yield path, plistlib.dumps({
+            'Label': LABEL,
+            'StartInterval': 3600,
+            'EnvironmentVariables': {'PATH': env},
+            'ProgramArguments': [PYTHON, '-I', str(script), '--apply'],
+        })
     else:
         units = home / '.config/systemd/user'
         yield units / 'disk-keeper.service', f"""[Unit]
@@ -46,16 +49,28 @@ def install(home, mac, apply):
     if not apply:
         return
     for path, data in plans:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open('xb') as out:
-            out.write(data)
+        write_definition(path, data)
+    start_service(mac, plans[0][0])
+
+
+def write_definition(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as out:
+        out.write(data)
+
+
+def start_service(mac, plist):
     if mac:
         domain = f'gui/{os.getuid()}'
-        subprocess.run(['launchctl', 'bootstrap', domain, plans[0][0]], check=True)
+        subprocess.run(['launchctl', 'bootstrap', domain, plist], check=True)
         subprocess.run(['launchctl', 'kickstart', f'{domain}/{LABEL}'], check=True)
     else:
-        for args in [['daemon-reload'], ['enable', '--now', 'disk-keeper.timer'],
-                     ['start', 'disk-keeper.service']]:
+        commands = [
+            ['daemon-reload'],
+            ['enable', '--now', 'disk-keeper.timer'],
+            ['start', 'disk-keeper.service'],
+        ]
+        for args in commands:
             subprocess.run(['systemctl', '--user', *args], check=True)
 
 

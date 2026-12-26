@@ -5,19 +5,22 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import disk_keeper as keeper
 import install_disk_keeper as installer
 
 
-class Keeper(unittest.TestCase):
+class FakeHome(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.home = Path(temp.name).resolve()
         self.attempt = self.home / keeper.ATTEMPTS / ('a' * 64)
         self.tree = self.attempt / 'worktree'
+        patterns = patch.object(keeper, 'TMP_CACHE_PATTERNS', ())
+        patterns.start()
+        self.addCleanup(patterns.stop)
 
     def plant(self, name):
         path = self.home / name
@@ -26,12 +29,19 @@ class Keeper(unittest.TestCase):
         os.utime(path, (1, 1))
         return path
 
+
+class CleanupTests(FakeHome):
     def test_siblings(self):
-        trash = [self.plant('.npm/_cacache/tmp/12345678'), self.plant(self.attempt / 'pane-tail'),
-                 self.plant('Library/Developer/Xcode/DerivedData/x/Build/Intermediates.noindex/x.o')]
-        safe = [self.plant(x) for x in ['Documents/x.o', '.ssh/id_ed25519', 'backups/x',
-                                        'vm.qcow2', '.npm/_cacache/tmp/m.safetensors',
-                                        self.attempt / 'exit', 'outside/abcdef12']]
+        trash = [
+            self.plant('.npm/_cacache/tmp/12345678'),
+            self.plant(self.attempt / 'pane-tail'),
+            self.plant('Library/Developer/Xcode/DerivedData/x/Build/Intermediates.noindex/x.o'),
+        ]
+        protected = [
+            'Documents/x.o', '.ssh/id_ed25519', 'backups/x', 'vm.qcow2',
+            '.npm/_cacache/tmp/m.safetensors', self.attempt / 'exit', 'outside/abcdef12',
+        ]
+        safe = [self.plant(name) for name in protected]
         os.utime(self.attempt, (1, 1))
         (self.home / '.npm/_cacache/tmp/abcdef12').symlink_to(safe[-1])
         (self.home / '.cache').symlink_to(self.home / 'outside')
@@ -87,6 +97,30 @@ class Keeper(unittest.TestCase):
             keeper.clean(self.home, True, keeper.Counter())
         self.assertFalse(self.tree.exists())
 
+    def test_chrome_and_packages(self):
+        clone = self.plant(
+            'X/com.google.Chrome.code_sign_clone/code_sign_clone.a1/'
+            'Google Chrome.app.bundle/Contents/MacOS/Google Chrome'
+        )
+        package = self.plant('.npm/_cacache/content-v2/sha512/01/23/' + 'a' * 124)
+        fresh = self.plant('.npm/_cacache/tmp/87654321')
+        fresh.touch()
+        calls = ['Google Chrome', '', str(self.home / 'T')]
+        with (
+            patch.object(keeper, 'MAC', True),
+            patch.object(Path, 'home', return_value=self.home),
+            patch.object(keeper, 'active_ps', return_value=''),
+            patch.object(keeper, 'command', side_effect=calls),
+        ):
+            keeper.clean(self.home, True, keeper.Counter())
+            self.assertTrue(clone.exists())
+            self.assertFalse(package.exists())
+            keeper.clean(self.home, True, keeper.Counter())
+            self.assertFalse(clone.exists())
+            self.assertTrue(fresh.exists())
+
+
+class ReportingTests(FakeHome):
     def test_largest_reports_real_sizes_and_timeouts(self):
         for rel in ('projects', keeper.ATTEMPTS, '.codex', '.local/state/tracker', 'Library/Application Support'):
             (self.home / rel).mkdir(parents=True, exist_ok=True)
@@ -115,49 +149,66 @@ class Keeper(unittest.TestCase):
         self.assertLess(report.index(keeper.ATTEMPTS), report.index('.codex'))
         self.assertIn('timed out: .local/state/tracker', report)
 
-    def test_chrome_and_packages(self):
-        clone = self.plant('X/com.google.Chrome.code_sign_clone/code_sign_clone.a1/'
-                           'Google Chrome.app.bundle/Contents/MacOS/Google Chrome')
-        package = self.plant('.npm/_cacache/content-v2/sha512/01/23/' + 'a' * 124)
-        fresh = self.plant('.npm/_cacache/tmp/87654321')
-        fresh.touch()
-        with patch.object(keeper, 'MAC', True), patch.object(Path, 'home', return_value=self.home), \
-                patch.object(keeper, 'active_ps', return_value=''), \
-                patch.object(keeper, 'command', side_effect=['Google Chrome', '', str(self.home / 'T')]):
-            keeper.clean(self.home, True, keeper.Counter())
-            self.assertTrue(clone.exists())
-            self.assertFalse(package.exists())
-            keeper.clean(self.home, True, keeper.Counter())
-            self.assertFalse(clone.exists())
-            self.assertTrue(fresh.exists())
-
     def test_levels(self):
         for gb, mac in [(150, True), (149, True), (100, True), (99, True), (45, True), (44, True), (20, False)]:
-            with patch.object(keeper, 'MAC', mac), patch.object(keeper, 'command') as call, \
-                    patch.object(keeper, 'clean') as clean, patch.object(keeper.shutil, 'disk_usage',
-                    return_value=SimpleNamespace(free=gb * keeper.GB)):
-                keeper.run(self.home, True)
-                self.assertEqual(clean.called, gb < 150)
-                actions = [x.args[1] for x in call.call_args_list]
-                self.assertEqual('alert' in actions, gb < 45)
-                self.assertEqual('thinlocalsnapshots' in actions, mac and gb < 100)
-                self.assertEqual(actions[-1], 'note')
+            self.check_pressure(gb, mac)
 
-    def test_install(self):
-        for mac in [True, False]:
-            plans = list(installer.definitions(self.home, mac))
-            sibling = self.plant(plans[0][0].parent / 'other')
-            with patch.object(subprocess, 'run'):
-                installer.install(self.home, mac, False)
-                self.assertFalse(plans[0][0].exists())
+    def check_pressure(self, gb, mac):
+        usage = SimpleNamespace(free=gb * keeper.GB)
+        with (
+            patch.object(keeper, 'MAC', mac),
+            patch.object(keeper, 'command') as call,
+            patch.object(keeper, 'clean') as clean,
+            patch.object(keeper.shutil, 'disk_usage', return_value=usage),
+        ):
+            keeper.run(self.home, True)
+        self.assertEqual(clean.called, gb < 150)
+        actions = [x.args[1] for x in call.call_args_list]
+        self.assertEqual('alert' in actions, gb < 45)
+        self.assertEqual('thinlocalsnapshots' in actions, mac and gb < 100)
+        self.assertEqual(actions[-1], 'note')
+
+
+class InstallationTests(FakeHome):
+    def test_launch_agent(self):
+        plans, calls = self.check_install(True)
+        domain = f'gui/{os.getuid()}'
+        self.assertEqual(calls, [
+            call(['launchctl', 'bootstrap', domain, plans[0][0]], check=True),
+            call(['launchctl', 'kickstart', f'{domain}/{installer.LABEL}'], check=True),
+        ])
+        config = plistlib.loads(plans[0][0].read_bytes())
+        self.assertEqual(config['StartInterval'], 3600)
+        self.assertEqual(config['ProgramArguments'], [
+            installer.PYTHON, '-I', str(self.home / '.local/bin/disk_keeper.py'), '--apply'
+        ])
+
+    def test_systemd_timer(self):
+        plans, calls = self.check_install(False)
+        self.assertEqual(calls, [
+            call(['systemctl', '--user', 'daemon-reload'], check=True),
+            call(['systemctl', '--user', 'enable', '--now', 'disk-keeper.timer'], check=True),
+            call(['systemctl', '--user', 'start', 'disk-keeper.service'], check=True),
+        ])
+        self.assertIn('OnCalendar=hourly', plans[-1][0].read_text())
+
+    def check_install(self, mac):
+        plans = list(installer.definitions(self.home, mac))
+        sibling = self.plant(plans[0][0].parent / 'other')
+        with patch.object(subprocess, 'run') as run:
+            installer.install(self.home, mac, False)
+            run.assert_not_called()
+            self.assertFalse(any(path.exists() for path, _ in plans))
+            installer.install(self.home, mac, True)
+            for path, data in plans:
+                self.assertEqual(path.read_bytes(), data)
+            calls = list(run.call_args_list)
+            run.reset_mock()
+            with self.assertRaises(FileExistsError):
                 installer.install(self.home, mac, True)
-                self.assertTrue(sibling.exists())
-                if mac:
-                    self.assertEqual(plistlib.loads(plans[0][0].read_bytes())['StartInterval'], 3600)
-                else:
-                    self.assertIn('OnCalendar=hourly', plans[-1][0].read_text())
-                with self.assertRaises(FileExistsError):
-                    installer.install(self.home, mac, True)
+            run.assert_not_called()
+        self.assertEqual(sibling.read_text(), '0')
+        return plans, calls
 
 
 if __name__ == '__main__':
