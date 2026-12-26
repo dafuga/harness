@@ -11,44 +11,44 @@ function pickField(obj: Record<string, unknown>, keys: string[]): unknown { for 
 function throwCode(code: string, message: string): never { const err: any = new Error(message); err.code = code; throw err; }
 function emptySchema(kind: string): NormSchema { return { kind: kind, fields: {}, fieldSchemas: {}, req: [] }; }
 function typeDescriptorKind(desc: unknown): string {
-if (typeof desc === 'string') return normType(desc);
-if (Array.isArray(desc)) return 'array';
-if (isRecord(desc)) { const t: any = desc['type']; if (typeof t === 'string') return normType(t); if (Array.isArray(t)) { for (const el of t) { if (typeof el === 'string' && el !== 'null') return normType(el); } if (t.length > 0) return 'null'; } if (isRecord(desc['properties'])) return 'object'; if (isRecord(desc['fields'])) return 'object'; if (Array.isArray(desc['fields'])) return 'object'; if (Array.isArray(desc['properties'])) return 'object'; if (hasAny(desc, ['items'])) return 'array'; return 'object'; }
-return 'unknown';
+	if (typeof desc === 'string') return normType(desc);
+	if (Array.isArray(desc)) return 'array';
+	if (!isRecord(desc)) return 'unknown';
+	const type = desc.type;
+	if (typeof type === 'string') return normType(type);
+	if (Array.isArray(type)) {
+		for (const member of type) if (typeof member === 'string' && member !== 'null') return normType(member);
+		if (type.length > 0) return 'null';
+	}
+	const hasFields = isRecord(desc.properties) || isRecord(desc.fields) || Array.isArray(desc.fields) || Array.isArray(desc.properties);
+	return !hasFields && hasAny(desc, ['items']) ? 'array' : 'object';
 }
-function normalizeSchema(raw: unknown): NormSchema {
-if (raw === undefined || raw === null) return emptySchema('unknown');
-if (typeof raw === 'string') return emptySchema(normType(raw));
-if (typeof raw !== 'object') return emptySchema('unknown');
-if (Array.isArray(raw)) {
-const fields: Record<string, string> = {};
-const fieldSchemas: Record<string, NormSchema> = {};
-const req: string[] = [];
-for (const el of raw) {
-if (typeof el === 'string') { fields[el] = 'unknown'; fieldSchemas[el] = emptySchema('unknown'); if (req.indexOf(el) < 0) req.push(el); }
-else if (isRecord(el)) { const nameVal: any = pickField(el, ['name', 'field', 'key', 'fieldName', 'property']); if (typeof nameVal === 'string' && nameVal.length > 0) { fields[nameVal] = typeDescriptorKind(el); fieldSchemas[nameVal] = normalizeSchema(el); if ((el as any)[REQ_KEY] !== false && req.indexOf(nameVal) < 0) req.push(nameVal); } else { const sub = normalizeSchema(el); for (const fk of Object.keys(sub.fields)) { fields[fk] = sub.fields[fk]; fieldSchemas[fk] = sub.fieldSchemas[fk] || emptySchema('unknown'); } for (const rk of sub.req) { if (req.indexOf(rk) < 0) req.push(rk); } } }
-}
-return { kind: Object.keys(fields).length > 0 ? 'object' : 'unknown', fields: fields, fieldSchemas: fieldSchemas, req: req };
-}
-const obj: Record<string, unknown> = raw as Record<string, unknown>;
-const reqRaw: any = obj[REQ_KEY];
-const reqList: string[] = Array.isArray(reqRaw) ? reqRaw.filter((x: any) => typeof x === 'string') : [];
-const hasReqList = Array.isArray(reqRaw);
-const propsArray: any = Array.isArray(obj['properties']) ? obj['properties'] : (Array.isArray(obj['fields']) ? obj['fields'] : undefined);
-if (propsArray !== undefined) { const sub2 = normalizeSchema(propsArray); return { kind: sub2.kind === 'unknown' ? 'object' : sub2.kind, fields: sub2.fields, fieldSchemas: sub2.fieldSchemas, req: hasReqList ? reqList.slice() : sub2.req.slice(), itemSchema: sub2.itemSchema }; }
-let source: Record<string, unknown> | undefined = undefined;
-if (isRecord(obj['properties'])) source = obj['properties'] as Record<string, unknown>;
-else if (isRecord(obj['fields'])) source = obj['fields'] as Record<string, unknown>;
-if (source) { const fields3: Record<string, string> = {}; const fieldSchemas3: Record<string, NormSchema> = {}; for (const fk2 of Object.keys(source)) { const fv2: any = source[fk2]; fields3[fk2] = typeDescriptorKind(fv2); fieldSchemas3[fk2] = normalizeSchema(fv2); } return { kind: 'object', fields: fields3, fieldSchemas: fieldSchemas3, req: reqList.slice() }; }
-const typeRaw: any = obj['type'];
-if (typeof typeRaw === 'string' || Array.isArray(typeRaw)) { const kind3 = typeDescriptorKind(obj); let itemSchema: NormSchema | undefined = undefined; const fields4: Record<string, string> = {}; const fieldSchemas4: Record<string, NormSchema> = {}; if (hasAny(obj, ['items'])) { itemSchema = normalizeSchema(obj['items']); if (itemSchema.kind === 'object') { for (const fk3 of Object.keys(itemSchema.fields)) { fields4[fk3] = itemSchema.fields[fk3]; fieldSchemas4[fk3] = itemSchema.fieldSchemas[fk3]; } } } return { kind: kind3, fields: fields4, fieldSchemas: fieldSchemas4, req: reqList.slice(), itemSchema: itemSchema }; }
-if (hasAny(obj, ['items'])) { const itemSchema2 = normalizeSchema(obj['items']); return { kind: 'array', fields: itemSchema2.fields, fieldSchemas: itemSchema2.fieldSchemas, req: reqList.slice(), itemSchema: itemSchema2 }; }
-const fields5: Record<string, string> = {};
-const fieldSchemas5: Record<string, NormSchema> = {};
-const req5: string[] = [];
-const skipKeys = ['type', 'properties', 'fields', 'items', REQ_KEY, '$schema', 'description', 'title'];
-for (const fk4 of Object.keys(obj)) { if (skipKeys.indexOf(fk4) >= 0) continue; const fv3: any = obj[fk4]; fields5[fk4] = typeDescriptorKind(fv3); fieldSchemas5[fk4] = normalizeSchema(fv3); let flag = true; if (isRecord(fv3) && fv3[REQ_KEY] === false) flag = false; if (flag) req5.push(fk4); }
-return { kind: Object.keys(fields5).length > 0 ? 'object' : 'unknown', fields: fields5, fieldSchemas: fieldSchemas5, req: hasReqList ? reqList.slice() : req5 };
+function normalizeSchema(obj: unknown): NormSchema {
+	if (typeof obj === 'string') return emptySchema(normType(obj));
+	const { fields, fieldSchemas, req } = emptySchema('unknown');
+	if (Array.isArray(obj)) {
+		for (const el of obj) {
+			if (typeof el === 'string') { fields[el] = 'unknown'; fieldSchemas[el] = emptySchema('unknown'); if (req.indexOf(el) < 0) req.push(el); }
+			else if (isRecord(el)) { const nameVal = pickField(el, ['name', 'field', 'key', 'fieldName', 'property']); if (typeof nameVal === 'string' && nameVal.length > 0) { fields[nameVal] = typeDescriptorKind(el); fieldSchemas[nameVal] = normalizeSchema(el); if (el[REQ_KEY] !== false && req.indexOf(nameVal) < 0) req.push(nameVal); } else { const sub = normalizeSchema(el); for (const fk of Object.keys(sub.fields)) { fields[fk] = sub.fields[fk]; fieldSchemas[fk] = sub.fieldSchemas[fk] || emptySchema('unknown'); } for (const rk of sub.req) { if (req.indexOf(rk) < 0) req.push(rk); } } }
+		}
+		return { kind: Object.keys(fields).length > 0 ? 'object' : 'unknown', fields, fieldSchemas, req };
+	}
+	if (!isRecord(obj)) return { kind: 'unknown', fields, fieldSchemas, req };
+	const reqRaw = obj[REQ_KEY];
+	const reqList: string[] = Array.isArray(reqRaw) ? reqRaw.filter((x: any) => typeof x === 'string') : [];
+	const hasReqList = Array.isArray(reqRaw);
+	const propsArray = Array.isArray(obj['properties']) ? obj['properties'] : (Array.isArray(obj['fields']) ? obj['fields'] : undefined);
+	if (propsArray !== undefined) { const sub2 = normalizeSchema(propsArray); return { kind: sub2.kind === 'unknown' ? 'object' : sub2.kind, fields: sub2.fields, fieldSchemas: sub2.fieldSchemas, req: hasReqList ? reqList.slice() : sub2.req.slice(), itemSchema: sub2.itemSchema }; }
+	let source: Record<string, unknown> | undefined = undefined;
+	if (isRecord(obj['properties'])) source = obj['properties'] as Record<string, unknown>;
+	else if (isRecord(obj['fields'])) source = obj['fields'] as Record<string, unknown>;
+	if (source) { for (const fk2 of Object.keys(source)) { const fv2 = source[fk2]; fields[fk2] = typeDescriptorKind(fv2); fieldSchemas[fk2] = normalizeSchema(fv2); } return { kind: 'object', fields, fieldSchemas, req: reqList.slice() }; }
+	const typeRaw = obj.type;
+	if (typeof typeRaw === 'string' || Array.isArray(typeRaw)) { const kind3 = typeDescriptorKind(obj); let itemSchema: NormSchema | undefined = undefined; if (hasAny(obj, ['items'])) { itemSchema = normalizeSchema(obj['items']); if (itemSchema.kind === 'object') { for (const fk3 of Object.keys(itemSchema.fields)) { fields[fk3] = itemSchema.fields[fk3]; fieldSchemas[fk3] = itemSchema.fieldSchemas[fk3]; } } } return { kind: kind3, fields, fieldSchemas, req: reqList.slice(), itemSchema: itemSchema }; }
+	if (hasAny(obj, ['items'])) { const itemSchema2 = normalizeSchema(obj['items']); return { kind: 'array', fields: itemSchema2.fields, fieldSchemas: itemSchema2.fieldSchemas, req: reqList.slice(), itemSchema: itemSchema2 }; }
+	const skipKeys = ['type', 'properties', 'fields', 'items', REQ_KEY, '$schema', 'description', 'title'];
+	for (const fk4 of Object.keys(obj)) { if (skipKeys.indexOf(fk4) >= 0) continue; const fv3 = obj[fk4]; fields[fk4] = typeDescriptorKind(fv3); fieldSchemas[fk4] = normalizeSchema(fv3); if (!isRecord(fv3) || fv3[REQ_KEY] !== false) req.push(fk4); }
+	return { kind: Object.keys(fields).length > 0 ? 'object' : 'unknown', fields, fieldSchemas, req: hasReqList ? reqList.slice() : req };
 }
 function schemaFromValue(v: unknown, depth: number = 0): NormSchema {
 const kind = kindOf(v);
