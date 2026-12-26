@@ -1,0 +1,71 @@
+{
+	"name": "gkq194-cloud-shell",
+	"goal": "Never run partial Bun installer output when cloud bootstrap download fails.",
+	"createdAt": "2026-12-26T12:09:41.512Z",
+	"updatedAt": "2026-12-26T12:17:30.918Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-26T12:09:50.448Z",
+			"evidence": "A curl stub emits a marker command then exits 23. Both sh and bash must exit 23 without creating the marker."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-26T12:09:53.900Z",
+			"evidence": "The existing custom installer fixture bypassed curl. Exercise the default download first with a fake curl in the fake home."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-26T12:11:47.052Z",
+			"evidence": "The committed marker check failed as expected at 4eafbc8c10."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-26T12:12:44.973Z",
+			"evidence": "Check the download exit status before feeding the complete script to sh."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-26T12:13:47.023Z",
+			"evidence": "Same committed test passed under both shells at f795632640."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-26T12:16:58.629Z",
+			"evidence": "siblings-bb918847-e258-4ac1-8a1a-7715e8534a02.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-26T12:17:30.918Z",
+			"evidence": "8/8 focused Vitest tests, sh/bash syntax, ESLint, Prettier and audit passed. Successful fake downloads also preserved siblings under both shells. The sibling scan flagged the regression fixture itself. No other curl-to-shell installer in tracked shell scripts. Typecheck has three unrelated errors."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

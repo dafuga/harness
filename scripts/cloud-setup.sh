@@ -1,6 +1,11 @@
 #!/bin/sh
 # Run in an environment with Bun and Chromium's system libraries already available.
-set -eu
+# Older /bin/sh implementations do not support pipefail.
+if (set -o pipefail) 2>/dev/null; then
+	set -euo pipefail
+else
+	set -eu
+fi
 
 CDPATH= cd -- "$(dirname -- "$0")/.."
 bun install --frozen-lockfile --network-concurrency 1
