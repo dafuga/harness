@@ -20,30 +20,19 @@ BUILD_DIR_NAMES = ('node_modules', '.svelte-kit', 'dist', 'build', '.turbo', 'co
 TMP_CACHE_PATTERNS = ('bun-cache', 'bun-cache-*', 'wet3we-bun-cache', 'bfbun-cache',
                       'node-compile-cache', 'pw-browsers', 'ms-playwright-*')
 MEASURE_DIRS = (
-    ATTEMPTS,
-    SHARED_CHECKS,
-    '.local/state/tracker',
-    '.local/share',
-    'projects',
-    '.codex',
-    '.gemini',
-    '.colima',
-    '.npm',
-    '.bun',
-    '.cache',
-    'Library/Application Support',
-    'Library/Developer',
-    'Library/Caches',
-    'Library/Containers',
-    'Downloads',
+    ATTEMPTS, SHARED_CHECKS, '.local/state/tracker', '.local/share', 'projects',
+    '.codex', '.gemini', '.colima', '.npm', '.bun', '.cache',
+    'Library/Application Support', 'Library/Developer', 'Library/Caches',
+    'Library/Containers', 'Downloads',
 )
 MEASURE_TIMEOUT = 300
 MAC = sys.platform == 'darwin'
 
 
 def command(*args, timeout=30):
-    result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                            timeout=timeout, check=True, text=True, stdin=subprocess.DEVNULL)
+    result = subprocess.run(
+        args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        timeout=timeout, check=True, text=True, stdin=subprocess.DEVNULL)
     return result.stdout.strip()
 
 
@@ -110,13 +99,12 @@ def eligible(tree):
 def ignored_build_dirs(tree):
     """Yield gitignored rebuildable build/node_modules directories inside a worktree."""
     candidates = [tree / name for name in BUILD_DIR_NAMES]
-    for sub in ('packages', 'apps'):
-        subdir = tree / sub
-        if subdir.is_dir() and not subdir.is_symlink():
-            for pkg in subdir.iterdir():
-                if pkg.is_dir() and not pkg.is_symlink():
-                    for name in BUILD_DIR_NAMES:
-                        candidates.append(pkg / name)
+    for subdir in (tree / 'packages', tree / 'apps'):
+        if not subdir.is_dir() or subdir.is_symlink():
+            continue
+        for pkg in subdir.iterdir():
+            if pkg.is_dir() and not pkg.is_symlink():
+                candidates.extend(pkg / name for name in BUILD_DIR_NAMES)
     for path in candidates:
         if not path.is_dir() or path.is_symlink():
             continue
@@ -128,72 +116,69 @@ def ignored_build_dirs(tree):
             yield path
 
 
+def inactive_attempt(directory, cutoff, ps_out):
+    if not re.fullmatch('[a-f0-9]{64}', directory.name) or directory.name in ps_out:
+        return False
+    times = [directory.stat().st_mtime]
+    for name in ('worktree', 'exit', 'pane-tail', 'brief.md'):
+        probe = directory / name
+        if probe.exists():
+            times.append(probe.stat().st_mtime)
+    return max(times) < cutoff
+
+
 def attempts(home, cutoff, ps_out=''):
     cutoff_3d = time.time() - 3 * 86400
     attempts_dir = home / ATTEMPTS
     if not attempts_dir.is_dir():
         return
     for directory in attempts_dir.glob('*'):
-        if not re.fullmatch('[a-f0-9]{64}', directory.name):
+        if not inactive_attempt(directory, cutoff_3d, ps_out):
             continue
-        if ps_out and directory.name in ps_out:
-            continue
-        mtimes = [directory.stat().st_mtime]
         tree = directory / 'worktree'
-        for probe in (tree, directory / 'exit', directory / 'pane-tail', directory / 'brief.md'):
-            if probe.exists():
-                mtimes.append(probe.stat().st_mtime)
-        if max(mtimes) >= cutoff_3d:
+        has_git = tree.is_dir() and (tree / '.git').exists()
+        if has_git and is_locked(tree):
             continue
-        if tree.is_dir() and (tree / '.git').exists():
-            try:
-                if is_locked(tree):
-                    continue
-                if eligible(tree):
-                    yield 'worktree', tree
-                else:
-                    for bdir in ignored_build_dirs(tree):
-                        yield 'build-dir', bdir
-            except (OSError, subprocess.SubprocessError):
-                pass
+        try:
+            if has_git and eligible(tree):
+                yield 'worktree', tree
+            elif has_git:
+                yield from (('build-dir', path) for path in ignored_build_dirs(tree))
+        except (OSError, subprocess.SubprocessError):
+            pass
         tail = directory / 'pane-tail'
         if tail.exists() and old(tail, cutoff_3d):
             yield 'closed-log', tail
 
 
+def owned_dirs(paths):
+    uid, seen = os.getuid(), set()
+    for path in paths:
+        if path in seen or path.is_symlink() or not path.is_dir():
+            continue
+        seen.add(path)
+        try:
+            st = path.lstat()
+        except OSError:
+            continue
+        if st.st_uid == uid:
+            yield st.st_mtime, path
+
+
 def safe_dirs(home, cutoff, ps_out=''):
     """Yield rebuildable /private/tmp caches and excess HarnessHub releases."""
     cutoff_3d = time.time() - 3 * 86400
-    uid = os.getuid()
     tmp = Path('/private/tmp')
     if tmp.is_dir():
-        seen = set()
-        for pat in TMP_CACHE_PATTERNS:
-            for path in tmp.glob(pat):
-                if path in seen or path.is_symlink() or not path.is_dir():
-                    continue
-                seen.add(path)
-                try:
-                    st = path.lstat()
-                except OSError:
-                    continue
-                if st.st_uid == uid and st.st_mtime < cutoff_3d and (not ps_out or path.name not in ps_out):
-                    yield 'tmp-cache', path
+        paths = (path for pattern in TMP_CACHE_PATTERNS for path in tmp.glob(pattern))
+        for mtime, path in owned_dirs(paths):
+            if mtime < cutoff_3d and path.name not in ps_out:
+                yield 'tmp-cache', path
     hh = home / HARNESS_HUB_RELEASES
     if hh.is_dir() and not hh.is_symlink():
-        rels = []
-        for path in hh.iterdir():
-            if path.is_symlink() or not path.is_dir():
-                continue
-            try:
-                st = path.lstat()
-            except OSError:
-                continue
-            if st.st_uid == uid:
-                rels.append((st.st_mtime, path))
-        rels.sort(reverse=True)
-        for mtime, path in rels[6:]:
-            if mtime < cutoff and (not ps_out or path.name not in ps_out):
+        releases = sorted(owned_dirs(hh.iterdir()), reverse=True)
+        for mtime, path in releases[6:]:
+            if mtime < cutoff and path.name not in ps_out:
                 yield 'hub-release', path
 
 
@@ -224,29 +209,27 @@ def files(home, cutoff):
             if '.git' in names or '.git' in dirs:
                 dirs.clear()
                 continue
-            for name in names:
-                path = Path(root) / name
-                if re.fullmatch(pattern, str(path.relative_to(base))) and old(path, cutoff):
-                    yield kind, path
+            paths = (Path(root) / name for name in names)
+            yield from ((kind, path) for path in paths
+                if re.fullmatch(pattern, str(path.relative_to(base))) and old(path, cutoff))
 
 
 def _measure_dir(label, path, timeout):
     try:
-        res = subprocess.run(['du', '-skx', str(path)], stdout=subprocess.PIPE,
-                             stderr=subprocess.DEVNULL, timeout=timeout, text=True,
-                             stdin=subprocess.DEVNULL)
+        res = subprocess.run(
+            ['du', '-skx', str(path)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            timeout=timeout, text=True, stdin=subprocess.DEVNULL)
         out = res.stdout.strip()
         if not out:
             return ('error', 0, label)
-        size = int(out.split()[0])
-        return ('ok', size, label)
+        return ('ok', int(out.split()[0]), label)
     except subprocess.TimeoutExpired:
         return ('timeout', 0, label)
     except (ValueError, OSError, subprocess.SubprocessError):
         return ('error', 0, label)
 
 
-def largest(home, timeout=MEASURE_TIMEOUT):
+def measure_targets(home):
     targets = []
     for name in MEASURE_DIRS:
         path = home / name
@@ -256,23 +239,58 @@ def largest(home, timeout=MEASURE_TIMEOUT):
         tmp = Path('/private/tmp')
         if tmp.is_dir() and tmp.resolve() == tmp:
             targets.append(('/private/tmp', tmp))
-    sizes = []
-    timed_out = []
-    if targets:
-        with ThreadPoolExecutor(max_workers=min(4, len(targets))) as pool:
-            futures = [pool.submit(_measure_dir, label, path, timeout) for label, path in targets]
-            for fut in futures:
-                status, kb, label = fut.result()
-                if status == 'ok':
-                    sizes.append((kb, label))
-                elif status == 'timeout':
-                    timed_out.append(label)
+    return targets
+
+
+def largest(home, timeout=MEASURE_TIMEOUT):
+    targets = measure_targets(home)
+    if not targets:
+        return ''
+    sizes, timed_out = [], []
+    with ThreadPoolExecutor(max_workers=min(4, len(targets))) as pool:
+        futures = [pool.submit(_measure_dir, label, path, timeout) for label, path in targets]
+        for fut in futures:
+            status, kb, label = fut.result()
+            if status == 'ok':
+                sizes.append((kb, label))
+            elif status == 'timeout':
+                timed_out.append(label)
     parts = [f'{name} {kb * 1024 / GB:.1f} GB' for kb, name in sorted(sizes, reverse=True)[:8]]
     summary = ', '.join(parts)
     if timed_out:
         suffix = f'timed out: {", ".join(timed_out)}'
         return f'{summary}; {suffix}' if summary else suffix
     return summary
+
+
+def process_candidate(kind, path, cutoff, apply):
+    if not apply:
+        print(kind, path)
+        return True
+    if kind == 'worktree':
+        if not eligible(path):
+            return False
+        try:
+            command('git', '--no-optional-locks', '-C', str(path), 'worktree', 'remove',
+                '--force', str(path), timeout=180)
+        except subprocess.SubprocessError:
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path, ignore_errors=True)
+    elif kind in ('build-dir', 'tmp-cache', 'hub-release'):
+        if not path.is_dir() or path.is_symlink():
+            return False
+        shutil.rmtree(path, ignore_errors=True)
+    elif old(path, cutoff if kind != 'closed-log' else time.time() - 3 * 86400):
+        path.unlink()
+    else:
+        return False
+    return True
+
+
+def process_candidates(candidates, cutoff, apply, counts):
+    for kind, path in candidates:
+        if process_candidate(kind, path, cutoff, apply):
+            counts[kind] += 1
 
 
 def clean(home, apply, counts):
@@ -285,30 +303,17 @@ def clean(home, apply, counts):
     )
     for label, source in sources:
         try:
-            for kind, path in source():
-                if not apply:
-                    print(kind, path)
-                elif kind == 'worktree':
-                    if not eligible(path):
-                        continue
-                    try:
-                        command('git', '--no-optional-locks', '-C', str(path), 'worktree', 'remove',
-                                '--force', str(path), timeout=180)
-                    except subprocess.SubprocessError:
-                        if path.is_dir() and not path.is_symlink():
-                            shutil.rmtree(path, ignore_errors=True)
-                elif kind in ('build-dir', 'tmp-cache', 'hub-release'):
-                    if path.is_dir() and not path.is_symlink():
-                        shutil.rmtree(path, ignore_errors=True)
-                    else:
-                        continue
-                elif old(path, cutoff if kind != 'closed-log' else time.time() - 3 * 86400):
-                    path.unlink()
-                else:
-                    continue
-                counts[kind] += 1
+            process_candidates(source(), cutoff, apply, counts)
         except (OSError, ValueError, subprocess.SubprocessError):
             counts[label + '-error'] += 1
+
+
+def thin_snapshots(before, counts):
+    try:
+        command('/usr/bin/tmutil', 'thinlocalsnapshots', '/', str(150 * GB - before), '2', timeout=900)
+        counts['local-thin-request'] += 1
+    except (OSError, subprocess.SubprocessError):
+        counts['thin-error'] += 1
 
 
 def run(home, apply):
@@ -328,12 +333,7 @@ def run(home, apply):
         clean(home, apply, counts)
     if MAC and before < 100 * GB:
         if apply:
-            try:
-                command('/usr/bin/tmutil', 'thinlocalsnapshots', '/', str(150 * GB - before),
-                        '2', timeout=900)
-                counts['local-thin-request'] += 1
-            except (OSError, subprocess.SubprocessError):
-                counts['thin-error'] += 1
+            thin_snapshots(before, counts)
         else:
             print('Would thin local snapshots on /')
     after = shutil.disk_usage(home).free
