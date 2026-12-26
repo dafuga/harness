@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -6,7 +6,9 @@ import {
 	joinCrops,
 	pictureFiles,
 	pictureFolder,
+	pictureKey,
 	pictureSetsPath,
+	readPictureSets,
 	referencePath,
 	withTablet
 } from '../scripts/shared-checks/TestFactory/pictureSets';
@@ -63,4 +65,19 @@ test('a part never mixes pictures of two sets', () => {
 test('a set outside the approved folder is refused', () => {
 	save(pictureSetsPath, { ListRow: '../elsewhere' });
 	expect(() => pictureFolder(root, shot('ListRow'))).toThrow('Unknown picture set');
+});
+
+test('every final picture in the repository is one the list uses', () => {
+	const repo = join(import.meta.dirname, '..');
+	const finals = referencePath + '-final';
+	const crops = (dir: string): Manifest['crops'] =>
+		JSON.parse(readFileSync(join(repo, dir, 'reference-crops.json'), 'utf8')).crops;
+	const sets = readPictureSets(repo);
+	const unused = readdirSync(join(repo, finals)).flatMap((folder) =>
+		Object.values(crops(`${finals}/${folder}`)).filter((picture) => {
+			const used = sets[pictureKey(picture)];
+			return !used || !(picture.id in crops(used));
+		})
+	);
+	expect(unused.map((picture) => picture.id)).toEqual([]);
 });

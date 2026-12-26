@@ -308,8 +308,10 @@ for (const viewport of VIEWPORTS) {
 		await page.setViewportSize({ width: viewport.width, height: viewport.height });
 		await page.goto(`${baseUrl}/__projects_live_commit_build__`, { waitUntil: 'networkidle' });
 
-		await expect(page.getByText('Harness Hub: 47% built')).toBeVisible();
-		await expect(page.getByText('Looks 76% like the prototype')).toBeVisible();
+		await expect(page.getByText('Harness Hub: 48% used by the app')).toBeVisible();
+		await expect(
+			page.getByText('58 of 122 pages, components and factories are used by the real app.')
+		).toBeVisible();
 		await expect(page.locator('[data-part="CommitBadge"]').first()).toContainText('23e1b99');
 		await expect(page.locator('[data-part="BuildBadge"]').first()).toContainText('Built, differs');
 

@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { measureWorkload } from '../../support/measureWorkload';
 import { VaultDeviceRepository } from '../../../src/repositories/accounts-access/VaultDeviceRepository';
+import { releasedHold } from '../../support/releasedHold';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService';
 import { FakePhone } from '../../support/credential-vault/phone';
@@ -38,10 +39,10 @@ function enrolledPhones(now: () => number) {
 async function fixture() {
 	const clock = { now: 1_800_000_000_000 };
 	const { phone, wrongPhone, devices } = enrolledPhones(() => clock.now);
-	const disposeForm = vi.fn(async () => undefined);
+	const [revokeInput, disposeForm] = [vi.fn(async () => undefined), vi.fn(async () => undefined)];
 	const verifyResult = vi.fn(async () => true);
-	const revokeInput = vi.fn(async () => undefined);
-	const gate = new PrivateBrowserGateService({ revokeInput, disposeForm, verifyResult });
+	const cleanup = { revokeInput, disposeForm, verifyResult };
+	const gate = new PrivateBrowserGateService(cleanup, releasedHold());
 	await gate.recover();
 	const request = await gate.request(phone.deviceId);
 	if (!request) throw new Error('Synthetic request was rejected');

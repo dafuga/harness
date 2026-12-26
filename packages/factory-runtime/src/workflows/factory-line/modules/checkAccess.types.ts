@@ -1,10 +1,17 @@
-// @harness-uid u_i433hcyln4
-export interface AccessSettings {
-	/** `owner` must be the configured owner; `signed-in` is any actor with a non-blank id. */
-	who: 'owner' | 'signed-in';
-	/** Allowed session pairs; a missing side means any. */
-	allow: readonly { kind?: 'browser' | 'native'; resource?: 'projects' }[];
-}
+// @harness-uid u_fnsxw5mqua
+export type AccessSettings =
+	| {
+			/** `owner` must be the configured owner; `signed-in` is any actor with a non-blank id. */
+			who: 'owner' | 'signed-in';
+			/** Allowed session pairs; a missing side means any. */
+			allow: readonly { kind?: 'browser' | 'native'; resource?: 'projects' }[];
+	  }
+	| {
+			/** Open to everyone, with or without a session; the actor id is always empty. */
+			who: 'public';
+			/** Why this line is open to everyone. */
+			why: string;
+	  };
 
 export interface AccessSession {
 	actor: { id: string };

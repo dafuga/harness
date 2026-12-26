@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { applyChangeOnce } from '../src/workflows/factory-line/modules/applyChangeOnce';
+import {
+	applyChangeOnce,
+	reserveChangeOnce
+} from '../src/workflows/factory-line/modules/applyChangeOnce';
 import type { ChangeStore } from '../src/workflows/factory-line/modules/applyChangeOnce.types';
 
 const apply = applyChangeOnce({ revision: 'required', journalPrefix: 'n:', fence: true });
@@ -101,5 +104,28 @@ describe('apply-change-once', () => {
 		expect(() => applyChangeOnce({ revision: 'none' } as never)).toThrow(
 			'Invalid apply-change-once settings'
 		);
+	});
+});
+
+describe('apply-change-once on a conditional write', () => {
+	const once = reserveChangeOnce({ journalPrefix: 'p/' });
+
+	it('lets exactly one of two at the same moment go on', async () => {
+		const taken = new Set<string>();
+		const reserve = async (key: string) => {
+			await Promise.resolve();
+			if (taken.has(key)) return 'already there' as const;
+			taken.add(key);
+			return 'new' as const;
+		};
+		const answers = await Promise.all([once('a', reserve), once('a', reserve)]);
+		expect(answers.sort()).toEqual(['already there', 'new']);
+		expect([...taken]).toEqual(['p/a']);
+	});
+	it('never counts a failed or unclear write as new', async () => {
+		const lost = new Error('write lost');
+		await expect(once('a', () => Promise.reject(lost))).rejects.toBe(lost);
+		for (const unclear of [undefined, null, true, {}, 'NEW'])
+			expect(await once('a', async () => unclear as never)).toBe('already there');
 	});
 });

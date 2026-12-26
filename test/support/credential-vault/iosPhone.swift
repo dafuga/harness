@@ -209,5 +209,14 @@ private func verifyProfileUnlock() throws -> Bool {
         guard (try? deliver()) == nil else { return false }
         request[name] = previous
     }
-    return accesses == 1
+    func mayReopen() throws -> Bool {
+        try JSONDecoder().decode(PrivateBrowserOffer.self, from: JSONSerialization.data(withJSONObject: request)).mayReopen
+    }
+    func recipe(_ text: String) -> String { BrokerProtocol.fingerprint(Data("\(text)/\(profile)".utf8)) }
+    guard try !mayReopen() else { return false }
+    request["recipeDigest"] = recipe("unlock-profile/v3")
+    guard try !mayReopen(), (try? deliver()) == nil else { return false }
+    request["recipeDigest"] = recipe("unlock-profile/v2")
+    guard try mayReopen(), try !deliver().isEmpty else { return false }
+    return accesses == 2
 }

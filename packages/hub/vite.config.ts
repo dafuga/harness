@@ -1,3 +1,4 @@
+import { pageViewsPlugin } from '../../scripts/UIBuildFactory.views';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,6 +38,7 @@ function buildCatalog(): string {
 
 export default defineConfig(async () => ({
 	plugins: [
+		pageViewsPlugin(join(import.meta.dirname, '../..')),
 		sveltekit(),
 		{
 			name: 'private-hub-catalog',

@@ -1,3 +1,9 @@
+// @harness-uid u_mxay2kte4f
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { ExpectedCliError } from '../../../../core/errors';
+import { workspaceParts } from '../../build-command/UIBuildFactory/existingUiFiles';
 import type {
 	LivePart,
 	PagePartKind,
@@ -5,6 +11,8 @@ import type {
 	PlannedPart,
 	PrototypeList
 } from './pageParts.types';
+
+export const referencePath = 'output/build-plans/prototypes/harness-hub';
 
 const keyOf = (part: { kind: PagePartKind; name: string }) => part.kind + ' ' + part.name;
 
@@ -95,4 +103,47 @@ export function staleParts(plan: PagePlan, prototype: string, live: readonly Liv
 			.filter((part) => !planned.has(keyOf(part)))
 			.map((part) => `The ${keyOf(part)} is not in the plan.`)
 	].filter((reason) => reason !== undefined);
+}
+
+const name = z.string().regex(/^[\w-]+$/);
+const prototypeSchema: z.ZodType<PrototypeList> = z.object({
+	version: z.string(),
+	components: z.array(
+		z.object({ name, usedBy: z.array(z.string()), onEveryPage: z.boolean().optional() })
+	),
+	factories: z.array(
+		z.object({
+			name,
+			line: z.array(z.object({ own: z.boolean(), name: name.optional(), module: name.optional() }))
+		})
+	),
+	modules: z.array(z.object({ name })),
+	renamed: z.array(z.tuple([z.string(), z.string(), z.string()]))
+});
+
+export function prototypeList(root: string) {
+	const path = join(referencePath, 'prototype.json');
+	return existsSync(join(root, path))
+		? prototypeSchema.parse(JSON.parse(readFileSync(join(root, path), 'utf8')))
+		: undefined;
+}
+
+// Integrated pages already have a concrete entry. Resolve its imports rather
+// than substituting globally named prototypes for the host's components.
+export function engineParts(
+	root: string,
+	page: string,
+	entry: string,
+	dependencies: string[],
+	components: string[],
+	roots?: string[]
+) {
+	const design = prototypeList(root);
+	if (!design) throw new ExpectedCliError('The final prototype list is missing: prototype.json.');
+	const live = workspaceParts(root, page, entry, dependencies, roots);
+	for (const required of components) {
+		if (!live.some((part) => part.kind === 'component' && part.name === required))
+			throw new ExpectedCliError('Missing component ' + required + ' for ' + page);
+	}
+	return planPage(page, design.version, live).plan;
 }

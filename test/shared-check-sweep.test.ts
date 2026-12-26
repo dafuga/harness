@@ -164,7 +164,7 @@ test('a checkout is built once per commit, and a failed build stops the run', as
 	temporary();
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
 	git('init', '-q');
-	writeFileSync(join(root, '.gitignore'), 'node_modules\n');
+	writeFileSync(join(root, '.gitignore'), 'node_modules\ncandidate/\n');
 	writeFileSync(join(root, 'package.json'), '{"scripts":{"build":"x"}}');
 	const commit = () => {
 		git('add', '-A');
@@ -181,6 +181,16 @@ test('a checkout is built once per commit, and a failed build stops the run', as
 	commit();
 	await prepareCheckout(root, run);
 	expect(run).toHaveBeenCalledTimes(2);
+	// A landing worktree borrows dependencies, but has no compiled outputs of its own.
+	const landing = join(root, 'candidate');
+	mkdirSync(join(root, 'node_modules'), { recursive: true });
+	git('worktree', 'add', '--quiet', '--detach', landing, 'HEAD');
+	symlinkSync(join(root, 'node_modules'), join(landing, 'node_modules'), 'dir');
+	await prepareCheckout(landing, run);
+	await prepareCheckout(landing, run);
+	await prepareCheckout(root, run);
+	expect(run).toHaveBeenCalledTimes(3);
+	expect(run).toHaveBeenLastCalledWith(landing);
 });
 
 test('main is scored for a red code file while the run goes on, once each', async () => {

@@ -1,4 +1,4 @@
-import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
+import { reserveChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { z } from 'zod';
@@ -13,7 +13,7 @@ const access = checkAccess({ who: 'owner', allow: [{ resource: 'projects' }] });
 export type MapSession = { actor: { id: string }; kind: string; resource?: string };
 export const mayUseMaps = (session: MapSession, owner: string | undefined): boolean =>
 	access(session, owner).allowed;
-const once = applyChangeOnce({ revision: 'none', journalPrefix: '', fence: false });
+const once = reserveChangeOnce({ journalPrefix: '' });
 const confirmation = z.strictObject({
 	confirmed: z.literal(true),
 	revision: z.string().regex(/^[a-f0-9]{64}$/)
@@ -85,25 +85,13 @@ async function write(
 		decide(b, map, id ?? b.map, 'answer' in data ? String(data.answer) : undefined)
 	);
 }
-/**
- * One decision per request. A decision already reserved is never taken again; the conditional
- * write is the single step that settles two requests arriving together.
- */
+/** One decision per request: the conditional write settles two arriving together. */
 async function reserve(bucket: R2Bucket, key: string) {
-	const prior = await bucket.head(key);
-	const decision = once(
-		{ id: key, hash: key, payload: null },
-		{
-			find: () => (prior ? { hash: key, answer: null } : undefined),
-			read: () => ({ state: null, revision: 0 }),
-			write: () => ({ revision: 0 })
-		},
-		() => ({ ok: true, state: null, answer: null })
-	);
-	const reserved =
-		decision.applied &&
-		(await bucket.put(key, 'pending', { onlyIf: new Headers({ 'If-None-Match': '*' }) }));
-	if (!reserved) throw new Conflict();
+	const state = await once(key, async (name) => {
+		const onlyIf = new Headers({ 'If-None-Match': '*' });
+		return (await bucket.put(name, 'pending', { onlyIf })) ? 'new' : 'already there';
+	});
+	if (state !== 'new') throw new Conflict();
 }
 
 async function confirm(bucket: R2Bucket, key: string, send: () => ReturnType<typeof decide>) {

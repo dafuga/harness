@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { checkGit } from '../checkGit';
 import type { Manifest, Shot, UnitJob } from '../checkUnitProtocol.types';
 
-export const referencePath = 'output/build-plans/prototypes/harness-hub';
+import { referencePath } from '../../../src/commands/development-tooling/factory-command/UIPlanFactory/pageParts';
+export { referencePath };
 /** Which parts already use a newer approved picture set. `harness plan page` writes it. */
 export const pictureSetsPath = referencePath + '/picture-sets.json';
 export type PictureSets = Record<string, string>;

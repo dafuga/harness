@@ -46,3 +46,65 @@ test('no workflow establishes, approves or relaxes a budget', () => {
 		);
 	}
 });
+
+type Run = { event_name: string; sha: string; run_id: string; pr?: number; release?: boolean };
+const concurrency = verify.match(/^concurrency:\n {2}group: (.+)\n {2}cancel-in-progress: (.+)$/m);
+const evaluate = (text: string, run: Run): unknown => {
+	const inner = text.replace(/^\$\{\{\s*|\s*\}\}$/g, '');
+	const js = inner
+		.replaceAll('github.event.pull_request.head.sha', 'sha')
+		.replaceAll('github.event.pull_request.number', 'pr')
+		.replace(/github\.(\w+)/g, '$1')
+		.replaceAll('inputs.release', 'release')
+		.replaceAll('==', '===');
+	const format = (pattern: string, ...values: unknown[]) =>
+		pattern.replace(/\{(\d)\}/g, (_, index) => String(values[Number(index)]));
+	const scope = { pr: undefined, release: undefined, ...run };
+	return new Function('format', ...Object.keys(scope), `return (${js});`)(
+		format,
+		...Object.values(scope)
+	);
+};
+const outcome = (run: Run) => {
+	if (!concurrency) throw new Error('concurrency block missing');
+	const group = concurrency[1].replace(/\$\{\{.*?\}\}/g, (part) => String(evaluate(part, run)));
+	return { group, cancel: evaluate(concurrency[2], run) === true || concurrency[2] === 'true' };
+};
+const pr = (sha: string): Run => ({ event_name: 'pull_request', sha, run_id: sha, pr: 7 });
+const main = (sha: string): Run => ({ event_name: 'push', sha, run_id: sha });
+const dispatch = (sha: string, release: boolean): Run => ({
+	event_name: 'workflow_dispatch',
+	sha,
+	run_id: `run-${sha}`,
+	release
+});
+const allGroups = (sha: string) =>
+	[pr(sha), main(sha), dispatch(sha, true), dispatch(sha, false)].map((run) => outcome(run).group);
+
+test('a new push to a pull request replaces its outdated run', () => {
+	expect(outcome(pr('a1')).group).toBe(outcome(pr('b2')).group);
+	expect(outcome(pr('b2')).cancel).toBe(true);
+	expect(outcome({ ...pr('b2'), pr: 8 }).group).not.toBe(outcome(pr('b2')).group);
+});
+
+test('main shares one group that replaces a queued run but never cancels a running one', () => {
+	expect(outcome(main('a1')).group).toBe(outcome(main('b2')).group);
+	expect(outcome(main('b2')).cancel).toBe(false);
+	expect(concurrency?.[0]).not.toMatch(/queue:/);
+});
+
+test('a release run stays per commit and no other commit cancels it', () => {
+	const release = outcome(dispatch('a1', true));
+	expect(release.cancel).toBe(false);
+	expect(outcome(dispatch('b2', true)).group).not.toBe(release.group);
+	expect(allGroups('b2')).not.toContain(release.group);
+	expect(allGroups('a1').filter((group) => group === release.group)).toHaveLength(1);
+});
+
+test('another manual run never cancels a pull request, main or release run', () => {
+	const manual = outcome(dispatch('a1', false));
+	expect(manual.cancel).toBe(false);
+	const others = [pr('a1'), main('a1'), dispatch('a1', true)].map((run) => outcome(run).group);
+	expect(others).not.toContain(manual.group);
+	expect(outcome({ ...dispatch('a1', false), run_id: 'other' }).group).not.toBe(manual.group);
+});

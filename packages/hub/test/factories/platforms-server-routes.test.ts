@@ -199,6 +199,7 @@ test('passes stored platform release records to GET list and detail without leak
 	const releaseStore = {
 		listReleases: async (id: string) => (id === 'harness' ? [rec] : []),
 		getRelease: async () => null,
+		readRelease: async () => ({ record: null, etag: null }),
 		draftRelease: () => {
 			throw new Error('unexpected write');
 		},

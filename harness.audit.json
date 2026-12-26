@@ -48,7 +48,7 @@
 		},
 		{
 			"path": "packages/tracker-hub/",
-			"reason": "This workspace runs its strict library audit through root check:tracker-hub."
+			"reason": "This workspace runs its strict library audit through root test:tracker-hub."
 		},
 		{
 			"path": "packages/factory-runtime/",

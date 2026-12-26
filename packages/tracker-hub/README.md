@@ -88,6 +88,8 @@ Chief alerts, digests, reminders and recurring intents enter the durable Chief
 inbox. Set `TRACKER_CHIEF_WEBHOOK_URL` and optional `TRACKER_CHIEF_WEBHOOK_BEARER`
 as secrets for outbound delivery. The Chief job drains that outbox. A queued
 intent does not establish that a host launched a process. Drafts have no send sink.
+No known program calls `/sync/chief/pickup` or `/sync/chief/ack` today. Inbox rows
+acknowledged over 90 days ago are pruned daily; unacknowledged rows are kept.
 
 The rehearsal environment requires `TRACKER_ENV=test`, the `workers-dev-test`
 object and its own R2 bucket. Use synthetic data only. Timer effects are simulated.

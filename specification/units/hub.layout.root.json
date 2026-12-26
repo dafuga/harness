@@ -15,8 +15,12 @@
 		"visibility": "internal"
 	},
 	"owns": {
-		"source": ["packages/hub/src/routes/+layout.svelte", "packages/hub/src/routes/+layout.ts"],
-		"symbols": ["+layout", "ssr"]
+		"source": [
+			"packages/hub/src/routes/+layout.server.ts",
+			"packages/hub/src/routes/+layout.svelte",
+			"packages/hub/src/routes/+layout.ts"
+		],
+		"symbols": ["load", "+layout", "ssr", "prerender"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -26,6 +30,11 @@
 				"type": "Snippet",
 				"required": true,
 				"description": "This required Svelte `Snippet` is the current route's page content passed into the root layout. The layout renders it once without arguments and does not supply fallback content."
+			},
+			{
+				"name": "+layout.data",
+				"type": "LayoutData",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -36,9 +45,9 @@
 			},
 			{
 				"name": "ssr",
-				"type": "false",
-				"description": "This layout module exports `false` for SvelteKit's `ssr` setting. It tells SvelteKit to render hosted pages in the browser, where the signed-in session and bridge live.",
-				"examples": [false]
+				"type": "true",
+				"description": "Render the first response using the verified session and the requested page permissions.",
+				"examples": [true]
 			}
 		],
 		"errors": [],
@@ -59,6 +68,16 @@
 		},
 		{
 			"unit": "hub.component.projects-sessions-hub-agent-dock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.browser-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.browser-auth",
 			"via": "import",
 			"origin": "derived"
 		},
