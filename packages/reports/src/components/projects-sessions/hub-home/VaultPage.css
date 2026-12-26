@@ -1,5 +1,5 @@
-.vp-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hx-space-16); }
-.vp-page.has-detail { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+.vp-page { gap: var(--hx-space-14); }
+.vp-page.has-detail { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--hx-space-16); align-items: start; }
 .vp-page .oh-group {
 	background: var(--hx-color-hub-surface);
 	border: var(--hx-border-thin) solid var(--hx-color-hub-line);
@@ -27,12 +27,11 @@
 }
 .vp-main, .vp-saved-stack, .vp-history-stack { display: grid; gap: var(--hx-space-14); min-width: 0; }
 .vp-subtitle {
-	margin: calc(-1 * var(--hx-space-6)) 0 0;
+	margin: calc(-1 * var(--hx-space-8)) 0 0;
 	color: var(--hx-color-hub-text-quiet);
 	font-size: var(--hx-type-size-sm);
 	line-height: var(--hx-style-leading-snug);
 }
-.vp-subtitle-spacer { height: var(--hx-space-18); }
 .vp-status-row {
 	display: flex;
 	flex-wrap: wrap;
@@ -73,7 +72,7 @@
 	min-height: 40px;
 	padding: 0 var(--hx-space-16);
 	background: var(--hx-color-hub-gold);
-	color: var(--hx-color-hub-on-gold);
+	color: var(--hx-color-primary-contrast);
 	border: none;
 }
 .vp-req-row {
@@ -204,7 +203,7 @@
 	background: color-mix(in srgb, var(--hx-color-hub-error) 12%, var(--hx-color-hub-surface));
 	color: var(--hx-color-hub-error);
 }
-.vp-skeleton-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hx-space-14); }
+.vp-skeleton-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hx-space-14); margin-top: var(--hx-space-10); }
 .vp-skeleton-card { height: 92px; border-radius: var(--hx-radius-xlarge); background: var(--hx-color-hub-surface); border: var(--hx-border-thin) solid var(--hx-color-hub-line); }
 .vp-error-card {
 	display: grid;
@@ -222,6 +221,12 @@
 }
 @media (max-width: 760px) {
 	.vp-skeleton-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+	.vp-page .oh-group { padding: var(--hx-space-14); }
+	.vp-page .actions button { min-height: 36px; padding: 0 var(--hx-space-12); }
+	.vp-req-row { padding: var(--hx-space-10) 0; }
+	.vp-btn-open { background: var(--hx-color-hub-gold); color: var(--hx-color-hub-on-gold); border-color: var(--hx-color-hub-gold); }
 }
 @media (max-width: 480px) {
 	.vp-tabs { gap: var(--hx-space-6); }
