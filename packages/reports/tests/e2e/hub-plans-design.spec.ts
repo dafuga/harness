@@ -51,8 +51,9 @@ const params = new URLSearchParams(location.search);
 if (!params.has('collection')) mount(Preview, { target });
 else {
   document.documentElement.dataset.theme = params.get('theme');
-  document.body.style.background = 'var(--hx-color-hub-background)';
-  target.style.padding = 'var(--hx-space-16)';
+  target.classList.add('hs-shell');
+  target.dataset.harnessComponent = 'app-shell';
+  target.style.cssText = 'display:block;padding:var(--hx-space-16)';
   const plans = [
     { id:'map', title:'Agree the shared parts for every Hub page', state:'in-review' },
     { id:'ready', title:'Every Hub page from one set of parts', state:'in-progress',
@@ -86,7 +87,6 @@ else {
 
 let server: ViteDevServer | undefined;
 let baseUrl = '';
-
 test.beforeAll(async () => {
 	mkdirSync(ARTIFACT_DIR, { recursive: true });
 	server = await createServer({
