@@ -1,8 +1,10 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import type { TimerJobFence } from './timerFence.types';
 import type { ReminderRow, RemindersJobDeps } from './timerInternals.types';
 import type { ReminderSink, TimerItem, TimerJobOutcome } from './timers.types';
 import { trackerIsoTime } from './timerTime';
 
+const confirmDelivery = confirmReceipt({ outcomes: ['accepted'] });
 const retryDelayMs = 60_000;
 
 /** Run one durable reminders tick: cancellation, reschedule, parked hold, and fenced delivery. */
@@ -84,7 +86,11 @@ async function deliverOneReminder(input: {
 		reminderNumber: Number(row.pings),
 		sentAt: trackerIsoTime(now)
 	});
-	if (!reply.ok) {
+	const confirmation = confirmDelivery(reply, {
+		parse: (value) => (value && typeof value === 'object' && 'ok' in value ? value : undefined),
+		match: (receipt) => (receipt.ok === true ? 'accepted' : undefined)
+	});
+	if (!confirmation.confirmed) {
 		const retryAt = now + retryDelayMs;
 		sql.exec(
 			'UPDATE timer_reminders SET next_at = ? WHERE reminder_key = ?',
