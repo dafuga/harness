@@ -68,7 +68,12 @@ run_muse() (
 	[ "$muse_result" -ne 0 ] || /bin/rm -f "$run_dir/startup-error"
 	exit "$muse_result"
 )
+stop_worker_group() {
+	trap '' TERM
+	kill -TERM -$$ 2>/dev/null || true
+}
 finish_worker() {
+	stop_worker_group
 	remove_guest_auth
 	remove_run_tmp
 	"$HARNESS_EXECUTABLE" hygiene _finish
