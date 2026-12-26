@@ -21,13 +21,13 @@ export function git(repo: string, ...args: string[]) {
 	}).trim();
 }
 
-function write(repo: string, path: string, content: string) {
+export function write(repo: string, path: string, content: string) {
 	const file = join(repo, path);
 	mkdirSync(resolve(file, '..'), { recursive: true });
 	writeFileSync(file, content);
 }
 
-function commit(repo: string, message: string): string {
+export function commit(repo: string, message: string): string {
 	git(repo, 'add', '.');
 	git(repo, 'commit', '-qm', message);
 	return git(repo, 'rev-parse', 'HEAD');

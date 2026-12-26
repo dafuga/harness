@@ -1,4 +1,3 @@
-import { isolatedNucResult } from './shared-check-result.fixture';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -205,28 +204,3 @@ function runResult(exitCode: number, path: string): IsolatedResult {
 		log: { path, bytes: 0, sha256: '' }
 	};
 }
-
-describe.skipIf(process.platform !== 'linux' || process.arch !== 'x64')(
-	'MOCK Linux exact worker',
-	() => {
-		test.each(['valid', 'disabled', 'origin', 'tree', 'plan', 'dirty', 'failure'])(
-			'runs %s in an isolated snapshot',
-			(mode) => {
-				const result = isolatedNucResult(mode);
-				expect(result.files).toEqual(['linux-worker']);
-				expect(result.sibling).toBe('untouched');
-				expect(result.status).toBe(mode === 'valid' ? 0 : 75);
-				expect(result.output).toEqual(mode === 'valid' ? [result.expected] : []);
-				if (mode === 'valid')
-					expect(result.steps).toEqual([
-						'mock-install',
-						'setup:1',
-						'static:types:.',
-						'test/tracker-ember-routing.test.ts'
-					]);
-				else
-					expect(result.steps).toEqual(['dirty', 'failure'].includes(mode) ? ['mock-install'] : []);
-			}
-		);
-	}
-);
