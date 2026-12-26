@@ -2,7 +2,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { onTestFinished, test } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { trackerStallFields } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
-import { dependencyWaitAlertKind } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits';
+import {
+	dependencyWaitAlertKind,
+	sweepDependencyWaits
+} from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits';
 import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { releaseTrackerDependencies } from '../../../src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies';
 import { stallRetroRuntime } from '../../support/trackerStallRetrosFixture';
@@ -103,4 +106,45 @@ test('an unexplained blocked run still creates a retro', async () => {
 	w.seed(DOWN);
 	await w.act(DOWN, 'block', { reason: 'The deployed gate failed twice.' });
 	expect(await w.childrenOf(DOWN)).toMatchObject([{ title: expect.stringContaining('Retro:') }]);
+});
+
+test('a structured release wait stays quiet before recheck and routes to its owner instead of a retro when missed', async () => {
+	const w = world();
+	w.seed(DOWN);
+	const reason = 'waiting on PR #3265 merge and primary Mac install';
+	const recheck = new Date(Date.UTC(2026, 11, 20, 5, 0, 0)).toISOString();
+	await w.act(DOWN, 'block', { reason, owner: 'Chief of Staff', recheck });
+	w.stall(DOWN, 'blocked', reason, '9201');
+	expect(await w.childrenOf(DOWN)).toEqual([]);
+	expect(w.alertsFor(DOWN, dependencyWaitAlertKind)).toEqual([]);
+	// Once the recheck passes, both sweep and a late stall report route to the named owner with no retro.
+	w.tick(65 * 60_000);
+	sweepDependencyWaits(w.store, Date.UTC(2026, 11, 20, 5, 5, 0));
+	w.stall(DOWN, 'blocked', reason, '9202');
+	expect(await w.childrenOf(DOWN)).toEqual([]);
+	expect(w.alertsFor(DOWN, 'session-stall')).toEqual([]);
+	const alerts = w.alertsFor(DOWN, dependencyWaitAlertKind);
+	expect(alerts).toHaveLength(1);
+	expect(alerts[0].reason).toContain('PR #3265');
+	expect(alerts[0].reason).toContain('Chief of Staff');
+	expect(alerts[0].reason).toContain(recheck);
+});
+
+test('blocking on an ignored upstream item alerts the owner immediately instead of staying pending', async () => {
+	const w = world();
+	w.seed('tzd4cw00');
+	w.store.appendLocal({ itemId: 'tzd4cw00', fields: { status: 'ignored' } });
+	w.seed(DOWN);
+	const recheck = new Date(Date.UTC(2026, 11, 20, 6, 0, 0)).toISOString();
+	await w.act(DOWN, 'block', {
+		reason: 'waiting on tzd4cw00',
+		on: 'tzd4cw00',
+		owner: 'Chief of Staff',
+		recheck
+	});
+	expect(await w.childrenOf(DOWN)).toEqual([]);
+	const alerts = w.alertsFor(DOWN, dependencyWaitAlertKind);
+	expect(alerts).toHaveLength(1);
+	expect(alerts[0].reason).toContain('tzd4cw');
+	expect(alerts[0].reason).toContain('Chief of Staff');
 });
