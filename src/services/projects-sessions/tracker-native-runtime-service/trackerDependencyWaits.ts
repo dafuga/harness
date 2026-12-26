@@ -16,6 +16,7 @@ import {
 	dependencyWaitAlertKind,
 	persistDependencyExit
 } from './trackerDependencyReport';
+import { releaseWaitHandlesReport, sweepReleaseWait } from './trackerReleaseWaits';
 
 import type {
 	BlockedWaitRow,
@@ -157,12 +158,10 @@ function dependencyWaitState({
 }: DependencyWaitStateInput): TrackerDependencyWaitState {
 	if (upstreamStatus === 'done') return 'ready';
 	const missed = wait.recheckAt !== null && now >= wait.recheckAt;
-	if (live) return missed ? 'missed' : 'active';
 	if (missed) return 'missed';
-	if (latestFinished && failedOutcomes.has(latestFinished.outcome ?? '')) return 'failed';
-	if (latestFinished) return 'stale';
-	// No upstream run has been seen yet: not verified active, but not stale either. A future
-	// checkpoint still quiets stall reports; without one the caller alerts the owner instead.
+	if (upstreamStatus === 'ignored') return 'stale';
+	if (live) return 'active';
+	if (latestFinished) return failedOutcomes.has(latestFinished.outcome ?? '') ? 'failed' : 'stale';
 	return 'pending';
 }
 
@@ -192,6 +191,7 @@ export function dependencyWaitHandlesReport(
 	now: number,
 	eventReason?: string
 ): boolean {
+	if (releaseWaitHandlesReport(store, item, now)) return true;
 	const route = dependencyReportRoute(item, dependencyWaitFor(store.database, item), eventReason);
 	if (!route) return false;
 	if (route.kind === 'silent') return true;
@@ -223,17 +223,19 @@ function recordResolvedDependencyWait(
 export function sweepDependencyWaits(store: TrackerPersistenceService, now = store.now()): void {
 	const rows = store.database
 		.prepare(
-			`SELECT id, blocked_on, blocked_owner, blocked_recheck_at, blocked_approval, blocked_reason,
-			owner, clocks FROM items
+			`SELECT id, blocked_on, blocked_owner, blocked_recheck_at, blocked_approval, blocked_reason, owner, clocks FROM items
 			WHERE deleted = 0 AND title IS NOT NULL AND title NOT LIKE 'Retro: %' AND status = 'blocked'
 			AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL
-			AND (blocked_on IS NOT NULL OR blocked_reason LIKE 'waiting on %')`
+			AND (blocked_on IS NOT NULL OR blocked_reason LIKE 'waiting on %' OR (blocked_owner IS NOT NULL AND blocked_recheck_at IS NOT NULL))`
 		)
 		.all() as (BlockedWaitRow & { clocks?: string | null })[];
 	withCachedWatchdogAlerts(store, () => {
 		for (const row of rows) {
 			const wait = dependencyWaitFor(store.database, row);
-			if (!wait) continue;
+			if (!wait) {
+				sweepReleaseWait(store, row, now);
+				continue;
+			}
 			const evaluation = evaluateDependencyWait(store, wait, now);
 			if (isBatchDependencyWait(row)) alertBatchDependencyWait(store, row, now);
 			if (evaluation.state !== 'active') persistDependencyExit(store, row.id, evaluation);
@@ -251,7 +253,7 @@ function withinWaitAlertGrace(
 	evaluation: TrackerDependencyEvaluation,
 	now: number
 ): boolean {
-	if (evaluation.state === 'missed') return false;
+	if (evaluation.state === 'missed' || evaluation.upstream?.status === 'ignored') return false;
 	const endedAt = evaluation.latestFinished?.ended_at ?? 0;
 	if (endedAt && now - endedAt < dependencyWaitAlertGraceMs) return true;
 	const clocks = JSON.parse(clocksJson ?? '{}') as Record<string, string>;
