@@ -73,7 +73,9 @@ test('a disconnected native shell shows unavailable status and no creation butto
 			}
 		}
 	});
-	expect(body).toContain('Live reminders unavailable.');
+	expect(body).toContain('Check your connection and try again.');
+	expect(body).toContain('Try again');
+	expect(body).not.toContain('Schedule view');
 	expect(body).not.toContain('New reminder');
 });
 
@@ -152,6 +154,8 @@ test('only eligible reminders offer the agent action and retain Snooze', () => {
 				reminder.itemId === 'a' ? { agent: 'Reviewer', start: () => {} } : undefined
 		}
 	});
+	expect(body).toContain('2 due now');
+	expect(body).toContain('Due now');
 	expect(body).toContain('Reviewer can do this');
 	expect(body.match(/Start session/g)).toHaveLength(1);
 	expect(body.match(/Snooze/g)).toHaveLength(2);
