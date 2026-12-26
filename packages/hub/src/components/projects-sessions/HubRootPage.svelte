@@ -29,6 +29,8 @@
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { api, session } = browserContext();
 	const key = $derived(page.url.searchParams.get('page') ?? '');
+	const standalone = $derived(Object.hasOwn(views.pages, key) && !views.pages[key]?.shell);
+	const publicPage = $derived(standalone && views.pages[key]?.permission === 'public');
 	const services: HubHomeServices = {
 		computers,
 		readExplorer: async (send) =>
@@ -63,13 +65,14 @@
 	);
 </script>
 
-<svelte:head><title>{session.actor ? 'Harness · Home' : 'Harness · Sign in'}</title></svelte:head>
-{#if session.actor}
-	{#if Object.hasOwn(views.pages, key) && !views.pages[key]?.shell}
-		{#key [key, session.actor.id].join(':')}<HubGeneratedView id={key} />{/key}
-	{:else}
-		{#key session.actor.id}<HubHome {defaultPage} {...services} />{/key}
-	{/if}
+<svelte:head
+	><title>{session.actor ? 'Harness · Home' : publicPage ? 'Harness' : 'Harness · Sign in'}</title
+	></svelte:head
+>
+{#if standalone && (session.actor || publicPage)}
+	{#key [key, session.actor?.id].join(':')}<HubGeneratedView id={key} />{/key}
+{:else if session.actor}
+	{#key session.actor.id}<HubHome {defaultPage} {...services} />{/key}
 {:else if session.status || session.error}
 	<AppShell
 		publicOnly

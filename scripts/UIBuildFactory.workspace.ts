@@ -16,6 +16,7 @@ import {
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import registry from '../designs/page-operations.json';
+import { viewCatalog } from '../packages/engine/src/lib/development-tooling/pageViews';
 import { pageAccess, pageGateway } from '../packages/engine/src/lib/development-tooling/pageAccess';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -635,7 +636,8 @@ export function configurePage(root: string, name: string, opts: Options) {
 	const policy = configFile(root, 'page-access');
 	const { pages, operations, sources } = routes.data;
 	const viewPath = join(root, viewFile);
-	const extra = existsSync(viewPath) ? read(viewPath).pages : {};
+	const viewConfig = existsSync(viewPath) ? configFile(root, 'page-views') : null;
+	const extra = viewConfig ? viewCatalog.parse(viewConfig.data).pages : {};
 	let id = Object.keys({ ...pages, ...extra }).find(
 		(k) => (pages[k] ?? extra[k]).name === name || k === name
 	);
@@ -664,6 +666,16 @@ export function configurePage(root: string, name: string, opts: Options) {
 		pages[id] = { name, entry: opts.entry, scope: opts.scope ?? 'workspace' };
 		policy.data.pages[id] = { read: [], queries: [], write: [] };
 	} else check(!opts.entry && !opts.scope, 'Page already registered');
+	if (opts.permission !== undefined) {
+		check(
+			viewConfig && Object.hasOwn(extra, id) && opts.role === undefined,
+			'Set visibility on a generated page independently of role grants'
+		);
+		const audience = opts.permission;
+		viewConfig.data.pages[id].permission =
+			audience === 'signedIn' || audience === 'public' ? audience : csv(audience);
+		extra[id] = viewCatalog.parse(viewConfig.data).pages[id]!;
+	}
 	const grants = policy.data.pages[id];
 	check((!opts.route && !opts.method && !opts.params) || opts.bind, 'Expected --bind');
 	if (opts.bind) {
@@ -733,13 +745,14 @@ export function configurePage(root: string, name: string, opts: Options) {
 			'Grant the new operation in the same plan'
 		);
 	const db = databasePlan(configFile(root, 'database').data);
-	const access = pageAccess(policy.data, sources, operations, db.fields);
+	const access = pageAccess(policy.data, sources, operations, db.fields, extra);
 	pageGateway(routes.data.execution, operations, access);
 	const result = role ? access.grantsFor(id, [role]) : grants;
 	return {
-		...save([routes, policy], opts.apply),
+		...save(viewConfig ? [routes, policy, viewConfig] : [routes, policy], opts.apply),
+		...(extra[id] && { permission: extra[id]!.permission ?? 'signedIn' }),
 		page: id,
-		...(pages[id] ?? { name: extra[id].name, entry: viewFile, scope: 'workspace' }),
+		...(pages[id] ?? { name: extra[id]!.name, entry: viewFile, scope: 'workspace' }),
 		grants: result,
 		available: { read: sources, operations, records: db.fields, execution: routes.data.execution },
 		roles: Object.keys(roles),

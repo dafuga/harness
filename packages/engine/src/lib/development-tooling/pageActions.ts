@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import type { PageBindings, PageIO, ViewState } from './pageViews';
+import {
+	canView,
+	publicSourcesAllowed,
+	type PageView,
+	type PageBindings,
+	type PageIO,
+	type ViewState
+} from './pageViews';
 export * from './pageViews';
 
 function valueAt(input: unknown, key: string) {
@@ -73,4 +80,18 @@ export function pageActions(page: string, plan: PageBindings, io: PageIO) {
 		);
 		return { data: { ...data, ...next } };
 	};
+}
+
+// Public pages use only explicitly published reads. Never hydrate a private snapshot into a guest view.
+export async function renderViewData(
+	page: string,
+	plan: PageView,
+	roles: readonly string[] | null,
+	granted: boolean,
+	publicReads: readonly string[],
+	io: PageIO
+) {
+	if (!canView(plan.permission, roles)) return null;
+	if (plan.permission !== 'public') return granted ? loadView(page, plan, io) : null;
+	return publicSourcesAllowed(plan, publicReads) ? loadView(page, plan, io) : null;
 }

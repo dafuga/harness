@@ -7,6 +7,7 @@ export type Options = {
 	entry?: string;
 	scope?: string;
 	role?: string;
+	permission?: string;
 	bind?: string;
 	route?: string;
 	method?: string;

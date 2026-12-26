@@ -1,3 +1,16 @@
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { compose } from '../../../engine/src/lib/development-tooling/compose';
+import { compilePage } from '../../../engine/src/lib/development-tooling/compiler';
+import type { ViewPermission } from '../../../engine/src/lib/development-tooling/contracts';
+import {
+	canView,
+	checkViewPermissions,
+	renderViewData,
+	viewCatalog
+} from '../../../engine/src/lib/development-tooling/pageActions';
 import {
 	pageAccess,
 	pageClient,
@@ -276,4 +289,162 @@ test('only the verified platform and account can grant a page operation', async 
 			access
 		)
 	).toThrow();
+});
+
+test('the generated page checks its audience before any read, even for direct requests', async () => {
+	const layout = [{ component: 'Heading' }];
+	const plan = viewCatalog.parse({
+		version: 1,
+		pages: {
+			settings: {
+				name: 'SettingsPage',
+				permission: ['owner'],
+				actions: {},
+				layout,
+				queries: { devices: { operation: 'devices', select: { count: 'count' } } }
+			}
+		}
+	}).pages.settings!;
+	const access = pageAccess(rules, registry.sources, registry.operations, [], { settings: plan });
+	const gateway = pageGateway(registry.execution, registry.operations, access);
+	const calls: string[] = [];
+	const io = async () => {
+		calls.push('read');
+		return { count: 1 };
+	};
+	const guest = { ...plan, permission: 'public' as const };
+	expect(await renderViewData('settings', plan, null, true, [], io)).toBeNull();
+	expect(await renderViewData('settings', plan, ['signedIn'], true, [], io)).toBeNull();
+	expect(await renderViewData('settings', plan, ['owner'], false, [], io)).toBeNull();
+	expect(await renderViewData('settings', guest, null, false, [], io)).toBeNull();
+	expect(() => checkViewPermissions(guest, rules.roles, [])).toThrow();
+	expect(() => checkViewPermissions(plan, rules.roles, ['devices'])).toThrow();
+	expect(() =>
+		checkViewPermissions(
+			{ ...plan, layout: [{ component: 'Heading', permission: ['typo'] }] },
+			rules.roles,
+			[]
+		)
+	).toThrow();
+	expect(() =>
+		checkViewPermissions({ ...guest, shell: 'workspace' }, rules.roles, ['devices'])
+	).toThrow();
+	expect(canView(undefined, null)).toBe(false);
+	const send = async () => {
+		calls.push('forward');
+		return Response.json({ count: 1 });
+	};
+	const request = () => homeRequest('GET', {}, '?page=settings&operation=devices');
+	const session = async () => ({ actor: 'a', owner: 'a', roles: ['signedIn'], platform: 'web' });
+	expect(await gateway.handle(request(), session, send as typeof fetch)).toBeNull();
+	expect(calls).toEqual([]);
+	expect(await renderViewData('settings', plan, ['owner'], true, [], io)).toEqual({
+		devices: { count: 1 }
+	});
+	expect(calls).toEqual(['read']);
+});
+
+test('guests load a published query and generated HTML excludes hidden nested components', async () => {
+	const plan = viewCatalog.parse({
+		version: 1,
+		pages: {
+			welcome: {
+				name: 'WelcomePage',
+				permission: 'public',
+				actions: {},
+				queries: { news: { operation: 'published', select: { title: 'title' } } },
+				layout: [
+					{
+						component: 'Frame',
+						slots: {
+							children: [
+								{ component: 'Heading', props: { title: 'data.news.title' } },
+								{ component: 'Menu', permission: 'signedIn' },
+								{ component: 'Edit', permission: ['editor', 'owner'] }
+							]
+						}
+					}
+				]
+			}
+		}
+	}).pages.welcome!;
+	const execution = {
+		endpoint: '/api/hub-home',
+		platforms: { web: 'all' },
+		publicReads: { welcome: ['published'] }
+	};
+	const ops = { published: { path: '/api/news', method: 'GET', query: [] } };
+	const policy = pageAccess(
+		{
+			version: 1,
+			default: 'deny',
+			roles: { editor: 'all', owner: 'all' },
+			pages: { welcome: { read: [], queries: ['published'], write: [] } }
+		},
+		[],
+		ops,
+		[],
+		{ welcome: plan }
+	);
+	const gateway = pageGateway(execution, ops, policy);
+	const data = await renderViewData('welcome', plan, null, false, ['published'], async (query) => {
+		const response = await gateway.handle(
+			homeRequest('GET', {}, '?' + new URLSearchParams(query)),
+			async () => null,
+			(async (req: Request) => {
+				expect(new URL(req.url).pathname).toBe('/api/news');
+				return Response.json({ title: 'Published', secret: 'private' });
+			}) as unknown as typeof fetch
+		);
+		return response!.json();
+	});
+	expect(data).toEqual({ news: { title: 'Published' } });
+	const source = compose(
+		{
+			Frame: { source: './Frame.svelte', props: [], slots: ['children'] },
+			Heading: { source: './Heading.svelte', props: ['title'] },
+			Menu: { source: './Menu.svelte', props: [] },
+			Edit: { source: './Edit.svelte', props: [] }
+		},
+		plan.layout
+	);
+	const out = mkdtempSync(join(tmpdir(), 'harness-visibility-'));
+	try {
+		const options = {
+			parts: process.cwd(),
+			out,
+			alias: {},
+			virtual: {
+				'Welcome.svelte': source,
+				'Frame.svelte':
+					'<script>let {children}=$props();</script><section>{@render children()}</section>',
+				'Heading.svelte': '<script>let {title}=$props();</script><h1>{title}</h1>',
+				'Menu.svelte': '<p>Account menu</p>',
+				'Edit.svelte': '<button>Edit</button>'
+			}
+		};
+		const bundle = await compilePage('server', {
+			...options,
+			entry:
+				"import Page from './Welcome.svelte';import {render} from 'svelte/server';export const show=vm=>render(Page,{props:{vm}}).body"
+		});
+		const file = join(out, 'render.cjs');
+		writeFileSync(file, bundle.js);
+		const { show } = createRequire(import.meta.url)(file);
+		const html = (roles: string[] | null) =>
+			show({ data, canView: (rule: ViewPermission) => canView(rule, roles) });
+		expect(html(null)).toContain('<h1>Published</h1>');
+		expect(html(null)).not.toContain('Account menu');
+		expect(html(null)).not.toContain('Edit');
+		expect(html(['viewer'])).toContain('Account menu');
+		expect(html(['viewer'])).not.toContain('Edit');
+		expect(html(['editor'])).toContain('Edit');
+		expect(html(['owner'])).toContain('Edit');
+		await compilePage('client', {
+			...options,
+			entry: "import Page from './Welcome.svelte'; export {Page};"
+		});
+	} finally {
+		rmSync(out, { recursive: true, force: true });
+	}
 });

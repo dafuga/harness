@@ -1,3 +1,4 @@
+import { views } from '../../../components/projects-sessions/HubRootPage.views';
 import type { Actor } from 'collaboration';
 import { listProjects } from '../../../lib/factories/ProjectsServerFactory';
 import { readParts } from '../../../lib/factories/PartsServerFactory';
@@ -27,11 +28,11 @@ const snapshotFields = registry.sources.filter(
 	(key) => key !== 'projectList' && key !== 'projectSnapshot'
 );
 const model = databasePlan(database);
-const access = pageAccess(rules, registry.sources, registry.operations, model.fields);
+const access = pageAccess(rules, registry.sources, registry.operations, model.fields, views.pages);
 const gateway = pageGateway(registry.execution, registry.operations, access);
 
 // Only the server knows the workspace owner. Project membership is checked by each service.
-function identityFor(actor: string, deps: HomeDeps) {
+export function identityFor(actor: string, deps: Pick<HomeDeps, 'ownerId'>) {
 	const roles = [actor === deps.ownerId?.trim() ? 'owner' : 'signedIn'];
 	return { actor, owner: actor, roles };
 }

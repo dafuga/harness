@@ -4,6 +4,7 @@ import { viewPlugin } from '../packages/engine/src/lib/development-tooling/compi
 import { compose } from '../packages/engine/src/lib/development-tooling/compose';
 import {
 	checkBindings,
+	checkViewPermissions,
 	viewCatalog,
 	viewComponents
 } from '../packages/engine/src/lib/development-tooling/pageViews';
@@ -13,8 +14,8 @@ export function projectViews(root: string) {
 	const read = (file: string) =>
 		JSON.parse(readFileSync(join(root, 'designs', file + '.json'), 'utf8'));
 	const catalog = viewCatalog.parse(read('page-views'));
-	const policies = read('page-access').pages;
-	const { pages, operations } = read('page-operations');
+	const { pages: policies, roles } = read('page-access');
+	const { pages, operations, execution } = read('page-operations');
 	function operation(name: string, method: string) {
 		const op = operations[name];
 		if (!op || op.method !== method || op.path.includes(':'))
@@ -33,6 +34,8 @@ export function projectViews(root: string) {
 		)
 			throw Error('Invalid page registration ' + id);
 		checkBindings(plan, policies[id]);
+		if (standalone)
+			checkViewPermissions(catalog.pages[id]!, roles, execution.publicReads?.[id] ?? []);
 		for (const action of Object.values(plan.actions))
 			if ('operation' in action) operation(action.operation, 'POST');
 		for (const query of Object.values(plan.queries)) operation(query.operation, 'GET');

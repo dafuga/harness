@@ -1,3 +1,4 @@
+import { canView, type PageView, checkViewPermissions } from './pageViews';
 import { routeTarget, requestEncoder } from './routeParameters';
 import type { PageIdentity, PageSession } from './pageAccess.types';
 export type { PageIdentity, PageSession } from './pageAccess.types';
@@ -50,7 +51,8 @@ export function pageAccess(
 	raw: unknown,
 	available: readonly string[],
 	operations: Record<string, { method: string }> = {},
-	database: readonly { collection: string; field: string }[] = []
+	database: readonly { collection: string; field: string }[] = [],
+	views: Record<string, PageView> = {}
 ) {
 	const { pages, roles } = schema.parse(raw);
 	for (const rule of Object.values(pages)) {
@@ -91,6 +93,7 @@ export function pageAccess(
 	}
 	function grantsFor(id: string, assigned: readonly string[]) {
 		if (!Object.hasOwn(pages, id)) return null;
+		if (Object.hasOwn(views, id) && !canView(views[id]!.permission, assigned)) return null;
 		const rule = pages[id]!;
 		const grants = new Set<string>();
 		let all = false;
@@ -133,7 +136,13 @@ export function pageAccess(
 	function isPageQuery(id: string, operation: string) {
 		return Object.hasOwn(pages, id) && pages[id]!.queries.includes(operation);
 	}
-	return { authorize, query, isPageQuery, grantsFor };
+	function checkVisibility(publicReads: Record<string, string[]>) {
+		for (const [id, view] of Object.entries(views)) {
+			if (!Object.hasOwn(pages, id)) throw Error('Missing page policy ' + id);
+			checkViewPermissions(view, roles, publicReads[id] ?? []);
+		}
+	}
+	return { authorize, query, isPageQuery, grantsFor, checkVisibility };
 }
 
 // Only fixed, host-registered routes can be expressed on the wire. No caller supplies a URL.
@@ -187,10 +196,16 @@ export async function serverPage<
 		actorId?: string;
 		page?: string;
 	}
->(page: string, session: () => Promise<S>, read: (page: string) => Promise<T>) {
+>(
+	page: string,
+	session: () => Promise<S>,
+	read: (page: string) => Promise<T>,
+	allowSnapshot: (actor: string) => boolean = () => true
+) {
 	const status = await session();
 	const actor = status.actor?.id;
-	if (!actor || !pageId.safeParse(page).success) return { status, page, home: null };
+	if (!actor || !pageId.safeParse(page).success || !allowSnapshot(actor))
+		return { status, page, home: null };
 	const result = await read(page);
 	const home = result.granted && result.actorId === actor && result.page === page ? result : null;
 	return { status, page, home };
@@ -210,6 +225,7 @@ export function pageGateway(
 	access: ReturnType<typeof pageAccess>
 ) {
 	const { endpoint, platforms, publicReads, requiredQuery } = executionSchema.parse(raw);
+	access.checkVisibility(publicReads);
 	const { decode, routes } = compileRoutes(operations);
 	for (const names of Object.values(platforms)) {
 		if (names !== 'all')

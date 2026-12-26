@@ -1,6 +1,26 @@
 import { z } from 'zod';
 import { identifier, path } from './recordSchema';
-import type { View } from './contracts';
+import type { View, ViewPermission } from './contracts';
+
+export const viewPermission = z.union([
+	z.literal('public'),
+	z.literal('signedIn'),
+	z
+		.array(identifier)
+		.min(1)
+		.refine((names) => new Set(names).size === names.length)
+]);
+
+// A null audience is anonymous. An authenticated session may have no additional roles.
+export function canView(permission: ViewPermission | undefined, roles: readonly string[] | null) {
+	if (permission === 'public') return true;
+	if (!roles) return false;
+	return (
+		permission === undefined ||
+		permission === 'signedIn' ||
+		permission.some((role) => roles.includes(role))
+	);
+}
 
 const scalar = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 const fields = z.record(path, path);
@@ -17,6 +37,7 @@ const action = z.union([
 const node: z.ZodType<View> = z.lazy(() =>
 	z.strictObject({
 		component: identifier,
+		permission: viewPermission.optional(),
 		props: z.record(identifier, path).optional(),
 		slots: z.record(identifier, z.array(node)).optional(),
 		when: path.optional(),
@@ -38,7 +59,11 @@ const binding = z.strictObject({
 	actions: z.record(identifier, action)
 });
 const view = binding.extend({
-	prototype: z.string().regex(/^\d+-[a-f0-9]+$/).optional(),
+	permission: viewPermission.optional(),
+	prototype: z
+		.string()
+		.regex(/^\d+-[a-f0-9]+$/)
+		.optional(),
 	shell: z.literal('workspace').optional(),
 	refresh: z.strictObject({ seconds: z.number().int().min(10), pauseWhile: identifier }).optional(),
 	name: z.string().regex(/^[A-Z][a-zA-Z0-9]+Page$/),
@@ -130,4 +155,41 @@ export function viewComponents(plan: PageView) {
 	}
 	visit(plan.layout);
 	return [...names];
+}
+
+export function publicSourcesAllowed(plan: PageView, publicReads: readonly string[]) {
+	return (
+		!plan.shell &&
+		!Object.keys(plan.records).length &&
+		Object.values(plan.queries).every((q) => publicReads.includes(q.operation))
+	);
+}
+
+// A public page cannot implicitly inherit the workspace owner's private data.
+export function checkViewPermissions(
+	plan: PageView,
+	roles: object,
+	publicReads: readonly string[]
+) {
+	function check(permission?: ViewPermission) {
+		if (Array.isArray(permission))
+			for (const role of permission)
+				if (!Object.hasOwn(roles, role)) throw Error('Unknown visibility role ' + role);
+	}
+	function visit(nodes: View[]) {
+		for (const node of nodes) {
+			check(node.permission);
+			for (const children of Object.values(node.slots ?? {})) visit(children);
+		}
+	}
+	check(plan.permission);
+	visit(plan.layout);
+	if (plan.permission !== 'public') {
+		if (publicReads.length) throw Error('Private page cannot declare public reads');
+		return;
+	}
+	if (!publicSourcesAllowed(plan, publicReads))
+		throw Error(
+			'Public pages require published queries and cannot load private workspace or account records'
+		);
 }
