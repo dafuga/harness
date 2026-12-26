@@ -1,5 +1,5 @@
-import { phone } from './private-browser-phone-binding.fixture';
-import { createHash, sign, type KeyObject } from 'node:crypto';
+import { phone, signedBinding } from './private-browser-phone-binding.fixture';
+import type { KeyObject } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -54,32 +54,7 @@ async function request(
 			.setIssuedAt(issued)
 			.setExpirationTime(issued + 3600)
 			.sign(claims.signer ?? google.privateKey));
-	const tokenDigest = createHash('sha256').update(idToken).digest('base64url');
-	const fields = [
-		'CB-PHONE-BIND-V2',
-		origin,
-		device.deviceId,
-		device.signingKey,
-		device.decisionKey,
-		tokenDigest
-	];
-	const signature = sign('sha256', Buffer.from(fields.join('\n')), {
-		key: prover,
-		dsaEncoding: 'ieee-p1363'
-	}).toString('base64url');
-	const { deviceId, signingKey } = device;
-	const decisionSignature = sign('sha256', Buffer.from(fields.join('\n')), {
-		key: device.decisionPrivateKey,
-		dsaEncoding: 'ieee-p1363'
-	}).toString('base64url');
-	return {
-		deviceId,
-		signingKey,
-		idToken,
-		signature,
-		decisionKey: device.decisionKey,
-		decisionSignature
-	};
+	return signedBinding(device, origin, idToken, prover);
 }
 
 test('PrivateBrowserPhoneBindingService binds the phone signed into the pinned account', async () => {
