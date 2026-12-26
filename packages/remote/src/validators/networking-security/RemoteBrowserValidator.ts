@@ -8,11 +8,11 @@ import {
 	type RemoteBrowserSize
 } from '../../models/networking-security/RemoteBrowser.types';
 
-type Fields = Record<string, unknown>;
+import type { Fields } from './RemoteBrowserValidator.types';
 const lease = /^[a-f0-9-]{36}$/;
 const page = /^[a-f0-9]{16}$/;
 // Typed text goes in as text. Control characters could press a key nobody chose.
-const control = /[\u0000-\u001f\u007f-\u009f]/;
+const control = /\p{Cc}/u;
 
 function refuse(): never {
 	throw new RemoteFailure('invalid-message');

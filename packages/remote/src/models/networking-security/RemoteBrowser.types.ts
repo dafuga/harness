@@ -1,5 +1,6 @@
 import type {
 	browserKeys,
+	browserListStates,
 	browserMethods,
 	browserPairMethod,
 	browserStates
@@ -80,13 +81,12 @@ export interface RemoteBrowserInputResult {
 export {
 	browserKeys,
 	browserLimits,
+	browserListStates,
 	browserMethods,
 	browserPage,
 	browserShownStates,
 	browserStates
 } from './RemoteBrowserValues';
-
-export const browserListStates = ['live', 'needs', 'paused'] as const;
 
 /** What an agent says it opened the browser for. */
 export interface BrowserTask {
