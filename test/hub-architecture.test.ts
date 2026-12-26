@@ -51,7 +51,7 @@ test('planted behaviour, component network calls and thick routes fail', () => {
 		[card]: "<script>import { list } from '$lib/factories/TasksFactory'; fetch('/x');</script>",
 		[route]: 'export const GET = (event) => { if (event) return 1; return 2; };'
 	});
-	const result = checkHubArchitecture(planted_sources, { logic: [], ui: [] });
+	const result = checkHubArchitecture(planted_sources, { logic: {}, ui: {} });
 	expect(result.logic).toEqual([route, planted]);
 	expect(result.ui).toEqual([card]);
 	expect(result.findings).toHaveLength(3);
@@ -91,15 +91,20 @@ test('code the app never imports, and type imports, are not counted', () => {
 
 test('the allow-list only shrinks and drops fixed entries', () => {
 	const planted = 'packages/hub/src/utils/planted.ts';
-	const listed = { logic: [planted, 'packages/hub/src/utils/gone.ts'], ui: [] };
+	const listed = { logic: { [planted]: 1, 'packages/hub/src/utils/gone.ts': 1 }, ui: {} };
 	const app = sources({
 		[planted]: 'export const planted = () => 1;',
 		[route]: "import { planted } from '../../../utils/planted';\nexport const GET = planted;"
 	});
 	const stale = checkHubArchitecture(app, listed).findings;
 	expect(stale.map((finding) => finding.path)).toEqual(['packages/hub/src/utils/gone.ts']);
-	const grown = checkHubArchitecture(app, { logic: [planted], ui: [] }, { logic: [], ui: [] });
-	expect(grown.findings[0]?.message).toContain('may only shrink');
+	const only = { logic: { [planted]: 1 }, ui: {} };
+	const added = checkHubArchitecture(app, only, { logic: {}, ui: {} });
+	expect(added.findings[0]?.message).toContain('may only shrink');
+	app.files.set(planted, 'export const planted = () => 1;\nexport const more = () => 2;');
+	expect(checkHubArchitecture(app, only).findings.map((next) => next.message)).toEqual([
+		'LOGIC code outside factories and components grew; write it as a factory step.'
+	]);
 });
 
 test('command code outside factories fails, new or grown', () => {
@@ -117,7 +122,7 @@ test('command code outside factories fails, new or grown', () => {
 	});
 	const report = hubArchitectureReport(app);
 	expect(report.commands).toEqual({ [spawned]: 1, [loose]: 1 });
-	const listed = { logic: [], ui: [], commands: report.commands };
+	const listed = { logic: {}, ui: {}, commands: report.commands };
 	expect(checkHubArchitecture(app, listed).findings).toEqual([]);
 	const added = 'src/workflows/added.ts';
 	app.files.set(added, 'export const added = () => 1;');
@@ -144,8 +149,8 @@ test('a listed command file that the check stops reaching cannot leave the list 
 			"import { queue } from '../../services/landingQueue';\nexport const run = () => queue();",
 		[queue]: code
 	});
-	const before = { logic: [], ui: [], commands: { [queue]: 1 } };
-	const dropped = { logic: [], ui: [], commands: {} };
+	const before = { logic: {}, ui: {}, commands: { [queue]: 1 } };
+	const dropped = { logic: {}, ui: {}, commands: {} };
 	expect(checkHubArchitecture(app, before, undefined, before).findings).toEqual([]);
 	app.files.set(land, 'export const run = () => 1;');
 	const lost = [
@@ -203,12 +208,21 @@ test('a Worker is counted, and its files join the list only the first time', () 
 		[page]: uses('../../utils/planted')
 	});
 	expect(hubArchitectureReport(worker).logic).toEqual([app, entry, planted]);
-	const listed = { logic: [app, entry, planted], ui: [], workers: true };
-	const rules = (base: { logic: string[]; ui: string[]; workers?: boolean }) =>
-		checkHubArchitecture(worker, listed, base).findings.map((finding) => finding.path);
-	expect(rules({ logic: [], ui: [] })).toEqual([app]);
-	expect(rules({ logic: [app], ui: [], workers: true })).toEqual([entry, planted]);
-	const unmarked = { logic: [app, entry, planted], ui: [] };
+	const listed = { logic: { [app]: 1, [entry]: 2, [planted]: 1 }, ui: {}, workers: true };
+	const rules = (base: {
+		logic: Record<string, number>;
+		ui: Record<string, number>;
+		workers?: boolean;
+	}) => checkHubArchitecture(worker, listed, base).findings.map((finding) => finding.path);
+	expect(rules({ logic: {}, ui: {} })).toEqual([app]);
+	expect(rules({ logic: { [app]: 1 }, ui: {}, workers: true })).toEqual([entry, planted]);
+	const unmarked = { logic: { [app]: 1, [entry]: 2, [planted]: 1 }, ui: {} };
 	const after = checkHubArchitecture(worker, unmarked, { ...listed }).findings;
 	expect(after.map((finding) => finding.path)).toEqual(['harness.hub-architecture.json']);
+	const legacyBase = { logic: [app, entry], ui: [], workers: true } as unknown as Parameters<
+		typeof checkHubArchitecture
+	>[2];
+	expect(checkHubArchitecture(worker, listed, legacyBase).findings.map((f) => f.path)).toEqual([
+		planted
+	]);
 });
