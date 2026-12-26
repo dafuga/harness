@@ -8,6 +8,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refinePublish';
 import { liveActionShape } from '../src/commands/development-tooling/factory-command/factoryActionShapes';
 import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
+import receipt from '../output/built-factories/UIRefineFactory/receipt.json' with { type: 'json' };
 import design from '../designs/factories/UIRefineFactory/factory.json' with { type: 'json' };
 
 const landing = vi.hoisted(() => vi.fn());
@@ -93,8 +94,25 @@ test('landing sends the refined parts as targets and keeps the answer', async ()
 	expect(landing).toHaveBeenCalledTimes(1);
 });
 
-test('every outside action of the design has a live handler and a known shape', () => {
-	const actions = [...new Set(design.steps.flatMap((step) => step.outsideActions ?? []))];
+const built = new Set(receipt.steps.map((step) => step.stepId));
+
+test('only prepare may reference the proposed code-writing steps', () => {
+	const proposed = design.steps.filter((step) => !built.has(step.id));
+	expect(proposed.map(({ id, outsideActions }) => [id, outsideActions ?? []])).toEqual([
+		['find-differences', ['unit-engine:inspect']],
+		['write-missing-code', []],
+		['apply-code', ['part-files:read', 'part-files:commit']]
+	]);
+	const pending = design.flows.flatMap(({ name, steps }) =>
+		steps.filter((id) => !built.has(id)).map((id) => [name, id])
+	);
+	expect(pending).toEqual(proposed.map(({ id }) => ['prepare', id]));
+});
+
+test('every built outside action has a live handler and a known shape', () => {
+	const steps = design.steps.filter((step) => built.has(step.id));
+	expect(new Set(steps.map((step) => step.id))).toEqual(built);
+	const actions = [...new Set(steps.flatMap((step) => step.outsideActions ?? []))];
 	expect(actions.filter((action) => !liveActionShape(action))).toEqual([]);
 	const own = actions.filter((action) => action !== 'tracker:note');
 	expect(own.filter((action) => !Object.hasOwn(EXTENDED_HANDLERS, action))).toEqual([]);
