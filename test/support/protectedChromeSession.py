@@ -67,8 +67,11 @@ def verify_startup(snapshot):
 
     # Chrome can register with AT-SPI before exposing its original window.
     frames = iter([[], [None], ['original']])
-    app = SimpleNamespace(get_process_id=lambda: 42, get_child_count=lambda: len(current),
-                          get_child_at_index=lambda index: current[index])
+    app = SimpleNamespace(
+        get_process_id=lambda: 42,
+        get_child_count=lambda: len(current),
+        get_child_at_index=lambda index: current[index],
+    )
     desktop = SimpleNamespace(get_child_count=lambda: 1, get_child_at_index=lambda _: app)
 
     def poll(_):

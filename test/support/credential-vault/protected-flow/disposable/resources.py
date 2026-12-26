@@ -93,6 +93,17 @@ def grants(plan, cleanup):
     return publish
 
 
+def grant_access(policies, cleanup):
+    token = api('/access/service_tokens', 'POST', {'name': SCRIPT, 'duration': '1h'})
+    cleanup.callback(api, '/access/service_tokens/' + token['id'], 'DELETE')
+    include = {'service_token': {'token_id': token['id']}}
+    rule = {'name': SCRIPT, 'decision': 'non_identity', 'precedence': 4,
+            'exclude': [], 'require': [], 'include': [include]}
+    policy = api(policies, 'POST', rule)
+    cleanup.callback(api, policies + '/' + policy['id'], 'DELETE')
+    return token
+
+
 def stage(plan, cleanup):
     assert re.fullmatch('/pf-[a-f0-9]{32}', plan['prefix'])
     assert 20000 < plan['port'] < 60000
@@ -102,12 +113,7 @@ def stage(plan, cleanup):
     policies = '/access/apps/' + app['id'] + '/policies'
     tunnel = next(t for t in api('/cfd_tunnel?is_deleted=false') if t['name'] == 'harness-viewer-test-jtyqcq')
     config = '/cfd_tunnel/' + tunnel['id'] + '/configurations'
-    token = api('/access/service_tokens', 'POST', {'name': SCRIPT, 'duration': '1h'})
-    cleanup.callback(api, '/access/service_tokens/' + token['id'], 'DELETE')
-    rule = {'name': SCRIPT, 'decision': 'non_identity', 'precedence': 4, 'exclude': [], 'require': [],
-            'include': [{'service_token': {'token_id': token['id']}}]}
-    policy = api(policies, 'POST', rule)
-    cleanup.callback(api, policies + '/' + policy['id'], 'DELETE')
+    token = grant_access(policies, cleanup)
     entry = {'hostname': HOST, 'path': '^' + plan['prefix'] + '/v1/',
              'service': 'http://127.0.0.1:' + str(plan['port'])}
     cleanup.callback(route, config, entry, False)

@@ -95,6 +95,14 @@ function redeemed(row: { status: string; sealed?: { data: string } }) {
 	return row.status === 'approved' && !!row.sealed?.data;
 }
 
+async function requestCode(flow: Fixture) {
+	const key = createECDH('prime256v1');
+	const publicKey = key.generateKeys().toString('base64url');
+	const row = await json(await flow.post('request', JSON.stringify({ publicKey })), 201);
+	if (!/^\d{6}$/.test(row.code)) throw Error('Missing six digits');
+	return row;
+}
+
 function steps(flow: Fixture) {
 	let pair: { id: string; pollToken: string } | undefined;
 	const order = [
@@ -113,10 +121,7 @@ function steps(flow: Fixture) {
 		if (path === 'session') return flow.session;
 		if (['open', 'check-and-lock'].includes(path)) return browserStep(flow, path);
 		if (path === 'cloud-request') {
-			const key = createECDH('prime256v1');
-			const publicKey = key.generateKeys().toString('base64url');
-			const row = await json(await flow.post('request', JSON.stringify({ publicKey })), 201);
-			if (!/^\d{6}$/.test(row.code)) throw Error('Missing six digits');
+			const row = await requestCode(flow);
 			pair = { id: row.id, pollToken: row.pollToken };
 			return { id: row.id, code: row.code };
 		}
