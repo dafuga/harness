@@ -7,6 +7,8 @@ import { compilePage } from '../../../engine/src/lib/development-tooling/compile
 import type { ViewPermission } from '../../../engine/src/lib/development-tooling/contracts';
 import {
 	canView,
+	checkBindings,
+	pageActions,
 	checkViewPermissions,
 	renderViewData,
 	viewCatalog
@@ -447,4 +449,46 @@ test('guests load a published query and generated HTML excludes hidden nested co
 	} finally {
 		rmSync(out, { recursive: true, force: true });
 	}
+});
+
+test('a component can bind a named callback to a revision-checked record field', async () => {
+	const plan = viewCatalog.parse({
+		version: 1,
+		pages: {
+			tasks: {
+				name: 'TasksPage',
+				records: { task: { collection: 'tasks', id: 'one', fields: { checked: 'done' } } },
+				layout: [
+					{
+						component: 'Check',
+						bind: { checked: { field: 'data.task.checked', event: 'onCheck' } }
+					}
+				]
+			}
+		}
+	}).pages.tasks!;
+	const grants = { queries: [], write: [], records: ['read.tasks.done'] };
+	expect(() => checkBindings(plan, grants)).toThrow(/write.tasks.done/);
+	grants.records.push('write.tasks.done');
+	checkBindings(plan, grants);
+	const part = { source: './Check.svelte', props: ['checked', 'onCheck'] };
+	const source = compose({ Check: part }, plan.layout);
+	expect(source).toContain('checked={vm.data.task.checked}');
+	expect(source).toContain('onCheck={vm.actions?.["data.task.checked"]}');
+	expect(() => compose({ Check: { ...part, props: ['checked'] } }, plan.layout)).toThrow(/onCheck/);
+	expect(() =>
+		compose({ Check: part }, [{ ...plan.layout[0]!, props: { onCheck: 'actions.other' } }])
+	).toThrow(/Duplicate/);
+	const calls: unknown[] = [];
+	const run = pageActions('tasks', plan, async (query, body) => {
+		calls.push([query, body]);
+		return body ? { applied: true } : { revision: 5, data: { done: true } };
+	});
+	const result = await run('data.task.checked', true, { task: { checked: false, $revision: 4 } });
+	const query = { page: 'tasks', collection: 'tasks', id: 'one' };
+	expect(calls).toEqual([
+		[query, { revision: 4, changes: { done: true } }],
+		[query, undefined]
+	]);
+	expect(result.data?.task).toEqual({ checked: true, $revision: 5 });
 });

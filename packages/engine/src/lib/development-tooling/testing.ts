@@ -131,7 +131,14 @@ export function flowAdapter(
 // Exercise every registered operation on every page, including operations a
 // page must never forward. The adapter reports the actual downstream request.
 export async function testPageOperations(
-	pages: Record<string, { queries: readonly string[]; write: readonly string[] }>,
+	pages: Record<
+		string,
+		{
+			queries: readonly string[];
+			write: readonly string[];
+			writeFields?: Record<string, readonly string[]>;
+		}
+	>,
 	operations: Record<string, { method: string; path: string }>,
 	fixtures: { public: Record<string, readonly string[]>; targets: Record<string, string> },
 	dispatch: FactoryAdapter
@@ -144,7 +151,11 @@ export async function testPageOperations(
 			return ['session', 'guest'].map((actor) => {
 				const forward =
 					allowed && (actor === 'session' || fixtures.public[page]?.includes(operation) === true);
-				const body = method === 'GET' ? '' : JSON.stringify({ example: 1 });
+				const field = policy.writeFields?.[operation]?.[0];
+				const payload = field
+					? field.split('.').reduceRight<unknown>((value, key) => ({ [key]: value }), true)
+					: { example: 1 };
+				const body = method === 'GET' ? '' : JSON.stringify(payload);
 				return {
 					name: [page, operation, actor].join(' '),
 					as: actor,

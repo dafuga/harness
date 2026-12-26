@@ -65,15 +65,8 @@
       "queries": {
         "push": {
           "operation": "notifications",
-          "select": { "enabled": "quiet.enabled", "start": "quiet.start", "end": "quiet.end" }
-        }
-      },
-      "actions": {
-        "expand": { "local": "expanded" },
-        "toggle": {
-          "operation": "changeNotifications",
-          "body": { "quiet.enabled": "event", "quiet.start": "data.push.start", "quiet.end": "data.push.end" },
-          "refresh": "push"
+          "select": { "enabled": "quiet.enabled", "start": "quiet.start", "end": "quiet.end" },
+          "write": { "enabled": "changeNotifications" }
         }
       },
       "layout": [
@@ -84,16 +77,13 @@
             "children": [
               {
                 "component": "SettingRow",
-                "props": {
-                  "name": "copy.label",
-                  "help": "copy.help",
-                  "value": "data.push.enabled",
-                  "changed": "actions.toggle"
-                }
+                "props": { "name": "copy.label", "help": "copy.help" },
+                "bind": { "value": "data.push.enabled" }
               },
               {
                 "component": "SettingRow",
-                "props": { "name": "copy.schedule", "help": "copy.hint", "value": "local.expanded", "changed": "actions.expand" }
+                "props": { "name": "copy.schedule", "help": "copy.hint" },
+                "bind": { "value": "local.expanded" }
               },
               {
                 "component": "SettingRow",

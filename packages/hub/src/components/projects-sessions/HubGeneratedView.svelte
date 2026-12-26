@@ -10,6 +10,7 @@
 	import { views, pageIO } from './HubRootPage.views';
 	import {
 		canView,
+		fieldBindings,
 		loadView,
 		pageActions
 	} from '../../../../engine/src/lib/development-tooling/pageActions';
@@ -42,6 +43,7 @@
 	);
 	const Generated = $derived(generated[id]);
 	const plan = $derived(views.pages[id]!);
+	const handlers = $derived({ ...plan.actions, ...fieldBindings(plan) });
 	let values = $derived(
 		granted && seed?.page === id && seed.actor === (actor ?? null) ? seed.data : null
 	);
@@ -84,26 +86,28 @@
 		const run = pageActions(id, plan, pageIO(api));
 		const current = seed;
 		return Object.fromEntries(
-			Object.keys(plan.actions).map((name) => [
-				name,
-				async (event: unknown) => {
-					if (pending || !granted || !values || seed !== current) return;
-					const remote = !('local' in plan.actions[name]!);
-					if (remote && (shared || !actor || access !== true)) return;
-					if (remote) pending = true;
-					failure = false;
-					try {
-						const change = await run(name, event, values);
-						if (seed !== current || !granted) return;
-						if (change.data) values = change.data;
-						if (change.local) local = { ...local, ...change.local };
-					} catch {
-						if (seed === current) failure = true;
-					} finally {
-						if (remote) pending = false;
+			Object.keys(handlers)
+				.filter((name) => 'local' in handlers[name]! || (actor && !shared && access === true))
+				.map((name) => [
+					name,
+					async (event: unknown) => {
+						if (pending || !granted || !values || seed !== current) return;
+						const remote = !('local' in handlers[name]!);
+						if (remote && (shared || !actor || access !== true)) return;
+						if (remote) pending = true;
+						failure = false;
+						try {
+							const change = await run(name, event, values);
+							if (seed !== current || !granted) return;
+							if (change.data) values = change.data;
+							if (change.local) local = { ...local, ...change.local };
+						} catch {
+							if (seed === current) failure = true;
+						} finally {
+							if (remote) pending = false;
+						}
 					}
-				}
-			])
+				])
 		);
 	});
 </script>

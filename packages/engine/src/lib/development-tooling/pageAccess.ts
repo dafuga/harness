@@ -1,3 +1,4 @@
+import { path as fieldPath } from './recordSchema';
 import { canView, type PageView, checkViewPermissions } from './pageViews';
 import { routeTarget, requestEncoder } from './routeParameters';
 import type { PageIdentity, PageSession, PageShares } from './pageAccess.types';
@@ -19,6 +20,7 @@ const page = z.strictObject({
 	read: columns,
 	queries: columns.default([]),
 	write: columns,
+	writeFields: z.record(key, z.array(fieldPath).min(1).refine(uniqueNames)).default({}),
 	records: z.array(recordGrant).refine(uniqueNames).default([])
 });
 const schema = z.strictObject({
@@ -64,6 +66,9 @@ export function pageAccess(
 ) {
 	const { pages, roles } = schema.parse(raw);
 	for (const rule of Object.values(pages)) {
+		for (const op of Object.keys(rule.writeFields)) {
+			if (!rule.write.includes(op)) throw Error('Missing field write grant ' + op);
+		}
 		for (const grant of rule.records)
 			if (
 				!database.some((f) => f.collection + '.' + f.field === grant.slice(grant.indexOf('.') + 1))
@@ -154,6 +159,26 @@ export function pageAccess(
 			checkViewPermissions(view, roles, publicReads[id] ?? []);
 		}
 	}
+	// A field-bound operation accepts exactly one permitted scalar leaf.
+	async function allowsBody(id: string, operation: string, request: Request) {
+		const fields = pages[id]?.writeFields[operation];
+		if (!fields) return true;
+		const input: unknown = await request
+			.clone()
+			.json()
+			.catch(() => undefined);
+		let value = input;
+		const parts: string[] = [];
+		while (value !== null && typeof value === 'object') {
+			const entries = Object.entries(value);
+			if (Array.isArray(value) || entries.length !== 1 || parts.length >= 10) return false;
+			const [name, next] = entries[0]!;
+			if (name.includes('.')) return false;
+			parts.push(name);
+			value = next;
+		}
+		return value !== undefined && fields.includes(parts.join('.'));
+	}
 	function shareable(id: string) {
 		return Object.hasOwn(pages, id) && Object.hasOwn(views, id) && views[id]!.sharing === 'view';
 	}
@@ -202,6 +227,7 @@ export function pageAccess(
 		return true;
 	}
 	return {
+		allowsBody,
 		authorize,
 		query,
 		isPageQuery,
@@ -366,6 +392,7 @@ export function pageGateway(
 					return null;
 			}
 		}
+		if (!read && !(await access.allowsBody(page, operation, request))) return null;
 		const response = await send(new Request(target, request), { redirect: 'manual' });
 		if (response.status >= 300 && response.status < 400) return null;
 		const headers = new Headers(response.headers);

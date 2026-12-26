@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
 	canView,
+	fieldBindings,
 	publicSourcesAllowed,
 	type PageView,
 	type PageBindings,
@@ -47,9 +48,11 @@ export async function loadView(page: string, plan: PageBindings, io: PageIO) {
 
 // Only named scalar leaves cross the wire. Never serialize the event, view model or local store.
 export function pageActions(page: string, plan: PageBindings, io: PageIO) {
+	const actions =
+		'layout' in plan ? { ...plan.actions, ...fieldBindings(plan as PageView) } : plan.actions;
 	return async (name: string, event: unknown, data: ViewState) => {
-		if (!Object.hasOwn(plan.actions, name)) throw Error('Unknown page action');
-		const a = plan.actions[name]!;
+		if (!Object.hasOwn(actions, name)) throw Error('Unknown page action');
+		const a = actions[name]!;
 		if ('local' in a) return { local: { [a.local]: scalar.parse(event) } };
 		const read = (source: string) => scalar.parse(valueAt({ event, data }, source));
 		if ('share' in a) {

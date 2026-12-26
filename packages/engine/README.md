@@ -208,8 +208,24 @@ A recipient signs in and opens the normal page URL. Both SSR and subsequent read
 See `designs/page-views.json` for QuietHoursPage. At `/?page=quiethours` the Hub resolves
 the signed-in owner, reads the permitted operation, and hands only the selected values to
 the generated Svelte view. The same template hydrates in the browser. A local switch shows
-the schedule. The other switch sends three scalar values through the shared endpoint and
-reloads the saved schedule. The existing Settings screen uses the same engine for its write.
+the schedule. The other switch saves only `quiet.enabled` through the shared endpoint
+and reloads the saved schedule. The separate Settings form can still edit the full schedule.
+
+```json
+{
+  "component": "SettingRow",
+  "props": { "name": "copy.label", "help": "copy.help" },
+  "bind": { "value": "data.push.enabled" }
+}
+```
+
+The component receives the current value and calls `changed` with the next scalar.
+For another callback use `"bind":{"checked":{"field":"data.task.done","event":"onCheck"}}`.
+The engine supplies both props. A local target such as `local.expanded` stays in memory.
+A query target needs `"write":{"enabled":"changeNotifications"}` on the query and
+`"writeFields":{"changeNotifications":["quiet.enabled"]}` alongside the page's write grant.
+The server accepts a single allowed field per request for that operation on this page.
+The selected response path doubles as the write path. No page action is needed.
 
 1. Add a unique page key and name under `pages` in that file. Bind an existing component's
    props and slots to `copy`, `local`, `data` and `actions`. The layout is a tree of existing
@@ -221,7 +237,7 @@ reloads the saved schedule. The existing Settings screen uses the same engine fo
 3. For account records declare permissions and triggers in `designs/database.json` and
    grant `read.collection.field` and `write.collection.field` on the page. A source such as
    `"records":{"task":{"collection":"tasks","id":"one","fields":{"done":"done"}}}`
-   accepts an action such as `"check":{"record":"task","changes":{"done":"event"}}`.
+   supports `"bind":{"value":"data.task.done"}` on a component with a `changed` callback.
    The engine reads the revision, rejects stale writes, runs registered database triggers
    and reloads the permitted fields. Apply the generated schema before using new fields.
 4. Declare browser expectations in `designs/hub-checks.json`. Commit the inputs, then run

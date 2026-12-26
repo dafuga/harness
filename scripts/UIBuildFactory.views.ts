@@ -38,7 +38,10 @@ export function projectViews(root: string) {
 			checkViewPermissions(catalog.pages[id]!, roles, execution.publicReads?.[id] ?? []);
 		for (const action of Object.values(plan.actions))
 			if ('operation' in action) operation(action.operation, 'POST');
-		for (const query of Object.values(plan.queries)) operation(query.operation, 'GET');
+		for (const query of Object.values(plan.queries)) {
+			operation(query.operation, 'GET');
+			for (const write of Object.values(query.write ?? {})) operation(write, 'POST');
+		}
 	}
 	for (const plan of Object.values(catalog.pages)) {
 		if (names.has(plan.name)) throw Error('Duplicate page name ' + plan.name);

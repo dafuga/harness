@@ -67,7 +67,23 @@ export async function readQuiet({ db, actor }: PushOwner): Promise<PushQuietHour
 		: webPushContract.defaultQuietHours;
 }
 
-export async function saveQuiet({ db, actor }: PushOwner, { enabled, start, end }: PushQuietHours) {
+export async function saveQuiet(
+	{ db, actor }: PushOwner,
+	quiet: PushQuietHours | Pick<PushQuietHours, 'enabled'>
+) {
+	// A switch writes only its column, even if another device just edited the schedule.
+	if (!('start' in quiet)) {
+		const { start, end } = webPushContract.defaultQuietHours;
+		await db
+			.prepare(
+				`INSERT INTO web_push_settings (actor_id, quiet_enabled, quiet_start, quiet_end)
+		     VALUES (?, ?, ?, ?) ON CONFLICT (actor_id) DO UPDATE SET quiet_enabled = excluded.quiet_enabled`
+			)
+			.bind(actor, quiet.enabled ? 1 : 0, start, end)
+			.run();
+		return;
+	}
+	const { enabled, start, end } = quiet;
 	await db
 		.prepare(
 			`INSERT INTO web_push_settings (actor_id, quiet_enabled, quiet_start, quiet_end)

@@ -38,6 +38,9 @@ const action = z.union([
 const node: z.ZodType<View> = z.lazy(() =>
 	z.strictObject({
 		component: identifier,
+		bind: z
+			.record(identifier, z.union([path, z.strictObject({ field: path, event: identifier })]))
+			.optional(),
 		permission: viewPermission.optional(),
 		props: z.record(identifier, path).optional(),
 		slots: z.record(identifier, z.array(node)).optional(),
@@ -52,12 +55,13 @@ const binding = z.strictObject({
 			identifier,
 			z.strictObject({
 				operation: identifier,
-				select: z.record(identifier, path)
+				select: z.record(identifier, path),
+				write: z.record(identifier, identifier).optional()
 			})
 		)
 		.default({}),
 	records: z.record(identifier, record).default({}),
-	actions: z.record(identifier, action)
+	actions: z.record(identifier, action).default({})
 });
 const view = binding.extend({
 	sharing: z.literal('view').optional(),
@@ -102,25 +106,79 @@ function checkSource(plan: PageBindings, source: string, outbound = false) {
 	throw Error('Invalid binding ' + source);
 }
 
+// Bind a value prop to a scalar callback. Both ports must exist on the component.
+export function boundPorts(node: View) {
+	const used = new Set([...Object.keys(node.props ?? {}), ...Object.keys(node.slots ?? {})]);
+	return Object.entries(node.bind ?? {}).map(([prop, spec]) => {
+		const { field, event } = typeof spec === 'string' ? { field: spec, event: 'changed' } : spec;
+		for (const name of [prop, event]) {
+			identifier.parse(name);
+			if (used.has(name)) throw Error('Duplicate binding port ' + name);
+			used.add(name);
+		}
+		return { prop, field: path.parse(field), event };
+	});
+}
+
+// Compile field changes through the same revision, permission and refresh paths as explicit actions.
+// Dotted field keys cannot collide with user-defined action identifiers.
+export function fieldBindings(plan: PageView) {
+	const result: PageBindings['actions'] = {};
+	function visit(nodes: View[]) {
+		for (const node of nodes) {
+			for (const { field } of boundPorts(node)) {
+				checkSource(plan, field);
+				const [root, key, leaf] = field.split('.');
+				if (root === 'local' && key) result[field] = { local: key };
+				else if (root === 'data' && key && leaf) {
+					if (Object.hasOwn(plan.records, key)) {
+						result[field] = {
+							record: key,
+							changes: { [plan.records[key]!.fields[leaf]!]: 'event' }
+						};
+					} else {
+						const query = plan.queries[key]!;
+						const operation = query.write?.[leaf];
+						if (!operation) throw Error('Read-only page field ' + field);
+						result[field] = { operation, body: { [query.select[leaf]!]: 'event' }, refresh: key };
+					}
+				} else throw Error('Invalid bound field ' + field);
+			}
+			for (const children of Object.values(node.slots ?? {})) visit(children);
+		}
+	}
+	visit(plan.layout);
+	return result;
+}
+
 // Check the project's maximum grants at plan time. Session and field checks still run per request.
 export function checkBindings(
 	plan: PageBindings,
 	grants: {
 		queries: readonly string[];
 		write: readonly string[];
+		writeFields?: Record<string, readonly string[]>;
 		records?: readonly string[];
 	}
 ) {
 	const permit = (names: readonly string[] | undefined, key: string) => {
 		if (!names?.includes(key)) throw Error('Missing page grant ' + key);
 	};
-	for (const query of Object.values(plan.queries)) permit(grants.queries, query.operation);
+	for (const query of Object.values(plan.queries)) {
+		permit(grants.queries, query.operation);
+		for (const [key, operation] of Object.entries(query.write ?? {})) {
+			requireKey(query.select, key);
+			permit(grants.write, operation);
+			permit(grants.writeFields?.[operation], query.select[key]!);
+		}
+	}
 	for (const [key, spec] of Object.entries(plan.records)) {
 		if (Object.hasOwn(plan.queries, key)) throw Error('Duplicate page source ' + key);
 		for (const field of Object.values(spec.fields))
 			permit(grants.records, 'read.' + spec.collection + '.' + field);
 	}
-	for (const a of Object.values(plan.actions)) {
+	const implicit = 'layout' in plan ? fieldBindings(plan as PageView) : {};
+	for (const a of Object.values({ ...plan.actions, ...implicit })) {
 		if ('local' in a) {
 			requireKey(plan.local, a.local);
 			continue;
@@ -143,6 +201,11 @@ export function checkBindings(
 		}
 		for (const source of Object.values('body' in a ? a.body : a.changes))
 			checkSource(plan, source, true);
+		if ('operation' in a && grants.writeFields?.[a.operation]) {
+			const keys = Object.keys(a.body);
+			if (keys.length !== 1) throw Error('Expected one field for ' + a.operation);
+			permit(grants.writeFields[a.operation], keys[0]!);
+		}
 	}
 }
 
