@@ -2,6 +2,10 @@
 import type { VaultRunnerKey } from '../../adapters/accounts-access/VaultSealAdapter.types';
 import type { VaultDeviceRepository } from '../../repositories/accounts-access/VaultDeviceRepository';
 import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
+import type {
+	CardFormGuardHooks,
+	CardFormPin
+} from '../../utils/execution-runtimes/savedCardFormGuard.types';
 import type { PrivateBrowserGateService } from './PrivateBrowserGateService';
 
 export interface PrivateBrowserFieldScope {
@@ -26,6 +30,8 @@ export interface PrivateBrowserPhoneConfig {
 	gate: PrivateBrowserGateService;
 	devices: VaultDeviceRepository;
 	viewerGrant?: { deviceId: string; approve(code: string): boolean | Promise<boolean> };
+	/** Required on the filling computer for saved-card fills: checked before offer, before fill, and after fill. */
+	cardFormGuard?: CardFormGuardHooks;
 	now?: () => number;
 	/** Signs an offer with the executor's installed key, which the phone app pins. */
 	signOffer(deviceId: string, offer: PrivateBrowserPhoneOffer): string;
@@ -56,4 +62,5 @@ export interface PendingPhoneOffer {
 	scope: PrivateBrowserFieldScope;
 	deviceId: string;
 	key: VaultRunnerKey;
+	cardPin?: CardFormPin;
 }

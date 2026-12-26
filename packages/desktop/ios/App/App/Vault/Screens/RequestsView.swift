@@ -84,6 +84,8 @@ struct PrivateBrowserReviewView: View {
                         LabeledContent("Broker", value: connection.machine.title)
                         if offer.profileRequest {
                             LabeledContent("Profile", value: "Google and Slack")
+                        } else if offer.action == "fill-card" {
+                            LabeledContent("Shop address", value: offer.shopAddress)
                         } else { LabeledContent("Website", value: offer.website) }
                         LabeledContent("Action", value: offer.action.replacingOccurrences(of: "-", with: " ").capitalized)
                     }

@@ -28,6 +28,7 @@ extension BrokerClient {
 public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
     public let executor: String
     public let origin: String
+    public var path: String? = nil
     public let field: String
     public let fields: [String]?
     public let action: String
@@ -45,6 +46,48 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
     private static let profile = "harness-browser-google-slack"
     private static func profileRecipe(_ version: Int) -> String {
         BrokerProtocol.fingerprint(Data("unlock-profile/v\(version)/\(profile)".utf8))
+    }
+
+    /// Fixed allowlist of (paired broker origin -> pinned executor) permitted for saved-card fill.
+    /// Changing this list requires Chief of Staff review. An empty list means no fill.
+    enum SavedCardAllowlist {
+        static let brokersToExecutors: [String: String] = [:]
+    }
+
+    /// Canonical origin + path (never query or fragment) shown on the iPhone approval screen.
+    var shopAddress: String {
+        guard let cleanPath = Self.cleanPath(path) else { return origin }
+        return origin + cleanPath
+    }
+
+    static func cleanPath(_ raw: String?) -> String? {
+        let value = raw ?? "/"
+        guard value.hasPrefix("/"), !value.contains("?"), !value.contains("#"),
+              value.utf8.count <= 256 else { return nil }
+        return value
+    }
+
+    /// Phone-side check for saved-card fill: accepts only a paired broker & executor on the fixed
+    /// allowlist, computes the recipe digest itself from origin+path and fields, 60s max lifetime.
+    /// Merchant and amount ("The page says") are display-only and never used to decide.
+    func permitsPinnedSavedCard(
+        broker: String,
+        now: Int64,
+        allowlist: [String: String] = SavedCardAllowlist.brokersToExecutors
+    ) -> Bool {
+        guard let expectedExecutor = allowlist[broker], !expectedExecutor.isEmpty,
+              executor == expectedExecutor,
+              let cleanPath = Self.cleanPath(path),
+              action == "fill-card",
+              field == "payment-details",
+              fields == ["card-number", "expiry-month", "expiry-year", "security-code"],
+              UUID(uuidString: tabId)?.uuidString.lowercased() == tabId,
+              expiresAt - now <= 60_000,
+              (try? BrokerProtocol.origin(origin)) != nil,
+              (try? recipient(now: now)) != nil
+        else { return false }
+        let expectedRecipe = "v1|\(expectedExecutor)|\(origin)\(cleanPath)|fill-card|payment-details|card-number,expiry-month,expiry-year,security-code|no-submit"
+        return recipeDigest == BrokerProtocol.fingerprint(Data(expectedRecipe.utf8))
     }
 
     func permitsPayPalCard(broker: String, now: Int64) -> Bool {
