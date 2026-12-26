@@ -1,5 +1,5 @@
 .oh-page.settings {
-	--oh-card: var(--hx-color-surface);
+	--oh-card: var(--hx-color-hub-surface);
 	--oh-line: var(--hx-color-border);
 	--oh-muted: var(--hx-color-text-muted);
 	--oh-ok: var(--hx-color-success);
@@ -10,7 +10,7 @@
 	color: var(--hx-color-text);
 	width: min(100%, 720px);
 	margin: 0;
-	gap: var(--hx-space-12);
+	gap: var(--hx-space-16);
 	padding-bottom: var(--hx-space-96);
 }
 .oh-page.settings .settings-sub {
@@ -32,7 +32,7 @@
 	align-items: center;
 	padding: var(--hx-space-2) var(--hx-space-10);
 	border-radius: var(--hx-radius-pill);
-	background: var(--hx-color-surface-raised);
+	background: var(--hx-color-hub-raised);
 	color: var(--hx-color-text-supporting);
 	font-size: var(--hx-type-size-xs);
 	font-weight: var(--hx-style-weight-semibold);
@@ -47,7 +47,7 @@
 	padding: 0 var(--hx-space-14);
 	border-radius: var(--hx-radius-pill);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
-	background: var(--hx-color-bubble);
+	background: var(--hx-color-hub-bubble);
 	color: var(--hx-color-text);
 	font: inherit;
 	font-size: var(--hx-type-size-sm);
@@ -70,20 +70,31 @@
 .oh-page.settings .settings-logout {
 	display: flex;
 }
+.oh-page.settings .oh-group {
+	padding: var(--hx-space-16);
+}
 .oh-page.settings .oh-group-head {
-	padding-bottom: var(--hx-space-4);
+	padding-bottom: var(--hx-space-10);
 	margin-bottom: 0;
-	border-bottom: none;
+	border-bottom: var(--hx-border-thin) solid var(--oh-line);
 }
-.oh-page.settings .oh-group .li:first-of-type {
-	border-top: 0;
+.oh-page.settings .oh-group-head h2 {
+	line-height: var(--hx-style-leading-heading);
 }
-@media (max-width: 640px) {
-	.oh-page.settings .oh-group .li .settings-pill,
-	.oh-page.settings .oh-group .li .settings-action {
-		margin-left: var(--hx-space-20);
-	}
-	.oh-page.settings .settings-foot .settings-action {
-		margin-left: 0;
-	}
+.oh-page.settings .oh-group strong {
+	display: block;
+	font-size: var(--hx-type-size-setting);
+	line-height: var(--hx-style-leading-normal);
+}
+.oh-page.settings .oh-group .sub {
+	margin-top: var(--hx-space-3);
+	font-size: var(--hx-type-size-compact-plus);
+	line-height: var(--hx-style-leading-normal);
+}
+.oh-page.settings .oh-group .li {
+	padding-block: var(--hx-space-12);
+	flex-wrap: nowrap;
+}
+.oh-page.settings .oh-group .t {
+	flex: 1;
 }

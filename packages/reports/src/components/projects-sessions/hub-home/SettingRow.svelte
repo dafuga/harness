@@ -74,9 +74,9 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: var(--hx-space-16);
+		gap: var(--hx-space-12);
 		flex-wrap: wrap;
-		padding-block: var(--hx-space-13);
+		padding-block: var(--hx-space-12);
 	}
 	.copy {
 		flex: 1 1 160px;
@@ -86,16 +86,11 @@
 	:global(.setting) + .setting {
 		border-top: var(--hx-border-thin) solid var(--hx-color-border);
 	}
-	strong {
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		color: var(--hx-color-text);
-	}
-	p {
+	.copy p {
 		margin: var(--hx-space-3) 0 0;
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-compact);
-		line-height: 1.55;
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-normal);
 	}
 	.status {
 		color: var(--hx-color-text-muted);
@@ -120,7 +115,7 @@
 		cursor: not-allowed;
 	}
 	button:focus-visible,
-	.inp:focus-visible {
+	.setting :global(.inp:focus-visible) {
 		outline: var(--hx-border-thick) solid var(--hx-color-primary);
 		outline-offset: var(--hx-space-2);
 	}
@@ -132,27 +127,22 @@
 		padding: var(--hx-space-3);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-surface);
+		background: var(--oh-card);
 	}
 	[aria-pressed='true'] {
-		background: var(--hx-color-surface-raised);
+		background: var(--hx-color-hub-raised);
 		color: var(--hx-color-text);
 		font-weight: var(--hx-style-weight-semibold);
 	}
-	.inp {
-		min-height: 44px;
-		max-width: 100%;
-		padding: var(--hx-space-8) var(--hx-space-12);
-		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-		border-radius: var(--hx-radius-compact);
-		background: var(--hx-color-inset);
+	.setting :global(select.inp) {
+		padding-block: var(--hx-space-8);
+		padding-inline-start: var(--hx-space-12);
+		border: var(--hx-border-thin) solid var(--hx-color-hub-line-strong);
+		border-radius: var(--hx-radius-large);
+		background: var(--hx-color-hub-inset);
 		color: var(--hx-color-text);
 		font: inherit;
-		font-size: var(--hx-type-size-sm);
-	}
-	.inp:disabled {
-		opacity: var(--hx-opacity-disabled);
-		cursor: not-allowed;
+		font-size: var(--hx-type-size-md);
 	}
 	.switch {
 		display: inline-flex;
@@ -205,7 +195,7 @@
 		.choices button {
 			flex: 1 0 auto;
 		}
-		.inp {
+		.setting :global(.report-select) {
 			flex: 1 0 100%;
 		}
 	}

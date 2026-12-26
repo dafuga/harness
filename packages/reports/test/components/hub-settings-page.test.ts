@@ -156,6 +156,8 @@ test('Settings renders selected layout and Dark/Light appearance without legacy 
 	expect(body).toContain('data-harness-component="settings-page"');
 	expect(body).toContain('data-part="SettingsPage"');
 	expect(body).toContain('Split work and personal');
+	expect(body.match(/role="switch"/g)).toHaveLength(1);
+	expect(body.match(/>Unavailable</g)).toHaveLength(7);
 	expect(body).toContain('aria-checked="false"');
 	expect(body).toMatch(/aria-pressed="true"[^>]*>\s*List/);
 	expect(body).toContain('Colours');
@@ -173,8 +175,8 @@ test('Settings renders all prototype groups with real data and Log out at bottom
 			change: () => {},
 			accountName: 'Sample Person',
 			notificationPreferences: {
-				quiet: { enabled: true, start: '22:00', end: '08:00' },
-				digest: false
+				quiet: { enabled: true, start: '23:30', end: '07:15' },
+				digest: true
 			},
 			notificationChange: () => {},
 			onTogglePush: () => {},
@@ -197,7 +199,7 @@ test('Settings renders all prototype groups with real data and Log out at bottom
 	});
 	const expected = [
 		'Sample Person · signed in on 2 devices',
-		'Hold everything that can wait, 22:00 to 08:00 Lisbon.',
+		'Hold everything that can wait, 23:30 to 07:15 Lisbon.',
 		'30-minute digest',
 		'Default agent',
 		'Model for new tasks',
@@ -210,6 +212,8 @@ test('Settings renders all prototype groups with real data and Log out at bottom
 		'2 online · 1 offline',
 		'Log out'
 	];
+	expect(body.match(/aria-checked="true"/g)).toHaveLength(4);
+	expect(body.match(/<select\b/g)).toHaveLength(2);
 	for (const text of expected) expect(body).toContain(text);
 	expect(body).not.toContain('Send feedback');
 	expect(body).not.toContain('System');
