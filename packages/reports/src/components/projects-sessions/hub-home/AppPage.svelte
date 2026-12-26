@@ -80,7 +80,7 @@
 			<hx-button type="button" class="ap-toggle" aria-expanded={commentsOpen} onclick={() => { commentsOpen = !commentsOpen; commentMode = commentsOpen && !labelsOn; }}>Comments ({review?.messages.length ?? 0})</hx-button>
 		</hx-div>
 	</PageHeader>
-	<PreviewMetaStrip subject={p.pageName || p.projectName || 'App'} platformName={activePlatform?.name ?? null} commit={p.commit} commitState={p.commitState} build={p.build} buildProgress={p.buildProgress} commitLine={p.commitLine} buildLine={p.buildLine} showCompare={!comparing} onComparePage={p.onComparePage} />
+	<PreviewMetaStrip subject={p.pageName || p.projectName || 'App'} platformName={activePlatform?.name ?? null} commit={p.commit} commitState={p.commitState} build={p.build} buildProgress={p.buildProgress} test={p.test} commitLine={p.commitLine} buildLine={p.buildLine} showCompare={!comparing} onComparePage={p.onComparePage} />
 	{#if p.error}<EmptyMessage kind="error" text={p.error} retry={reload} />
 	{:else if p.loading && !p.environments.length}<EmptyMessage kind="loading" text="Loading environments…" />
 	{:else if !p.environments.length}<EmptyMessage text="No environments configured for this project." />

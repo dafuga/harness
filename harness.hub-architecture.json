@@ -1599,7 +1599,7 @@
 		"src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts": 163,
 		"src/commands/projects-sessions/tracker-command/runTrackerHostWorkCommand.ts": 63,
 		"src/commands/projects-sessions/tracker-command/runTrackerInstructions.ts": 64,
-		"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts": 74,
+		"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts": 68,
 		"src/commands/projects-sessions/tracker-command/trackerLandingCheck.ts": 91,
 		"src/commands/projects-sessions/tracker-command/trackerLandingFailure.ts": 52,
 		"src/commands/projects-sessions/tracker-command/trackerLandingGit.ts": 206,
