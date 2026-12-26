@@ -1,3 +1,4 @@
+import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import { ModelStatusConflictError } from './ModelStatusConflictError';
 import type {
 	ModelStatusPublishInput,
@@ -7,6 +8,8 @@ import type {
 	ModelStatusTaskTable,
 	VersionRow
 } from './modelStatus.types';
+
+const publishOnce = applyChangeOnce({ revision: 'required', journalPrefix: '', fence: true });
 
 const modelStatusSchemaSql = `
 CREATE TABLE IF NOT EXISTS model_status_versions(
@@ -58,11 +61,6 @@ function assertMonotonic(
 	input: ModelStatusPublishInput
 ): number {
 	const currentVersion = current?.version ?? 0;
-	if (input.expected_version !== undefined && input.expected_version !== currentVersion) {
-		throw new ModelStatusConflictError(
-			`expected version ${input.expected_version}, current is ${currentVersion}`
-		);
-	}
 	const nextVersion = input.version ?? currentVersion + 1;
 	if (nextVersion <= currentVersion) {
 		throw new ModelStatusConflictError(
@@ -75,6 +73,22 @@ function assertMonotonic(
 		);
 	}
 	return nextVersion;
+}
+
+function nextRecord(
+	current: ModelStatusRecord | undefined,
+	input: ModelStatusPublishInput,
+	updatedBy: string
+): ModelStatusRecord {
+	return {
+		version: assertMonotonic(current, input),
+		set_at: input.set_at,
+		updated_by: updatedBy,
+		hash: computeContentHash(input.table, input.routing),
+		operation: input.operation,
+		table: input.table,
+		...(input.routing ? { routing: input.routing } : {})
+	};
 }
 
 /** Authoritative SQLite store for versioned model-status and routing data inside the DO. */
@@ -115,22 +129,34 @@ export class ModelStatusSqlStore {
 
 	publish(input: ModelStatusPublishInput, updatedBy: string): ModelStatusPublishResult {
 		return this.#storage.transactionSync(() => {
-			const replayed = this.findOperation(input.operation);
-			if (replayed) return { ok: true, replayed: true, record: replayed };
-			const current = this.current();
-			const nextVersion = assertMonotonic(current, input);
-			const hash = computeContentHash(input.table, input.routing);
-			const record: ModelStatusRecord = {
-				version: nextVersion,
-				set_at: input.set_at,
-				updated_by: updatedBy,
-				hash,
-				operation: input.operation,
-				table: input.table,
-				...(input.routing ? { routing: input.routing } : {})
-			};
-			this.insertRecord(record);
-			return { ok: true, replayed: false, record };
+			// An operation identifies the original publication even after newer tables arrive.
+			const id = input.operation;
+			const prior = this.findOperation(id);
+			const current = prior ? undefined : this.current();
+			const revision = current?.version ?? 0;
+			const expectedRevision = input.expected_version ?? revision;
+			const result = publishOnce(
+				{ id, hash: id, expectedRevision, payload: input },
+				{
+					find: () => prior && { hash: prior.operation, answer: prior },
+					read: () => ({ state: current, revision }),
+					write: ({ answer, expected }) => {
+						if (expected !== revision) return null;
+						this.insertRecord(answer);
+						return { revision: answer.version };
+					}
+				},
+				(state, payload) => {
+					const answer = nextRecord(state, payload, updatedBy);
+					return { ok: true, state: answer, answer };
+				}
+			);
+			if (result.applied || result.reason === 'duplicate')
+				return { ok: true, replayed: !result.applied, record: result.answer };
+			if (result.reason === 'unconfirmed') throw result.cause;
+			throw new ModelStatusConflictError(
+				`expected version ${expectedRevision}, current is ${revision}`
+			);
 		});
 	}
 
