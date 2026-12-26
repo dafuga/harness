@@ -13,6 +13,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { LandingDecision } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { assertPull, sameCheckout } from './trackerLandingRemoteCheck';
 import { CandidateBehindBaseError, ensureLandingChecked } from './trackerLandingCheck';
+import { LandingCheckFailure } from './trackerLandingFailure';
 
 /** Prepare and verify outside the exclusive merge slot; hold the hub slot only for final merge. */
 export async function trackerLandPull(
@@ -31,6 +32,10 @@ export async function trackerLandPull(
 		try {
 			candidate = await prepareLanding(original, target, { common, queue, git });
 		} catch (error) {
+			// A terminal gate failure gets a durable receipt before the run exits;
+			// Chief of Staff is paged from the hub copy, not this process.
+			if (error instanceof LandingCheckFailure)
+				await recordLandingFailure(queue, common, error).catch(() => {});
 			if (!(error instanceof CandidateBehindBaseError)) throw error;
 			original = await git.checkout();
 			continue;
@@ -41,6 +46,23 @@ export async function trackerLandPull(
 		original = await git.checkout();
 	}
 	throw new ExpectedCliError('Default branch moved repeatedly before the landing slot opened');
+}
+
+async function recordLandingFailure(
+	queue: LandingPort,
+	common: CommonTicket,
+	failure: LandingCheckFailure
+) {
+	await queue({
+		...common,
+		ticket: randomUUID(),
+		action: 'record-failure',
+		base: failure.base,
+		head: failure.head,
+		runnerRevision: failure.runnerRevision,
+		prerequisite: failure.prerequisite,
+		detail: failure.detail
+	});
 }
 
 async function claimAndMerge(

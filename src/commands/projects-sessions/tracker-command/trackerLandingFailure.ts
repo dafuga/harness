@@ -1,5 +1,57 @@
 // @harness-uid u_r7qgepnoax
+import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type { CommandFailureInput } from './nativeTrackerCli.types';
+
+/** The package.json check entry point the current runner gate requires. */
+export const LANDING_GATE_CHECK = 'bun src/cli/index.ts test units';
+/** The retired gate a stale runner still expects. */
+export const RETIRED_LANDING_GATE_CHECK = 'bun scripts/shared-checks.ts';
+
+/**
+ * A terminal exact-candidate landing failure. Carries everything the durable
+ * failure receipt needs (candidate, base, runner revision, failing
+ * prerequisite) so the hub can page Chief of Staff even after this run exits.
+ */
+export class LandingCheckFailure extends ExpectedCliError {
+	readonly head: string;
+	readonly base: string;
+	readonly runnerRevision: string;
+	readonly prerequisite: string;
+	readonly detail: string;
+	constructor(input: {
+		head: string;
+		base: string;
+		runnerRevision: string;
+		prerequisite: string;
+		detail: string;
+	}) {
+		super(input.detail.slice(0, 600));
+		this.head = input.head;
+		this.base = input.base;
+		this.runnerRevision = input.runnerRevision;
+		this.prerequisite = input.prerequisite;
+		this.detail = input.detail.slice(0, 600);
+	}
+}
+
+export type LandingGate = 'units' | 'shared-checks' | 'unknown';
+
+/** Classify a candidate's landing gate from its check script and unit runner file. */
+export function candidateLandingGate(
+	checkScript: string | undefined,
+	hasCheckUnitRun: boolean
+): LandingGate {
+	if (checkScript === LANDING_GATE_CHECK && hasCheckUnitRun) return 'units';
+	if (checkScript === RETIRED_LANDING_GATE_CHECK) return 'shared-checks';
+	return 'unknown';
+}
+
+/** The tracker ref named as the failing prerequisite in a gate or unit failure, if any. */
+export function landingFailurePrerequisite(detail: string, fallback: string): string {
+	const tokens = detail.toLowerCase().match(/\b[a-z0-9]{6,10}\b/g) ?? [];
+	const ref = tokens.find((token) => /\d/.test(token));
+	return ref ?? fallback;
+}
 
 /** Bounded cause of a failed landing command: exit code, signal and the last stderr lines. */
 export function describeCommandFailure(error: CommandFailureInput): string {

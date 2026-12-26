@@ -11,10 +11,19 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerEmberLandingReview } from './trackerEmberLandingReview';
 import { TrackerHubInputError } from './TrackerHubInputError';
 import {
+	failureReceiptSchema,
 	lookupLandingReceipt,
 	receiptSchema,
 	recordLandingReceipt
 } from './trackerLandingReceipts';
+import {
+	alertLandingFailure,
+	firstLandingFailure,
+	landingFailureDecision,
+	landingFailureRefusal,
+	validLandingFields
+} from './trackerLandingFailureRoute';
+export { checkReceipt, landingDecision } from './trackerLandingReceipts';
 import { changeFreeze, readFreeze, replayRequest, replaySchema } from './trackerReplayFreeze';
 export {
 	replayRequest,
@@ -23,16 +32,6 @@ export {
 } from './trackerReplayFreeze';
 
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
-export const checkReceipt = z.object({
-	base: sha,
-	tree: sha,
-	head: sha,
-	mode: z.enum(['focused', 'release']),
-	host: z.string().min(1),
-	checkCount: z.int().positive(),
-	requestId: z.string().max(120).optional(),
-	recordedAt: z.int().nonnegative()
-});
 export const mergeRequest = z.strictObject({
 	action: z.enum([
 		'wait',
@@ -41,7 +40,9 @@ export const mergeRequest = z.strictObject({
 		'release',
 		'inspect',
 		'lookup-receipt',
-		'record-receipt'
+		'record-receipt',
+		'record-failure',
+		'lookup-failure'
 	]),
 	ticket: z.uuid(),
 	id: z
@@ -58,17 +59,15 @@ export const mergeRequest = z.strictObject({
 	tree: sha.optional(),
 	mode: z.enum(['focused', 'release']).optional(),
 	checkCount: z.int().positive().optional(),
-	requestId: z.string().max(120).optional()
+	requestId: z.string().max(120).optional(),
+	runnerRevision: z.string().min(1).max(80).optional(),
+	prerequisite: z
+		.string()
+		.regex(/^[a-z0-9][a-z0-9-]{0,79}$/i)
+		.optional(),
+	detail: z.string().max(600).optional()
 });
 export const landingRequest = z.union([mergeRequest, replayRequest]);
-export const landingDecision = z.object({
-	allowed: z.boolean(),
-	holders: z.array(z.string()).optional(),
-	reason: z.string(),
-	freezeTicket: z.uuid().optional(),
-	pinned: z.object({ ticket: z.uuid(), base: sha, head: sha }).nullish(),
-	receipt: checkReceipt.nullish()
-});
 const schema = `CREATE TABLE IF NOT EXISTS tracker_landing_queue (
 position INTEGER PRIMARY KEY AUTOINCREMENT, ticket TEXT NOT NULL UNIQUE, id TEXT NOT NULL,
 node TEXT NOT NULL, repo TEXT NOT NULL, pr INTEGER NOT NULL, phase TEXT NOT NULL,
@@ -81,18 +80,21 @@ export function trackerLandingAuthority(
 	store: TrackerPersistenceService,
 	now: () => number = Date.now
 ) {
-	store.database.exec(schema + replaySchema + receiptSchema);
+	store.database.exec(schema + replaySchema + receiptSchema + failureReceiptSchema);
 	return (input: unknown, node: string): LandingDecision => {
 		const parsed = landingRequest.safeParse(input);
-		if (!parsed.success || !/^[\w.-]{1,80}$/.test(node) || !validActionFields(parsed.data))
+		if (!parsed.success || !/^[\w.-]{1,80}$/.test(node) || !validLandingFields(parsed.data))
 			throw new TrackerHubInputError(400, 'invalid Tracker landing request');
 		const req = { ...parsed.data, repo: parsed.data.repo.toLowerCase() };
 		const time = now();
+		const failureFirst = firstLandingFailure(store, req);
 		const decision = store.commitLocal<LandingDecision>(() =>
 			isReplayRequest(req)
 				? changeFreeze(store.database, req, time)
 				: advance(store.database, req, node, time)
 		);
+		if (failureFirst && decision.allowed && decision.failure)
+			alertLandingFailure(store, decision.failure, time);
 		if (req.action === 'wait')
 			observeTrackerWait(
 				store,
@@ -112,12 +114,6 @@ export function trackerLandingAuthority(
 const isReplayRequest = (req: LandingRequest | ReplayRequest): req is ReplayRequest =>
 	req.action === 'freeze' || req.action === 'thaw';
 
-function validActionFields(req: LandingRequest | ReplayRequest): boolean {
-	if (isReplayRequest(req)) return Boolean(req.id);
-	if (req.action === 'lookup-receipt' || req.action === 'record-receipt') return true;
-	return Boolean(req.id && req.pr);
-}
-
 function advance(
 	db: TrackerPersistenceService['database'],
 	req: LandingRequest,
@@ -126,6 +122,8 @@ function advance(
 ) {
 	if (req.action === 'lookup-receipt') return lookupLandingReceipt(db, req);
 	if (req.action === 'record-receipt') return recordLandingReceipt(db, req, node, time);
+	if (req.action === 'lookup-failure' || req.action === 'record-failure')
+		return landingFailureDecision(db, req, node, time);
 	db.prepare("DELETE FROM tracker_landing_queue WHERE phase != 'merging' AND touched < ?").run(
 		time - ticketLifetime
 	);
@@ -184,6 +182,8 @@ function grantFirst(db: TrackerPersistenceService['database'], req: LandingReque
 		);
 	if (!req.base || !req.head || first.phase === 'merging')
 		return verdict(false, 'merge authorization requires a fresh checked base and head');
+	const refusal = landingFailureRefusal(db, req.repo, req.head);
+	if (refusal) return verdict(false, refusal);
 	const review = trackerEmberLandingReview(db, req, node);
 	if (review) return verdict(false, review);
 	db.prepare("UPDATE tracker_landing_queue SET phase='merging', base=?, head=? WHERE ticket=?").run(
