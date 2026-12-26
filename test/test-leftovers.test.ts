@@ -13,7 +13,7 @@ import type {
 import { resourcePolicy } from '../src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy';
 
 const folders: string[] = [];
-const folder = () => folders[folders.push(mkdtempSync(join(tmpdir(), 'leftovers-'))) - 1]!;
+const folder = () => folders[folders.push(mkdtempSync(join(tmpdir(), 'leftovers-'))) - 1];
 afterEach(() =>
 	folders.splice(0).forEach((path) => rmSync(path, { recursive: true, force: true }))
 );

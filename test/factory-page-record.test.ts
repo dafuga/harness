@@ -37,5 +37,5 @@ it('records a page, and names each number that is worse than the best landed pag
 	commit('a\nb\nby hand\n');
 	const second = recordPageBuild({ ...run, page: 'SettingsPage', faults: ['stuck'] }, root);
 	expect(second.worse.map((one) => one.measure)).toEqual(['handEditsPerPart', 'faultsPerPart']);
-	expect(second.worse[1]!.cause).toBe('1 against 0 on PlansPage; stuck');
+	expect(second.worse[1].cause).toBe('1 against 0 on PlansPage; stuck');
 });

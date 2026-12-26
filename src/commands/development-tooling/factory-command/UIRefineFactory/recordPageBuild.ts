@@ -4,6 +4,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { shortCommit } from '$reports/helpers/strings/shortCommit';
 import { handEdits, measurePageBuild } from './measurePageBuild';
 import type { MeasureName, PageBuildRecord, PageBuildRun, Worse } from './recordPageBuild.types';
 
@@ -25,12 +26,7 @@ function landedPages(root: string, except: string): PageBuildRecord[] {
 function behind(root: string, measure: MeasureName, run: PageBuildRun) {
 	if (measure === 'faultsPerPart') return run.faults.join('; ');
 	if (measure === 'handEditsPerPart')
-		return (
-			'commits by hand: ' +
-			handEdits(root, run)!
-				.map((sha) => sha.slice(0, 10))
-				.join(', ')
-		);
+		return 'commits by hand: ' + handEdits(root, run)!.map(shortCommit).join(', ');
 	if (measure === 'commandShare') {
 		const changed = new Set(run.changedParts);
 		const rest = run.plan.filter((part) => part.action !== 'reuse' && !changed.has(part.name));
@@ -39,19 +35,23 @@ function behind(root: string, measure: MeasureName, run: PageBuildRun) {
 	return run.reason;
 }
 
+function bestPage(others: PageBuildRecord[], measure: MeasureName, up: boolean) {
+	let best: { page: string; value: number } | undefined;
+	for (const other of others) {
+		const value = other.measures[measure]?.value;
+		if (value === null || value === undefined) continue;
+		if (!best || (up ? value > best.value : value < best.value)) best = { page: other.page, value };
+	}
+	return best;
+}
+
 function compare(root: string, record: PageBuildRecord, others: PageBuildRecord[]) {
 	const worse: Worse[] = [];
 	for (const [name, mine] of Object.entries(record.measures)) {
 		const measure = name as MeasureName;
 		if (mine.value === null) continue;
 		const up = higherIsBetter.has(measure);
-		let best: { page: string; value: number } | undefined;
-		for (const other of others) {
-			const value = other.measures[measure]?.value;
-			if (value === null || value === undefined) continue;
-			if (!best || (up ? value > best.value : value < best.value))
-				best = { page: other.page, value };
-		}
+		const best = bestPage(others, measure, up);
 		if (!best || (up ? mine.value >= best.value : mine.value <= best.value)) continue;
 		const cause = `${mine.value} against ${best.value} on ${best.page}`;
 		worse.push({ measure, cause: `${cause}; ${behind(root, measure, record)}` });

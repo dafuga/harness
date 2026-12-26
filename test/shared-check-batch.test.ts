@@ -67,8 +67,8 @@ it('never passes a picture that had nothing to compare with', () => {
 	const read = laneRows('pictures', JSON.stringify({ rows }));
 	expect(read.map((row) => row.ok)).toEqual([true, false, false]);
 	expect(notPassing(read)).toMatchObject({ noReference: 1, errors: 1 });
-	expect(isWorse(read[1]!, main)).toBe(false);
-	expect(isWorse({ ...read[1]!, id: 'ok' }, main)).toBe(true);
+	expect(isWorse(read[1], main)).toBe(false);
+	expect(isWorse({ ...read[1], id: 'ok' }, main)).toBe(true);
 });
 
 it('counts each page on its own, and a cut-off file is neither failed nor passed', () => {

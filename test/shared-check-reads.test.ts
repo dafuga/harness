@@ -1,13 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import {
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	realpathSync,
-	rmSync,
-	symlinkSync,
-	writeFileSync
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -78,7 +70,7 @@ it('selects a test by what it read, and one whose reads are unknown every time',
 it('ends a cached pass when a file the test read changes', () => {
 	const jobs = [{ id: 'v', testFile: 'test/scanner.test.ts', files: ['test/scanner.test.ts'] }];
 	const [job] = withReads(root, jobs, new Map([['styles/a.css', '1']]));
-	expect(job!.files).toContain('styles/a.css');
+	expect(job.files).toContain('styles/a.css');
 });
 
 it('matches a read file, and anything under a listed folder', () => {
