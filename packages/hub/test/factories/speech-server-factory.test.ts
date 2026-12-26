@@ -48,6 +48,15 @@ test('withholds text until both host receipts match this actor, day and request'
 	const intent = factory.prepare(5, quota, 'request')!;
 	expect(factory.complete(intent, null, usage)).toBeNull();
 	expect(factory.complete(intent, provider, null)).toBeNull();
+	const unreadable = Object.defineProperty({ ...provider }, 'result', {
+		get() {
+			throw new Error('unreadable transcript');
+		}
+	});
+	expect(factory.complete(intent, unreadable, usage)).toBeNull();
+	expect(
+		factory.complete(intent, provider, { ...usage, quota: null } as unknown as typeof usage)
+	).toBeNull();
 	expect(factory.complete(intent, { ...provider, correlationId: 'other' }, usage)).toBeNull();
 	expect(factory.complete(intent, provider, { ...usage, correlationId: 'other' })).toBeNull();
 	expect(

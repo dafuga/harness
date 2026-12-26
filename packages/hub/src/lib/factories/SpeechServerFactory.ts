@@ -1,3 +1,5 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
+import { z } from 'zod';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { reserveLimit } from '@dafuga01/factory-runtime/modules/reserveLimit';
 import type { SessionRecord } from '../../models/accounts-access/HubAuthStore.types';
@@ -7,6 +9,18 @@ import { usageDayKey } from '../../routes/api/speech/speechUsageStore';
 import type { SpeechAuthorizeOptions, SpeechLimits } from './SpeechServerFactory.types';
 
 export type { SpeechAuthorizeOptions } from './SpeechServerFactory.types';
+
+const confirmTranscript = confirmReceipt({ outcomes: ['transcribed'] });
+const speechReceipts = z.object({
+	transcript: z.object({
+		correlationId: z.string(),
+		result: z.object({ text: z.string().refine((text) => !!text.trim()), mock: z.boolean() })
+	}),
+	usageReceipt: z.object({
+		correlationId: z.string(),
+		quota: z.object({ allowed: z.boolean(), usedSeconds: z.number().int().nonnegative() })
+	})
+});
 
 export const DEFAULT_DAILY_LIMIT_SECONDS = 300;
 export const DEFAULT_NON_OWNER_DAILY_LIMIT_SECONDS = 1800;
@@ -157,21 +171,24 @@ export class SpeechServerFactory {
 		receipt: { correlationId: string; result: SpeechTranscribeResult } | null,
 		usageReceipt: { correlationId: string; quota: SpeechQuotaResult } | null
 	) {
-		if (
-			!receipt ||
-			!usageReceipt ||
-			!this.matchesRequest(intent) ||
-			intent.correlationId !== receipt.correlationId ||
-			intent.correlationId !== usageReceipt.correlationId ||
-			usageReceipt.quota.usedSeconds !== intent.usedSeconds ||
-			!this.prepare(intent.durationSeconds, usageReceipt.quota, intent.correlationId) ||
-			typeof receipt.result.text !== 'string' ||
-			!receipt.result.text.trim()
-		)
-			return null;
+		const { correlationId, durationSeconds, usedSeconds } = intent;
+		const confirmed = confirmTranscript(
+			{ transcript: receipt, usageReceipt },
+			{
+				parse: (value) => speechReceipts.safeParse(value).data,
+				match: ({ transcript, usageReceipt: usage }) =>
+					this.matchesRequest(intent) &&
+					correlationId === transcript.correlationId &&
+					correlationId === usage.correlationId &&
+					usage.quota.usedSeconds === usedSeconds &&
+					this.prepare(durationSeconds, usage.quota, correlationId)
+						? 'transcribed'
+						: undefined
+			}
+		);
+		if (!confirmed.confirmed) return null;
 		return {
-			text: receipt.result.text,
-			mock: receipt.result.mock,
+			...confirmed.receipt.transcript.result,
 			durationSeconds: intent.durationSeconds,
 			...this.usage(intent.usedSeconds)
 		};
