@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { z } from 'zod';
+import { withTrackerRunMark } from '../../../../adapters/projects-sessions/tracker-run-mark-adapter/trackerRunMark';
 import { createLandGitAdapter } from '../../../../workflows/projects-sessions/land-pull-request/landGitAdapter';
 import type { FactoryOutsideAdapter } from '../factoryRun.types';
 import { hostOutsideAdapter } from '../factoryRunAdapters';
@@ -83,7 +84,7 @@ export async function runLandFactory(
 	outside?: FactoryOutsideAdapter
 ): Promise<LandFactoryResult> {
 	for (let attempts = 1; ; attempts++) {
-		const result = await attempt(request, outside);
+		const result = await withTrackerRunMark(() => attempt(request, outside));
 		if (result.status !== 'retry' || attempts === maxAttempts) return { ...result, attempts };
 	}
 }

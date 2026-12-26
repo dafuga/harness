@@ -7,10 +7,16 @@ import type {
 import type { TrackerHostSession } from './trackerHostLaunch.types';
 import { trackerHostStartupEvent, trackerItemStatus } from './trackerHostLaunchPort';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { pausedHostEvent } from '../tracker-node-service/agent-pause/pausedRuns';
 import { contextCloseKey } from './trackerContextHandoff';
 import { isContextCheckpoint } from './trackerWatchdogContext';
 
-export function recordedHostEvent(
+export function recordedHostEvent(...[run, input]: Parameters<typeof hostEvent>) {
+	const done = trackerItemStatus(input.items, run.item_id) === 'done';
+	return pausedHostEvent(input.store, { id: run.id, done }, hostEvent(run, input));
+}
+
+function hostEvent(
 	run: TrackerRunReceipt,
 	{
 		key,

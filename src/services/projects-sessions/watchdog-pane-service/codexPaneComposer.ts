@@ -36,7 +36,7 @@ function composerEnd(lines: readonly string[], row: number): number {
 }
 
 function hasComposerFooter(lines: readonly string[], end: number): boolean {
-	return !lines[end]?.trim() && lines.slice(end + 1).some((line) => footer.test(line));
+	return /^[\s─]*$/u.test(lines[end] ?? '') && lines.slice(end + 1).some((l) => footer.test(l));
 }
 
 function promptText(lines: readonly string[], start: number, end: number): string {

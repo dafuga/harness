@@ -41,6 +41,7 @@ import { trackerAnswerDelivery } from './trackerAnswerDelivery';
 import type { HostWatchdogOptions } from './trackerWatchHostSessions.types';
 import { watchdogItemReader } from './watchdogItemReader';
 import { createWatchdogTick } from './trackerHostWatchdogTick';
+import { guardPausedRuns } from '../tracker-node-service/agent-pause/guardPausedRuns';
 
 const slotAlerts = new Set(['orphan', 'finished', ...slotAlertKinds]);
 const recoveryFailures = new Set(['recovery-failed', 'handoff-failed']);
@@ -51,7 +52,8 @@ export function trackerHostWatchdog(
 	options: HostWatchdogOptions
 ) {
 	const { now, automaticEnabled, autolaunchPaused } = options;
-	const driver = trackerWatchdogPort(config, store.node, options.chiefChannel);
+	const port = trackerWatchdogPort(config, store.node, options.chiefChannel);
+	const driver = guardPausedRuns(port, store);
 	ensureTrackerRunSchema(store.database);
 	const scanTranscripts = trackerTranscriptScan(store, config.transcriptRoots ?? [], now);
 	const items = new TrackerItemReadRepository(

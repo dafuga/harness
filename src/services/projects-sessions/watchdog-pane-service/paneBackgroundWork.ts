@@ -4,7 +4,8 @@ import type { WatchdogPane } from '../WatchdogPaneService.types';
 const escape = '\u001b';
 const controls = new RegExp(escape + '\\[[0-9;:]*m', 'g');
 const claudeBackground = /^\s*[⏵⏸].*·\s*\d+\s+(?:shells?|monitors?|background tasks?)\b/u;
-const codexBackground = /^\s*\d+ background terminals? running\b/;
+// Its own line when idle, after the spinner's `·` while working.
+const codexBackground = /(?:^\s*|\)\s*·\s*)\d+ background terminals? running\b/;
 
 /** The provider's own report of a background shell, monitor or terminal that is still alive. */
 export function paneBackgroundWork(pane: WatchdogPane): boolean {
