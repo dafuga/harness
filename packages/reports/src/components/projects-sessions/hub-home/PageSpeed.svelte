@@ -116,8 +116,10 @@
 <style>
 	section {
 		display: grid;
-		gap: var(--hx-space-inline);
-		margin-block: var(--hx-space-control);
+		gap: var(--hx-space-4);
+		margin-block: var(--hx-space-4);
+		width: 399px;
+		line-height: var(--hx-style-leading-tight);
 	}
 	h3,
 	p {
@@ -132,13 +134,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--hx-space-inline);
+		gap: var(--hx-space-4);
 		flex-wrap: wrap;
 	}
 	section :global(dl) {
 		display: grid;
 		grid-template-columns: max-content minmax(0, 1fr);
-		gap: var(--hx-space-8) var(--hx-space-inline);
+		gap: var(--hx-space-4) var(--hx-space-8);
 	}
 	section :global(.detail-row) {
 		display: grid;

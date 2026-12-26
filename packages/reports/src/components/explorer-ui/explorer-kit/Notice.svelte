@@ -44,5 +44,6 @@
 		color: var(--ex-soft);
 		font-size: var(--hx-type-size-sm);
 		overflow-wrap: anywhere;
+		line-height: var(--hx-style-leading-tight);
 	}
 </style>

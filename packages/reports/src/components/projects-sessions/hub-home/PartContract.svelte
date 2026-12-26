@@ -63,11 +63,12 @@
 <style>
 	.contract {
 		display: grid;
-		gap: var(--hx-space-10);
+		gap: var(--hx-space-4);
 		font-size: var(--hx-type-size-sm);
-		line-height: var(--hx-style-leading-normal);
+		line-height: var(--hx-style-leading-tight);
 		overflow-wrap: anywhere;
-		margin-top: var(--hx-space-12);
+		margin-top: var(--hx-space-4);
+		width: 399px;
 	}
 	h3,
 	p,
@@ -81,7 +82,7 @@
 	.contract :global(dl.part-values) {
 		display: grid;
 		grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
-		gap: var(--hx-space-8) var(--hx-space-12);
+		gap: var(--hx-space-4) var(--hx-space-8);
 	}
 	.contract :global(dt),
 	.contract :global(dd span),
