@@ -47,10 +47,11 @@ test('the owner in a browser reads Home, whatever the scope', async () => {
 		expect(await answer('owner', session('owner', 'browser', resource))).toEqual(granted);
 });
 
-test('the owner in the Mac app with project scope is let in to publish only', async () => {
+test('the owner in a native app with project scope reads Home and publishes, without chat writes', async () => {
 	const app = session('owner', 'native', 'projects');
-	expect(await answer('owner', app)).toEqual(hidden);
+	expect(await answer('owner', app)).toEqual(granted);
 	expect(await answer('owner', app, 'PUT')).toEqual([503, { error: 'unavailable' }]);
+	expect(await answer('owner', app, 'POST', '/chat')).toEqual(hidden);
 });
 
 test('any other kind or scope of the owner is hidden, the read too', async () => {
