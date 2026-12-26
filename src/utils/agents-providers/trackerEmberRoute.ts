@@ -9,6 +9,8 @@ import type { TrackerModelSelectionOptions } from './pickTrackerModel.types';
 import { trackerMapEmberRoute } from './trackerMapEmberRoute';
 import { trackerTaskType } from './trackerTaskType';
 
+// Keep adjacent counts like "scripts 11, deploy 3." together when splitting instructions.
+const deployCount = /(\b\d+),[ \t]*(deploy[ \t]+\d+\.?)(?=[ \t]*(?:,|$))/gim;
 const deployAction =
 	/^(?:please\s+)?(?:deploy\b(?!\s+(?:plans?|scripts?|docs?|logs?|checks?|tooling)\b)|(?:roll\s+(?:out|back)|promote|release)\b.+\b(?:to|on|in|from)\s+(?:the\s+)?(?:dev|preview|test|staging|pre[- ]?prod(?:uction)?|prod(?:uction)?)\b)/i;
 const criticalWork =
@@ -20,12 +22,15 @@ const emberName = /^(?:ember|muse-ember-1\.1)(?::|$)/i;
 export function trackerDeployItem(item: TrackerModelItem): boolean {
 	if (trackerTaskType(item) === 'deploy' || trackerTaskRoute(item) === 'live-deploy') return true;
 	return [item.submittedTitle ?? item.title, item.notes, item.brief].some((text) =>
-		text?.split(/[\n;]+|,\s*|\band (?:then )?/i).some((line) => {
-			const action = line.trim().replace(/^(?:[-*]|\d+[.)])\s+/, '');
-			return action
-				.split(/:\s+/)
-				.some((part) => deployAction.test(part) || environmentDeployment.test(part));
-		})
+		text
+			?.replace(deployCount, '$1 $2')
+			.split(/[\n;]+|,\s*|\band (?:then )?/i)
+			.some((line) => {
+				const action = line.trim().replace(/^(?:[-*]|\d+[.)])\s+/, '');
+				return action
+					.split(/:\s+/)
+					.some((part) => deployAction.test(part) || environmentDeployment.test(part));
+			})
 	);
 }
 
