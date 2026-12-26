@@ -4,7 +4,7 @@
 	--oh-warn: var(--hx-color-warning);
 	--oh-ok: var(--hx-color-success);
 	--oh-info: var(--hx-color-info);
-	--oh-card: var(--hx-color-surface-raised);
+	--oh-card: var(--hx-color-surface);
 	--oh-line: var(--hx-color-border);
 	color: var(--hx-color-text);
 	display: flex;
@@ -12,6 +12,7 @@
 	gap: var(--hx-space-18);
 	min-width: 0;
 }
+.oh-page[data-part='HomePage'] { --oh-card: var(--hx-color-surface-raised); }
 .oh-page :is(h2, p) {
 	margin: 0;
 }
@@ -85,6 +86,9 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--hx-space-8);
+	margin-bottom: var(--hx-space-8);
+}
+[data-part='HomePage'] .oh-group-head {
 	padding-bottom: var(--hx-space-10);
 	margin-bottom: var(--hx-space-4);
 	border-bottom: var(--hx-border-thin) solid var(--oh-line);
@@ -143,16 +147,21 @@
 	line-height: var(--hx-style-leading-snug);
 }
 .oh-group .actions button {
-	background: var(--hx-color-hub-inset, var(--oh-line));
+	background: var(--oh-line);
 	border: var(--hx-border-thin) solid var(--oh-line);
 	border-radius: var(--hx-radius-pill);
-	padding: 0 var(--hx-space-14);
-	min-height: var(--hx-space-34);
+	padding: 0 var(--hx-space-12);
+	min-height: 42px;
 	color: inherit;
 	font: inherit;
 	font-size: var(--hx-type-size-compact);
 	font-weight: var(--hx-style-weight-semibold);
 	cursor: pointer;
+}
+[data-part='HomePage'] .oh-group .actions button {
+	background: var(--hx-color-hub-inset, var(--oh-line));
+	padding: 0 var(--hx-space-14);
+	min-height: var(--hx-space-34);
 }
 .oh-skel {
 	display: grid;
@@ -197,16 +206,14 @@
 		gap: var(--hx-space-10);
 	}
 }
-.oh-icon {
-	flex: none;
-}
+.oh-icon { flex: none; }
 @media (max-width: 719px) {
-	.oh-heading:not(:has(+ .oh-tiles)) h2 {
-		display: none;
-	}
+	.oh-heading h2,
+	.oh-heading p[aria-hidden='true'] { display: none; }
+	[data-part='HomePage'] .oh-heading:has(+ .oh-tiles) h2 { display: block; }
 	.oh-group .li { flex-wrap: wrap; }
 	.oh-group .actions { width: 100%; padding-left: var(--hx-space-20); }
-	.oh-group .actions button { min-height: var(--hx-space-44); }
+	[data-part='HomePage'] .oh-group .actions button { min-height: var(--hx-space-44); }
 	.oh-group .t { flex: 1 1 75%; }
 	.oh-tile { padding: var(--hx-space-14); min-height: calc(var(--hx-space-96) + var(--hx-space-14)); }
 }

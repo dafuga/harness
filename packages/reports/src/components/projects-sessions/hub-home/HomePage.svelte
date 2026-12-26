@@ -89,7 +89,10 @@
 			{#each Array(6) as _, index (index)}<hx-div class="oh-skel-card"></hx-div>{/each}
 		</hx-div>
 	{:else if pageState === 'unavailable'}
-		<hx-div class="oh-heading"><hx-h2>Home</hx-h2></hx-div>
+		<hx-div class="oh-heading">
+			<hx-h2>Home</hx-h2>
+			<hx-p aria-hidden="true">&nbsp;</hx-p>
+		</hx-div>
 		<hx-div class="oh-error">
 			<EmptyMessage
 				kind="error"
@@ -99,7 +102,10 @@
 			/>
 		</hx-div>
 	{:else if pageState === 'empty'}
-		<hx-div class="oh-heading"><hx-h2>Home</hx-h2></hx-div>
+		<hx-div class="oh-heading">
+			<hx-h2>Home</hx-h2>
+			<hx-p aria-hidden="true">&nbsp;</hx-p>
+		</hx-div>
 		<EmptyMessage title="Nothing to do" text="New tasks and reminders will show here." />
 	{:else}
 		<hx-div class="oh-heading">

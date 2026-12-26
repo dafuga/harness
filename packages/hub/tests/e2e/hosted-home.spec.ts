@@ -202,6 +202,7 @@ test('Home states distinguish an empty board from a failed read', async ({ page 
 	await hubHomeFixture(page, 'empty');
 	await page.goto('/?page=home');
 	await expect(page.getByRole('heading', { name: 'Nothing to do' })).toBeVisible();
+	await expect(page.locator('[data-part="HomePage"] .oh-heading p')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
 });
 
@@ -210,6 +211,7 @@ test('Home states let the owner retry a failed read', async ({ page }) => {
 	await page.goto('/?page=home');
 	const error = page.getByRole('alert').filter({ hasText: 'This page could not load' });
 	await expect(error).toBeVisible();
+	await expect(page.locator('[data-part="HomePage"] .oh-heading p')).toBeVisible();
 	fixture.release();
 	await error.getByRole('button', { name: 'Try again' }).click();
 	await expect(page.getByRole('heading', { name: /^Good / })).toBeVisible();
