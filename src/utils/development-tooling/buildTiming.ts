@@ -3,8 +3,9 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import type { Phase, Span, TimingLabel } from './buildTiming.types';
 
-const labels = [
+const labels: readonly TimingLabel[] = [
 	'prototype',
 	'selection',
 	'pool',
@@ -20,16 +21,7 @@ const labels = [
 	'report',
 	'queue',
 	'memory'
-] as const;
-type Phase = (typeof labels)[number] | 'step';
-type Span = {
-	phase: Phase;
-	startMs: number;
-	elapsedMs: number;
-	part?: string;
-	round?: number;
-	failed: boolean;
-};
+];
 const scope = new AsyncLocalStorage<{
 	start: number;
 	events: Span[];

@@ -33,3 +33,5 @@ export interface QuotaTranscriptCacheEntry {
 export interface QuotaTranscriptCache {
 	files: Map<string, QuotaTranscriptCacheEntry>;
 }
+
+export type QuotaScanOptions = AbortSignal | { signal?: AbortSignal; cache?: QuotaTranscriptCache };

@@ -2,8 +2,8 @@ import type { FactoryJudgeOptions } from './factoryBuild.types';
 import { missingValues, readJudgeCases } from './FactoryBuildFactory.values';
 import { judgeFactoryStep } from './factoryBuildRows';
 import type { FactoryPlannedPart } from './factoryPlan.types';
-
-export type ReplayStepStatus = 'passed' | 'failed' | 'no-expected-values' | 'requests-not-checked';
+import type { ReplayStepStatus } from './FactoryBuildFactory.replay.types';
+export type { ReplayStepStatus } from './FactoryBuildFactory.replay.types';
 
 /** A wrong value outranks a missing one, then unchecked outside calls; only none of them is a pass. */
 function stepStatus(failed: boolean, unvalued: boolean, unchecked: boolean): ReplayStepStatus {

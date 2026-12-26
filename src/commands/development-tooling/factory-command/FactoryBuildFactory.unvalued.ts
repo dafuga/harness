@@ -1,14 +1,13 @@
 import listed from '../../../../scripts/shared-checks/unvaluedSteps.json' with { type: 'json' };
 import unchecked from '../../../../scripts/shared-checks/uncheckedRequestSteps.json' with { type: 'json' };
 import { replayJudgeBuiltFactory } from './factoryBuildReplayJudge';
+import type { GatedPart } from './FactoryBuildFactory.unvalued.types';
 
 /** Built steps that had no expected values when the judge began to need them. Only shrinks. */
 export const unvaluedSteps: ReadonlySet<string> = new Set(listed);
 
 /** Built steps whose outside calls no case stated when the judge began to compare them. Only shrinks. */
 export const uncheckedRequestSteps: ReadonlySet<string> = new Set(unchecked);
-
-type GatedPart = { stepId: string; status: string; requestsUnchecked?: boolean };
 
 /**
  * A listed step with no expected values, or with requests not checked, may land; it is counted and

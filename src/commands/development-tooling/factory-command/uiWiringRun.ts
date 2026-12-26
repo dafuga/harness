@@ -4,7 +4,7 @@ import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import type { FactoryRunOptions } from './factoryRun.types';
 import type { FactoryStepFn } from './factoryBuild.types';
-import { captureAnnotatedViews, type BrowserProvider, withCaptureBrowser } from './uiWiringCapture';
+import { captureAnnotatedViews, withCaptureBrowser } from './uiWiringCapture';
 import { withArtboardData } from './uiWiringDataFields';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { discoverCatalog, discoverComponents } from './uiWiringDiscovery';
@@ -18,6 +18,7 @@ export { buildInstructions } from './uiWiringInstructions';
 import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
+import type { SaveCtx } from './uiWiringRun.types';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
 const write = 'filesystem.write-plan';
@@ -84,13 +85,6 @@ function inferredWiring(value: unknown) {
 	const dn = record.safeParse(rec.dataNeeds).data;
 	return dn?.uiWiring;
 }
-type SaveCtx = {
-	root: string;
-	cfg: FactoryRunConfig;
-	run: FactoryRunContext;
-	model?: string;
-	getBrowser?: BrowserProvider;
-};
 async function resolvePlan(ctx: SaveCtx, rawInput: Record<string, unknown>) {
 	const input = withArtboardData(ctx.root, rawInput);
 	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');

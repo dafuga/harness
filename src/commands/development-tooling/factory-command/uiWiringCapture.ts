@@ -23,6 +23,8 @@ import type {
 	DesignArtboardSource,
 	ViewViewport
 } from './uiWiringViews.types';
+import type { CaptureTarget, BrowserProvider } from './uiWiringCapture.types';
+export type { BrowserProvider } from './uiWiringCapture.types';
 
 function buildViewEntry(
 	meta: {
@@ -46,16 +48,6 @@ function buildViewEntry(
 		...(extras.obstacles?.length ? { obstacles: extras.obstacles } : {})
 	};
 }
-
-interface CaptureTarget {
-	plan: z.infer<typeof wiring>;
-	pageBoards: DesignArtboardSource[];
-	compBoards: DesignArtboardSource[];
-	comps: string[];
-	isComp: boolean;
-}
-
-export type BrowserProvider = () => Promise<Browser>;
 
 export async function withCaptureBrowser<T>(
 	root: string,

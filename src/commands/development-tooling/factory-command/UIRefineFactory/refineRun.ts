@@ -7,7 +7,7 @@ import { liveModelCaller } from '../factoryRunModel';
 import { runFactory } from '../factoryRunRunner';
 import { refineRestoreStyles } from './refineFiles';
 import { branchHolds } from './refinePublish';
-import type { RefineDeps, RefinePageRequest, RefinePageResult } from './refineRun.types';
+import type { RefineDeps, RefinePageRequest, RefinePageResult, Flow } from './refineRun.types';
 
 const factory = 'UIRefineFactory';
 const capReached = /PAGE_CAP_REACHED|E_BUDGET_CAP/;
@@ -22,7 +22,6 @@ const decisionSchema = z.looseObject({
 const briefSchema = z.looseObject({
 	pictures: z.array(z.looseObject({ difference: z.string().nullable() }))
 });
-type Flow = 'verify' | 'round' | 'settle';
 
 const timeUp = () => Error("PAGE_CAP_REACHED: the page's time is used up");
 

@@ -20,7 +20,8 @@ import type {
 	QuotaProvider as Provider,
 	QuotaTranscriptCache,
 	QuotaTranscriptCacheEntry,
-	QuotaTranscriptRoots
+	QuotaTranscriptRoots,
+	QuotaScanOptions
 } from './readQuotaTranscriptUsage.types';
 
 const providers = ['claude', 'codex', 'gemini'] as const;
@@ -29,8 +30,6 @@ const day = 86_400_000;
 export function createQuotaTranscriptCache(): QuotaTranscriptCache {
 	return { files: new Map() };
 }
-
-type QuotaScanOptions = AbortSignal | { signal?: AbortSignal; cache?: QuotaTranscriptCache };
 
 function resolveScanOptions(options?: QuotaScanOptions) {
 	if (!options) return {};

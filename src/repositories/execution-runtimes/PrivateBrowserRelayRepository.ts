@@ -44,6 +44,9 @@ const schema = z.strictObject({
 	revoked: z.array(z.string().regex(remotePatterns.deviceId))
 });
 
+/** The identity file's name in the executor's private state folder. */
+export const viewerRelayFile = 'viewer-relay.json';
+
 /**
  * Who the browser's computer is at the relay, and which devices the iPhone Vault let watch. The
  * private key and the credential stay in this owner-only file.

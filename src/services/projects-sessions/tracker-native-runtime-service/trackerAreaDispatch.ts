@@ -1,5 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
-import type { AreaPermit } from './trackerAreaDispatch.types';
+import type { AreaAdmissionRecord, AreaPermit } from './trackerAreaDispatch.types';
 import type {
 	TrackerDispatchStore,
 	TrackerDispatchItem
@@ -100,14 +100,6 @@ function admissionBrief(id: string, { reason, recorded, warnings }: AreaDecision
 }
 
 const areaWaitAlertGraceMs = 5 * 60_000;
-
-interface AreaAdmissionRecord {
-	key: string;
-	waits: string[];
-	waitSince?: Record<string, number>;
-	alerted?: string[];
-	brief?: string;
-}
 
 export function trackerAreaDispatch(
 	store: TrackerPersistenceService,

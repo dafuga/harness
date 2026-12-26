@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { timeLine } from '@dafuga01/factory-runtime/modules/timeLine';
 import type { TimeLineRun } from '@dafuga01/factory-runtime/modules/timeLine.types';
 import { buildTiming, timingSnapshot } from '../../../../utils/development-tooling/buildTiming';
+import type { Units, TimedRun } from './runTimes.types';
 
 const line = timeLine({
 	stages: {
@@ -19,16 +20,7 @@ const line = timeLine({
 	},
 	targets: { direct: 30, sweep: 300, component: 60, page: 300, refine: 300, land: 60 }
 });
-type Units = { unit: string; ms: number; reused: boolean; host?: string }[];
 const units = new AsyncLocalStorage<Units>();
-
-interface TimedRun {
-	kind: string;
-	what: string;
-	item?: string;
-	/** A mock run says nothing about real times. */
-	mock?: boolean;
-}
 
 /** Results of the unit engine, so a line can count them and name the slowest. */
 export function noteUnits(rows: readonly { id: string; elapsedMs?: number }[], reused = false) {

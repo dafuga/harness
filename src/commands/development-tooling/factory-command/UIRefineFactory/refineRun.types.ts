@@ -29,3 +29,5 @@ export interface RefineDeps {
 	now: () => number;
 	restore: (root: string, request: Record<string, unknown>) => Promise<unknown>;
 }
+
+export type Flow = 'verify' | 'round' | 'settle';

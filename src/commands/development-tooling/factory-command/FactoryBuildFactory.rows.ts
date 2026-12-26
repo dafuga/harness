@@ -1,12 +1,7 @@
-import type {
-	FactoryJudgeRowVerdict,
-	FactoryJudgeOptions,
-	FactoryRowOutcome
-} from './factoryBuild.types';
+import type { FactoryJudgeRowVerdict, FactoryJudgeOptions } from './factoryBuild.types';
 import { hideHeldOut, readJudgeCases, withJudgeCases } from './FactoryBuildFactory.values';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
-
-type Judged = { verdict: FactoryJudgeRowVerdict; output?: FactoryRowOutcome['value'] };
+import type { Judged } from './FactoryBuildFactory.rows.types';
 
 const isPassingSuccessSample = (row: FactoryJudgeRow, v: FactoryJudgeRowVerdict) =>
 	!row.heldOut &&

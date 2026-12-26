@@ -5,3 +5,11 @@ export type AreaPermit = (
 	item: TrackerDispatchItem,
 	start: Pick<TrackerReservedStart, 'key' | 'run'>
 ) => Promise<{ allowed: boolean; reason: string }>;
+
+export interface AreaAdmissionRecord {
+	key: string;
+	waits: string[];
+	waitSince?: Record<string, number>;
+	alerted?: string[];
+	brief?: string;
+}

@@ -6,10 +6,9 @@ import { z } from 'zod';
 import { chooseKept } from '@dafuga01/factory-runtime/modules/chooseKept';
 import type { KeepRecord } from '@dafuga01/factory-runtime/modules/chooseKept.types';
 import type { FactoryPlannedPart } from './factoryPlan.types';
+import type { ReadFile } from './FactoryBuildFactory.kept.types';
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
-/** Reads one file of the project; undefined when it is not there. */
-type ReadFile = (path: string) => string | undefined;
 const text = z.string();
 const recordSchema = z.object({ id: text, status: text, promise: text, result: text });
 const receiptSchema = z.object({

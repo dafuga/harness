@@ -1,8 +1,5 @@
 import type { StoredRemoteKeys } from '../../../packages/remote/src/models/networking-security/RemoteSecure.types';
 
-/** The identity file's name in the executor's private state folder. */
-export const viewerRelayFile = 'viewer-relay.json';
-
 /** A phone, tablet or computer the iPhone Vault let watch the private browser. */
 export interface PrivateBrowserRelayDevice {
 	deviceId: string;
