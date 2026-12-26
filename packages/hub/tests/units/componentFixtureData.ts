@@ -1,3 +1,4 @@
+import type { PlatformsListResponse } from '../../src/lib/factories/PlatformsServerFactory.types';
 import type { Page } from '../../../../test/support/browserTest';
 
 export const searchWindowFixture = {
@@ -72,7 +73,7 @@ export const quotaMeterFixture = {
 	}))
 };
 
-export async function routePreviewReads(page: Page, platformData: Record<string, unknown>) {
+export async function routePreviewReads(page: Page, platformData: PlatformsListResponse) {
 	await page.route(
 		/\/api\/hub-home\?page=(?:app|prototype|platforms)&operation=platforms&arg\.project=[\w-]+$/,
 		(r) =>
