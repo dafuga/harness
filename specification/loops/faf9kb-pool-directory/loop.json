@@ -2,7 +2,7 @@
 	"name": "faf9kb-pool-directory",
 	"goal": "Allow a clean checkout to start the Hub browser pool before building selected previews.",
 	"createdAt": "2026-12-26T11:39:27.220Z",
-	"updatedAt": "2026-12-26T11:40:42.998Z",
+	"updatedAt": "2026-12-26T11:42:13.668Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:42:05.130Z",
+			"evidence": "Hub setup creates its cache directory before a deferred preview opens the socket."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T11:42:13.668Z",
+			"evidence": "The unchanged local channel test and all three adjacent pool tests passed on the repair."
 		},
 		{
 			"id": "siblings",
