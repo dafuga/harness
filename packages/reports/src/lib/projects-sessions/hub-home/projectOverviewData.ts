@@ -1,5 +1,7 @@
 import type { HomeView } from '../../../components/projects-sessions/hub-home/hubHomeView.types';
 import type { HomePlan } from './hubHome.types';
+import type { PlanBeingBuilt } from './projectOverviewData.types';
+export type { PlanBeingBuilt } from './projectOverviewData.types';
 import type { HomeWorkProject } from './homeLive.types';
 import type { OverviewCard } from '../project-overview/projectOverview.types';
 import { stateLabel } from '../../../components/projects-sessions/project-overview/projectOverviewPresentation';
@@ -80,6 +82,18 @@ function planRows(plans: HomePlan[] | null, projectName: string): ProjectOvervie
 			title: plan.title,
 			quietLine: `${plan.done} of ${plan.total} steps · ${plan.state}`,
 			dotColor: PLAN_DOT[plan.state]
+		}));
+}
+
+/** @pure The project's plans in progress, with the share of their steps that is done. */
+export function plansBeingBuilt(plans: HomePlan[] | null, projectName: string): PlanBeingBuilt[] {
+	return (plans ?? [])
+		.filter((plan) => plan.state === 'in-progress' && matchesProject(plan.project, projectName))
+		.map(({ id, title, done, total }) => ({
+			id,
+			title,
+			quietLine:
+				total > 0 ? `${Math.round((done / total) * 100)}% of the work done` : 'No steps listed yet'
 		}));
 }
 

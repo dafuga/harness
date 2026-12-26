@@ -1,7 +1,10 @@
 // @harness-uid u_ikuio3eyea
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { readQuotaTranscriptUsage } from '../../../adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
+import {
+	createQuotaTranscriptCache,
+	readQuotaTranscriptUsage
+} from '../../../adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
 import { trackerManagedToken } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
 import type { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { QuotaUsageReading } from '../../../utils/projects-sessions/trackerQuotaUsage.types';
@@ -16,6 +19,7 @@ export function localTrackerQuotaUsage(
 	options: TrackerNativeRuntimeOptions
 ) {
 	const roots = transcriptRoots(options);
+	const cache = createQuotaTranscriptCache();
 	let latest: QuotaUsageReading | undefined;
 	let next = -Infinity;
 	let pending = false;
@@ -26,7 +30,7 @@ export function localTrackerQuotaUsage(
 			void Promise.resolve()
 				.then(() => {
 					signal.throwIfAborted();
-					return readQuotaTranscriptUsage(roots, attemptOwners(runs, at), at, signal);
+					return readQuotaTranscriptUsage(roots, attemptOwners(runs, at), at, { signal, cache });
 				})
 				.then((reading) => {
 					if (!signal.aborted) latest = reading;

@@ -1,7 +1,7 @@
 /** One test Electron per computer: an exclusive directory holding who has it. */
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { alive, stateDir } from './host';
+import { alive, stateDir } from './hostAsync';
 import type { Lease } from './policy';
 
 const lockDir = () => join(stateDir(), 'lock');

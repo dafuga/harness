@@ -8,6 +8,7 @@ import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
 import { createTempDirectory } from '../../support/temporary';
 import { TrackerCommand } from '../../../src/commands/projects-sessions/TrackerCommand';
 import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
+import { trackerInstructionsSection } from '../../../src/commands/projects-sessions/tracker-command/trackerInstructionsBlock';
 
 const start = '<!-- tracker:start -->';
 const end = '<!-- tracker:end -->';
@@ -59,7 +60,10 @@ test('instructions repairs damaged and duplicate blocks without losing other tex
 	writeFileSync(orphan, `before\r\n${start}\r\nafter $& $1\r\n`);
 	chmodSync(orphan, 0o600);
 	const doubled = join(home, 'doubled.md');
-	writeFileSync(doubled, `top\n${start}\nold one\n${end}\nmiddle\n${start}\nold\n${end}\ntail\n`);
+	writeFileSync(
+		doubled,
+		`top\n${start}\nstale-block-one\n${end}\nmiddle\n${start}\nstale-block-two\n${end}\ntail\n`
+	);
 	const stray = join(home, 'stray.md');
 	writeFileSync(stray, `keep\n${end}\n`);
 	const repaired = await run(orphan, doubled, stray);
@@ -75,13 +79,33 @@ test('instructions repairs damaged and duplicate blocks without losing other tex
 		expect(count(text, start)).toBe(1);
 		expect(count(text, end)).toBe(1);
 		for (const line of kept) expect(text).toContain(line);
-		expect(text).not.toContain('old');
+		expect(text).not.toContain('stale-block-');
 	}
 	expect(readFileSync(orphan, 'utf8').indexOf(start)).toBeLessThan(
 		readFileSync(orphan, 'utf8').indexOf('after')
 	);
 	expect(statSync(orphan).mode & 0o777).toBe(0o600);
 	expect((await run('--check', orphan, doubled, stray)).code).toBe(0);
+});
+
+test('instructions writes the exact canonical Tracker section without retired box rules', async () => {
+	const { home, run } = await instructionsFixture();
+	const file = join(home, 'CLAUDE.md');
+	await run(file);
+	const expectedSection = [
+		'## Tracker',
+		'Work is tracked with the `tracker` CLI (`~/.local/bin/tracker`; `tracker help`). Details: the `tracker` skill.',
+		'- **Start:** `tracker start <id>`; no id yet: `tracker add "<task>" --owner "<session name>" --agent <project>`. Set an ETA with `tracker update <id> --due <ISO time>`.',
+		'- **Milestones:** `tracker note <id> "..."`. **Finished:** `tracker done <id> --note "<result, PR, tests, deploy and rollback IDs>"`, then stop.',
+		'- **Stopping early:** `tracker note <id> "stopped: <why>; resume from: <branch, files, next step>"`.',
+		'- **Questions:** everything goes to Chief of Staff first: `tracker alert <id> "<question>"` (`--peer` for another session). Only for a decision that is Daniel\'s: `tracker flag <id> "<question>" --option "<label>=<what happens>" ... --recommend <n>` (2 to 4 options, plain English; add `--confirm deploy|money|secret` when it applies). Use the `asking-daniel` skill. Chief of Staff releases it.',
+		'- **Waiting on another item:** `tracker block <id> "waiting on <item-id>" --on <item-id> --recheck <ISO time>`. Not for short waits or planned holds.',
+		'- **Before raising something new:** `tracker check "<topic>"`. If Daniel ignored it, leave it.',
+		'- **Handing a task to a new session:** `tracker launch <id>`. Only Chief of Staff starts sessions by hand.',
+		"- Never put secrets in tracker text. Never start a second tracker service. If `tracker status` fails, check that computer's service manager. Before promoting a replacement hub, verify the old one is stopped and cannot restart as hub, and preserve its database and spoke queues."
+	].join('\n');
+	expect(trackerInstructionsSection).toBe(expectedSection);
+	expect(readFileSync(file, 'utf8')).toBe(`${start}\n${expectedSection}\n${end}\n`);
 });
 
 test('every command named in the canonical block exists natively', async () => {
@@ -91,7 +115,20 @@ test('every command named in the canonical block exists natively', async () => {
 	const text = readFileSync(file, 'utf8');
 	const named = [...text.matchAll(/`tracker ([a-z][a-z-]*)/g)].map(([, verb]) => verb);
 	expect(named).toEqual(
-		expect.arrayContaining(['start', 'flag', 'check', 'done', 'claim', 'land'])
+		expect.arrayContaining([
+			'help',
+			'start',
+			'add',
+			'update',
+			'note',
+			'done',
+			'alert',
+			'flag',
+			'block',
+			'check',
+			'launch',
+			'status'
+		])
 	);
 	for (const verb of named) {
 		if (verb === 'help' || isTrackerCoordinationCommand(verb)) continue;
@@ -103,14 +140,7 @@ test('every command named in the canonical block exists natively', async () => {
 		}
 		expect(message, verb).not.toContain('unavailable in native mode');
 	}
-	expect(text).toContain('--recommend');
-	expect(text).toContain('plain English');
-	expect(text).toContain('what you want to do and why in one sentence');
-	expect(text).toContain('tool or process questions to Chief of Staff');
-	expect(text).toContain('harness land <PR> --item <id>');
-	expect(text).toContain('harness test units');
-	expect(text).toContain('--skip-tests');
-	expect(text).toContain('never run `shared-checks.ts`');
+	expect(text).not.toContain('the box');
 });
 
 test('instructions rejects unknown options', async () => {

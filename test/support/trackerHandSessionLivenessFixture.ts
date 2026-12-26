@@ -7,6 +7,7 @@ import {
 	applyTrackerSessionHealth,
 	readTrackerSessionHealth
 } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealthRuntime';
+import type { TrackerWatchdogLaunch } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.types';
 import type { TrackerItemValue } from '../../src/utils/projects-sessions/normalizeTrackerItemFields.types';
 
 export const minute = 60_000;
@@ -32,7 +33,7 @@ export function handFixture(fields: Record<string, TrackerItemValue> = {}) {
 			...fields
 		}
 	});
-	const launch = vi.fn(async () => ({
+	const launch = vi.fn<TrackerWatchdogLaunch>(async () => ({
 		status: 'requested' as const,
 		intent: { token: 'fixture-token', source: 'recovery' as const, target: null }
 	}));
@@ -57,6 +58,26 @@ export function handFixture(fields: Record<string, TrackerItemValue> = {}) {
 		},
 		status: () => items.getStored(itemId).status
 	};
+}
+
+/** A finished, failed managed run on this computer. */
+export function seedFinishedRun(
+	fixture: ReturnType<typeof handFixture>,
+	{
+		model = 'claude-sonnet-5-6',
+		cli = 'claude',
+		rung = 'sonnet',
+		effort = 'medium',
+		begun = start,
+		ended = start + minute
+	} = {}
+) {
+	fixture.database
+		.prepare(
+			`INSERT INTO runs (item_id, tmux, cli, rung, model, effort, state, outcome, queued_at, started_at, ended_at, auto_token, attempt)
+			VALUES (?, 'auto-abc123-r1', ?, ?, ?, ?, 'finished', 'failed', ?, ?, ?, 'old', 1)`
+		)
+		.run(itemId, cli, rung, model, effort, begun, begun, ended);
 }
 
 const signal = new AbortController().signal;

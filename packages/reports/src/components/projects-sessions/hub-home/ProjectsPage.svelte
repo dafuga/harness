@@ -24,6 +24,7 @@
 	import OpenBranches from './OpenBranches.svelte';
 	import PartCard from './PartCard.svelte';
 	import PartDetailSheet from './PartDetailSheet.svelte';
+	import PlansBeingBuilt from './PlansBeingBuilt.svelte';
 	import PlatformsPage from './PlatformsPage.svelte';
 	import ProjectCodeTab from './ProjectCodeTab.svelte';
 	import ProjectModulesTab from './ProjectModulesTab.svelte';
@@ -115,6 +116,7 @@
 	const visible = $derived(PF.filterParts(scoped, category, query, onlyWork && !!work));
 	const projectName = $derived(formatProjectName(current?.label ?? selected?.name ?? tracker?.name) || 'Harness');
 	const projectOverview = $derived(PO.buildProjectOverview(view, tracker?.name ?? projectName, tracker?.needsYou));
+	const building = $derived(parts?.length ? PO.plansBeingBuilt(view.plans, projectName) : []);
 	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker, platformCount: info?.list.filter(platforms.enabled).length }));
 	const emptyText = $derived(PO.partsEmptyMessage(category, query, onlyWork && !!work));
 	const placeholder = $derived(PO.partsPlaceholder({ view, selected, readExplorer: !!(readExplorer || nativeCatalog) }));
@@ -185,6 +187,7 @@
 		{#each choices as row (row.key)}<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}>{row.label}</hx-button>{/each}
 	</hx-div>
 	{#if activeCommitBuild?.projectProgress}<BuildProgress data={activeCommitBuild.projectProgress} variant="card" />{/if}
+	<PlansBeingBuilt plans={building} />
 	{#if activeCommitBuild?.branches?.length}<OpenBranches branches={activeCommitBuild.branches} onOpen={(b) => { if (b.prNumber != null) activeCommitBuild?.onOpenPr?.(b.prNumber); }} />{/if}
 	{#if parts?.length || projectId}<ProjectPartsToolbar {activeTab} {filter} workCount={work ? count : undefined} {onlyWork} showExtendedTabs={isCatalog} bind:query onTab={(next) => (tab = next)} onClearFilter={() => (filter = undefined)} onToggleWork={() => (onlyWork = !onlyWork)} />{/if}
 	{#if activeTab === 'Platforms'}
