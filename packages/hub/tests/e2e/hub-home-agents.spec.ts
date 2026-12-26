@@ -139,3 +139,20 @@ for (const size of ['desktop', 'phone'] as const) {
 		});
 	}
 }
+
+test('Computers distinguishes a service outage from denied access after retry', async ({ page }) => {
+	await hubHomeFixture(page, 'default');
+	let denied = false;
+	await page.route(/page=computers&operation=computers$/, (route) =>
+		route.fulfill({
+			json: denied
+				? { ok: false, code: 'UNAUTHORIZED' }
+				: { ok: false, error: { code: 'COMPUTER_OFFLINE', message: 'Sample computer offline' } }
+		})
+	);
+	await page.goto('/?page=computers');
+	await expect(page.getByText('Could not reach the computers service.')).toBeVisible();
+	denied = true;
+	await page.getByRole('button', { name: 'Try again' }).click();
+	await expect(page.getByText('You do not have access to computers.')).toBeVisible();
+});

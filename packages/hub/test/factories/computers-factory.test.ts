@@ -164,6 +164,11 @@ test('fetchComputers separates unauthorized, forbidden and missing gateway witho
 		fetchComputers({
 			fetcher: (async () => new Response(JSON.stringify(body), { status })) as typeof fetch
 		});
+	const offline = { ok: false, error: { code: 'COMPUTER_OFFLINE', message: 'offline' } };
+	const nested = await reply(200, offline);
+	expect(plainComputerError(nested.error)).toBe('Could not reach the computers service.');
+	expect(isGatewayUnavailable(nested.error)).toBe(false);
+	expect(isAuthDenied((await reply(403, offline)).error)).toBe(true);
 	const unauth = await reply(401, { ok: false, code: 'UNAUTHORIZED', error: 'Auth required' });
 	const forbid = await reply(403, { ok: false, code: 'UNAUTHORIZED', error: 'Owner required' });
 	const noGw = await reply(503, { ok: false, code: 'COMPUTER_OFFLINE', error: 'No gateway' });
