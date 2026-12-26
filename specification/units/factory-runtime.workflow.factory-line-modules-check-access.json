@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-modules-check-access",
+	"uid": "u_fnsxw5mqua",
+	"kind": "workflow",
+	"title": "checkAccess",
+	"responsibility": "Checks the configured identity, ownership and scope requirements for an incoming session.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.ts",
+			"packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.types.ts"
+		],
+		"symbols": ["checkAccess", "AccessSettings", "AccessSession", "AccessRefusal", "AccessDecision"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "checkAccess.settings",
+				"type": "AccessSettings",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "checkAccess",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "checkAccess",
+				"inputs": [
+					{
+						"name": "checkAccess.settings",
+						"type": "AccessSettings",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkAccess",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-modules-module-settings",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

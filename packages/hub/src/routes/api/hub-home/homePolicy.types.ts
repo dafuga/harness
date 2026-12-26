@@ -3,7 +3,12 @@ import type { TrackerAttachmentDocument } from '../../../../../../src/utils/proj
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { OverviewDeps } from '../tracker-overview/trackerOverviewPolicy.types';
 
+import type { HubApiRuntime } from '../../../utils/networking-security/hubRuntime';
+
 export interface HomeDeps extends OverviewDeps {
+	localFetch?: typeof fetch;
+	records?: import('../../../../../engine/src/lib/development-tooling/recordEvents').RecordEndpoint;
+	projects?: () => HubApiRuntime;
 	loadDocument?: (
 		actor: Actor,
 		repository: string,

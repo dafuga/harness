@@ -1,13 +1,9 @@
+import { readPage, readProjects, pageOperation, recordOperation } from './HomeServerFactory.pageData';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { visualReview } from './homeVisualReview';
-import { scheduleTarget } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
-import type {
-	HomeAgent,
-	HomeChatInput,
-	HomeOpenAsk,
-	OwnerHomeSnapshot
-} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { matchesHome } from './HomeServerFactory.requests';
+import type { HomeChatInput } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { Actor } from 'collaboration';
 import { ZodError } from 'zod';
 import { reviewScreenshotMax } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
@@ -20,13 +16,7 @@ import {
 import { reconcileHomeDocuments } from './homeDocumentStore';
 import { readOverviewText } from '../tracker-overview/trackerOverviewInput';
 import { chatId, chatInput, chatOutcome, controlledChange, parseHomePayload } from './homePayload';
-import {
-	changeControlled,
-	readControlled,
-	readHomeSnapshot,
-	readPublishedHome,
-	storeHome
-} from './homeStore';
+import { changeControlled, readControlled, readPublishedHome, storeHome } from './homeStore';
 import { chatReceipt, claimChat, finishChat, queueChat } from './homeChatStore';
 import { ringAccount } from '../sync/syncAccount';
 import type { HomeDeps } from './homePolicy.types';
@@ -48,7 +38,12 @@ export async function serveHubHome(request: Request, deps: HomeDeps): Promise<Re
 	const url = new URL(request.url);
 	const read = url.pathname === root && request.method === 'GET';
 	try {
-		const session = deps.ownerId?.trim() ? await deps.sessions?.resolve(request) : null;
+		const operation = pageHandler(url);
+		if (operation) return (await operation(request, deps)) ?? refuse('hidden');
+		const projectRead = read && url.searchParams.has('resource');
+		const session =
+			projectRead || deps.ownerId?.trim() ? await deps.sessions?.resolve(request) : null;
+		if (projectRead) return await serveProjectRead(request, deps, session);
 		const decision = access(session, deps.ownerId);
 		// A signed-in owner with the wrong kind of session is hidden even from the plain read.
 		if (!session || (!decision.allowed && decision.reason !== 'wrong-scope'))
@@ -95,12 +90,23 @@ async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Ac
 }
 
 async function browserSnapshot(url: URL, deps: HomeDeps, actor: string) {
-	if (url.search) return json({ error: 'not-found' }, 404);
+	const parameters = [...url.searchParams.entries()];
+	if (
+		parameters.length &&
+		(parameters.length !== 1 || parameters[0]![0] !== 'page' || !parameters[0]![1])
+	)
+		return json({ error: 'not-found' }, 404);
+	const page = parameters[0]?.[1] ?? 'home';
+	const result = await readPage(page, actor, deps);
+	if (!result) return json(unreadable);
+	const fields = result.access.read;
 	return json({
 		granted: true,
 		actorId: actor,
-		snapshot: deps.bucket ? await readHomeSnapshot(deps.bucket, actor, deps.now) : null,
-		controlled: deps.bucket ? await readControlled(deps.bucket, actor) : [],
+		snapshot: result.data,
+		...(parameters.length ? { page, fields } : {}),
+		controlled:
+			deps.bucket && fields.includes('agents') ? await readControlled(deps.bucket, actor) : [],
 		...(deps.accounts && { live: true }),
 		...(deps.outgoingDrafts && { outgoingDrafts: true })
 	});
@@ -183,36 +189,21 @@ async function postChat(request: Request, deps: HomeDeps, actor: string) {
 		receipt?.status === 'queued' ? 202 : 200
 	);
 }
-function matchesHome(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
-	return scheduleTarget(snapshot, message) ?? matchesCurrentItem(message, snapshot);
+
+function pageHandler(url: URL) {
+	if (url.pathname !== root) return;
+	if (url.searchParams.has('collection')) return recordOperation;
+	if (url.searchParams.has('operation')) return pageOperation;
 }
 
-function matchesCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
-	if (message.taskVersion || message.kind === 'task-create') return false; // Requires a direct, live Tracker connection.
-	const agent = snapshot.agents.find((entry) => entry.id === message.agentId);
-	if (message.kind === 'message') return matchesMessageTarget(message, agent);
-	if (message.kind === 'note') return agent?.itemId === message.itemId;
-	const ask = answerTarget(message, snapshot.openAsks, agent);
-	if (!ask || ask.question !== message.question) return false;
-	return message.option === undefined || matchesChosenOption(message, ask);
-}
-
-function answerTarget(message: HomeChatInput, asks?: HomeOpenAsk[], agent?: HomeAgent) {
-	if (asks)
-		return asks.find(
-			(entry) => entry.agentId === message.agentId && entry.itemId === message.itemId
-		);
-	return agent?.itemId === message.itemId ? agent : undefined;
-}
-
-/** Chief of Staff is always reachable; a session message names the live run it was shown. */
-function matchesMessageTarget(message: HomeChatInput, agent: HomeAgent | undefined) {
-	if (message.agentId === 'cos') return true;
-	return Boolean(agent?.runId) && agent?.itemId === message.itemId && agent.runId === message.runId;
-}
-
-function matchesChosenOption(message: HomeChatInput, ask: HomeAgent | HomeOpenAsk) {
-	const chosen = ask.options?.[(message.option ?? 0) - 1];
-	if (!chosen || message.text !== chosen.label) return false;
-	return !ask.confirm || message.confirmed === true;
+async function serveProjectRead(
+	request: Request,
+	deps: HomeDeps,
+	session: Awaited<ReturnType<NonNullable<HomeDeps['sessions']>['resolve']>> | null | undefined
+) {
+	if (session?.kind !== 'browser' || !session.actor?.id) return refuse('hidden');
+	const response = await readProjects(request, session.actor, deps);
+	if (!response) return refuse('hidden');
+	response.headers.set('Cache-Control', 'private, no-store');
+	return response;
 }

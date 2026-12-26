@@ -8,17 +8,46 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/components/projects-sessions/hubHomeClient.ts"],
-		"symbols": ["readHome", "homeSnapshot", "homeOutgoing"]
+		"source": [
+			"packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+			"packages/hub/src/components/projects-sessions/hubHomeClient.types.ts"
+		],
+		"symbols": [
+			"selectSnapshot",
+			"readHome",
+			"homeSnapshot",
+			"homeOutgoing",
+			"pageTransport",
+			"pageApi",
+			"PageResult"
+		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
+				"name": "selectSnapshot.data",
+				"type": "OwnerHomeSnapshot",
+				"required": true,
+				"description": "Owner snapshot to project before displaying data on the selected page."
+			},
+			{
+				"name": "selectSnapshot.fields",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Field names the server has granted for this account and page."
+			},
+			{
 				"name": "readHome.api",
 				"type": "BrowserApi",
 				"required": true,
 				"description": "Authenticated browser API client that reads the owner projection."
+			},
+			{
+				"name": "readHome.page",
+				"type": "string",
+				"required": false,
+				"description": "Page identifier used by the server when authorizing the snapshot."
 			},
 			{
 				"name": "homeSnapshot.result",
@@ -31,6 +60,24 @@
 				"type": "BrowserApi",
 				"required": true,
 				"description": "Authenticated browser API client used to read and submit outgoing drafts."
+			},
+			{
+				"name": "pageTransport.page",
+				"type": "string",
+				"required": true,
+				"description": "Page that is requesting a registered query or action."
+			},
+			{
+				"name": "pageTransport.send",
+				"type": "typeof fetch",
+				"required": false,
+				"description": "Fetch implementation for the browser or current server request."
+			},
+			{
+				"name": "pageApi.page",
+				"type": "string",
+				"required": true,
+				"description": "Page whose network operations the returned API client represents."
 			}
 		],
 		"outputs": [
@@ -49,6 +96,32 @@
 		"errorStatus": "unknown",
 		"operations": [
 			{
+				"name": "selectSnapshot",
+				"inputs": [
+					{
+						"name": "selectSnapshot.data",
+						"type": "OwnerHomeSnapshot",
+						"required": true,
+						"description": "Owner snapshot to project before displaying data on the selected page."
+					},
+					{
+						"name": "selectSnapshot.fields",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Field names the server has granted for this account and page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectSnapshot",
+						"type": "OwnerHomeSnapshot",
+						"description": "A new view containing only the permitted snapshot data."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readHome",
 				"inputs": [
 					{
@@ -56,12 +129,18 @@
 						"type": "BrowserApi",
 						"required": true,
 						"description": "Authenticated browser API client that reads the owner projection."
+					},
+					{
+						"name": "readHome.page",
+						"type": "string",
+						"required": false,
+						"description": "Page identifier used by the server when authorizing the snapshot."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readHome",
-						"type": "Promise<ReadHomeResult>",
+						"type": "Promise<PageResult>",
 						"description": "Resolves to the owner access result, falling back to unavailable on request failure."
 					}
 				],
@@ -107,6 +186,52 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "pageTransport",
+				"inputs": [
+					{
+						"name": "pageTransport.page",
+						"type": "string",
+						"required": true,
+						"description": "Page that is requesting a registered query or action."
+					},
+					{
+						"name": "pageTransport.send",
+						"type": "typeof fetch",
+						"required": false,
+						"description": "Fetch implementation for the browser or current server request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageTransport",
+						"type": "typeof fetch",
+						"description": "A fetch function that translates registered operations to same-origin Hub requests."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "pageApi",
+				"inputs": [
+					{
+						"name": "pageApi.page",
+						"type": "string",
+						"required": true,
+						"description": "Page whose network operations the returned API client represents."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageApi",
+						"type": "ReturnType<typeof browserApi>",
+						"description": "Browser API client bound to the page transport."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []

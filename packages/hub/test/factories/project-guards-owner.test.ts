@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import type { SessionRecord } from '../../src/models/accounts-access/HubAuthStore.types';
-import { serveAppsServer } from '../../src/routes/api/projects/[project]/apps/serveApps';
+import { serveAppsServer } from '../../src/lib/factories/AppsServerFactory.serve';
 import { serveCommentsServer } from '../../src/routes/api/projects/[project]/comments/serveComments';
-import { servePlatformsServer } from '../../src/routes/api/projects/[project]/platforms/servePlatforms';
+import { servePlatformsServer } from '../../src/lib/factories/PlatformsServerFactory.serve';
 
 const ORIGIN = 'https://hub.example';
 const PATH = `${ORIGIN}/api/projects/harness`;
@@ -85,12 +85,10 @@ test('a platform release is recorded only for the configured owner', async () =>
 		idempotencyKey: 'ios-post-0001'
 	};
 	const releaseStore = {
-		recordRelease: async () => ({
-			ok: true,
-			applied: true,
-			replayed: false,
-			record: { ...release, platform: 'ios' }
-		})
+		getRelease: async () => null,
+		readRelease: async () => ({ record: null, etag: null }),
+		draftRelease: () => ({ ...release, ownerId: 'owner-1', projectId: 'harness', platform: 'ios' }),
+		putRelease: async () => 'new' as const
 	};
 	await expectOwnerOnly(
 		(ownerId, actorId) =>

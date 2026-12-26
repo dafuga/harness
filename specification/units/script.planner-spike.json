@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "script.planner-spike",
+	"uid": "u_hbcg2gmntl",
+	"kind": "script",
+	"title": "plannerSpike",
+	"responsibility": "Searches for matching factories before suggesting reusable modules for a new factory.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/UIPlanFactory.planner.ts"],
+		"symbols": ["factories", "plan", "exampleBrief"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "plan.brief",
+				"type": "Brief",
+				"required": true
+			},
+			{
+				"name": "plan.entries",
+				"type": "ReturnType<typeof factories>",
+				"required": false
+			},
+			{
+				"name": "plan.loadModules",
+				"type": "typeof listFactoryModules",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "factories",
+				"type": "unknown"
+			},
+			{
+				"name": "plan",
+				"type": "unknown"
+			},
+			{
+				"name": "exampleBrief",
+				"type": "Brief"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "factories",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "factories",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "plan",
+				"inputs": [
+					{
+						"name": "plan.brief",
+						"type": "Brief",
+						"required": true
+					},
+					{
+						"name": "plan.entries",
+						"type": "ReturnType<typeof factories>",
+						"required": false
+					},
+					{
+						"name": "plan.loadModules",
+						"type": "typeof listFactoryModules",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "plan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-modules-factory-modules",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/UIPlanFactory.planner.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/UIPlanFactory.planner.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

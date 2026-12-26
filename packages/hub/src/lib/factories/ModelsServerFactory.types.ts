@@ -1,37 +1,19 @@
 import type {
+	ModelPolicyReceiptFields,
 	ModelRouteDecision,
 	ModelStatusRouteDeps
 } from '../../../../tracker-hub/src/lib/projects-sessions/model-status';
 import type { ComputerKeys } from './signedComputer.types';
 
-export type ModelPolicyReceiptStatus = 'applied' | 'rejected' | 'unconfirmed';
+export type {
+	ExpectedModelPolicyDelivery,
+	ModelPolicyReceiptCheck,
+	ModelPolicyReceiptStatus
+} from '../../../../tracker-hub/src/lib/projects-sessions/model-status';
 
-export interface ModelPolicyReceipt {
-	version: number;
-	hash: string;
-	operation: string;
-	node: string;
-	generation?: number;
-	status: ModelPolicyReceiptStatus;
+/** The signed receipt as it travels: its fields and the signature over them. */
+export interface ModelPolicyReceipt extends ModelPolicyReceiptFields {
 	authorization: string;
-}
-
-export interface ExpectedModelPolicyDelivery {
-	version: number;
-	hash: string;
-	operation: string;
-	node: string;
-	generation?: number;
-}
-
-export interface ModelPolicyReceiptCheck {
-	ok: boolean;
-	state: ModelPolicyReceiptStatus;
-	status: 200 | 400 | 401 | 409;
-	error?: string;
-	version?: number;
-	hash?: string;
-	verified: boolean;
 }
 
 export type ModelRouteOutcome =

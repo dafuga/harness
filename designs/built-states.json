@@ -1,0 +1,886 @@
+{
+  "HubRemindersAttentionChips": {
+    "contains": [
+      "Laptop overloaded",
+      "3 need you",
+      "2 reminders due",
+      "1 login needed"
+    ]
+  },
+  "HubRemindersHelperText": {
+    "contains": [
+      "Due first, then by time."
+    ]
+  },
+  "HubRemindersPageTitle": {
+    "contains": [
+      "Reminders"
+    ]
+  },
+  "HubRemindersPersonalReminders": {
+    "contains": [
+      "Personal"
+    ]
+  },
+  "HubRemindersSummaryAndNewReminderAction": {
+    "contains": [
+      "11 in the next 14 days",
+      "New reminder"
+    ]
+  },
+  "HubRemindersWorkReminders": {
+    "contains": [
+      "Work"
+    ]
+  },
+  "AttentionChip": {
+    "contains": [
+      "Laptop overloaded"
+    ]
+  },
+  "CardFrame": {
+    "contains": [
+      "Work",
+      "7 · 2 due now",
+      "Run the weekly approvals"
+    ]
+  },
+  "IconAction": {
+    "contains": [
+      "type=\"button\"",
+      "aria-label=\"Snooze reminder\""
+    ]
+  },
+  "LoadMeter": {
+    "contains": [
+      "data-metric=\"cpu\"",
+      "data-tone=\"normal\""
+    ]
+  },
+  "NewReminderButton": {
+    "contains": [
+      "type=\"button\"",
+      "New reminder"
+    ]
+  },
+  "ReminderGroupCard": {
+    "contains": [
+      "Work"
+    ]
+  },
+  "ReminderList": {
+    "contains": [
+      "Run the weekly approvals"
+    ]
+  },
+  "ReminderMetaTag": {
+    "contains": [
+      "Atlas · Weekly"
+    ]
+  },
+  "ReminderRow": {
+    "contains": [
+      "Run the weekly approvals",
+      "Due now",
+      "Atlas · Weekly"
+    ]
+  },
+  "SectionHeading": {
+    "contains": [
+      "Reminders"
+    ]
+  },
+  "TaskOptionList": {
+    "props": {
+      "options": [
+        {
+          "id": "wait",
+          "label": "Wait",
+          "explanation": "Defer the change"
+        },
+        {
+          "id": "inspect",
+          "label": "Review",
+          "explanation": "Read https://example.org first",
+          "recommended": true
+        }
+      ]
+    },
+    "contains": [
+      "hh-choices",
+      "Wait",
+      "Recommended",
+      "Review",
+      "href=\"https://example.org"
+    ]
+  },
+  "TaskStepsCard": {
+    "contains": [
+      "Show 1 completed step",
+      "Build preview bundle",
+      "Capture screenshots"
+    ],
+    "excludes": [
+      "Checked test suite"
+    ]
+  },
+  "HubAgentsPage": {
+    "contains": [
+      "Open chat"
+    ]
+  },
+  "HubHomePage": {
+    "contains": [
+      "Open inbox"
+    ]
+  },
+  "HubSignInGatePage": {
+    "contains": [
+      "Sign in with Google"
+    ]
+  },
+  "HubExplorePartsPage": {
+    "contains": [
+      "Components"
+    ]
+  },
+  "HubProjectOverviewPage": {
+    "contains": [
+      "Pages",
+      "Components"
+    ]
+  },
+  "HubProjectFactoriesPage": {
+    "contains": [
+      "Factories"
+    ]
+  },
+  "HubTasksDuetPage": {
+    "contains": [
+      "Tasks"
+    ]
+  },
+  "HubComputersPage": {
+    "contains": [
+      "3 online",
+      "1 offline",
+      "test slots in use"
+    ]
+  },
+  "HubRemindersPage": {
+    "props": {
+      "desktopChips": [],
+      "phoneChips": [],
+      "summary": "1 due now",
+      "work": {
+        "heading": "Work",
+        "count": "1",
+        "rows": [
+          {
+            "title": "Review release",
+            "dueLabel": "Today"
+          }
+        ]
+      },
+      "personal": {
+        "heading": "Personal",
+        "count": "0",
+        "rows": []
+      },
+      "helperText": "Due first, then by time."
+    },
+    "contains": [
+      "Reminders",
+      "1 due now",
+      "New reminder",
+      "Work",
+      "Review release",
+      "Today",
+      "Personal"
+    ]
+  },
+  "EmptySteps": {
+    "component": "TaskStepsCard",
+    "props": {
+      "steps": []
+    },
+    "excludes": [
+      "Task steps"
+    ]
+  },
+  "PendingStep": {
+    "component": "TaskStepsCard",
+    "props": {
+      "steps": [
+        {
+          "id": "p",
+          "label": "Publish",
+          "status": "pending"
+        }
+      ]
+    },
+    "contains": [
+      "Publish"
+    ],
+    "excludes": [
+      "<button"
+    ]
+  },
+  "CompletedSteps": {
+    "component": "TaskStepsCard",
+    "props": {
+      "steps": [
+        {
+          "id": "Review",
+          "label": "Review",
+          "status": "done"
+        },
+        {
+          "id": "Build",
+          "label": "Build",
+          "status": "done"
+        }
+      ]
+    },
+    "contains": [
+      "aria-expanded=\"false\"",
+      "Show 2 completed steps"
+    ],
+    "excludes": [
+      "Review",
+      "Build"
+    ]
+  },
+  "NamedIconAction": {
+    "component": "IconAction",
+    "props": {
+      "label": "Open details"
+    },
+    "contains": [
+      "aria-label=\"Open details\"",
+      "aria-hidden=\"true\""
+    ],
+    "excludes": [
+      "Snooze reminder"
+    ]
+  },
+  "PageHeader": {
+    "props": {
+      "title": "Tasks",
+      "summary": "No tasks",
+      "placeholder": "Search",
+      "search": "match"
+    },
+    "contains": [
+      "Tasks",
+      "No tasks",
+      "aria-label=\"Search\"",
+      "value=\"match\""
+    ]
+  },
+  "ScopeSwitch": {
+    "props": {
+      "scope": "personal"
+    },
+    "contains": [
+      "aria-label=\"Work\"",
+      "aria-label=\"Personal\"",
+      "aria-label=\"All\"",
+      "aria-pressed=\"true\""
+    ]
+  },
+  "TaskCard": {
+    "props": {
+      "task": {
+        "id": "real-id",
+        "project": "Harness",
+        "scope": "work",
+        "title": "Read & review",
+        "summary": "Review",
+        "nextStep": "",
+        "timeLabel": "5m",
+        "updatedLabel": "5m",
+        "state": "ready",
+        "stateLabel": "Ready",
+        "section": "important"
+      }
+    },
+    "fixture": "taskActions",
+    "contains": [
+      "data-task-id=\"real-id\"",
+      "Read &amp; review",
+      "Harness",
+      "Done"
+    ]
+  },
+  "ListRow": {
+    "props": {
+      "title": "Read & review",
+      "quietLine": "Tomorrow",
+      "buttons": [
+        {
+          "label": "Snooze"
+        },
+        {
+          "label": "Done"
+        },
+        {
+          "label": "Third"
+        }
+      ]
+    },
+    "fixture": "rowActions",
+    "contains": [
+      "Read &amp; review",
+      "Tomorrow",
+      "Done"
+    ],
+    "counts": {
+      "<button": 3
+    },
+    "excludes": [
+      "Third"
+    ],
+    "before": [
+      [
+        "</button>",
+        "Snooze"
+      ]
+    ]
+  },
+  "InlineRow": {
+    "component": "ListRow",
+    "props": {
+      "inline": true,
+      "title": "",
+      "quietLine": "Offline",
+      "buttons": [
+        {
+          "label": "Connect"
+        }
+      ]
+    },
+    "fixture": "rowActions",
+    "contains": [
+      "<span class=\"li stackp\" data-harness-component=\"list-row\">",
+      "<strong data-field=\"title\">Unavailable</strong>",
+      "Offline"
+    ],
+    "excludes": [
+      "<button"
+    ]
+  },
+  "RowWithSlots": {
+    "component": "ListRow",
+    "fixture": "rowSlots",
+    "props": {
+      "title": "Book room",
+      "dotColor": "warn",
+      "openPopup": "dialog",
+      "openClass": "custom-title"
+    },
+    "contains": [
+      "data-field=\"dotColor\"",
+      "class=\"t custom-title\"",
+      "aria-haspopup=\"dialog\"",
+      "<span class=\"chip\">Due now</span>"
+    ],
+    "counts": {
+      "<button": 2
+    },
+    "before": [
+      [
+        "</button>",
+        "Due now"
+      ]
+    ]
+  },
+  "ScheduleCalendarCurrentDay": {
+    "component": "ScheduleCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": []
+      }
+    },
+    "contains": [
+      "December 2026",
+      "2026-12-20, 0 scheduled",
+      "aria-current=\"date\""
+    ],
+    "counts": {
+      "<button": 38
+    }
+  },
+  "ScheduleCalendarOverflow": {
+    "component": "ScheduleCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [
+          {
+            "itemId": "p1",
+            "title": "Personal note",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "personal",
+            "repeats": null
+          },
+          {
+            "itemId": "w1",
+            "title": "Work reminder",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "work",
+            "repeats": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Paused sweep",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "harness",
+            "machine": null,
+            "source": "tracker",
+            "paused": true,
+            "recurring": true
+          }
+        ]
+      }
+    },
+    "contains": [
+      "2026-12-20, 3 scheduled",
+      "event p",
+      "data-kind=\"reminder\"",
+      "data-overflow=\"true\"",
+      "+1 more"
+    ]
+  },
+  "ScheduleCalendarJobChips": {
+    "component": "ScheduleCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "work",
+        "live": [],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Paused sweep",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "harness",
+            "machine": null,
+            "source": "tracker",
+            "paused": true,
+            "recurring": true
+          },
+          {
+            "id": "j2",
+            "title": "Active report",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "harness",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true
+          }
+        ]
+      }
+    },
+    "contains": [
+      "data-kind=\"job\"",
+      "data-paused=\"true\"",
+      "title=\"Paused sweep (Paused)\"",
+      "title=\"Active report\""
+    ]
+  },
+  "SchedulesCalendarWithJobs": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [
+          {
+            "itemId": "w1",
+            "title": "Follow up on the access application",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "work",
+            "repeats": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "Ember",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-20T12:00:00Z",
+            "scheduleText": "Every day at 08:00"
+          }
+        ]
+      }
+    },
+    "contains": [
+      "data-part=\"SchedulesCalendar\"",
+      "December 2026",
+      "2026-12-20, 2 scheduled",
+      "Follow up on the access application",
+      "Morning brief",
+      "data-kind=\"job\"",
+      ">Run now</button>",
+      "role=\"switch\""
+    ],
+    "excludes": [
+      "Nothing on this day."
+    ]
+  },
+  "SchedulesCalendarEmpty": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": []
+      }
+    },
+    "contains": [
+      "December 2026",
+      "2026-12-20, 0 scheduled",
+      "Nothing on this day."
+    ]
+  },
+  "SchedulesCalendarLoading": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [
+          {
+            "itemId": "w1",
+            "title": "Follow up on the access application",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "work",
+            "repeats": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "Ember",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-20T12:00:00Z",
+            "scheduleText": "Every day at 08:00"
+          }
+        ],
+        "loading": true
+      }
+    },
+    "contains": [
+      "Loading…",
+      "role=\"status\""
+    ],
+    "excludes": [
+      "December 2026"
+    ]
+  },
+  "SchedulesCalendarOffline": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": null,
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "Ember",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-20T12:00:00Z",
+            "scheduleText": "Every day at 08:00"
+          }
+        ]
+      }
+    },
+    "contains": [
+      "Live reminders unavailable.",
+      "December 2026"
+    ]
+  },
+  "SchedulesCalendarInvalidZone": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Not/AZone",
+        "stored": [],
+        "scope": "both",
+        "live": [
+          {
+            "itemId": "w1",
+            "title": "Follow up on the access application",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "work",
+            "repeats": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "Ember",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-20T12:00:00Z",
+            "scheduleText": "Every day at 08:00"
+          }
+        ]
+      }
+    },
+    "contains": [
+      "Live reminders unavailable."
+    ],
+    "excludes": [
+      "December 2026"
+    ]
+  },
+  "SchedulesJobsInteractive": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z",
+            "lastRunResult": "sent"
+          },
+          {
+            "id": "j2",
+            "title": "Exam page watch",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": true,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z"
+          }
+        ]
+      },
+      "interactive": true
+    },
+    "contains": [
+      "data-part=\"SchedulesJobs\"",
+      "Morning brief",
+      "Ember · Every day at 08:00 · fixture-laptop",
+      "Next: Tomorrow 08:00 · Last: Today 09:00, sent",
+      "Paused · Last: Today 09:00",
+      "role=\"switch\"",
+      "aria-checked=\"true\"",
+      "aria-checked=\"false\"",
+      "aria-label=\"Exam page watch resume\""
+    ],
+    "counts": {
+      ">Run now<": 2
+    }
+  },
+  "SchedulesJobsReadOnly": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z",
+            "lastRunResult": "sent"
+          },
+          {
+            "id": "j2",
+            "title": "Exam page watch",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": true,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z"
+          }
+        ]
+      },
+      "interactive": false
+    },
+    "contains": [
+      "Morning brief"
+    ],
+    "excludes": [
+      "Run now",
+      "role=\"switch\""
+    ]
+  },
+  "SchedulesJobsEmpty": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": []
+      },
+      "interactive": true
+    },
+    "contains": [
+      "No repeating jobs here."
+    ]
+  },
+  "SchedulesJobsLoading": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z",
+            "lastRunResult": "sent"
+          },
+          {
+            "id": "j2",
+            "title": "Exam page watch",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": true,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z"
+          }
+        ],
+        "loading": true
+      },
+      "interactive": true
+    },
+    "contains": [
+      "Loading…",
+      "role=\"status\""
+    ]
+  },
+  "SchedulesJobsUnavailable": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": null
+      },
+      "interactive": true
+    },
+    "contains": [
+      "Repeating jobs unavailable."
+    ]
+  }
+}

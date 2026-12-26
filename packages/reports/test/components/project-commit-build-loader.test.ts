@@ -91,6 +91,7 @@ test('toBuildProgressData uses Harness Hub title without repeating percent', () 
 	expect(progress.title).toBe('Harness Hub');
 	expect(progress.percent).toBe(47);
 	expect(progress.matchPercent).toBe(76);
+	expect(progress.usedCount).toBe(builtFixture.connectedParts);
 });
 
 function mockFetch(handler: (url: string) => Response): typeof fetch {

@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-modules-remember-on-device",
+	"uid": "u_zagiz2bcfz",
+	"kind": "workflow",
+	"title": "rememberOnDevice",
+	"responsibility": "Reads and writes local device values in the configured format without failing when storage is unavailable.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts",
+			"packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.types.ts"
+		],
+		"symbols": ["rememberOnDevice", "RememberSettings", "DeviceStore", "OpenDeviceStore"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "rememberOnDevice.settings",
+				"type": "RememberSettings",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "rememberOnDevice",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "rememberOnDevice",
+				"inputs": [
+					{
+						"name": "rememberOnDevice.settings",
+						"type": "RememberSettings",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rememberOnDevice",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-modules-module-settings",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

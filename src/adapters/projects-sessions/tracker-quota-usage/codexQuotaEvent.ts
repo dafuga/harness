@@ -6,10 +6,20 @@ import type {
 import { quotaCount, quotaObject, quotaTimestamp } from './quotaTranscriptFields';
 import type { QuotaJsonRow, QuotaJsonValue } from './quotaTranscriptFields.types';
 
-export function codexQuotaEvents(session: string, initialModel = 'unknown') {
-	let model = initialModel;
-	let previous: QuotaTokens | undefined;
-	let sequence = 0;
+export interface CodexQuotaState {
+	model: string;
+	previous?: QuotaTokens;
+	sequence: number;
+}
+
+export function codexQuotaEvents(
+	session: string,
+	initialModel = 'unknown',
+	saved?: CodexQuotaState
+) {
+	let model = saved?.model ?? initialModel;
+	let previous: QuotaTokens | undefined = saved?.previous;
+	let sequence = saved?.sequence ?? 0;
 	function read(row: QuotaJsonRow): QuotaUsageEvent | undefined {
 		const payload = quotaObject(row.payload);
 		if (row.type === 'turn_context' && typeof payload.model === 'string') model = payload.model;
@@ -31,7 +41,9 @@ export function codexQuotaEvents(session: string, initialModel = 'unknown') {
 		model = nextModel;
 	}
 
-	return { read, resetSegment };
+	const state = (): CodexQuotaState => ({ model, previous, sequence });
+
+	return { read, resetSegment, state };
 }
 
 function delta(total: QuotaTokens, previous: QuotaTokens, last?: QuotaTokens): QuotaTokens {

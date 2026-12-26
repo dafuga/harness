@@ -3,16 +3,19 @@ import { request } from 'node:http';
 export function agentRequest(
 	socketPath: string,
 	path: string,
-	method = 'POST'
+	method = 'POST',
+	body?: object
 ): Promise<[number | undefined, object]> {
 	return new Promise((resolve, reject) => {
-		const call = request({ socketPath, path, method }, (response) => {
-			let body = '';
+		const text = body && JSON.stringify(body);
+		const headers = text ? { 'content-length': Buffer.byteLength(text) } : {};
+		const call = request({ socketPath, path, method, headers }, (response) => {
+			let answer = '';
 			response.setEncoding('utf8');
-			response.on('data', (chunk: string) => (body += chunk));
-			response.on('end', () => resolve([response.statusCode, JSON.parse(body) as object]));
+			response.on('data', (chunk: string) => (answer += chunk));
+			response.on('end', () => resolve([response.statusCode, JSON.parse(answer) as object]));
 		});
 		call.once('error', reject);
-		call.end();
+		call.end(text);
 	});
 }

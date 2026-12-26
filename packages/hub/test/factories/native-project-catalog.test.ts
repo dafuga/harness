@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { nativeCatalogResponse, projectCatalog } from '../../src/lib/factories/serveExploreApi';
+import { nativeCatalogResponse, projectCatalog } from '../../src/lib/factories/PartsServerFactory.explore';
 import { GET } from '../../src/routes/api/projects/[project]/catalog/+server';
 const owner = 'owner';
 const grant = { actor: { id: owner }, kind: 'native', resource: 'projects' };

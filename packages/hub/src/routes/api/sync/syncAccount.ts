@@ -3,7 +3,10 @@ import type { SyncCall, SyncDeps } from './syncPolicy.types';
 const origin = 'https://sync.internal';
 
 /** The account's object in the relay Worker, or null when the binding is not there. */
-export function accountObject(deps: SyncDeps, account: string): DurableObjectStub | null {
+export function accountObject(
+	deps: Pick<SyncDeps, 'accounts'>,
+	account: string
+): DurableObjectStub | null {
 	return deps.accounts ? deps.accounts.get(deps.accounts.idFromName(account)) : null;
 }
 
@@ -34,6 +37,20 @@ export async function pokeScope(
 	}
 }
 
+// Durable deliveries acknowledge the event only after the relay accepts it.
+export async function deliverAccountNotice(
+	accounts: DurableObjectNamespace | null | undefined,
+	account: string,
+	topic: 'home' | 'chat'
+): Promise<void> {
+	const stub = accountObject({ accounts: accounts ?? null }, account);
+	const response = await stub?.fetch(origin + '/changed', {
+		method: 'POST',
+		body: JSON.stringify({ topic })
+	});
+	if (!response?.ok) throw Error('Account notification unavailable');
+}
+
 /** Tells every open app of the account that a topic changed. The notice carries no content. */
 export async function ringAccount(
 	accounts: DurableObjectNamespace | null | undefined,
@@ -42,8 +59,7 @@ export async function ringAccount(
 ): Promise<void> {
 	if (!accounts) return;
 	try {
-		const stub = accountObject({ accounts } as SyncDeps, account);
-		await stub?.fetch(origin + '/changed', { method: 'POST', body: JSON.stringify({ topic }) });
+		await deliverAccountNotice(accounts, account, topic);
 	} catch {
 		// The write is stored; apps without the notice read it on their next poll.
 	}

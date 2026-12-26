@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { checkGit } from '../checkGit';
@@ -65,16 +66,20 @@ export function previewParts(pending: UnitJob[], design: boolean | undefined) {
 }
 
 async function buildParts(root: string, parts: readonly string[]) {
-	const worker = Bun.spawn(
-		['bun', 'x', '--no-install', 'vite', 'build', '--config', 'tests/units/preview.config.ts'],
-		{
-			cwd: resolve(root, 'packages/hub'),
-			stdout: 'inherit',
-			stderr: 'inherit',
-			env: { ...process.env, CI: '1', HUB_PREVIEW_PARTS: parts.join(',') }
-		}
-	);
-	if (await worker.exited) throw Error('Hub preview build failed');
+	const code = await new Promise<number | null>((done, reject) => {
+		const worker = spawn(
+			'bun',
+			['x', '--no-install', 'vite', 'build', '--config', 'tests/units/preview.config.ts'],
+			{
+				cwd: resolve(root, 'packages/hub'),
+				stdio: 'inherit',
+				env: { ...process.env, CI: '1', HUB_PREVIEW_PARTS: parts.join(',') }
+			}
+		);
+		worker.once('error', reject);
+		worker.once('close', done);
+	});
+	if (code) throw Error('Hub preview build failed');
 }
 
 let previewMs = 0;

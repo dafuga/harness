@@ -67,6 +67,14 @@ function bindNavActions(
 	};
 }
 
+function readPageCallback(): ((name: HubPageId | null) => void) | undefined {
+	try {
+		return getContext<((name: HubPageId | null) => void) | undefined>('harness:page-data');
+	} catch {
+		return undefined;
+	}
+}
+
 /** Keeps the chosen tab, scope, and overlays for one mounted Home workspace. */
 export function hubPersonalWorkspaceNavigation(
 	personalScope: () => HubScope | undefined,
@@ -93,6 +101,8 @@ export function hubPersonalWorkspaceNavigation(
 		homeReplyId: null as string | null
 	});
 	const actions = bindNavActions(state, browserStorage, user, setScope);
+	const onPage = readPageCallback();
+	if (onPage) $effect.pre(() => onPage(state.chosenPage));
 	let previous = user();
 	$effect(() => {
 		const id = user();

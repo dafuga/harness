@@ -11,7 +11,7 @@ export const packageChecks: readonly PackageCheck[] = [
 			'scripts/tracker-hub-export.ts',
 			'scripts/tracker-spoke-switch.ts'
 		],
-		script: 'check:tracker-hub'
+		script: 'test:tracker-hub'
 	}
 ];
 

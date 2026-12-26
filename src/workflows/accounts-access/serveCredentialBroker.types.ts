@@ -6,7 +6,11 @@ import type { PrivateBrowserAgentAdapter } from '../../adapters/execution-runtim
 import type { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import type { PrivateBrowserPhoneRoutes } from '../../services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { PrivateBrowserUnlockService } from '../../services/execution-runtimes/PrivateBrowserUnlockService';
-import type { ProtectedBrowserContainer } from '../../services/execution-runtimes/PrivateBrowserUnlockService.types';
+import type {
+	ProtectedBrowserContainer,
+	ViewableBrowserContainer
+} from '../../services/execution-runtimes/PrivateBrowserUnlockService.types';
+import type { ViewerStream } from './serve-credential-broker/createViewerStream.types';
 import type { ProtectedBrowserConfig } from '../../adapters/execution-runtimes/ProtectedBrowserAdapter.types';
 import type { PrivateBrowserViewerService } from '../../services/execution-runtimes/PrivateBrowserViewerService';
 import type { PrivateBrowserViewerConfig } from '../../services/execution-runtimes/PrivateBrowserViewerService.types';
@@ -34,7 +38,7 @@ export interface CredentialBrokerOptions {
 }
 
 export interface PrivateBrowserExecutorOptions {
-	agent: Omit<PrivateBrowserAgentAdapterConfig, 'gate' | 'nativeEntry' | 'viewerEntry'>;
+	agent: Omit<PrivateBrowserAgentAdapterConfig, 'gate' | 'nativeEntry' | 'viewerEntry' | 'viewers'>;
 	cleanup: PrivateBrowserCleanup;
 	reviewedField(): PrivateBrowserFieldScope | undefined;
 	submitField: PrivateBrowserPhoneConfig['submitField'];
@@ -48,6 +52,16 @@ export interface PrivateBrowserExecutorOptions {
 	phoneSignIn?: PrivateBrowserPhoneSignIn;
 	/** The encrypted browser this executor opens with a phone approval and locks again. */
 	container?: ProtectedBrowserContainer;
+	/** Lets approved devices watch that same browser through the sealed relay. */
+	viewers?: PrivateBrowserViewers;
+}
+
+export interface PrivateBrowserViewers {
+	/** The relay's exact origin. The computer only dials out to it. */
+	origin: string;
+	/** What a viewer calls this computer. */
+	name: string;
+	browser: ViewableBrowserContainer;
 }
 
 export interface PrivateBrowserPhoneSignIn {
@@ -60,6 +74,8 @@ export interface PrivateBrowserTrust {
 	devices: VaultDeviceRepository;
 	trusted: VaultDevice[];
 	signOffer: PrivateBrowserPhoneConfig['signOffer'];
+	/** The executor's private state folder. */
+	state: string;
 }
 
 export interface PhoneSignInHandler {
@@ -87,6 +103,8 @@ export interface PrivateBrowserDriver extends Pick<
 	phoneSignIn?: Pick<PrivateBrowserPhoneSignIn, 'subject'>;
 	/** Names the encrypted container only; Harness runs it with fixed confinement. */
 	protectedBrowser?: ProtectedBrowserConfig;
+	/** Lets approved devices watch it through this relay. */
+	viewerRelay?: Pick<PrivateBrowserViewers, 'origin' | 'name'>;
 }
 
 export interface PrivateBrowserViewerDriver extends Omit<
@@ -104,4 +122,5 @@ export interface PrivateBrowserRuntime {
 	profile?: PrivateBrowserUnlockService;
 	agent: PrivateBrowserAgentAdapter;
 	viewer?: { service: PrivateBrowserViewerService; port: number };
+	stream?: ViewerStream;
 }

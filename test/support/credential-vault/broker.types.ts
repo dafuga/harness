@@ -2,8 +2,10 @@ import type { PrivateBrowserExecutorOptions } from '../../../src/workflows/accou
 
 export interface ExecutorIngress extends Pick<
 	PrivateBrowserExecutorOptions,
-	'phonePort' | 'container'
+	'phonePort' | 'container' | 'viewers'
 > {
+	/** Starts on the stored hold instead of a checked page. */
+	keepHold?: boolean;
 	origin: string;
 	reviewedRead?: PrivateBrowserExecutorOptions['agent']['reviewedRead'];
 	cardDriver?: Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'>;

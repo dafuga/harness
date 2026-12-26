@@ -3,7 +3,7 @@ import { ExpectedCliError } from '../../src/core/errors';
 import { spawnSync } from 'node:child_process';
 import { realpathSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CandidateTree, CheckRequest } from './sharedCheck.types';
+import type { CandidateTree, CheckRequest } from './checkGit.types';
 
 export class CandidateConflict extends Error {}
 

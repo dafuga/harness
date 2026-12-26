@@ -10,20 +10,40 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { lastingCheckout } from '../../../../scripts/shared-checks/checkUnitCheckout';
+import {
+	lastingCheckout,
+	unitStateHome
+} from '../../../../scripts/shared-checks/checkUnitCheckout';
 import type { GitExec } from './landPullRequest.types';
 
 const shaSchema = z.string().regex(/^[a-f0-9]{40}$/);
 
 const releases = new Map<string, () => void>();
 
-/** Prefer the lasting checkout. A temporary one starts without a compile cache. */
+/** Reuse the lasting land checkout only when this repository owns the unit state home. */
+async function ownsLastingCheckout(git: GitExec, cwd: string): Promise<boolean> {
+	const home = unitStateHome();
+	const owner = [join(home, 'land'), join(home, 'main')].find(existsSync);
+	if (!owner) return false;
+	try {
+		const [repoDir, ownerDir] = await Promise.all([
+			git(['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd),
+			git(['rev-parse', '--path-format=absolute', '--git-common-dir'], owner)
+		]);
+		return repoDir === ownerDir;
+	} catch {
+		return false;
+	}
+}
+
+/** Prefer the lasting checkout when owned by this repo. A temporary one starts without a compile cache. */
 export async function openLandWorktree(
 	git: GitExec,
 	cwd: string,
 	commit: string,
 	signal?: AbortSignal
 ): Promise<string> {
+	if (!(await ownsLastingCheckout(git, cwd))) return createCleanWorktree(git, cwd, commit);
 	try {
 		const { directory, release } = await lastingCheckout(cwd, 'land', commit, { signal });
 		releases.set(directory, release);

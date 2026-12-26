@@ -134,6 +134,23 @@ test('verifies signed policy delivery receipts and rejects tampered or stale rec
 	).toBe(401);
 });
 
+test("only an applied receipt signed with a computer's own key counts as delivered", async () => {
+	const { factory, auth } = makeFixture();
+	const expected = { version: 1, hash: 'h', operation: 'o', node: 'harbor-mbp-2' };
+	for (const status of ['rejected', 'unconfirmed'] as const) {
+		const receipt = await signPolicyReceipt(auth, { ...expected, status });
+		expect(await factory.verifyPolicyReceipt(receipt, expected)).toMatchObject({
+			ok: false,
+			state: status,
+			verified: true
+		});
+	}
+	const unkeyed = { ...expected, node: 'unkeyed' };
+	const shared = new TrackerSyncAuth('synthetic-shared-sync-secret-32b!');
+	const receipt = await signPolicyReceipt(shared, { ...unkeyed, status: 'applied' });
+	expect((await factory.verifyPolicyReceipt(receipt, unkeyed)).status).toBe(401);
+});
+
 test('allows admin owner switch only with valid token after active lease expires', async () => {
 	const { factory, call, advance } = makeFixture();
 	await call('POST', '/sync/model-status', 'dcnuc3', {
