@@ -46,7 +46,7 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 
 	directReminderItems(): TrackerNotificationItem[] {
 		return this.queryItems(
-			"SELECT * FROM items WHERE title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored') AND (needs_daniel = 1 OR due IS NOT NULL)"
+			"SELECT * FROM items WHERE title IS NOT NULL AND deleted = 0 AND status <> 'ignored' AND (needs_daniel = 1 OR (status <> 'done' AND due IS NOT NULL))"
 		);
 	}
 
@@ -56,7 +56,7 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 
 	flaggedItems(): TrackerNotificationItem[] {
 		return this.queryItems(
-			"SELECT * FROM items WHERE title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored') AND needs_daniel = 1"
+			"SELECT * FROM items WHERE title IS NOT NULL AND deleted = 0 AND status <> 'ignored' AND needs_daniel = 1"
 		);
 	}
 

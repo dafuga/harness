@@ -104,7 +104,7 @@ test('notification item scans use partial indexes instead of full-table items sc
 		expect(
 			queryPlan(
 				database,
-				"SELECT id FROM items WHERE title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored') AND (needs_daniel = 1 OR due IS NOT NULL)"
+				"SELECT id FROM items WHERE title IS NOT NULL AND deleted = 0 AND status <> 'ignored' AND (needs_daniel = 1 OR (status <> 'done' AND due IS NOT NULL))"
 			)
 		).toMatch(/USING.*INDEX items_direct_reminder/);
 		expect(

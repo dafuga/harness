@@ -116,7 +116,7 @@ export class TrackerNotificationQueueRepository implements TrackerNotificationQu
 				const result = change(draft);
 				this.write(before, draft);
 				delete draft.settledOutbox;
-				this.cached = { stamp: this.stamp(), state: draft };
+				this.cached = draft.inFlight ? undefined : { stamp: this.stamp(), state: draft };
 				return result;
 			} catch (error) {
 				this.cached = undefined;

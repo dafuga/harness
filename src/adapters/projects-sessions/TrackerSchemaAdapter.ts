@@ -102,7 +102,7 @@ CREATE INDEX IF NOT EXISTS items_remind_at ON items(remind_at)
 CREATE INDEX IF NOT EXISTS items_ignored_until ON items(status, deleted, id)
 	WHERE deleted = 0 AND title IS NOT NULL AND status = 'ignored' AND ignored_until IS NOT NULL;
 CREATE INDEX IF NOT EXISTS items_direct_reminder ON items(deleted, status)
-	WHERE title IS NOT NULL AND deleted = 0 AND status NOT IN ('done', 'ignored') AND (needs_daniel = 1 OR due IS NOT NULL);
+	WHERE title IS NOT NULL AND deleted = 0 AND status <> 'ignored' AND (needs_daniel = 1 OR (status <> 'done' AND due IS NOT NULL));
 CREATE INDEX IF NOT EXISTS items_callback ON items(id)
 	WHERE title IS NOT NULL AND callback IS NOT NULL;
 CREATE INDEX IF NOT EXISTS items_answered_at ON items(answered_at)
