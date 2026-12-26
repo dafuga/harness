@@ -161,7 +161,6 @@ export function mergeLayout(
 	prior: ReferenceCropsManifest,
 	fresh: ReferenceCropsManifest
 ) {
-	const { manifestSha256: _, ...body } = prior;
 	const crops = { ...prior.crops };
 	for (const entry of Object.values(fresh.crops)) {
 		if (entry.part !== 'AppShell')
@@ -171,6 +170,6 @@ export function mergeLayout(
 	for (const entry of Object.values(prior.crops)) {
 		if (!fresh.crops[entry.id]) copyFileSync(join(dir, entry.file), join(outDir, entry.file));
 	}
-	const merged = { ...body, generatedAt: fresh.generatedAt, crops };
+	const merged = { ...prior, generatedAt: fresh.generatedAt, crops };
 	return { ...merged, manifestSha256: computeManifestSha256(merged) };
 }

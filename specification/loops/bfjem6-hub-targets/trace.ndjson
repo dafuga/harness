@@ -3,3 +3,4 @@
 {"event":"step.completed","timestamp":"2026-12-26T10:52:22.180Z","loop":"bfjem6-hub-targets","step":"coverage","evidence":"Design canvas checks duplicate adapters only. Extend the Hub renderer test to include missing files and the saved plans that create them."}
 {"event":"step.completed","timestamp":"2026-12-26T10:53:26.027Z","loop":"bfjem6-hub-targets","step":"red","evidence":"Red 3d29f34364. Each new Hub renderer returned undefined. The existing adapter test passed."}
 {"event":"step.completed","timestamp":"2026-12-26T10:53:29.655Z","loop":"bfjem6-hub-targets","step":"implement","evidence":"Pin three Hub-only shared paths. writeReferencePlanDocument added one path per plan, with all source and crop hashes preserved."}
+{"event":"step.completed","timestamp":"2026-12-26T10:55:20.612Z","loop":"bfjem6-hub-targets","step":"green","evidence":"Same four Hub assertions passed on 0903b33d4a. The build factory resolved all three pinned targets."}

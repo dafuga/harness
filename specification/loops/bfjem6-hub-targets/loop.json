@@ -2,7 +2,7 @@
 	"name": "bfjem6-hub-targets",
 	"goal": "Resolve ItemCard, Meter and Picker in approved Hub plans before the first build without changing any picture.",
 	"createdAt": "2026-12-26T10:52:07.975Z",
-	"updatedAt": "2026-12-26T10:53:29.655Z",
+	"updatedAt": "2026-12-26T10:55:20.612Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-26T10:55:20.612Z",
+			"evidence": "Same four Hub assertions passed on 0903b33d4a. The build factory resolved all three pinned targets."
 		},
 		{
 			"id": "siblings",
