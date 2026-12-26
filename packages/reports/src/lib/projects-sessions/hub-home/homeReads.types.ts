@@ -97,5 +97,42 @@ export interface HomePlansRead extends HomeReadStamp {
 	total: number;
 }
 
+export type HomeProjectPartCategory = 'Pages' | 'Components' | 'Factories';
+
+/** One live project part (page, component, or factory) without local filesystem paths. */
+export interface HomeProjectPart {
+	id: string;
+	title: string;
+	category: HomeProjectPartCategory;
+	status: string;
+	summary: string;
+	version?: string;
+}
+
+/** One opened project's live parts and checked-out revision on a linked computer. */
+export interface HomeProjectPartsEntry {
+	id: string;
+	name: string;
+	branch: string;
+	commit: string;
+	parts: HomeProjectPart[];
+}
+
+/** Optional filter to read parts for a single opened project by id. */
+export interface HomeProjectPartsQuery {
+	projectId?: string;
+}
+
+/** Opened projects' live parts, at most 50 projects, with the count of all of them. */
+export interface HomeProjectPartsRead extends HomeReadStamp {
+	projects: HomeProjectPartsEntry[];
+	total: number;
+}
+
+/** Source entry before projection into a wire answer. */
+export interface HomeProjectPartsSource extends HomeProjectPartsEntry {
+	changedAt?: string;
+}
+
 /** A list the Hub has checked: rows it could not read were left out and counted. */
 export type Checked<T> = T & { unreadable: number };

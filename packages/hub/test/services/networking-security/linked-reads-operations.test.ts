@@ -75,3 +75,49 @@ test('a reminder tap goes only to a computer that shows that reminder at that ti
 	expect(await service.send(tap)).toMatchObject({ status: 'sent' });
 	expect(made[0].chat).toHaveBeenCalledTimes(1);
 });
+
+test('projectParts picks the freshest linked computer, filters unreadable parts, and scopes projectId', async () => {
+	const newer = '2026-12-26T10:00:00.000Z';
+	const projectReply = (changedAt: string, partId: string, badPart?: unknown) => ({
+		version: 1,
+		status: 'ready',
+		readAt: at,
+		changedAt,
+		total: 1,
+		projects: [
+			{
+				id: 'harness',
+				name: 'Harness',
+				branch: 'main',
+				commit: 'abcdef1234567890abcdef1234567890abcdef12',
+				parts: [
+					{
+						id: partId,
+						title: partId,
+						category: 'Pages',
+						status: 'verified',
+						summary: 'Live part'
+					},
+					...(badPart ? [badPart] : [])
+				]
+			}
+		]
+	});
+	const { service, made } = links([
+		async () => projectReply(at, 'OlderPage'),
+		async () => projectReply(newer, 'FreshPage', { id: '', category: 'Invalid' })
+	]);
+	const result = await service.projectParts('harness');
+	expect(result).toMatchObject({
+		state: 'ready',
+		answered: 2,
+		value: {
+			changedAt: newer,
+			unreadable: 1,
+			projects: [{ id: 'harness', parts: [{ id: 'FreshPage', category: 'Pages' }] }]
+		}
+	});
+	expect(made[0].request.mock.calls.map((call) => (call as unknown[]).slice(1, 3))).toEqual([
+		['homeProjectParts', { version: 1, projectId: 'harness' }]
+	]);
+});

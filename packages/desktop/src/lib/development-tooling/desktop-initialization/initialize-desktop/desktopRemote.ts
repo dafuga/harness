@@ -16,6 +16,7 @@ import {
 } from '../tracker-overview-publisher/liveQuotaSources';
 import { createHomeChatWriter } from '../tracker-overview-publisher/createHomeChatWriter';
 import { createHomeReads, shareHomeSources } from '../tracker-overview-publisher/createHomeReads';
+import { createLocalProjectPartsReader } from '../tracker-overview-publisher/readLocalProjectParts';
 import { createHomeSnapshotReader } from '../tracker-overview-publisher/createHomeSnapshotReader';
 import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAttachment';
 
@@ -81,7 +82,7 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 			...stores,
 			home,
 			personalTasks,
-			homeReads: createHomeReads(fetch, shared),
+			homeReads: createHomeReads(fetch, shared, createLocalProjectPartsReader(stores)),
 			homeChat: (input, platform) => homeChat(input, linkedAnswerOrigin(platform)),
 			homeDocument: ({ itemId, id }) => readLocalAttachment({ itemId, id }, fetch, 'open-ask'),
 			trackerPhone: process.env.HARNESS_TRACKER_PHONE_DEVICE?.trim(),

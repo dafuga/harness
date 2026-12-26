@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import {
 	boardReadInput,
 	plainReadInput,
+	projectPartsReadInput,
 	taskReadInput
 } from '$reports/lib/projects-sessions/hub-home/homeReadInputs';
 import { readAgents } from '$reports/lib/projects-sessions/hub-home/readAgents';
@@ -13,6 +14,7 @@ import {
 } from '$reports/lib/projects-sessions/hub-home/readHiddenItems';
 import { readOpenAsks } from '$reports/lib/projects-sessions/hub-home/readOpenAsks';
 import { readPlans } from '$reports/lib/projects-sessions/hub-home/readPlans';
+import { readProjectParts } from '$reports/lib/projects-sessions/hub-home/readProjectParts';
 import { readReminders } from '$reports/lib/projects-sessions/hub-home/readReminders';
 import { readShownChat } from '$reports/lib/projects-sessions/hub-home/readShownChat';
 import { readShownFlagged } from '$reports/lib/projects-sessions/hub-home/readShownFlagged';
@@ -26,6 +28,7 @@ import { guardHidden } from '$reports/lib/projects-sessions/hub-home/hiddenGuard
 import { cosChatItem } from '$reports/lib/projects-sessions/hub-home/homeTrackerThread';
 import type {
 	HomeAgentsRead,
+	HomeProjectPartsSource,
 	HomeReadResult,
 	HomeTasksBoardRead
 } from '$reports/lib/projects-sessions/hub-home/homeReads.types';
@@ -159,7 +162,11 @@ async function withDetails<T extends HomeTasksBoardRead | HomeAgentsRead>(
  * The Home operations this Mac answers one at a time over the encrypted device connection. Each
  * returns that operation's data only. Short lists are read when asked; nothing is stored.
  */
-export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHomeSources(fetcher)) {
+export function createHomeReads(
+	fetcher: typeof fetch = fetch,
+	shared = shareHomeSources(fetcher),
+	projectParts: () => Promise<HomeProjectPartsSource[] | null> = () => Promise.resolve(null)
+) {
 	const now = () => Date.now();
 	const items = () =>
 		cleaned(
@@ -197,6 +204,12 @@ export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHom
 		homeAgents: handler(plainReadInput, () => withDetails(fetcher, shared, readAgents, false)),
 		homePlans: handler(plainReadInput, () =>
 			readPlans({ items: () => cleaned(readShownPlans(fetcher)), now })
+		),
+		homeProjectParts: handler(projectPartsReadInput, (input) =>
+			readProjectParts(
+				{ sources: projectParts, now },
+				'projectId' in input ? { projectId: input.projectId } : undefined
+			)
 		)
 	};
 }

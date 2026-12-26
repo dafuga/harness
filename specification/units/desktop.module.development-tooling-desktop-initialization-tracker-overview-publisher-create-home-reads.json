@@ -24,29 +24,41 @@
 				"name": "shareHomeSources.fetcher",
 				"type": "typeof fetch",
 				"required": false,
-				"description": "Reads the local Tracker. Defaults to the global fetch."
+				"description": "Reads the local Tracker. Defaults to the global fetch.",
+				"default": "fetch"
 			},
 			{
 				"name": "showsWorkProject.fetcher",
 				"type": "typeof fetch",
-				"required": true
+				"required": true,
+				"description": "Reads current work items and privacy rules from the local Tracker."
 			},
 			{
 				"name": "showsWorkProject.project",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Project identifier to look for among visible work items."
 			},
 			{
 				"name": "createHomeReads.fetcher",
 				"type": "typeof fetch",
 				"required": false,
-				"description": "Reads the local Tracker. Defaults to the global fetch."
+				"description": "Reads the local Tracker. Defaults to the global fetch.",
+				"default": "fetch"
 			},
 			{
 				"name": "createHomeReads.shared",
 				"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
 				"required": false,
-				"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher."
+				"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher.",
+				"default": "shareHomeSources(fetcher)"
+			},
+			{
+				"name": "createHomeReads.projectParts",
+				"type": "() => Promise<HomeProjectPartsSource[] | null>",
+				"required": false,
+				"description": "Reads parts from open local projects on request. An empty list means no projects are open. Defaults to returning null when the source is unavailable.",
+				"default": "() => Promise.resolve(null)"
 			}
 		],
 		"outputs": [
@@ -72,7 +84,8 @@
 						"name": "shareHomeSources.fetcher",
 						"type": "typeof fetch",
 						"required": false,
-						"description": "Reads the local Tracker. Defaults to the global fetch."
+						"description": "Reads the local Tracker. Defaults to the global fetch.",
+						"default": "fetch"
 					}
 				],
 				"outputs": [
@@ -91,22 +104,31 @@
 					{
 						"name": "showsWorkProject.fetcher",
 						"type": "typeof fetch",
-						"required": true
+						"required": true,
+						"description": "Reads current work items and privacy rules from the local Tracker."
 					},
 					{
 						"name": "showsWorkProject.project",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Project identifier to look for among visible work items."
 					}
 				],
 				"outputs": [
 					{
 						"name": "showsWorkProject",
-						"type": "unknown"
+						"type": "Promise<boolean>",
+						"description": "Resolves to true when visible work belongs to this project. Returns false when privacy cannot be checked."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "RemoteFailure",
+						"type": "thrown",
+						"description": "Reports unknown-method when the Tracker lacks the Home items route."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "createHomeReads",
@@ -115,13 +137,22 @@
 						"name": "createHomeReads.fetcher",
 						"type": "typeof fetch",
 						"required": false,
-						"description": "Reads the local Tracker. Defaults to the global fetch."
+						"description": "Reads the local Tracker. Defaults to the global fetch.",
+						"default": "fetch"
 					},
 					{
 						"name": "createHomeReads.shared",
 						"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
 						"required": false,
-						"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher."
+						"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher.",
+						"default": "shareHomeSources(fetcher)"
+					},
+					{
+						"name": "createHomeReads.projectParts",
+						"type": "() => Promise<HomeProjectPartsSource[] | null>",
+						"required": false,
+						"description": "Reads parts from open local projects on request. An empty list means no projects are open. Defaults to returning null when the source is unavailable.",
+						"default": "() => Promise.resolve(null)"
 					}
 				],
 				"outputs": [

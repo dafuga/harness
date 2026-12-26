@@ -190,3 +190,44 @@ test('personal tasks travel only on an opted-in linked computer, never in Home o
 	await phone.client.request('personalTasks', input).catch(() => undefined);
 	expect(personalTasks).toHaveBeenCalledTimes(1);
 }, 30000);
+
+test('homeProjectParts serves live project parts per request without homeSnapshot', async () => {
+	const reply = {
+		version: 1,
+		status: 'ready',
+		readAt: '2026-12-26T12:00:00.000Z',
+		changedAt: '2026-12-26T11:00:00.000Z',
+		total: 1,
+		projects: [
+			{
+				id: 'harness',
+				name: 'Harness',
+				branch: 'main',
+				commit: 'abcdef1234567890abcdef1234567890abcdef12',
+				parts: [
+					{
+						id: 'ProjectsPage',
+						title: 'Projects Page',
+						category: 'Pages',
+						status: 'verified',
+						summary: 'Lists projects and parts.'
+					}
+				]
+			}
+		]
+	};
+	const homeProjectParts = vi.fn(async () => reply);
+	const s = await setup(false, false, undefined, { homeReads: { homeProjectParts } });
+	const phone = s.phone();
+	const { methods } = await phone.attach();
+	expect(methods).toContain('homeProjectParts');
+	expect(methods).not.toContain('homeSnapshot');
+	expect(
+		await phone.client.request('homeProjectParts', { version: 1, projectId: 'harness' })
+	).toEqual(reply);
+	expect(homeProjectParts).toHaveBeenCalledExactlyOnceWith({ version: 1, projectId: 'harness' });
+	s.records.delete(s.deviceId);
+	s.sessions.revoke(s.deviceId);
+	await phone.client.request('homeProjectParts', { version: 1 }).catch(() => undefined);
+	expect(homeProjectParts).toHaveBeenCalledTimes(1);
+}, 30000);

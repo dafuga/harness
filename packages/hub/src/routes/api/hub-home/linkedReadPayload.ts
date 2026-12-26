@@ -52,6 +52,26 @@ const detailRead = z.object({
 		})
 		.nullable()
 });
+const projectPartPayload = z.object({
+	id: z.string().min(1).max(200),
+	title: z.string().min(1).max(200),
+	category: z.enum(['Pages', 'Components', 'Factories']),
+	status: z.string().min(1).max(40),
+	summary: z.string().max(1000),
+	version: z.string().min(1).max(120).optional()
+});
+const projectPartsEntryPayload = z.object({
+	id: z.string().min(1).max(200),
+	name: z.string().min(1).max(200),
+	branch: z.string().max(200),
+	commit: z.string().max(64),
+	parts: list(500)
+});
+const projectPartsRead = z.object({
+	...stamp,
+	total,
+	projects: list(50)
+});
 
 /** Every answer is untrusted. Null means that computer could not read its Tracker. */
 function answer<S extends z.ZodType>(schema: S, value: unknown): z.output<S> | null {
@@ -118,4 +138,19 @@ export function parsePlans(value: unknown): Reads.Checked<Reads.HomePlansRead> |
 	if (!read) return null;
 	const { good: plans, unreadable } = readable(planPayload, read.plans);
 	return { ...read, plans, unreadable };
+}
+
+export function parseProjectParts(
+	value: unknown
+): Reads.Checked<Reads.HomeProjectPartsRead> | null {
+	const read = answer(projectPartsRead, value);
+	if (!read) return null;
+	const entries = readable(projectPartsEntryPayload, read.projects);
+	let unreadable = entries.unreadable;
+	const projects = entries.good.map((entry) => {
+		const parts = readable(projectPartPayload, entry.parts);
+		unreadable += parts.unreadable;
+		return { ...entry, parts: parts.good };
+	});
+	return { ...read, projects, unreadable };
 }
