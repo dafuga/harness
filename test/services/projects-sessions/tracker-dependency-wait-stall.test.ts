@@ -1,60 +1,14 @@
-import { DatabaseSync } from 'node:sqlite';
-import { onTestFinished, test } from 'vitest';
+import { test } from 'vitest';
+import { world, productionReason } from '../../support/trackerDependencyStallFixture';
 import { expect } from '../../verificationExpect';
-import { trackerStallFields } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
 import {
 	dependencyWaitAlertKind,
 	sweepDependencyWaits
 } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits';
-import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { releaseTrackerDependencies } from '../../../src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies';
-import { stallRetroRuntime } from '../../support/trackerStallRetrosFixture';
 
 const UP = 'upstrm01';
 const DOWN = 'downstrm9';
-
-function world() {
-	const database = new DatabaseSync(':memory:');
-	onTestFinished(() => database.close());
-	let now = Date.UTC(2026, 11, 20, 4, 0, 0);
-	const runtime = stallRetroRuntime(database, () => now);
-	const { store, items } = runtime;
-	const seed = (id: string, owner?: string) =>
-		store.appendLocal({
-			itemId: id,
-			fields: {
-				title: id,
-				kind: 'task',
-				project: 'harness',
-				computer: 'daniel-primary-mbp',
-				...(owner ? { owner } : {})
-			}
-		});
-	const act = async (id: string, verb: string, body?: object) => {
-		const response = await items.handle(
-			new Request(`http://tracker.fixture/items/${id}/${verb}`, {
-				method: 'POST',
-				headers: { 'x-tracker-as': 'Chief of Staff' },
-				body: JSON.stringify(body ?? {})
-			})
-		);
-		expect(response.status, `${verb} ${id}`).toBe(200);
-		return response.json();
-	};
-	const childrenOf = async (id: string) =>
-		(
-			await items.handle(new Request(`http://tracker.fixture/items?status=all&parent=${id}`))
-		).json();
-	const alertsFor = (id: string, kind: string) =>
-		Object.values(readWatchdogAlerts(store)).filter(
-			(alert) => alert.item_id === id && alert.kind === kind
-		);
-	const stall = (id: string, kind: string, reason: string, identity: string) =>
-		store.appendLocal({ itemId: id, fields: trackerStallFields(kind, reason, identity) });
-	const get = async (id: string) =>
-		(await items.handle(new Request(`http://tracker.fixture/items/${id}`))).json();
-	return { store, seed, act, get, childrenOf, alertsFor, stall, tick: (ms: number) => (now += ms) };
-}
 
 test('an explicit dependency block on a missing upstream alerts its owner once and creates no retro', async () => {
 	const w = world();
@@ -147,4 +101,107 @@ test('blocking on an ignored upstream item alerts the owner immediately instead 
 	expect(alerts).toHaveLength(1);
 	expect(alerts[0].reason).toContain('tzd4cw');
 	expect(alerts[0].reason).toContain('Chief of Staff');
+});
+
+const sha = 'a'.repeat(40);
+const production = {
+	reason: `production #3265 ${sha} | Platforms | 2026-12-20T06:00:00Z | deploy access denied on MacBookPro.home`,
+	owner: 'Reviewer',
+	recheck: '2026-12-20T05:00:00.000Z'
+};
+
+test('refused deploy access needs named, timed checkpoints and escalates one missed review', async () => {
+	const w = world();
+	w.seed(DOWN);
+	for (const reason of [
+		'deploy access denied',
+		'waiting on production rollout and review',
+		production.reason.replace(sha, 'abcdef')
+	])
+		await w.act(DOWN, 'block', { reason }, 'Worker', 400);
+	await w.act(DOWN, 'block', { ...production, owner: '' }, 'Worker', 400);
+	await w.act(DOWN, 'block', { ...production, recheck: '2026-12-20T07:00:00Z' }, 'Worker', 400);
+	await w.act(DOWN, 'block', production);
+	await w.act(DOWN, 'note', { text: 'production approve ' + sha }, 'Reviewer', 409);
+	await w.act(DOWN, 'note', { text: 'production ack-review ' + sha }, 'Worker', 403);
+	await w.act(DOWN, 'unblock', {}, 'Worker', 409);
+	expect(await w.childrenOf(DOWN)).toEqual([]);
+	expect(w.alertsFor(DOWN, dependencyWaitAlertKind)).toEqual([]);
+	w.tick(61 * 60_000);
+	sweepDependencyWaits(w.store);
+	w.stall(DOWN, 'blocked', production.reason, '5303');
+	await w.act(DOWN, 'note', { text: 'production ack-review ' + sha }, 'Reviewer');
+	sweepDependencyWaits(w.store);
+	const alerts = w.alertsFor(DOWN, dependencyWaitAlertKind);
+	expect(alerts).toHaveLength(1);
+	for (const part of [
+		'Chief of Staff',
+		'Reviewer',
+		sha,
+		'MacBookPro.home',
+		production.recheck,
+		'ack-review'
+	])
+		expect(alerts[0].reason).toContain(part);
+	expect(
+		(await w.get(DOWN)).notes_log.filter(({ text }: { text: string }) =>
+			text.startsWith('watchdog dependency-wait')
+		)
+	).toHaveLength(1);
+});
+
+test('only reviewed and installed production heads resume once after operator and run holds clear', async () => {
+	const w = world();
+	w.seed(DOWN);
+	const note = (step: string, by: string, status = 200, head = sha) =>
+		w.act(DOWN, 'note', { text: 'production ' + step + ' ' + head }, by, status);
+	await w.act(DOWN, 'block', production);
+	await note('ack-review', 'Reviewer');
+	await note('approve', 'Reviewer', 409, 'b'.repeat(40));
+	await note('installed', 'Platforms', 409);
+	await note('approve', 'Reviewer');
+	expect(await w.get(DOWN)).toMatchObject({ status: 'blocked', blocked_owner: 'Platforms' });
+	await note('installed', 'Platforms', 409);
+	w.tick(121 * 60_000);
+	sweepDependencyWaits(w.store);
+	expect(w.alertsFor(DOWN, dependencyWaitAlertKind)[0].reason).toContain('ack-rollout');
+	await note('ack-rollout', 'Platforms');
+	w.store.appendLocal({ itemId: DOWN, fields: { schedule_off: 1 } });
+	await note('installed', 'Platforms');
+	sweepDependencyWaits(w.store);
+	expect(await w.get(DOWN)).toMatchObject({ status: 'blocked' });
+	w.store.appendLocal({ itemId: DOWN, fields: { schedule_off: 0 } });
+	w.store.database
+		.exec(`INSERT INTO runs (id,item_id,auto_token,rung,cli,model,state,queued_at,started_at)
+		VALUES (5303,'${DOWN}','token','ember','muse','muse-ember-1.1','running',1,1)`);
+	sweepDependencyWaits(w.store);
+	expect(await w.get(DOWN)).toMatchObject({ status: 'blocked' });
+	w.store.database.exec(
+		"UPDATE runs SET state='finished', outcome='blocked', ended_at=2 WHERE id=5303"
+	);
+	sweepDependencyWaits(w.store);
+	const resumed = await w.get(DOWN);
+	expect(resumed).toMatchObject({
+		status: 'in_progress',
+		blocked_reason: null,
+		auto: expect.any(String)
+	});
+	sweepDependencyWaits(w.store);
+	expect((await w.get(DOWN)).auto).toBe(resumed.auto);
+});
+
+test('a replacement PR head discards the previous approval and rollout acknowledgement', async () => {
+	const w = world();
+	w.seed(DOWN);
+	await w.act(DOWN, 'block', production);
+	expect((await w.get(DOWN)).blocked_reason).toBe(productionReason);
+	await w.act(DOWN, 'note', { text: 'production ack-review ' + sha }, 'Reviewer');
+	await w.act(DOWN, 'note', { text: 'production approve ' + sha }, 'Reviewer');
+	await w.act(DOWN, 'note', { text: 'production ack-rollout ' + sha }, 'Platforms');
+	const head = 'b'.repeat(40);
+	await w.act(DOWN, 'block', { ...production, reason: production.reason.replace(sha, head) });
+	for (const revision of [sha, head])
+		await w.act(DOWN, 'note', { text: 'production installed ' + revision }, 'Platforms', 409);
+	sweepDependencyWaits(w.store);
+	expect(await w.get(DOWN)).toMatchObject({ status: 'blocked', blocked_owner: 'Reviewer' });
 });
