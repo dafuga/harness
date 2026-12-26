@@ -1,0 +1,15 @@
+{
+	"name": "p7g5by-landing",
+	"goal": "Replay blocked Hub merge train runs with one acknowledged or escalated landing handoff and no launch",
+	"createdAt": "2026-12-26T13:38:18.072Z",
+	"updatedAt": "2026-12-26T13:41:08.509Z",
+	"steps": [
+		{
+			"id": "replay",
+			"title": "Verify both blocked runs, acknowledgement, escalation, CI, approval and dependency changes",
+			"status": "complete",
+			"completedAt": "2026-12-26T13:41:08.509Z",
+			"evidence": "heavy bun x vitest run: 42 tests passed across seven focused suites. Initial replay produced zero handoffs. Both runs now share one alert and preserve approval and launch holds."
+		}
+	]
+}

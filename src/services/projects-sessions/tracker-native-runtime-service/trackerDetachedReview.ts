@@ -61,7 +61,7 @@ export function notedSharedCheck(
 /** Why the named review still holds the item. Only an explicit approval of this head clears it. */
 export function pendingReview(
 	database: SqliteDatabase,
-	record: DetachedCheckRecord
+	record: Pick<DetachedCheckRecord, 'item_id' | 'pr' | 'head' | 'reviewer'>
 ): string | undefined {
 	if (!record.reviewer) return undefined;
 	const pr = record.pr ? `PR #${record.pr} ` : '';
@@ -77,7 +77,10 @@ export function pendingReview(
 	);
 }
 
-function reviewMatches(match: RegExpExecArray, record: DetachedCheckRecord): boolean {
+function reviewMatches(
+	match: RegExpExecArray,
+	record: Pick<DetachedCheckRecord, 'item_id' | 'pr' | 'head' | 'reviewer'>
+): boolean {
 	return (
 		(match[2] === undefined ? record.pr === null : Number(match[2]) === record.pr) &&
 		match[3].toLowerCase() === record.head &&

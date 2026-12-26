@@ -16,6 +16,7 @@ import {
 	dependencyWaitAlertKind,
 	persistDependencyExit
 } from './trackerDependencyReport';
+import { isLandingWait } from './trackerLandingHandoffs';
 import { releaseWaitHandlesReport, sweepReleaseWait } from './trackerReleaseWaits';
 
 import type {
@@ -191,6 +192,7 @@ export function dependencyWaitHandlesReport(
 	now: number,
 	eventReason?: string
 ): boolean {
+	if (isLandingWait(store, item)) return true;
 	if (releaseWaitHandlesReport(store, item, now)) return true;
 	const route = dependencyReportRoute(item, dependencyWaitFor(store.database, item), eventReason);
 	if (!route) return false;
@@ -231,6 +233,7 @@ export function sweepDependencyWaits(store: TrackerPersistenceService, now = sto
 		.all() as (BlockedWaitRow & { clocks?: string | null })[];
 	withCachedWatchdogAlerts(store, () => {
 		for (const row of rows) {
+			if (isLandingWait(store, row)) continue;
 			const wait = dependencyWaitFor(store.database, row);
 			if (!wait) {
 				sweepReleaseWait(store, row, now);
