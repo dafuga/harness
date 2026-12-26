@@ -1,6 +1,7 @@
 // @harness-uid u_q4pn7ck2sd
 /** Runs one Git command in the repository; it must throw when Git fails. */
 export type PublishGit = (args: string[]) => string | Promise<string>;
+export type QuietGit = (...args: string[]) => Promise<string>;
 
 export interface PublishToGitSettings {
 	/**
