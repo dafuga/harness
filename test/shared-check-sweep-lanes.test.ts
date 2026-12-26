@@ -125,3 +125,27 @@ test('a failed workspace drains admitted siblings before reporting the error', a
 	expect(busy.files).toEqual([jobs.at(1)?.id]);
 	expect(busy.now).toBe(0);
 });
+
+test('one slow file leaves room for independent tests but locks its own workspace', async () => {
+	root = mkdtempSync(join(tmpdir(), 'harness-lanes-'));
+	const jobs = [
+		job('slow.e2e'),
+		job('plain'),
+		...Array.from({ length: 5 }, (_, i) => job('packages/b/' + i))
+	];
+	const rows = await runVitestFiles(root, jobs, () => 4);
+	expect(busy.peaks).toEqual([1, 4, 4]);
+	expect(rows.map(({ id }) => id)).toEqual(jobs.map(({ id }) => id));
+});
+
+test('a queued slow group keeps priority when the worker budget is uneven', async () => {
+	root = mkdtempSync(join(tmpdir(), 'harness-lanes-'));
+	const jobs = [
+		...Array.from({ length: 7 }, (_, i) => job('slow-' + i + '.e2e')),
+		job('packages/b/unit')
+	];
+	const rows = await runVitestFiles(root, jobs, () => 4);
+	expect(busy.peaks).toEqual([3, 4, 2, 3]);
+	expect(busy.files.slice(0, 6)).toEqual(jobs.slice(0, 6).map(({ id }) => id));
+	expect(rows).toHaveLength(jobs.length);
+});
