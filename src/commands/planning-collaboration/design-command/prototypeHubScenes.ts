@@ -1,6 +1,7 @@
 import { comparisonCss } from './prototypeComparisonMode';
 import type { Page } from '@playwright/test';
 import type { HubComponentScene, HubPageRecipe } from './prototypeReferenceCrops.types';
+import type { Setup } from './prototypeHubScenes.types';
 
 const FILL = ['pstate:filled'];
 const page = (
@@ -49,8 +50,6 @@ ImageCard WayfinderMap TimelinePlayer ChatWindow MessageBubble MessageBox Schedu
 PlatformMatrix PlatformBadges PartContract PageSpeed PrototypeCanvas SpotPicker CommentList
 AppWindow BrowserBar CompareView VaultRequest SecretForm SecureBrowser SpeakButton CommitDiffView
 LabelOverlayToggle NeedsReviewBox ItemCard Meter Picker`.split(/\s+/);
-
-type Setup = [setup: string[], clickSelectors: string[]];
 const HOME: Setup = [['joined', 'pstate:filled', 'go:home'], []];
 const COMMITS = ['pstate:filled', 'go:projects', 'part:Harness:TaskCard', 'ptab:history'];
 const COMPARE = [...COMMITS, 'hcgo:Harness:TaskCard'];

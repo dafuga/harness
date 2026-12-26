@@ -5,27 +5,19 @@ import { join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import type { FileHandle } from 'node:fs/promises';
 import type { QuotaTranscriptFileStamp } from './readQuotaTranscriptUsage.types';
+import type {
+	QuotaIncrementalReadOptions,
+	QuotaIncrementalReadResult
+} from './quotaTranscriptFiles.types';
+export type {
+	QuotaIncrementalReadOptions,
+	QuotaIncrementalReadResult
+} from './quotaTranscriptFiles.types';
 
 const maxBytes = 256 * 1024 * 1024;
 const chunkBytes = 64 * 1024;
 const maxLineBytes = 2 * 1024 * 1024;
 const dateDirMarginMs = 86_400_000;
-
-export interface QuotaIncrementalReadOptions {
-	cutoff: number;
-	cached?: { stamp: QuotaTranscriptFileStamp; offset: number; partial: string };
-	signal?: AbortSignal;
-}
-
-export type QuotaIncrementalReadResult =
-	| { status: 'stale' | 'unchanged' }
-	| {
-			status: 'read';
-			stamp: QuotaTranscriptFileStamp;
-			offset: number;
-			partial: string;
-			reset: boolean;
-	  };
 
 async function listEntries(root: string, signal?: AbortSignal) {
 	signal?.throwIfAborted();

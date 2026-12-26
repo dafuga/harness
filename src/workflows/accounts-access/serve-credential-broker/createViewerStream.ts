@@ -1,8 +1,10 @@
 import { join } from 'node:path';
 import { RelaySocketAdapter } from '../../../../packages/desktop/src/adapters/networking-security/RelaySocketAdapter';
 import { LightBrowserViewAdapter } from '../../../adapters/execution-runtimes/LightBrowserViewAdapter';
-import { PrivateBrowserRelayRepository } from '../../../repositories/execution-runtimes/PrivateBrowserRelayRepository';
-import { viewerRelayFile } from '../../../repositories/execution-runtimes/PrivateBrowserRelayRepository.types';
+import {
+	PrivateBrowserRelayRepository,
+	viewerRelayFile
+} from '../../../repositories/execution-runtimes/PrivateBrowserRelayRepository';
 import { PrivateBrowserSwitchRepository } from '../../../repositories/execution-runtimes/PrivateBrowserSwitchRepository';
 import { PrivateBrowserFallbackService } from '../../../services/execution-runtimes/PrivateBrowserFallbackService';
 import { PrivateBrowserRelayService } from '../../../services/execution-runtimes/PrivateBrowserRelayService';

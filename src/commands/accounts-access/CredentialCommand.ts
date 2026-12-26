@@ -6,8 +6,10 @@ import { VaultBrokerClientAdapter } from '../../adapters/accounts-access/VaultBr
 import { VaultSealAdapter } from '../../adapters/accounts-access/VaultSealAdapter';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultExecutorKeyRepository } from '../../repositories/accounts-access/VaultExecutorKeyRepository';
-import { PrivateBrowserRelayRepository } from '../../repositories/execution-runtimes/PrivateBrowserRelayRepository';
-import { viewerRelayFile } from '../../repositories/execution-runtimes/PrivateBrowserRelayRepository.types';
+import {
+	PrivateBrowserRelayRepository,
+	viewerRelayFile
+} from '../../repositories/execution-runtimes/PrivateBrowserRelayRepository';
 import { vaultPasswordAction } from '../../validators/accounts-access/VaultWireValidator';
 import { runCredentialRequest } from '../../workflows/accounts-access/runCredentialRequest';
 import { loadPrivateBrowserDriver } from '../../workflows/accounts-access/serve-credential-broker/loadPrivateBrowserDriver';

@@ -5,12 +5,8 @@ import type {
 } from '../../../utils/projects-sessions/trackerQuotaUsage.types';
 import { quotaCount, quotaObject, quotaTimestamp } from './quotaTranscriptFields';
 import type { QuotaJsonRow, QuotaJsonValue } from './quotaTranscriptFields.types';
-
-export interface CodexQuotaState {
-	model: string;
-	previous?: QuotaTokens;
-	sequence: number;
-}
+import type { CodexQuotaState } from './codexQuotaEvent.types';
+export type { CodexQuotaState } from './codexQuotaEvent.types';
 
 export function codexQuotaEvents(
 	session: string,

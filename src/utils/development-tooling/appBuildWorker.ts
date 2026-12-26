@@ -13,6 +13,7 @@ import {
 } from '../../../scripts/shared-checks/checkUnitBuildReference';
 import { digest, readReference } from '../../../scripts/shared-checks/checkUnitReferences';
 import type { Receipt } from '../../../scripts/shared-checks/checkUnitProtocol.types';
+import type { AppReview } from './appBuildWorker.types';
 
 // Budget four GiB per page build and leave at least eight GiB and two cores free.
 export function appSlots(
@@ -50,11 +51,10 @@ export function appReview(root: string, pages: string[], out: string, dir = dire
 	const shots = new Map(pageJobs(root, pages).map((job) => [job.id, job.shot!]));
 	return { root, out, dir, shots, keys: new Map<string, string>() };
 }
-type Review = ReturnType<typeof appReview>;
-export const activeAppReview = new AsyncLocalStorage<Review>();
+export const activeAppReview = new AsyncLocalStorage<AppReview>();
 
 // Export initial proposals only. An existing baseline cannot be replaced in bulk.
-export function collectProposal(review: Review, row: Receipt, incoming?: string) {
+export function collectProposal(review: AppReview, row: Receipt, incoming?: string) {
 	if (
 		!row.proposalKey ||
 		!review.shots.has(row.id) ||
@@ -92,7 +92,7 @@ export function collectProposal(review: Review, row: Receipt, incoming?: string)
 	return true;
 }
 
-export function exportProposals(review: Review) {
+export function exportProposals(review: AppReview) {
 	const packet = Array.from(review.keys.values(), (key) => {
 		const body = readFileSync(join(review.dir, key + '.pending'), 'utf8');
 		if (digest(body) !== key) throw Error('Changed pending reference');

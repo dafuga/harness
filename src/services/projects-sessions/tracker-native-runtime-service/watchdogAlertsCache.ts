@@ -1,17 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
-import type { z } from 'zod';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerWatchdogAlerts } from './trackerHostWatchdogSchema';
 
-type AlertMap = z.infer<typeof trackerWatchdogAlerts>;
-interface CachedAlerts {
-	raw: string | null;
-	alerts: AlertMap;
-}
-interface AlertBatch {
-	depth: number;
-	entry?: CachedAlerts;
-}
+import type { AlertBatch, AlertMap, CachedAlerts } from './watchdogAlertsCache.types';
 
 const parsedCache = new WeakMap<TrackerPersistenceService, CachedAlerts>();
 const activeBatches = new WeakMap<TrackerPersistenceService, AlertBatch>();

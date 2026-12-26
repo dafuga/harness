@@ -9,6 +9,7 @@ import type {
 	PrivateBrowserStreamConfig
 } from '../PrivateBrowserStreamService.types';
 import type { PageControl } from './PageControl';
+import type { Page, Details } from './streamStatus.types';
 
 /** What this one connection may know. Someone else's control is only ever `busy`. */
 export function streamState(
@@ -44,8 +45,6 @@ function isShown(
 	return browserShownStates.includes(state);
 }
 
-type Page = Awaited<ReturnType<PrivateBrowserStreamConfig['view']['status']>>;
-
 /** Only for the connection in control: its time, and where the cursor is. */
 function leaseStatus(
 	{ gate }: PrivateBrowserStreamConfig,
@@ -68,12 +67,6 @@ function endStatus(
 	if (reason === 'unsaved' || reason === 'stopped') return { saved: false };
 	return { unopened: reason === 'refused' ? 'refused' : 'other' };
 }
-
-type Details = (
-	config: PrivateBrowserStreamConfig,
-	control: PageControl,
-	viewer: { at: PrivateBrowserHolder; page?: Page }
-) => Partial<RemoteBrowserStatus>;
 
 /** What else a viewer may know in each state. */
 const details: Partial<Record<RemoteBrowserState, Details>> = {

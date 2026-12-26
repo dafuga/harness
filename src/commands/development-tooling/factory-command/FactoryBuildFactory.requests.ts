@@ -1,8 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { FactoryJudgeRowVerdict, FactoryStepFn } from './factoryBuild.types';
 import type { FactoryJudgeRow, FactoryRequest } from './factoryPlan.types';
-
-type Call = (...args: unknown[]) => unknown;
+import type { Call } from './FactoryBuildFactory.requests.types';
 
 const plain = (value: unknown) =>
 	JSON.parse(JSON.stringify(value ?? {})) as Record<string, unknown>;

@@ -29,8 +29,6 @@ const engineSchema = z.object({
 	rows: z.array(rowSchema),
 	reused: z.array(rowSchema)
 });
-type EngineRow = z.infer<typeof rowSchema>;
-
 /** The engine's own reason, which stands above a stack trace. */
 const failure = (text: string) =>
 	/^error: .+/im.exec(text)?.[0].slice(0, 300) ?? text.trim().slice(-300);
@@ -127,11 +125,11 @@ function boxChanges(root: string, shot: Shot, image: string) {
 }
 
 /** A row that also failed or scored was measured, so it stays a case. */
-const isGap = (row: EngineRow | undefined) =>
+const isGap = (row: z.infer<typeof rowSchema> | undefined) =>
 	!!row?.gap && row.error === undefined && row.match === undefined;
 
 /** Below target is a score, not an error; everything else the engine reports is one. */
-function caseResult(row: EngineRow | undefined) {
+function caseResult(row: z.infer<typeof rowSchema> | undefined) {
 	if (!row) return { match: null, passed: false, needsApproval: false, error: 'Not measured' };
 	const match = row.match ?? null;
 	const needsApproval = row.error === unapproved;

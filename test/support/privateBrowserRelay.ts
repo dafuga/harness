@@ -12,8 +12,10 @@ import {
 	shownViewerCode,
 	type RemoteKeyPair
 } from '../../packages/remote/src/index';
-import { PrivateBrowserRelayRepository } from '../../src/repositories/execution-runtimes/PrivateBrowserRelayRepository';
-import { viewerRelayFile } from '../../src/repositories/execution-runtimes/PrivateBrowserRelayRepository.types';
+import {
+	PrivateBrowserRelayRepository,
+	viewerRelayFile
+} from '../../src/repositories/execution-runtimes/PrivateBrowserRelayRepository';
 import { PrivateBrowserRelayService } from '../../src/services/execution-runtimes/PrivateBrowserRelayService';
 import { type Answer, phoneSize, streamFixture } from './privateBrowserStream';
 

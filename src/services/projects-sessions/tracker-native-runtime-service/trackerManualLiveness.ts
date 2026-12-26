@@ -1,6 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
+import type { ManualLiveness } from './trackerManualLiveness.types';
+export type { ManualLiveness } from './trackerManualLiveness.types';
 
 /** How long one signal from a hand-started session counts as proof that it is live. */
 export const manualLivenessMs = 30 * 60_000;
@@ -14,12 +16,6 @@ export const launchNote =
 	/^\s*(?:(?:cos|chief of staff|daniel)[:,]?\s+){0,2}(?:session\s+)?(?:hand|manually)[ -]launched\b/i;
 const stopNote = /^\s*stopped:/i;
 const watchdogNote = /^\s*(?:watchdog\b|tracker recovery\b)/i;
-
-export type ManualLiveness =
-	| { state: 'none' }
-	| { state: 'live'; signalAt: number }
-	| { state: 'unknown'; signalAt: number }
-	| { state: 'stopped'; stoppedAt: number };
 
 /**
  * Liveness of a hand-started session with no managed run since it began. Only its start, its
