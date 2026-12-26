@@ -116,6 +116,20 @@ test('rejects unverified receipt evidence and mismatched applyStatusIntent versi
 		ok: false,
 		code: 'EVIDENCE_REQUIRED'
 	});
+	for (const patch of [
+		{ taskId: 'other-task' },
+		{ revision: 'other-revision' },
+		{ version: '2.15.3' },
+		{ projectId: 'other-project' },
+		{ commentId: 'other-comment' }
+	]) {
+		const receipt = { ...unverifiedReceipt, evidence: { ...makeEvidence(), ...patch } };
+		expect(verifyCommentTaskReceipt(receipt, expected)).toMatchObject({
+			ok: false,
+			code: 'EVIDENCE_REQUIRED',
+			message: 'Verified evidence does not match the comment task scope.'
+		});
+	}
 	const selection = {
 		host: 'staging.buildflexity.example',
 		write: true,
