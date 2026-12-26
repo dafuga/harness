@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import { measureWorkload } from '../../support/measureWorkload';
-import { VaultDeviceRepository } from '../../../src/repositories/accounts-access/VaultDeviceRepository';
+import { enrolledPhones } from './private-browser-phone-binding.fixture';
 import { releasedHold } from '../../support/releasedHold';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService';
-import { FakePhone } from '../../support/credential-vault/phone';
+import type { FakePhone } from '../../support/credential-vault/phone';
 
 const brokerOrigin = 'https://vault.fixture.test';
 const offerPath = '/v1/private-browser/offer';
@@ -19,26 +19,9 @@ const reviewed = {
 };
 const fieldValue = 'synthetic-private-canary';
 
-function enrolledPhones(now: () => number) {
-	const phone = new FakePhone();
-	const wrongPhone = new FakePhone('other-phone');
-	const devices = new VaultDeviceRepository(
-		[phone, wrongPhone].map(({ deviceId, signingKey, decisionKey }) => ({
-			id: deviceId,
-			signingKey,
-			decisionKey,
-			role: 'approver'
-		})),
-		brokerOrigin,
-		phone.seal,
-		now
-	);
-	return { phone, wrongPhone, devices };
-}
-
 async function fixture() {
 	const clock = { now: 1_800_000_000_000 };
-	const { phone, wrongPhone, devices } = enrolledPhones(() => clock.now);
+	const { phone, wrongPhone, devices } = enrolledPhones(brokerOrigin, () => clock.now);
 	const [revokeInput, disposeForm] = [vi.fn(async () => undefined), vi.fn(async () => undefined)];
 	const verifyResult = vi.fn(async () => true);
 	const cleanup = { revokeInput, disposeForm, verifyResult };
