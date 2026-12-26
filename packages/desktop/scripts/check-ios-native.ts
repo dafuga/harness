@@ -14,7 +14,11 @@ const account = resolve(root, 'ios/App/App/Account');
 const notifications = resolve(root, 'ios/App/App/Notifications');
 const checks = resolve(root, 'ios/Checks/Native');
 const output = resolve(root, '.cache/ios');
-const plugins = ['HarnessRemotePlugin.swift', 'HarnessAccountPlugin.swift'];
+const plugins = [
+	'HarnessRemotePlugin.swift',
+	'HarnessRemotePlugin+PrivateBrowser.swift',
+	'HarnessAccountPlugin.swift'
+];
 const swift = (folder: string) =>
 	readdirSync(folder)
 		.filter((name) => name.endsWith('.swift') && !plugins.includes(name))

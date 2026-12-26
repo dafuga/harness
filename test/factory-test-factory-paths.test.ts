@@ -25,6 +25,13 @@ test.each(['/etc/hosts', 'C:\\keys.json', '../out.json', 'a/../../b.json', { pat
 	}
 );
 
+test('a later invalid path prevents all reads on either side', async () => {
+	const paths = ['artifacts/valid.json', '../outside.json'];
+	const refused = { result: 'CONTRACT_VALIDATION_FAILED', read: [] };
+	expect(await compare(paths, 'artifacts/base.json')).toEqual(refused);
+	expect(await compare('artifacts/out.json', paths)).toEqual(refused);
+});
+
 test('relative paths are still read and compared', async () => {
 	expect(await compare('artifacts/out.json', './artifacts/base.json')).toEqual({
 		result: { baselineDiff: { skipped: false, differences: [] }, baselinePassed: true },

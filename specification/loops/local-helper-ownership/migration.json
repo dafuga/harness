@@ -7017,6 +7017,13 @@
 			"reason": "Scanner counts it as part of ImageZoom under this name; definition unchanged.",
 			"definition": "87f64a711d685ad18f57b0b4257f9a911f7e9e937db15666cee26b9663402bbb",
 			"to": "packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.anchor.ts"
+		},
+		{
+			"unit": "hub.function.browser-api",
+			"name": "browserApi",
+			"commit": "f6308a734e502c3e3e032c4efcb2367eabdd0500",
+			"reason": "Later committed behaviour: feat: read project lists through hub-read, keep last environment and version",
+			"definition": "7190b92f72f9fa8cc45480cbd855d7ca8ee3f336cce6c8a0bcadc1243ada1b57"
 		}
 	],
 	"retiredOwners": [

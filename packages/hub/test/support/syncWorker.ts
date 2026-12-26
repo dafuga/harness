@@ -11,7 +11,8 @@ import { serveSync } from '../../src/routes/api/sync/syncPolicy';
 const actors: Record<string, string> = {
 	'session-a': 'google:fixture-a',
 	'session-a-browser': 'google:fixture-a',
-	'session-b': 'google:fixture-b'
+	'session-b': 'google:fixture-b',
+	'session-c': 'google:fixture-c'
 };
 
 function withHeaders(request: Request): Request {
@@ -48,6 +49,11 @@ export default {
 			db: env.DB,
 			bucket: env.CACHE,
 			accounts: env.ACCOUNT_SYNC,
+			ownerId: env.OWNER_ID,
+			nonOwnerStorageLimitBytes:
+				env.NON_OWNER_STORAGE_LIMIT_BYTES !== undefined
+					? Number(env.NON_OWNER_STORAGE_LIMIT_BYTES)
+					: undefined,
 			now: Date.now()
 		});
 		await drain(framed);

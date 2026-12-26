@@ -14,7 +14,7 @@ import type { TrackerStallEvent } from './trackerStallRetros.types';
 const liveTmuxSessionsKey = 'tracker_live_tmux_sessions';
 const liveTmuxFreshMs = 5 * 60_000;
 const explicitScheduleHoldReasons =
-	/^(?:Never auto-launch|Run stopped by operator(?:\s+until\b|$)|Legacy automatic launch pause(?:\s+until\b|$))/i;
+	/^(?:Never auto-launch|Automatic launch paused by operator(?:\s+until\b|$)|Run stopped by operator(?:\s+until\b|$)|Task added with --later(?:\s+until\b|$)|Legacy automatic launch pause(?:\s+until\b|$))/i;
 const liveTmuxOwnerPattern = /(?:^|:\s*)(?:running\s+)?hand-started in tmux\s+([\w.:-]+)/i;
 
 /** Record live tmux session names seen by the host watchdog for cross-worker liveness checks. */

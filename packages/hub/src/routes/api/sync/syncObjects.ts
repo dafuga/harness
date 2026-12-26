@@ -5,6 +5,11 @@ import { toBase64Url } from './syncBase64';
 import { queryNumber, readSyncText, syncJson, syncProblem, syncText } from './syncHttp';
 import { recordHeader } from './syncEnvelope';
 import { isObjectId, isScopeId } from './syncScope';
+import {
+	holdNonOwnerSyncBytes,
+	releaseNonOwnerSyncDelta,
+	settleNonOwnerSyncHold
+} from '../../../lib/factories/SyncServerFactory.storageLimit';
 
 const objectBytes = 4 * 1024 * 1024;
 const inlineBytes = 32 * 1024;
@@ -27,6 +32,40 @@ async function parseWrite(call: SyncCall): Promise<ObjectWrite | Response> {
 	return { scope, id, header: header as ObjectWrite['header'], text };
 }
 
+async function commitWithStorageLimit(
+	call: SyncCall,
+	write: ObjectWrite,
+	storedSize: number
+): Promise<number | Response> {
+	const delta = write.header.size - storedSize;
+	const hold = delta > 0 ? await holdNonOwnerSyncBytes(call, delta) : { held: 0 };
+	if (hold instanceof Response) return hold;
+	let change: number | null;
+	try {
+		change = await commit(call, write);
+	} catch (error) {
+		await settleNonOwnerSyncHold(call, hold.held, 0);
+		throw error;
+	}
+	if (change === null) {
+		await settleNonOwnerSyncHold(call, hold.held, 0);
+		return syncProblem(409, 'stale-revision');
+	}
+	if (delta < 0) await releaseNonOwnerSyncDelta(call, -delta);
+	return change;
+}
+
+function precheckObjectWrite(
+	call: SyncCall,
+	write: ObjectWrite,
+	stored: { revision: number; size: number; r2_key: string | null } | null
+): Response | null {
+	if (stored && stored.revision >= write.header.revision)
+		return syncProblem(409, 'stale-revision', { revision: stored.revision });
+	if (write.header.size > inlineBytes && !call.deps.bucket) return syncProblem(503, 'unavailable');
+	return null;
+}
+
 /**
  * Stores the newest revision of an object. The header must name the path's scope and object id;
  * an older or equal revision is refused. Small envelopes stay in D1, large ones go to R2.
@@ -37,15 +76,14 @@ export async function putObject(call: SyncCall): Promise<Response> {
 	const { scope, id, header } = write;
 	const stored = await call.deps.db
 		.prepare(
-			'SELECT revision, r2_key FROM sealed_objects WHERE account = ? AND scope = ? AND object_id = ?'
+			'SELECT revision, size, r2_key FROM sealed_objects WHERE account = ? AND scope = ? AND object_id = ?'
 		)
 		.bind(call.account, scope, id)
-		.first<{ revision: number; r2_key: string | null }>();
-	if (stored && stored.revision >= header.revision)
-		return syncProblem(409, 'stale-revision', { revision: stored.revision });
-	if (header.size > inlineBytes && !call.deps.bucket) return syncProblem(503, 'unavailable');
-	const change = await commit(call, write);
-	if (change === null) return syncProblem(409, 'stale-revision');
+		.first<{ revision: number; size: number; r2_key: string | null }>();
+	const problem = precheckObjectWrite(call, write, stored);
+	if (problem) return problem;
+	const change = await commitWithStorageLimit(call, write, stored?.size ?? 0);
+	if (change instanceof Response) return change;
 	if (stored?.r2_key) await call.deps.bucket?.delete(stored.r2_key);
 	await pokeScope(call, scope, change, 'objects');
 	return syncJson({ revision: header.revision, change }, 201);

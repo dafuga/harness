@@ -11,8 +11,11 @@
 		agentName,
 		left,
 		reloadable,
+		canUseSavedCard = false,
+		cardStatus = '',
 		onTake,
 		onHandBack,
+		onUseSavedCard,
 		onReload,
 		onEnd
 	}: {
@@ -23,8 +26,11 @@
 		left: number;
 		/** The page can still be loaded another way, by the person in control. */
 		reloadable: boolean;
+		canUseSavedCard?: boolean;
+		cardStatus?: string;
 		onTake: () => void;
 		onHandBack: () => void;
+		onUseSavedCard?: () => void;
 		onReload: () => void;
 		onEnd: () => void;
 	} = $props();
@@ -49,9 +55,13 @@
 			>
 		{/if}
 		{#if view.failed}<hx-p class="pb-failed" role="alert">That did not work. Try again.</hx-p>{/if}
+		{#if cardStatus}<hx-p class="pb-card-status" role="status">{cardStatus}</hx-p>{/if}
 		<hx-div class="pb-row">
 			{#if controlling}
 				<hx-button type="button" class="pb-main" onclick={onHandBack}>Hand back</hx-button>
+				{#if canUseSavedCard && onUseSavedCard}
+					<hx-button type="button" onclick={onUseSavedCard}>Use saved card</hx-button>
+				{/if}
 			{:else if view.state === 'taking-control'}
 				<hx-button type="button" disabled>Taking control…</hx-button>
 			{:else}

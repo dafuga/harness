@@ -25,24 +25,24 @@
 	import type { PreviewMotion } from './AppWindow.types';
 	import CommentList from './CommentList.svelte';
 	import ComparePreview from './ComparePreview.svelte';
-	import DetailPanel from './DetailPanel.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import Select from '../../shared-primitives/Select.svelte';
 	import PartInspectorSheet from './PartInspectorSheet.svelte';
-	import PreviewHeaderControls from './PreviewHeaderControls.svelte';
 	import PreviewMetaStrip from './PreviewMetaStrip.svelte';
 	import PreviewPlatformFrame from './PreviewPlatformFrame.svelte';
+	import PreviewTopBar from './PreviewTopBar.svelte';
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import PrototypeHistory from './PrototypeHistory.svelte';
-	import { platformEffectiveScreenSize } from './previewPlatform';
+	import { platformEffectiveScreenSize, screenSizeForWidth } from './previewPlatform';
 	import { loadPreviewBuilt, type PreviewBuiltSummary } from './previewBuiltRead';
 	import { loadPreviewPlatforms } from './previewPageReads';
-	import type { PreviewHeaderProps, PreviewPlatformOption } from './previewHeader.types';
+	import type { PreviewHeaderProps, PreviewPlatformOption, PreviewPlatformScreenSize } from './previewHeader.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import './PrototypePage.css';
 
-	let size = $state<'desktop' | 'tablet' | 'phone'>('desktop');
+	let size = $state<PreviewPlatformScreenSize>('auto');
+	let viewportWidth = $state(typeof window !== 'undefined' ? window.innerWidth : 1440);
 	let labelsOn = $state(false);
 	let platformMenuOpen = $state(false);
 	let localPlatformId = $state<string | null>(null);
@@ -65,7 +65,6 @@
 	} = $props();
 
 	const bridges = usePreview();
-	/** Revision history for an imported prototype; PrototypeHistory takes the reader as a prop. */
 	const browserRead = pageFetch('prototype');
 	const prototypes = new PrototypesFactory(browserRead);
 	let loadedBuilt = $state<PreviewBuiltSummary | null>(null);
@@ -86,25 +85,19 @@
 	const viewer = new PrototypePageReview(async () =>
 		attachImportSessionSender(await read(selection), {
 			slug: prototypeSlug,
-			access: () => bridges() || nativeRequest ? comparisonAccess(bridges(), prototypeSlug!, prototypeSlug, nativeRequest) : {fetcher:browserRead,nativeRequest:undefined},
+			access: () => bridges() || nativeRequest ? comparisonAccess(bridges(), prototypeSlug!, prototypeSlug, nativeRequest) : { fetcher: browserRead, nativeRequest: undefined },
 			host: allowedHosts?.[0]
 		})
 	);
 	const activePlatformId = $derived(selectedPlatformId !== undefined ? selectedPlatformId : localPlatformId);
 	const activePlatform = $derived(resolvedPlatforms.find((item) => item.id === activePlatformId && !item.disabled) ?? null);
-	const effectiveSize = $derived<'desktop' | 'tablet' | 'phone'>(platformEffectiveScreenSize(size, activePlatform?.id) as 'desktop' | 'tablet' | 'phone');
+	const effectiveSize = $derived<'desktop' | 'tablet' | 'phone'>(platformEffectiveScreenSize(size === 'auto' ? screenSizeForWidth(viewportWidth) : size, activePlatform?.id) as 'desktop' | 'tablet' | 'phone');
 	const initialPageId = untrack(() => hubPageIdFor(pageName || selection.part));
 	let currentPageId = $state<string | undefined>(initialPageId);
 	const isHubPage = initialPageId !== undefined;
-	const currentPage = $derived(
-		hubPageOptions.find((option) => option.id === currentPageId) ?? null
-	);
+	const currentPage = $derived(hubPageOptions.find((option) => option.id === currentPageId) ?? null);
 	const displayTitle = $derived(isHubPage ? (currentPage?.label ?? 'Home') : selection.part);
-	const subtitle = $derived(
-		isHubPage
-			? 'Every Hub page from one set of parts'
-			: (formatPartRevision(selection) ?? selection.version)
-	);
+	const subtitle = $derived(isHubPage ? 'Every Hub page from one set of parts' : (formatPartRevision(selection) ?? selection.version));
 	const liveSnippet = $derived(isHubPage && currentPageId ? livePages?.[currentPageId] : undefined);
 	const previewPage = getContext<((page: string | null) => void) | undefined>('harness:preview-page');
 	$effect.pre(() => {
@@ -115,11 +108,7 @@
 	const pageMotion = $derived(isHubPage && currentPageId ? { page: currentPageId } : undefined);
 	function switchPage(next: string) {
 		if (viewer.sending || !hubPageOptions.some((option) => option.id === next)) return;
-		currentPageId = next;
-		viewer.target = undefined;
-		viewer.replying = undefined;
-		viewer.notice = '';
-		viewer.clearComparison();
+		currentPageId = next; viewer.target = undefined; viewer.replying = undefined; viewer.notice = ''; viewer.clearComparison();
 	}
 	const selectImage = createImageSelector();
 	const images = $derived(viewer.review?.images ?? []);
@@ -141,44 +130,26 @@
 	onMount(() => { dialog.showModal(); void viewer.refresh(); });
 </script>
 
+<svelte:window bind:innerWidth={viewportWidth} />
+
 <hx-dialog class="prototype" bind:this={dialog} aria-label={displayTitle} onclose={close}>
-	<DetailPanel kind="part" title={displayTitle} {subtitle} onBack={() => dialog.close()}>
-		{#snippet actions()}
-			{#if isHubPage}
-				<Select
-					label="Hub page"
-					title="Hub page"
-					value={currentPage?.id}
-					onchange={(event) => switchPage(event.currentTarget.value)}
-				>
-					{#each hubPageOptions as option (option.id)}<hx-option value={option.id}
-						>{option.label}</hx-option
-					>{/each}
-				</Select>
-			{/if}
-			{#if viewer.review}
-				<PreviewHeaderControls projectName={selection.part} platforms={resolvedPlatforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={effectiveSize} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; onPlatformChange?.(next); }} onSelectScreenSize={(next) => { if (next !== 'auto') size = next; }} onToggleLabels={(next) => (labelsOn = next)} />
-				<hx-button class="toggle" type="button" aria-label="Compare two versions" aria-pressed={comparing} onclick={() => { comparing = !comparing; viewer.clearComparison(); }}>Compare</hx-button>
-				{#if comparing && viewer.review.html}
-					<Select label="Screen size" bind:value={size}><hx-option value="desktop">Desktop</hx-option><hx-option value="tablet">Tablet</hx-option><hx-option value="phone">Phone</hx-option></Select>
-				{/if}
-			{/if}
-			{#if images.length > 1}
-				<hx-span class="toggle sizes">
-					<HarnessIcon name="platforms" size={20} />
-					<Select label="Screen size" title="Screen size" value={String(images.indexOf(selected))} onchange={(event) => change(event.currentTarget.selectedIndex)}>
-						{#each images as image, index}<hx-option value={String(index)}>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-option>{/each}
-					</Select>
-				</hx-span>
-			{/if}
-			{#if viewer.review}
-				<hx-button class="toggle" type="button" aria-label={`Comments, ${viewer.review.messages.length} open`} aria-expanded={comments} onclick={() => (comments = !comments)}><HarnessIcon name="message" size={20} />{viewer.review.messages.length}</hx-button>
-			{/if}
-		{/snippet}
-		<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
-			{#if viewer.review}
-				<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} commit={commit ?? loadedBuilt?.commit} commitState={commitState ?? loadedBuilt?.commitState} build={build ?? loadedBuilt?.build} buildProgress={buildProgress ?? loadedBuilt?.buildProgress} test={test ?? loadedBuilt?.test} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />
-			{/if}
+	<hx-div class="proto-shell" data-part="PrototypePage" data-harness-component="prototype-page">
+		<hx-div class="proto-chrome">
+			<PreviewTopBar partName="PrototypePage" title={displayTitle} {subtitle} projectName={selection.part} backLabel="Back" onBack={() => dialog.close()} pages={isHubPage ? hubPageOptions : []} currentPageId={currentPage?.id} pageMenuLabel="Hub page" pageSwitchDisabled={viewer.sending} onSelectPage={switchPage} showControls={Boolean(viewer.review)} platforms={resolvedPlatforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={size} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; onPlatformChange?.(next); }} onSelectScreenSize={(next) => (size = next)} onToggleLabels={(next) => (labelsOn = next)} showCompare={Boolean(viewer.review)} {comparing} onToggleCompare={() => { comparing = !comparing; viewer.clearComparison(); }} showComments={Boolean(viewer.review)} commentsOpen={comments} commentCount={viewer.review?.messages.length ?? 0} onToggleComments={() => (comments = !comments)}>
+				{#snippet extraActions()}
+					{#if images.length > 1}
+						<hx-span class="toggle sizes">
+							<HarnessIcon name="platforms" size={20} />
+							<Select label="Image viewport" title="Image viewport" value={String(images.indexOf(selected))} onchange={(event) => change(event.currentTarget.selectedIndex)}>
+								{#each images as image, index}<hx-option value={String(index)}>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-option>{/each}
+							</Select>
+						</hx-span>
+					{/if}
+				{/snippet}
+			</PreviewTopBar>
+			{#if viewer.review}<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} commit={commit ?? loadedBuilt?.commit} commitState={commitState ?? loadedBuilt?.commitState} build={build ?? loadedBuilt?.build} buildProgress={buildProgress ?? loadedBuilt?.buildProgress} test={test ?? loadedBuilt?.test} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />{/if}
+		</hx-div>
+		<hx-section class="proto-body">
 			{#if viewer.notice}<hx-p role="status">{viewer.notice}</hx-p>{/if}
 			{#if viewer.error}
 				<hx-p role="alert">Reload this design to check its current version.</hx-p>
@@ -186,43 +157,12 @@
 			{:else if viewer.review}
 				{@const current = viewer.review}
 				{@const slug = prototypeSlug ?? selection.projectId.toLowerCase()}
-				<hx-div class="layout" class:comments>
+				<hx-div class="layout" class:comments data-screen-size={size}>
 					{#snippet canvas(motion?: PreviewMotion, onMotion?: (value: PreviewMotion) => void)}
 						{#if liveSnippet && !comparing}
-							<PreviewPlatformFrame
-								from="prototype"
-								projectId={selection.projectId}
-								projectName={selection.projectId}
-								pageName={displayTitle}
-								{pageFactory}
-								{urlHost}
-								{endpoints}
-								{labelsOn}
-								platform={activePlatform}
-								{partPlacements}
-								{onPartTap}
-							>
-								{@render liveSnippet()}
-							</PreviewPlatformFrame>
+							<PreviewPlatformFrame from="prototype" projectId={selection.projectId} projectName={selection.projectId} pageName={displayTitle} {pageFactory} {urlHost} {endpoints} {labelsOn} platform={activePlatform} {partPlacements} {onPartTap}>{@render liveSnippet()}</PreviewPlatformFrame>
 						{:else if prototypeCanvasVisible(isHubPage, comparing, currentPageId, initialPageId)}
-							<PrototypeCanvas
-								motion={motion ?? pageMotion}
-								{onMotion}
-								target={viewer.target}
-								{pick}
-								sending={viewer.sending}
-								{labelsOn}
-								platform={activePlatform}
-								{partPlacements}
-								pageName={isHubPage ? displayTitle : pageName || selection.part}
-								{pageFactory}
-								projectName={selection.projectId}
-								{urlHost}
-								{endpoints}
-								{onPartTap}
-								review={selected ? { ...current, images: [selected] } : current}
-								title={displayTitle}
-							/>
+							<PrototypeCanvas motion={motion ?? pageMotion} {onMotion} target={viewer.target} {pick} sending={viewer.sending} {labelsOn} platform={activePlatform} {partPlacements} pageName={isHubPage ? displayTitle : pageName || selection.part} {pageFactory} projectName={selection.projectId} {urlHost} {endpoints} {onPartTap} review={selected ? { ...current, images: [selected] } : current} title={displayTitle} />
 						{:else}
 							<EmptyMessage text={`No live render for ${currentPage?.label ?? 'this page'} yet.`} />
 						{/if}
@@ -243,6 +183,6 @@
 				{#if prototypeSlug}<PrototypeHistory slug={prototypeSlug} {nativeRequest} {prototypes} />{/if}
 			{:else}<hx-p role="status">Loading design…</hx-p>{/if}
 		</hx-section>
-	</DetailPanel>
+	</hx-div>
 	{#if inspectedPart}<PartInspectorSheet part={inspectedPart} platformName={activePlatform?.name ?? null} onClose={onCloseInspector} onOpenHistory={onOpenPartHistory} onGoToPage={onGoToPartPage} />{/if}
 </hx-dialog>

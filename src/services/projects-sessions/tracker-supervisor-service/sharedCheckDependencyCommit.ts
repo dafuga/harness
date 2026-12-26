@@ -177,7 +177,9 @@ function evaluateOperatorHold(
 	if (autoLaunchPaused) return 'operator hold: automatic launch paused';
 	const scheduleHold = trackerScheduleHold(row, now);
 	if (scheduleHold) return `operator hold: ${describeTrackerScheduleHold(scheduleHold)}`;
-	if (row.parked_until && row.parked_until > now) return 'operator hold: item is parked';
+	const parkedUntil =
+		typeof row.parked_until === 'number' ? row.parked_until : Date.parse(row.parked_until ?? '');
+	if (parkedUntil > now) return 'operator hold: item is parked';
 	if ((row.kind && row.kind !== 'task') || row.every)
 		return 'operator hold: item is not an automatic task';
 	return null;

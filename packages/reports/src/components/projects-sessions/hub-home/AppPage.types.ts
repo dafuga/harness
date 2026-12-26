@@ -28,6 +28,7 @@ export interface AppCommentSubmission {
 export type AppCommentSubmit = (input: AppCommentSubmission) => Promise<'shared' | 'pending'>;
 
 import type { PreviewHeaderProps } from './previewHeader.types';
+import type { PreviewPageOption } from './PreviewTopBar.types';
 
 export interface AppPageProps extends PreviewHeaderProps {
 	readonly projectId: string;
@@ -35,12 +36,16 @@ export interface AppPageProps extends PreviewHeaderProps {
 	readonly environments: readonly AppEnvironmentItem[];
 	readonly initialEnvironmentId?: string | null;
 	readonly initialScreenSize?: AppScreenSize;
+	readonly initialCommentsOpen?: boolean;
 	readonly commentsByEnvironment?: Readonly<Record<string, AppEnvironmentComments>>;
 	readonly allowedHosts?: readonly string[];
 	readonly loading?: boolean;
 	readonly error?: string | null;
 	readonly openInSecureBrowser?: boolean;
 	readonly parts?: readonly AppInspectablePart[];
+	readonly pages?: readonly PreviewPageOption[];
+	readonly onBack?: () => void;
+	readonly onSelectPage?: (pageId: string) => void;
 	readonly onPickEnvironment?: (environmentId: string) => void;
 	readonly onReload?: (environmentId?: string) => Promise<void> | void;
 	readonly onStartEnvironment?: (environmentId: string) => Promise<void> | void;

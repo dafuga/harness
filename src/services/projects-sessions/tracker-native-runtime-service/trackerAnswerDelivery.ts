@@ -8,7 +8,7 @@ import {
 	trackerPaneDeliveryAttempt
 } from './trackerPaneDeliveryAttempt';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
-import { readWatchdogAlerts } from './trackerHostWatchdogState';
+import { answerRun, answerRunWatermark, clearResolvedAnswerAlerts } from './watchdogItemReader';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type {
 	PendingTrackerAnswer,
@@ -30,16 +30,31 @@ export function trackerAnswerDelivery(
 ) {
 	const runs = new TrackerRunReadRepository(store.database, store.node);
 	let lastPoll = -Infinity;
+	let cached:
+		| {
+				watermark: string;
+				entries: {
+					answer: PendingTrackerAnswer;
+					run: NonNullable<ReturnType<typeof answerRun>>;
+				}[];
+		  }
+		| undefined;
 	return async (signal: AbortSignal) => {
 		const at = now();
 		if (at - lastPoll < pollInterval) return;
 		lastPoll = at;
-		const pending = pendingAnswers(store);
-		clearResolvedAnswerAlerts(store, pending);
-		for (const answer of pending) {
+		const watermark = answerRunWatermark(store);
+		if (cached?.watermark !== watermark) {
+			const pending = pendingAnswers(store);
+			clearResolvedAnswerAlerts(store, pending, alertKind);
+			const entries = pending.flatMap((answer) => {
+				const run = answerRun(runs, answer);
+				return run && (run.node === store.node || chiefOfStaff) ? [{ answer, run }] : [];
+			});
+			cached = { watermark, entries };
+		}
+		for (const { answer, run } of cached.entries) {
 			signal.throwIfAborted();
-			const run = answerRun(runs, answer);
-			if (!run || (run.node !== store.node && !chiefOfStaff)) continue;
 			await deliverAnswer(store, driver, {
 				runs,
 				attempt: { answer, run, at, answeredAt: Date.parse(answer.answeredAt) },
@@ -52,14 +67,9 @@ export function trackerAnswerDelivery(
 export function hasPendingTrackerAnswer(store: TrackerPersistenceService, itemId: string): boolean {
 	const [answer] = pendingAnswers(store, itemId);
 	if (!answer) return false;
-	const runs = new TrackerRunReadRepository(store.database, store.node);
-	return answerRun(runs, answer)?.node === store.node;
-}
-
-function answerRun(runs: TrackerRunReadRepository, answer: PendingTrackerAnswer) {
-	const history = runs.list({ itemId: answer.id }).filter(({ started_at }) => started_at != null);
-	const answeredAt = Date.parse(answer.answeredAt);
-	return history.some(({ started_at }) => started_at! <= answeredAt) ? history.at(-1) : undefined;
+	return (
+		answerRun(new TrackerRunReadRepository(store.database, store.node), answer)?.node === store.node
+	);
 }
 
 /** Read the current answer generation. Replaced and protected answers have nothing to deliver. */
@@ -89,19 +99,6 @@ function pendingAnswers(store: TrackerPersistenceService, itemId: string | null 
 					AND instr(n.text, 'Tracker answer ') = 1 AND instr(n.text, ?2 || json_extract(i.clocks,'$.answer') || ' delivered to ') = 1)`
 		)
 		.all(itemId, receiptPrefix) as PendingTrackerAnswer[];
-}
-
-function clearResolvedAnswerAlerts(
-	store: TrackerPersistenceService,
-	pending: PendingTrackerAnswer[]
-) {
-	const generations = new Map(pending.map(({ id, generation }) => [id, generation]));
-	const alerts = Object.entries(readWatchdogAlerts(store));
-	const retained = alerts.filter(
-		([, alert]) => alert.kind !== alertKind || generations.get(alert.item_id) === alert.identity
-	);
-	if (alerts.length !== retained.length)
-		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(retained)) });
 }
 
 async function deliverAnswer(

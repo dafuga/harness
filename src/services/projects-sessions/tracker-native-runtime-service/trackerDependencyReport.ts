@@ -110,7 +110,7 @@ export function alertBatchDependencyWait(
 		{
 			itemId: item.id,
 			kind: dependencyWaitAlertKind,
-			key: `${item.id}:${dependencyWaitAlertKind}`,
+			key: `${item.id}:${dependencyWaitAlertKind}-batch`,
 			reason:
 				`Blocked batch names several dependencies without a structured owner and recheck per dependency: ${item.blocked_reason}. ` +
 				`Owner: ${owner}. Give each dependency its own structured wait with tracker block ${short} --on <item> --owner <name> --recheck <ISO>, ` +

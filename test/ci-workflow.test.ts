@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
@@ -107,4 +108,50 @@ test('another manual run never cancels a pull request, main or release run', () 
 	const others = [pr('a1'), main('a1'), dispatch('a1', true)].map((run) => outcome(run).group);
 	expect(others).not.toContain(manual.group);
 	expect(outcome({ ...dispatch('a1', false), run_id: 'other' }).group).not.toBe(manual.group);
+});
+
+const evidenceFilter = publish.match(/jq -se --arg sha "\$COMMIT" '([\s\S]+?)'/)?.[1];
+const sha = 'a'.repeat(40);
+const tree = 'b'.repeat(40);
+const validateEvidence = (receipt: Record<string, unknown>) => {
+	if (!evidenceFilter) throw new Error('evidence jq filter missing');
+	try {
+		execFileSync('jq', ['-se', '--arg', 'sha', sha, evidenceFilter], {
+			input: JSON.stringify(receipt),
+			stdio: ['pipe', 'pipe', 'pipe']
+		});
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+test('evidence validation accepts clean receipts and regression-gated known failures only', () => {
+	const base = { head: sha, tree, trial: false, passed: true, cached: 0, total: 2 };
+	const clean = { ...base, rows: [{ id: 'a' }, { id: 'b' }] };
+	const known = {
+		...base,
+		gate: { passed: true, blocking: [], known: [{ id: 'b', reason: 'pre-existing' }] },
+		rows: [{ id: 'a' }, { id: 'b', error: 'pre-existing' }]
+	};
+	expect(validateEvidence(clean)).toBe(true);
+	expect(validateEvidence(known)).toBe(true);
+	expect(validateEvidence({ ...base, rows: [{ id: 'a' }, { id: 'b', error: 'boom' }] })).toBe(
+		false
+	);
+	expect(
+		validateEvidence({
+			...known,
+			rows: [
+				{ id: 'a', error: 'unlisted' },
+				{ id: 'b', error: 'pre-existing' }
+			]
+		})
+	).toBe(false);
+	expect(
+		validateEvidence({
+			...known,
+			gate: { passed: true, blocking: [{ id: 'b' }], known: [{ id: 'b' }] }
+		})
+	).toBe(false);
 });

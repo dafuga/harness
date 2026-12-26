@@ -74,7 +74,9 @@ export function scanCallbacks(
 	now: number,
 	itemIds?: readonly string[]
 ): void {
-	const rows = itemIds ? itemIds.map((id) => source.item(id)) : source.items();
+	const rows = itemIds
+		? itemIds.map((id) => source.item(id))
+		: (source.callbackItems?.() ?? source.items());
 	for (const item of rows) {
 		if (item?.title && !item.deleted && item.status !== 'ignored') {
 			queueItemCallbacks(state, item, source, now);

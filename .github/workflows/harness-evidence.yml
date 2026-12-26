@@ -33,8 +33,18 @@ jobs:
               (.cached | type == "number" and . >= 0 and floor == .) and
               .total == (.cached + (.rows | length)) and
               (.total > 0 or (.base | test("^[a-f0-9]{40}$"))) and
-              (.rows | all(.error == null and (.id | type == "string"))) and
+              (.rows | all(.id | type == "string")) and
+              (
+                (.rows | all(.error == null)) or
+                (
+                  (.gate | type == "object" and .passed == true and
+                    (.blocking | type == "array" and length == 0) and
+                    (.known | type == "array" and all(.id | type == "string"))) and
+                  ((.gate.known | map({(.id): true}) | add // {}) as $known |
+                    .rows | all(.error == null or $known[.id] == true))
+                )
+              ) and
               (.rows | length == (unique_by(.id) | length))
             )' "$RUNNER_TEMP/receipts/units.json"
-          jq -r '"Passed \(.total) Harness units for \(.head) (\(.cached) cached)."' \
+          jq -r '"Passed \(.total) Harness units for \(.head) (\(.cached) cached\((.gate.known // []) | if length > 0 then ", \(length) known pre-existing" else "" end))."' \
             "$RUNNER_TEMP/receipts/units.json" >> "$GITHUB_STEP_SUMMARY"

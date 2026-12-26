@@ -1,5 +1,5 @@
 import type { Batch } from './importSnapshot.types';
-import { BackupServerFactory } from '../backup/backupVerify';
+import { BackupServerFactory } from '../backup/BackupServerFactory';
 import type { TrackerHubStore } from '../../../models/projects-sessions/TrackerHub.types';
 import { sha256Hex } from '../reviews-drafts/outgoingDraftCodec';
 import { draftHashes, projectRows } from './snapshotProjection';

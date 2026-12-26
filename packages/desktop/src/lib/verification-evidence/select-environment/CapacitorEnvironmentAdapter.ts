@@ -10,6 +10,7 @@ import type {
 	TrackerHomeSource
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { phoneTrackerTools } from './phoneTrackerTools';
+import { nativePrivateBrowserConnect } from './nativePrivateBrowserConnect';
 import type {
 	AccountNativePlugin,
 	Environment,
@@ -26,10 +27,37 @@ export const accountPluginName = 'HarnessAccount';
 export const vaultPluginName = 'HarnessVault';
 
 /** Offers the native Vault, only in a shell that ships it. */
-function offerVault(phone: RemoteMobileControl): void {
+function offerVault(phone: RemoteMobileControl, viewerAvailable: boolean): void {
 	if (!Capacitor.isPluginAvailable(vaultPluginName)) return;
-	const vault = registerPlugin<{ open(): Promise<void> }>(vaultPluginName);
-	phone.openVault = () => vault.open();
+	const vault = registerPlugin<{
+		open(options?: { requestId?: string; viewerAvailable?: boolean }): Promise<void>;
+		addListener(
+			event: 'takeOver',
+			listener: (wish: {
+				requestId: string;
+				executor: string;
+				origin: string;
+				tabId: string;
+				action?: string;
+			}) => void
+		): Promise<{ remove(): Promise<void> }>;
+	}>(vaultPluginName);
+	phone.openVault = (requestId?: string) =>
+		vault.open({ ...(requestId ? { requestId } : {}), viewerAvailable });
+	phone.onVaultTakeOver = (listener) => {
+		let cancelled = false;
+		let handle: { remove(): Promise<void> } | undefined;
+		void vault.addListener('takeOver', (wish) => {
+			if (!cancelled) listener(wish);
+		}).then((registered) => {
+			if (cancelled) void registered.remove();
+			else handle = registered;
+		});
+		return () => {
+			cancelled = true;
+			void handle?.remove();
+		};
+	};
 }
 
 function nativeAccount(): AccountNativePlugin | undefined {
@@ -81,15 +109,17 @@ export class CapacitorEnvironmentAdapter {
 			onStatus: (listener) => this.listen('status', (status) => listener(note(status)))
 		};
 		const mac = computer.connect();
+		const connectPrivateBrowser = nativePrivateBrowserConnect(plugin);
 		if (this.account) offerAccountComputers(phone, plugin, note);
-		offerVault(phone);
+		offerVault(phone, Boolean(connectPrivateBrowser));
 		const tracker = phoneTrackerTools(plugin);
 		const local = {
 			kind: 'capacitor',
 			local: false,
 			trackerHome: phoneHome(plugin),
 			phone,
-			...(tracker ? { tracker } : {})
+			...(tracker ? { tracker } : {}),
+			...(connectPrivateBrowser ? { connectPrivateBrowser } : {})
 		} as const;
 		if (!this.account) return { ...local, bridge: mac };
 		const account = new CapacitorAccountAdapter({ plugin: this.account });
