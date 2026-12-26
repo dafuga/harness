@@ -9,6 +9,7 @@ import { atomicComponents } from '../../../../src/templates/development-tooling/
 const ARTIFACT_DIR = process.env.PLATFORMS_DESIGN_SHOTS_DIR ?? 'test-results/platforms-design';
 const VIEWPORTS = [
 	{ id: 'desktop', width: 1440, height: 900 },
+	{ id: 'tablet', width: 834, height: 1194 },
 	{ id: 'phone', width: 390, height: 844 }
 ] as const;
 
@@ -28,12 +29,13 @@ function previewPlugin(): Plugin {
 import Preview from '/tests/e2e/support/component-previews/PlatformsDesignPreview.svelte';
 import '$reports/lib/styles/app-tokens.css';
 import '$reports/lib/styles/home-scheme.css';
+import '$reports/lib/styles/app-theme-light.css';
 import '$reports/lib/styles/hub-home/index.css';
 import '$reports/lib/styles/hub-home/opus-home.css';
 import '$reports/lib/styles/hub-home/page-contracts.css';
 const root = document.getElementById('app');
 root.className = 'home-scheme';
-document.body.style.cssText = 'margin:0;padding:16px;background:var(--hx-color-bg,#121210);color:var(--hx-color-text,#f2f0ea)';
+document.body.style.cssText = 'margin:0;padding:16px;background:var(--hx-color-hub-background);color:var(--hx-color-hub-text)';
 mount(Preview, { target: root });`;
 			}
 			return null;
@@ -89,43 +91,81 @@ async function overflow(page: import('@playwright/test').Page) {
 	);
 }
 
-for (const viewport of VIEWPORTS) {
-	test(`platforms page renders the prototype layout at ${viewport.id}`, async ({ page }) => {
-		const errors: string[] = [];
-		page.on('pageerror', (err) => errors.push(err.message));
-		page.on('console', (msg) => {
-			if (msg.type() === 'error') errors.push(msg.text());
-		});
-		await page.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));
-		await page.setViewportSize({ width: viewport.width, height: viewport.height });
-		await page.goto(`${baseUrl}/__platforms_design__`, { waitUntil: 'networkidle' });
-
-		await expect(page.getByText('Harness Hub: 46% built')).toBeVisible();
-		await expect(page.getByText('Open branches')).toBeVisible();
-		await expect(page.locator('[data-part="PlatformCard"]').first()).toContainText('iOS');
-		expect(await overflow(page)).toBeLessThanOrEqual(1);
-
-		await page.screenshot({ path: join(ARTIFACT_DIR, `${viewport.id}-platforms.png`) });
-		expect(errors).toEqual([]);
+async function capture(page: import('@playwright/test').Page, name: string) {
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all(Array.from(document.images, (image) => image.decode()));
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 	});
+	expect(await overflow(page)).toBeLessThanOrEqual(1);
+	await page.screenshot({ path: join(ARTIFACT_DIR, name + '.png'), fullPage: true, animations: 'disabled' });
 }
 
-test('platforms empty, loading and error states render distinctly', async ({ page }) => {
-	await page.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));
-	await page.setViewportSize({ width: 1440, height: 900 });
+async function checkOverview(page: import('@playwright/test').Page, phone: boolean) {
+	await expect(page.getByText('Harness Hub: 46% built')).toBeVisible();
+	await expect(page.getByText('Open branches')).toBeVisible();
+	const cards = page.locator('[data-part="PlatformCard"]');
+	await expect(cards.first()).toContainText('iOS');
+	await expect(cards.nth(0)).toContainText(/Update ready.*4.31.2.*Build 431, TestFlight.*18 Dec/s);
+	await expect(cards.nth(1)).toContainText(/Up to date.*4.32.0.*Build 432, signed.*21 Dec/s);
+	await expect(cards.nth(2)).toContainText(/Live.*4.31.2.*Commit 07c9a3d.*18 Dec/s);
+	await expect(cards.last()).toContainText('No version yet');
+	const detail = page.getByRole('region', { name: 'Platforms of this project' });
+	const placement = page.getByRole('region', { name: 'What runs where' });
+	await expect(detail.getByRole('rowheader')).toHaveText([
+		'Runs as', 'Server factories', 'Adapters', 'Pages', 'Components', 'App factories',
+		'Built or used', 'Tests'
+	]);
+	await expect(detail.getByRole('columnheader', { name: /Desktop/ })).toBeVisible();
+	await expect(detail.getByRole('columnheader', { name: /Server/ })).toBeVisible();
+	await expect(placement.getByText('Command line')).toBeVisible();
+	await expect(placement.getByText('Android')).toHaveCount(0);
+	for (const region of [detail, placement]) {
+		if (!phone) continue;
+		expect(await region.evaluate((el) => {
+			el.scrollLeft = el.scrollWidth;
+			const moved = el.scrollLeft > 0;
+			el.scrollLeft = 0;
+			return moved;
+		})).toBe(true);
+	}
+}
 
-	await page.goto(`${baseUrl}/__platforms_design__?state=empty`, { waitUntil: 'networkidle' });
-	await expect(page.getByText('No platforms yet.')).toBeVisible();
-	await page.screenshot({ path: join(ARTIFACT_DIR, 'desktop-state-empty.png') });
-
-	await page.goto(`${baseUrl}/__platforms_design__?state=loading`, { waitUntil: 'networkidle' });
-	await page.screenshot({ path: join(ARTIFACT_DIR, 'desktop-state-loading.png') });
-	await expect(page.locator('[data-state="loading"]')).toBeVisible();
-	await expect(page.getByText('No platforms yet.')).toHaveCount(0);
-
-	await page.goto(`${baseUrl}/__platforms_design__?state=error`, { waitUntil: 'networkidle' });
-	await page.screenshot({ path: join(ARTIFACT_DIR, 'desktop-state-error.png') });
-	await expect(page.locator('[data-kind="error"]')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-	expect(await overflow(page)).toBeLessThanOrEqual(1);
-});
+for (const viewport of VIEWPORTS) {
+	for (const theme of ['dark', 'light']) {
+		test(`platforms page at ${viewport.id} in ${theme}`, async ({ page }) => {
+			const errors: string[] = [];
+			page.on('pageerror', (err) => errors.push(err.message));
+			page.on('console', (msg) => {
+				if (msg.type() === 'error') errors.push(msg.text());
+			});
+			await page.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));
+			await page.setViewportSize({ width: viewport.width, height: viewport.height });
+			for (const state of ['default', 'empty', 'loading', 'error']) {
+				await page.goto(`${baseUrl}/__platforms_design__?state=${state}`, { waitUntil: 'networkidle' });
+				await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
+				if (state === 'default') {
+					await checkOverview(page, viewport.id === 'phone');
+					const surface = theme === 'dark' ? 'rgb(33, 33, 33)' : 'rgb(241, 240, 237)';
+					await expect(page.locator('[data-part="PlatformCard"]').first()).toHaveCSS('background-color', surface);
+				} else if (state === 'empty') {
+					await expect(page.getByText('No platforms yet.')).toBeVisible();
+				} else if (state === 'loading') {
+					await expect(page.locator('[data-state="loading"]')).toBeVisible();
+					await expect(page.getByText('No platforms yet.')).toHaveCount(0);
+				} else {
+					await expect(page.locator('[data-kind="error"]')).toBeVisible();
+					await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+				}
+				await capture(page, `${theme}-${viewport.width}-${state}`);
+				if (state === 'default') {
+					const matrix = page.getByRole('region', { name: 'What runs where' });
+					await matrix.getByRole('button', { name: '29 server factories on Cloudflare Worker' }).click();
+					await expect(page.getByRole('button', { name: 'All platforms' })).toBeVisible();
+					await expect(page.getByRole('button', { name: 'Server factories 29' })).toHaveAttribute('aria-pressed', 'true');
+				}
+			}
+			expect(errors).toEqual([]);
+		});
+	}
+}

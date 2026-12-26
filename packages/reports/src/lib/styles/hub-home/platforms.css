@@ -58,6 +58,7 @@
 	}
 }
 [data-part='PlatformCard'] {
+	background: var(--hx-color-hub-surface);
 	display: flex;
 	flex-direction: column;
 	gap: var(--hx-space-12);
@@ -96,4 +97,104 @@
 }
 .pf-row button[aria-pressed='true'] {
 	background: var(--hx-color-selected);
+}
+
+[data-part='PlatformMatrix'] {
+	/* The design has no scroll hint; the cut-off column shows there is more. */
+	& .table-note {
+		display: none;
+	}
+	& .pf-matrix table {
+		font-size: var(--hx-type-size-sm);
+	}
+	& :is(th, td) {
+		min-width: 120px;
+		text-align: left;
+		vertical-align: top;
+	}
+	& th {
+		padding: var(--hx-space-8) var(--hx-space-6);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+	& td {
+		padding: var(--hx-space-4) var(--hx-space-4) var(--hx-space-6);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	& tbody th {
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	& th:first-child {
+		padding-left: 0;
+		white-space: nowrap;
+	}
+	& thead th {
+		padding-top: var(--hx-space-10);
+	}
+	& thead th,
+	& thead button,
+	& thead .pf-sub {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact);
+	}
+	& th:first-child {
+		position: sticky;
+		left: 0;
+		background: var(--hx-color-hub-surface);
+	}
+	& button {
+		border: 0;
+		padding: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	& thead button {
+		padding: var(--hx-space-4) var(--hx-space-8);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+	& td button {
+		min-height: var(--hx-space-30);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+	& td.on button {
+		color: var(--oh-info, var(--hx-color-info));
+	}
+	& .pf-tools {
+		margin: calc(var(--hx-space-4) * -1) 0 0;
+	}
+	& code {
+		font-family: var(--hx-font-family-code);
+	}
+	& tbody tr {
+		height: calc(var(--hx-space-36) + var(--hx-space-2));
+	}
+	@media (min-width: 641px) {
+		& thead tr {
+			height: calc(var(--hx-space-42) * 2);
+		}
+	}
+	&[data-view='comparison'] {
+		margin-bottom: var(--hx-space-14);
+	}
+	&[data-view='placement'] thead tr {
+		height: auto;
+	}
+	.pf-runs,
+	.pf-sub {
+		display: block;
+	}
+	.pf-remark {
+		color: var(--hx-color-text-muted);
+	}
+	.pf-ok {
+		color: var(--hx-color-success);
+	}
+	.pf-warn {
+		color: var(--hx-color-warning);
+	}
+	.pf-error {
+		color: var(--hx-color-error);
+	}
 }

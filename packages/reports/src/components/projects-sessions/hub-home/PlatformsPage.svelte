@@ -118,6 +118,7 @@
 	{:else if error}<EmptyMessage kind="error" text={error} retry={onRetry} />
 	{:else if !platforms.length}<EmptyMessage kind="empty" text="No platforms yet." />
 	{:else if !p}
+		<PlatformMatrix mode="comparison" {platforms} {rows} platformStatus={commitBuild?.platforms} {choose} />
 		<hx-div class="pf-grid">
 			{#each platforms as platform (platform.id)}
 				{@const meta = commitBuild?.platforms?.[platform.id]}
@@ -135,7 +136,7 @@
 				</PlatformCard>
 			{/each}
 		</hx-div>
-		<PlatformMatrix {platforms} {rows} platformStatus={commitBuild?.platforms} {choose} />
+		<PlatformMatrix mode="placement" {platforms} {rows} platformStatus={commitBuild?.platforms} {choose} />
 	{:else}
 		{@const item = p}
 		{@const meta = commitBuild?.platforms?.[item.id]}
